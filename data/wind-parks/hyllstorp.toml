@@ -1,0 +1,71 @@
+schema_version = 1
+slug = "hyllstorp"
+name = "Hyllstorp 3:7 (GiroVind)"
+kind = "onshore"
+developer = "GiroVind Energi AB (556680-8167)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Site is in Helsingborgs kommun, Skåne, which lies wholly in SE4; Vindbrukskollen records ELID = SE4 for the project area (TIO1001)."
+county = "Skåne"
+municipality = "Helsingborg"
+
+[location]
+lat = 56.094
+lon = 12.798
+precision_km = 1
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO1001 (SWEREF99 TM N 6218210-6219188, E 362664-363393), converted to WGS84 by us. The two VBK turbine positions convert to 56.0959, 12.7994 and 56.0924, 12.7972."
+
+[capacity]
+turbine_count = 2
+nameplate_mw = 6.0
+turbine_mw = 3.0
+hub_height_m = 105
+basis = "Vindbrukskollen turbine records TIO1001-TIV1 and -TIV2: planned effect 3.0 MW each, total height 150 m, hub height 105 m, rotor diameter 92 m. The permit itself (MPD 2016-09-01, as summarised by the MMD) covers two turbines with a total height of at most 150 m and states no MW; the 3.0 MW figure is the VBK registered planned effect, which is consistent with a 150 m turbine of that period."
+is_estimate = false
+
+[rejection]
+decided_by = "court"
+decision_body = "Svea hovrätt, Mark- och miljööverdomstolen (mål M 3892-17)"
+decision_date = 2017-11-06
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Länsstyrelsen Skåne's miljöprövningsdelegation granted the permit on 2016-09-01 (dnr 551-16874-2014), with the kommun's tillstyrkan. Neighbours and Föreningen Svenskt Landskapsskydd appealed; Växjö tingsrätt MMD rejected the appeals on 2017-04-13 (M 3884-16). The MÖD then set aside the permit and refused the application on 2017-11-06 because the site was not a suitable location under 2 kap. 6 § MB: high activity of red kite, marsh harrier and high-risk bat species (incl. the endangered serotine), and curtailment conditions judged insufficient. The MÖD ruling cannot be appealed. Not a municipal veto. History before the 2014 dnr (checked by the reviewer against the Darpö case list): the application itself was filed 2012-01-11 (dnr 551-531-2012, 2 turbines x 150 m). The MPD refused it on 2013-05-29 on cultural-heritage grounds (3 kap. 6 § MB, riksintresse Rosendal-Kropp). Växjö MMD (M 2845-13, 2014-06-27) set that refusal aside and remanded the case, which the MPD then handled as dnr 551-16874-2014. So this is one application with one final refusal (MÖD 2017-11-06), not two projects. VBK merges both rounds in TIO1001 (ANS_BESLUT 2013-05-29 Avslag, OVERKL_BESL 2017-11-06 Avslag). The 2013 MPD refusal was overturned and does not count; the in-scope refusal is the 2017 MÖD ruling. The Rosendal/Lydinge project (Öresundskraft, VBK TIO628), about 3 km east, is a separate application and site."
+
+[[sources]]
+url = "https://www.domstol.se/globalassets/filer/domstol/markochmiljooverdomstolen/avgoranden/2017/m-3892-17.pdf"
+title = "Mark- och miljööverdomstolen, dom 2017-11-06, mål M 3892-17 (with Växjö tingsrätt MMD dom M 3884-16 as bilaga A)"
+publisher = "Svea hovrätt, Mark- och miljööverdomstolen"
+accessed = 2026-12-13
+supports = ["rejection", "developer", "municipality", "capacity.turbine_count"]
+quote = "Med ändring av mark- och miljödomstolens dom upphäver Mark- och miljööverdomstolen Länsstyrelsen i Skåne läns beslut den 1 september 2016, dnr 551-16874-2014 och avslår ansökan om tillstånd. ... Tillståndet gäller uppförande och drift av två vindkraftverk med en total höjd på maximalt 150 meter."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1001 (Hyllstorp)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date"]
+quote = "PROJNAMN: Hyllstorp; Status: Tillståndsansökan avslagen; KOMKOD: Helsingborg; ELID: SE4; ORGNAMN: GiroVind Energi AB; OVERKL_BESL: 2017-11-06; OVERKL_UTF: Avslag"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1001-TIV1 and TIO1001-TIV2"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count"]
+quote = "TIV_ID: TIO1001-TIV1; TOTALHOJD: 150; NAVHOJD: 105; ROTDIAMETER: 92; PLAN_EFFEKT_TOT: 3.0 (same values for TIO1001-TIV2)"
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2016: Tillstånd till vindkraftverk på Hyllstorp 3:7, Helsingborg'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-13
+supports = ["name", "developer", "rejection", "capacity.turbine_count"]
+quote = "GiroVind Energi; ansökan 2012-01-11, 2vk/150m. MPD 2013-05-29 ... avslog mht 3:6 MB. MMD/Växjö 2014-06-27; M 2845-13: ... undanröjer men återförvisar ... MPD/Skåne 2016-09-01; 16874-2014: Tillstånd för 2 vk om 150 m höjd ... MÖD 2017-11-06; M 3892-17: ... MÖD avslår ansökan"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: downloaded MÖD M 3892-17 (2017-11-06). The domslut quote is verbatim. The ruling sets aside the MPD permit of 2016-09-01 (dnr 551-16874-2014) and refuses the application on 2 kap. 6 § MB grounds (red kite, marsh harrier, high-risk bats). It cannot be appealed. Bilaga A (Växjö MMD M 3884-16, 2017-04-13) confirms 2 turbines, max 150 m, Helsingborg, and the kommun's tillstyrkan, so not a municipal veto. decided_by = court, stage = appeal, grounds = nature, final = true are all correct. I read the VBK TIO1001 project record and its two turbine records in data/raw/vindbrukskollen: ELID SE4, GiroVind 556680-8167, planned 3.0 MW each, hub 105 m, rotor 92 m. I converted the turbine and envelope coordinates with pyproj (EPSG:3006 to 4326) and got 56.0937, 12.7983, which matches the file. The site is NE of Helsingborg near Fleninge. VBK shows no built turbines on the site and no later application by GiroVind or anyone else in Helsingborg, so there was no re-application. I found no overlap with Rosendal/Lydinge (TIO628, about 3 km east, a separate Öresundskraft application), which agrees with INDEX (site_group '–', counted). Changes: (1) added the Naturvårdsverket/Darpö case list as a source, which resolves the author's open question. The 2012 application was refused by the MPD in 2013, the MMD remanded it in 2014 (M 2845-13), and it came back as dnr 16874-2014. It is one application, so there is no double count and no pre-2014 refusal to worry about. I rewrote rejection.notes to match. (2) name changed to 'Hyllstorp 3:7 (GiroVind)' to match INDEX and the property designation. Caveat: nameplate 6 MW rests only on the VBK registered planned effect, since no permit or court text states MW. A 92 m rotor on a 105 m hub fits roughly 2.3-3.0 MW machines of the period (for example V90-3.0 or SWT-2.3-93), so the true figure could be 4.6-6 MW. I kept is_estimate = false because the figure is from an official register, but treat it as soft."

@@ -1,0 +1,79 @@
+schema_version = 1
+slug = "asmoarp-navlinge"
+name = "Asmoarp m.fl. (Nävlingeåsen)"
+kind = "onshore"
+developer = "BayWa r.e. Scandinavia AB"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen project areas TIO1135 (Nävlingeåsen, BayWa) and TIO313 (Nävlinge, same application dnr 551-22915-13) both have ELID = SE4; Hässleholm is in Skåne, which is entirely SE4 (Länsstyrelsen Skåne: 'elområde SE4, där Skåne ingår')."
+county = "Skåne"
+municipality = "Hässleholm"
+
+[location]
+lat = 56.077
+lon = 13.792
+precision_km = 2
+basis = "Mean of the 18 turbine positions that Vindbrukskollen registers for project area OMRID 1293-V-021 (TIO1135, Nävlingeåsen), converted from SWEREF99 TM (N 6215238, E 424800) to WGS84. The area bounding box is about 3 x 2.5 km, so the revised 12-turbine layout lies inside it."
+
+[capacity]
+turbine_count = 12
+nameplate_mw = 36.0
+turbine_mw = 3.0
+hub_height_m = 108
+basis = "Estimate: 12 turbines x 3.0 MW = 36 MW. The application (2013-09) was for 20 turbines and was revised to 12 turbines with a total height of 150 m before the MPD decision (Darpö list). 3.0 MW per turbine is the planned rating that Vindbrukskollen registers for each position in this project (total height 150 m, hub 108 m, rotor 93 m). This rating is also in the 2.5-3.5 MW range that is typical for 150 m turbines around 2013-2016. Hub height 108 m is taken from the VBK positions of the original layout (TIO1135); it assumes the revised 12-turbine layout kept the same turbine type at 150 m total height. Caveat: the VBK values are not self-consistent (108 m hub + 93 m rotor gives 154.5 m, not 150 m; the duplicate registration TIO313 gives hub 110 m and rotor 110 m, i.e. 165 m), so the hub height is only approximate (a 150 m tip with a ~93-112 m rotor implies roughly 94-104 m)."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Mark- och miljödomstolen vid Växjö tingsrätt (M 3888-16), upholding the refusal by Miljöprövningsdelegationen, Länsstyrelsen Skåne (dnr 551-22915-13, 2016-08-31)"
+decision_date = 2017-03-30
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "This was not a municipal veto: Hässleholm kommun tillstyrkte (supported) the project. Länsstyrelsen recommended refusal because of bats. MPD Skåne refused the permit on 2016-08-31: the area is of national interest for wind power, but the effect on bats at both individual and population level meant the location could not be accepted. BayWa appealed, reduced the number of turbines further and proposed bat-mode curtailment. On 2017-03-30 the MMD found curtailment ineffective at this site and refused the permit. The Darpö list records the refusal as 'Laga kraft' (in its 2020-10-28 feedback from Länsstyrelsen), and the Chalmers appendix gives 2017 as the year of the final decision, so no further appeal succeeded. The number of turbines in the reduced MMD-stage proposal is not stated in any reachable source; 12 is used because it is the last count stated. Vindbrukskollen shows the area as 'Inte aktuellt eller återkallad' and has no decision dates for it. A second VBK area, TIO313 (OMRID 1293-V-030, 'Nävlinge', applicant not registered, application received 2013-09-24), has nearly the same positions and is a duplicate registration of the same application: it carries the same ANS_DNR 551-22915-13 as TIO1135 and as the MPD decision. TIO313 has 20 positions (matching the 20 turbines applied for in Darpö and the Chalmers appendix); TIO1135 has 18. The later EnBW 'Nävlinge' project (TIO806, up to 250 m, applied 2023-05, withdrawn 2024-02) is on the same ridge but is a separate application. It is on the INDEX.md uncertain list and is not in this file. Needs a human check: the MPD decision and the MMD judgment M 3888-16 were not found online. A browser or a court request could confirm the turbine count at the MMD stage, and whether a leave-to-appeal request to Mark- och miljööverdomstolen was made (Darpö lists no MÖD entry; if one was refused the final date would be later in 2017, but the year and outcome are unchanged). The site is riksintresse for wind power; Hässleholm removed Nävlingeåsen as a wind area from its ÖP (nämnd decision 2022-02-23), so no later application on this site has been granted."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Bilaga till forskningsrapporten Hur många fick lov? (ärendelista vindkraft)"
+publisher = "Jan Darpö / Naturvårdsverket"
+accessed = 2026-12-13
+supports = ["developer", "capacity.turbine_count", "capacity.basis", "rejection", "municipality"]
+quote = "Ink 2013-09-23: Bay Wa r.e. Scandinavia AB, 20vk, reviderat till 12vk/150m. ... Lst avslag pga fladdermöss, kommunen tillstyrker. MPD/Skåne 2016-08-31; 22915-2013: Avslag ... MMD/Växjö 2017-03-30; M 3888-16: Bolaget överklagade, drog ned på antalet vk o föreslår Batmode ... MMD: Batmode inte effektivt här ... avslag. HW 2020-10-28: Laga kraft"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_ext_foms_val.VBK_miljotillstand_projektomrade.xml"
+title = "Vindbrukskollen: miljötillstånd projektområden (ATOM/shape export), TIO1135 Nävlingeåsen and TIO313 Nävlinge"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "developer", "county", "municipality"]
+quote = "TIO1135; OMRID 1293-V-021; PROJNAMN Nävlingeåsen; Status Inte aktuellt eller återkallad; KOMKOD Hässleholm; ELID SE4; ORGNAMN BayWa r.e. Scandinavia AB; ANS_INL 2013-09-24; ANS_DNR 551-22915-13. TIO313; OMRID 1293-V-030; PROJNAMN Nävlinge; ELID SE4; ORGNAMN Projektör ej registrerad; ANS_INL 2013-09-24; ANS_DNR 551-22915-13"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_ext_foms_val.VBK_miljotillstand_vindkraftverk.xml"
+title = "Vindbrukskollen: miljötillstånd vindkraftverk (ATOM/shape export), positions 1293-V-021-001..018 and 1293-V-030-001..020"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "capacity.turbine_mw", "capacity.hub_height_m"]
+quote = "OMRID 1293-V-021 (18 positions): TOTALHOJD 150, NAVHOJD 108, ROTDIAMETER 93, PLAN_EFFEKT_TOT 3.0. OMRID 1293-V-030 (20 positions): TOTALHOJD 150, NAVHOJD 110, ROTDIAMETER 110, PLAN_EFFEKT_TOT 3.0"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (appendix: per-application table; columns År slutligt beslut, Antal verk i ursprunglig ansökan, Antal godkända verk [empty], Totalt antal verk som ej fick tillstånd, Antal verk som ej fått tillstånd pga veto [empty])"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-13
+supports = ["rejection.final", "rejection.grounds"]
+quote = "Skåne Hässleholm Nävlinge 2017 20 20"
+
+[[sources]]
+url = "https://www.hassleholm.se/download/18.5e18a2eb18b602f5e4147910/1698671621001/%C3%96P%20S%C3%A4rskilt%20utl%C3%A5tande%202%20-%20230414.pdf"
+title = "Översiktsplan Hässleholm: särskilt utlåtande 2 (2023-04-14)"
+publisher = "Hässleholms kommun"
+accessed = 2026-12-13
+supports = ["bidding_zone", "rejection.final"]
+quote = "Att Hässleholm inte längre pekar ut Nävlingeåsen som utbyggnadsområde för vindkraftverk i planförslaget kan påverka Skånes möjligheter att producera förnybar energi. Elförbrukningen i elområde SE4, där Skåne ingår, är ca 13 TWh"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: Darpö ärendelista (fetched; the Asmoarp entry matches the quote: ink 2013-09-23, BayWa, 20 vk revised to 12 vk/150 m, Lst avslag pga fladdermöss, kommunen tillstyrker, MPD Skåne 2016-08-31 dnr 22915-2013 avslag, MMD Växjö 2017-03-30 M 3888-16 avslag after the company cut turbines and proposed batmode, HW 2020-10-28 Laga kraft). Chalmers appendix (fetched; row 'Skåne Hässleholm Nävlinge 2017 20 20', the 'pga veto' column is empty, so it is not a veto). Local copy of the VBK export: TIO1135 and TIO313 both carry ANS_DNR 551-22915-13 and ELID SE4, status 'Inte aktuellt eller återkallad' (not built); recomputed turbine centroid 56.0768, 13.7918 (TIO313: 56.0769, 13.7912), which matches the file. decided_by court / stage appeal / grounds nature / final true are supported. No overlap table: INDEX gives site_group '–' and counted yes, and no other refused project on this site is in the main index (EnBW Nävlinge 2023-24 is a withdrawal on the uncertain list; if it is added it should share a site_group with this park and the overlap rule would need applying). Changes: (1) split the VBK source into the project-area export (developer, ELID, dnr) and the turbine export (positions, rating, heights), because the old quote cited area fields against the turbine feed URL; (2) recorded that TIO313 shares the application dnr, so it is a confirmed duplicate, and that it has 20 positions; (3) flagged that the VBK heights are internally inconsistent (108 m hub + 93 m rotor = 154.5 m, not 150 m), so hub_height_m 108 is approximate (about 94-104 m would fit a 150 m tip); (4) replaced the Chalmers quote, which included a paraphrase, with the verbatim row and moved the column meanings into the title; (5) added a new source, Hässleholm's ÖP särskilt utlåtande 2023, which confirms SE4 and that Nävlingeåsen was dropped as a wind area (no later grant on the site). Remaining uncertainty: the turbine count at the MMD stage is below 12 but unknown, so 36 MW is an upper-side estimate (the Chalmers figure of 20 'ej tillstånd' reflects the original application, which would be 60 MW at 3 MW). MPD decision, MMD judgment M 3888-16 and any MÖD leave-to-appeal step could not be found online and need a court/browser check. The lead should confirm that county-board/court refusals on nature grounds belong in the refused set (INDEX includes them as county_board→court)."
