@@ -24,3 +24,15 @@ findings here, and authors log how each finding was resolved.
   - `https://dataportal-api.nordpoolgroup.com/api/DayAheadFlow?date=YYYY-MM-DD&deliveryArea=SE4`
   - `https://api.open-meteo.com/v1/forecast?...&hourly=wind_speed_100m` (also the
     historical-forecast and archive APIs)
+
+## 2026-12-13 — agent: 7a-research — step 7a
+- Wrote `research/7a-explainers.md`: 14 explainer examples (SVT elmarknaden, Nicky Case,
+  NYT You Draw It / rent-vs-buy, Ciechanowski, Bret Victor, Pudding, OWID, Distill,
+  Ember, Carbon Brief, Electricity Maps, Bloomberg), plus cross-cutting patterns,
+  anti-patterns and a recommended page structure.
+- Key finding: SVT published an interactive SE1–SE4 price explainer on 2026-12-09
+  (svt.se/datajournalistik/elmarknaden). It ends by asking what would bring the
+  area prices back together, which our site answers. Link to it as the neutral primer.
+- URLs checked by HTTP 200 where possible. NYT, Bloomberg and Electricity Maps block
+  bots, so those URLs are from memory and not verified.
+- Open: 7b should turn the recommended stepper into the minimal argument path.
