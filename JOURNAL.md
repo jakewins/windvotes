@@ -145,3 +145,66 @@ findings here, and authors log how each finding was resolved.
   diagnostic, so it's not blocking.
 - Nord Pool raw + production snapshots are tarred in data/raw/*.tar.gz. Before the
   repo goes public, check Nord Pool's terms for redistributing the derived parquet.
+
+## 2026-12-13 — agent: 3-weather — step 3
+- Added the workspace member `tools/fetch-weather/`. It writes `data/weather/<slug>.pqt`
+  (64 parks) plus `locations.csv` and a README (unreviewed). The raw cache is in
+  `data/raw/open-meteo/weather/` (3.6 MB, gitignored).
+- **Source:** Open-Meteo historical-forecast, pinned to `ecmwf_ifs` (IFS HRES, 9 km),
+  hourly. This is what `best_match` uses for 100 m here. We pin it because `best_match`
+  mixes models per variable.
+  - Against Nord Pool SE4 actual wind (676 QH, Dec 6–12, 8-point fleet proxy), every model
+    scored r = 0.84–0.90, IFS 0.893. The 2 km models (DMI/KNMI HARMONIE, ICON-D2) were no
+    better.
+- **Heights: 100 m and 200 m.** Open-Meteo's 80/120 m are a fixed profile scaled from
+  100 m (α = 0.115/0.112 at every point and hour), so they carry no shear information. IFS
+  200 m varies on its own (Nov–Dec hourly α: inland Skåne median ≈ 0.37, offshore
+  ≈ 0.03).
+  - Interpolating to 160 m with the per-hour α raised the fleet-proxy r from 0.894 to
+    0.919.
+  - Step 4: `α = ln(v200/v100)/ln 2`, clamped.
+- **Schema:** `ts_utc, wind_speed_100m_m_s, wind_speed_200m_m_s, source`. QH values are the
+  hourly values interpolated linearly to the QH midpoint. There is no direction (YAGNI).
+  Offshore parks use `cell_selection=sea`. The default (land) put Sjollen on a land cell
+  at 5.6 vs 6.9 m/s.
+- **Validation:**
+  - 7204 QH per park (2026-09-30T22:00Z..2026-12-14T22:45Z), with 100 QH on 2026-10-25.
+    There are no gaps or nulls, and 100 m runs 0.07–24.3 m/s.
+  - The Dec 12 spot values match exactly (10.06/10.94/11.70 and 6.48/5.79/7.30).
+  - ERA5 cross-check, 3 parks over Dec 1–7: r = 0.94–0.98, bias ≤ 0.18 m/s.
+  - No second production source is recommended. The real cross-check is step 4's
+    capacity factor against SE4 actuals.
+- Open:
+  - 4 INDEX rows have no coordinates (mortorp, simmarp, trollestorp, skogle).
+  - Re-run after the step 2b TOMLs exist.
+  - Values after the run time (to Dec 14) are day-ahead forecasts and get refreshed on
+    re-run.
+
+## 2026-12-13 — agent: 3-review — step 3 review
+- Verdict: **data correct, usable for step 4**. One latent cache bug was fixed. The README
+  hub-height advice was corrected. Full review: `research/review-3-weather.md`.
+- Independent refetch (local-time + unixtime requests, own interpolation) of `aurora`,
+  `sjollen`, `horshaga-boestad-2019` and `nycklemossen` over the start, the DST day
+  (Oct 25, 100 QH), the Oct/Nov and Nov/Dec seams and the forecast tail: 9824 values, max
+  |Δ| 0.0005 m/s.
+- Cells: all offshore parks are on sea cells (DEM 0, and `sea` = `nearest`). All onshore
+  parks are on land cells. Distances are 0.3–8.4 km (Karnebo is farthest, from
+  elevation matching in `land` mode).
+- Heights: confirmed that 80/120 m are scaled from 100 m (α 0.115/0.112 ± 0.005) and
+  that 180 m is scaled from 200 m (α 0.106). 200 m is an independent IFS field (corr
+  with α10–100 ≈ 0).
+- Findings:
+  1. **high (latent), fixed:** cache finality was judged from today's date, not the fetch
+     date. A month chunk fetched before its month ended would freeze with forecast hours
+     if no run came in the next 3 days. It is now judged per location from
+     `fetched_utc`. I re-ran the tool: values unchanged.
+  2. **medium, README fixed:** clamping α inside 100–200 m is wrong, because that range
+     is interpolation and bounded. Clip α to [0, 0.3] only when extrapolating.
+  3. **medium, for step 4:** inland α(100→200) median ≈ 0.37, so a 150 m hub ≈ +17% wind
+     vs 100 m (offshore +3%). Step 4 must show the sensitivity against a fixed α and
+     calibrate against SE4 actual production.
+  4. **low:** near-coast offshore cells (Taggen, Sjollen, Valgrundet) are mixed coastal
+     cells, with lower wind and α 0.14–0.20. Added as a README caveat.
+  5. **low:** wording fixes (180 m origin, negative-α share by kind, the forecast tail is
+     not DA-auction information). Added a grid-cell consistency check.
+- Open: re-run after the step 2b TOMLs exist (unchanged). Not committed.
