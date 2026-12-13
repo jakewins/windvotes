@@ -549,3 +549,45 @@ findings here, and authors log how each finding was resolved.
     Kårarp (SE4) connection.
   - Headline: lead with the cautious figure, say plainly that it relies on
     extrapolation, and don't lead with the central 84%.
+
+## 2026-12-14 — agent: 6-apply — lead decisions after the step 6 review
+- Applied the lead's decisions on `research/review-6-sim.md` from sim to page. Not committed.
+- **Sim** (`tools/simulate-parks-built`):
+  - K = 2000.
+  - `UNCERTAIN_ZONE = ("aurora",)`. Stora Middelgrund now counts in `excl_uncertain_zone`: 50 parks, 11.51 GW.
+  - New refuser variants from TOML `rejection.decided_by`: `municipality_only` (34 parks, 2.48 GW), `government_only` (7, 14.12 GW; 6 defence, 1 nature), `courts_and_county` (10, 0.42 GW). Their pct is the share of the group's own parks. A new check confirms they partition the counted set.
+  - `built_all` (pct = 100 per variant, cautious = low/`0.020_cap`, central = central/0.0285) is in summary and site.json.
+  - Cap rules `0.020_cap2000` / `0.020_cap` / `0.020_cap3160` run for low and central × all and excl, with a check that they are ordered.
+  - `share_expensive_qh_removed_median` added. New headline `central_excl` (central, excl, 0.0285).
+  - Binary cross-checks now run only for the central case of the main variants.
+  - The run log is deterministic (verified on two runs).
+  - Results are computed once per distinct subset size m and reused across pcts.
+  - pct files are now only central×all×{0.0285, cap} and low×excl×{0.020, cap} (46 MB). The 7d-2 `strip.json` may need more.
+  - Runtime 471 s.
+- **Headline (€10, mean [median]):**
+  - Cautious (low, excl, cap): 5.1 [1.1] / 12.5 [14.6] / 19.3 [20.3] / 23.6 % at pct 10/25/50/100. At 50 % the p5–p95 range is 10.9–22.7 % and the mean price is €189 (actual €211).
+  - Hero "om sambandet håller" (central, excl, 0.0285): 11.3 [2.1] / 30.9 / 54.8 [58.4] / 76.4 %. Total wind is beyond 2.5 GW in 60 % of QH at 50 %.
+  - Central (central, all, 0.0285): 17.6 [6.7] / 42.9 / 67.9 / 83.6 %.
+- **Built all of each group (cautious / central):**
+  - Municipalities: 9.2 / 18.8 %.
+  - Courts and county boards: 0.9 / 1.7 %.
+  - Government: 24.6 / 82.1 %.
+  - All: 24.7 / 83.6 %.
+- **Cap sensitivity (cautious) at 100 %:** 16.0 % (2.0 GW), 23.6 % (2.5 GW), 32.8 % (3.16 GW).
+- **Export:**
+  - Drops binary.
+  - New `hero_central`, `cap_table` and `by_refuser` (with `n_defence`), plus medians and `max_proxy_mw` / `p99_proxy_mw`.
+  - `share_qh_total_beyond_observed` is now required. Each new key fails loudly when missing.
+  - `--final` passes with 0 warnings.
+- **Site:**
+  - The hero leads with the cautious figure at 50 %. It is followed by "Om sambandet håller" (central, without Aurora, with the total-wind extrapolation share) and a line on who refused.
+  - Median notes show only when the median differs from the mean by more than 3 points.
+  - The big number and the band chart now show the capped rule. The reader's β is the second number and a dashed line.
+  - New "Vems nej?" section after the hero.
+  - "Kontroll" removed. Cap wording changed to "99:e percentilen av uppmätt SE4-vind; högsta uppmätta 3,2 GW". Cap table added to Så räknade vi. Stora Middelgrund no longer appears as uncertain.
+- **Tests** (`npm test` all pass, 265 spans):
+  - New assertions: the hero sentence and the big number lead with the cautious key, ahead of the central one; median-note visibility; the Vems nej? keys, plus Försvarsmakten and kommunala vetot; the cap table.
+  - by_refuser sums to all, and there is no binary in sim.json.
+  - Extended banned words: Kontroll, the old cap wording, blame words, and Stora Middelgrund + osäker.
+  - A mutation test confirmed the hero assertion fails when the uncapped number leads.
+- Open: new Swedish copy is in `_todo_proofread`. `hero_who` says "de flesta av försvarsskäl" in plain text, while the count (6 of 7) is shown in Vems nej?.

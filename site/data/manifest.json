@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "generated_by": "tools/export-site-data",
- "git_head": "38e7f7a087b4cfa43291788558ff913c76f69cf6",
+ "git_head": "473588c05c03b89daabe328d5d2f2674157db1e6",
  "provisional": {
   "sim": false,
   "parks": false,
@@ -12,8 +12,8 @@
  "inputs": [
   {
    "path": "data/sim/site.json",
-   "sha256": "08e8a2e450ec3b7e5ca816b7aa9ec61a210d5f4f141a9d317c0071c3a7b13bf2",
-   "committed": true
+   "sha256": "f594cf761f4d518ffaa45586b86e37c612ba2ff5edec434055ac3d7d69ce8ca9",
+   "committed": false
   },
   {
    "path": "data/market/prices.pqt",

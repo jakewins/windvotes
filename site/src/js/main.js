@@ -1,6 +1,6 @@
 // Client: slider, assumptions, chart re-render at real width, parks table.
 // The page is fully prerendered; this only makes it interactive.
-import { resolve, fillKey, format } from "./core.js";
+import { resolve, fillKey, format, medianDiffers } from "./core.js";
 import { bandChart, bandTable } from "./charts/band.js";
 
 const cfg = JSON.parse(document.getElementById("page-cfg").textContent);
@@ -21,13 +21,16 @@ function updateSpans(root = document) {
     el.dataset.k = key;
     el.textContent = format(resolve(data, key), el.dataset.fmt, lang);
   }
+  for (const el of root.querySelectorAll(".median-note[data-live]")) {
+    el.hidden = !medianDiffers(data, el.dataset.mean, el.dataset.median, state);
+  }
 }
 
 function renderChart() {
   const box = document.getElementById("band-box");
   const width = Math.min(box.parentElement.clientWidth, 720);
   box.innerHTML = bandChart(data.sim, {
-    variant: state.V, caseName: state.C, beta: state.B, pct: state.P, width, lang, labels,
+    variant: state.V, caseName: state.C, beta: state.B, main: state.CAP, pct: state.P, width, lang, labels,
   });
   document.getElementById("band-table").innerHTML = bandTable(data, state, labels, lang);
 }

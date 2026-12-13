@@ -18,10 +18,17 @@ const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&
   .replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 
 // copy that may contain digits without a data key: zone names, the "N av 10" frame, the
-// "per 100 MW" unit, the TASK.md scope start year, and the percentile definition.
+// "per 100 MW" unit, the TASK.md scope start year, and the percentile definitions.
 const WHITELIST = [/\bSE[1-4]\b/g, /\bDK2\b/g, /av 10 kvartar/g, /per 100 MW/g, /Sedan 2014/g,
-  /de 5 % lägsta och 5 % högsta/g];
-const FORBIDDEN = [/(^|\s)minst(\s|$)/i, /(^|\s)golv/i, /billigare än SE3/i, /(^|\s)kr[\s.]/i, /\bSEK\b/, /kronor/i];
+  /de 5 % lägsta och 5 % högsta/g, /99:e percentilen/g];
+// Guardrails (plan §0, review 6, lead 2026-12-14): no floor claims or SEK figures; no
+// "Kontroll" (binary is not a check); the cap is the p99, not "the largest we could measure";
+// mechanism wording (review-5 B4); Stora Middelgrund is no longer an uncertain-zone park;
+// neutral wording about who refused (no blame).
+const FORBIDDEN = [/(^|\s)minst(\s|$)/i, /(^|\s)golv/i, /billigare än SE3/i, /(^|\s)kr[\s.]/i, /\bSEK\b/, /kronor/i,
+  /\bKontroll\b/, /kunnat mäta/i, /största vindmängd vi har mätt/i, /kabeln mellan SE3 och SE4/i,
+  /Stora Middelgrund[^.]{0,120}osäker/i, /\bskuld/i, /skyldig/i, /sabotera/i, /\bbov(en|ar|arna)?\b/i,
+  /\bblockera/i, /\bsvek/i, /\bfel beslut/i, /\bslog undan/i];
 
 for (const page of PAGES) {
   const html = fs.readFileSync(new URL(page, ROOT), "utf8");
@@ -70,6 +77,26 @@ const h = data.sim.headline;
 const hr = data.sim.variants[h.variant].cases[h.case].rules;
 if (!(hr[h.beta].share_removed[100] > 0)) fail("headline share removed at 100 % is not > 0");
 if (h.cap_rule && !(hr[h.cap_rule].share_removed[100] > 0)) fail("capped headline at 100 % is not > 0");
+// who refused: the groups partition all parks; the hero's lead is the capped (cautious) rule
+const br = data.sim.by_refuser;
+const nSum = br.order.reduce((a, g) => a + br.groups[g].n_parks, 0);
+if (nSum !== br.all.n_parks) fail(`by_refuser groups have ${nSum} parks, all has ${br.all.n_parks}`);
+for (const g of br.order) {
+  const x = br.groups[g];
+  if (!(x.cautious <= x.central + 1e-9)) fail(`by_refuser ${g}: cautious ${x.cautious} > central ${x.central}`);
+}
+if (!h.cap_rule) fail("no capped (cautious) headline rule in sim.json");
+// cap table: ordered by cap level, share removed non-decreasing in the cap
+const cr = (data.sim.cap_table || { rows: [] }).rows;
+if (cr.length < 3) fail("cap table has fewer than 3 levels");
+for (let i = 1; i < cr.length; i++) {
+  if (cr[i].cap_mw <= cr[i - 1].cap_mw) fail("cap table not ordered by cap level");
+  for (const k of ["removed_pct25", "removed_pct50", "removed_pct100"]) {
+    if (cr[i][k] + 1e-9 < cr[i - 1][k]) fail(`cap table ${k} falls with a higher cap`);
+  }
+}
+if (cr.filter((r) => r.is_headline).length !== 1) fail("cap table must mark exactly one headline row");
+if (JSON.stringify(data.sim).includes('"binary')) fail("sim.json still carries the binary cross-check");
 for (const [v, vd] of Object.entries(data.sim.variants)) {
   for (const [cn, cd] of Object.entries(vd.cases)) {
     for (const [b, r] of Object.entries(cd.rules)) {

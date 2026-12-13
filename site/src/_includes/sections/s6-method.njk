@@ -17,7 +17,22 @@
     </table>
     </div>
     <p class="note">{{ str.thr_note }}</p>
-    <p>{{ "cross_check" | t | safe }}</p>
+    {%- if d.sim.cap_table %}
+    <h3>{{ str.cap_h }}</h3>
+    <p>{{ "cap_intro" | t | safe }}</p>
+    <div class="table-wrap">
+    <table class="capt">
+      <thead><tr>{% for c in str.cap_cols %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {%- for row in d.sim.cap_table.rows %}
+        {%- set k = "sim#cap_table/rows/" + loop.index0 + "/" %}
+        <tr{% if row.is_headline %} class="is-headline"{% endif %}><th scope="row">{% num k + "cap_mw", "gw1" %} GW{% if row.is_headline %} ({{ str.cap_headline }}){% endif %}</th><td>{% num k + "removed_pct25", "pct5" %}</td><td>{% num k + "removed_pct50", "pct5" %}</td><td>{% num k + "removed_pct100", "pct5" %}</td></tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="note">{{ str.cap_note }}</p>
+    {%- endif %}
     <h3>{{ str.caveats_h }}</h3>
     <ul>{% for c in str.caveats %}<li>{{ c }}</li>{% endfor %}</ul>
     <h3>{{ str.files_h }}</h3>

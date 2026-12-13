@@ -42,8 +42,26 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
 - `src/js/core.js` (formatting, key lookup) and `src/js/charts/band.js` (pure
   `(data, opts) → SVG string`) run both at build time and in the browser.
 - The prerendered state is the headline: production case `low`, variant
-  `excl_uncertain_zone`, β 0.020, 50 % built. With a `*_cap` rule from step 6, the hero leads
-  with the capped figure, and the uncapped one follows.
+  `excl_uncertain_zone` (without Aurora), β 0.020, 50 % built.
+- **Hero (lead decision 2026-12-14, research/review-6-sim.md).** It leads with the cautious
+  figure: the capped rule `0.020_cap` at 50 % (mean, the p5–p95 range "beroende på vilka
+  parker", and the median when it differs from the mean by more than 3 points). Then
+  "Om sambandet håller" with the central β and central production, still without Aurora
+  (`sim.hero_central`, step 6 `headlines.central_excl`), with its extrapolation share
+  `share_qh_total_beyond_observed` (proxy + added wind beyond 2.5 GW). Then one line on who
+  refused, linking to "Vems nej?". `{HCV}/{HCC}/{HCB}` in a key are the hero_central choice.
+  The big number under the slider is also the capped rule (`{CAP}`); the reader's β (`{B}`)
+  is the second number and the dashed line in the chart.
+- **Vems nej?** (`s0b-refusers.njk`): for municipalities, courts and county boards, and the
+  government, the number of parks, GW and the share of expensive QH removed if all of that
+  group's parks had been built (cautious and central), from `sim.by_refuser`. Aurora is
+  included there. Wording is neutral: the kommunala vetot for municipalities, Försvarsmakten's
+  objections for the government's defence-ground refusals.
+- **Median notes** (`{% mednote %}`): shown only when the median across draws differs from
+  the mean by more than 3 points (`MEDIAN_GAP` in `core.js`); the client re-evaluates the
+  ones under the slider.
+- "Kontroll" (the binary rule) is gone: it was the β 0.0285 rule in another form. "Så
+  räknade vi" has the cap-level table (2.0 / 2.5 / 3.16 GW) instead.
 
 ## Files
 
@@ -55,18 +73,21 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
     src/js/main.js            client: slider, assumptions, chart re-render, table sort/filter
     src/css/site.css          palette tokens (plan §4), dark mode, layout
     tests/check-numbers.mjs   every data-k matches its data; no bare digits in copy; banned words
-    tests/no-js.mjs           prerendered figure, headline numbers, all park rows, static a11y
+                              (floor claims, SEK, "Kontroll", the old cap wording, blame words,
+                              Stora Middelgrund as uncertain); by_refuser and cap-table sanity
+    tests/no-js.mjs           prerendered figure, the hero leads with the cautious number,
+                              Vems nej?, median note, all park rows, static a11y
     tests/client-smoke.mjs    every reachable slider/assumption state resolves and renders
 
 URLs are relative (`data/…`, `js/…`), so the build works at any path prefix.
 
 ## What is provisional
 
-- **All numbers.** `data/sim`, `data/vetoed-production.pqt` and many park TOMLs are still
-  being produced or reviewed. The export marks this in `site/data/manifest.json`
-  (`provisional`, `warnings`), and the page shows a "Preliminära siffror" banner while
-  anything is provisional. Use `export-site-data --final` for a release build: it refuses
-  provisional inputs.
+- **Numbers.** Since 2026-12-14 the inputs (reviewed park TOMLs, re-run production, the
+  step 6 sim with the lead's review decisions) are final, and `export-site-data --final`
+  passes. The export marks provisional inputs in `site/data/manifest.json` (`provisional`,
+  `warnings`), and the page shows a "Preliminära siffror" banner while anything is
+  provisional. Use `--final` for a release build: it refuses provisional inputs.
 - **Park names and kommun** come straight from the TOMLs. Some names are English or carry
   notes ("1st application, 2010-2016"); they need a display-name pass.
 - **Swedish copy** needs a native speaker's proofreading. The keys that need it most are in

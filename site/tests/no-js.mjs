@@ -28,8 +28,36 @@ const h = sim.headline;
 const heroKey = `sim#variants/${h.variant}/cases/${h.case}/rules/${h.beta}/share_removed/50`;
 const hero = html.slice(html.indexOf('<header class="hero"'), html.indexOf("</header>"));
 if (!hero.includes(`data-k="${heroKey}"`)) fail(`hero lacks the headline number ${heroKey}`);
-if (h.cap_rule && !hero.includes(`/rules/${h.cap_rule}/share_removed/50"`)) fail("hero lacks the capped number");
-if (!hero.includes("/share_qh_beyond_observed/")) fail("hero lacks the extrapolation share");
+if (!h.cap_rule) fail("sim.json headline has no cap rule");
+const capKey = `sim#variants/${h.variant}/cases/${h.case}/rules/${h.cap_rule}/share_removed/50`;
+// lead decision 2026-12-14: the hero leads with the cautious (capped) figure at 50 %, both in
+// the result sentence and in the big number
+const firstKey = (s) => (s.match(/data-k="([^"]+)"/) || [])[1];
+const result = (hero.match(/<p class="result">([\s\S]*?)<\/p>/) || [])[1] || "";
+if (firstKey(result) !== capKey) fail(`hero sentence leads with ${firstKey(result)}, not the cautious ${capKey}`);
+const big = (hero.match(/<p class="big-number">([\s\S]*?)<\/p>/) || [])[1] || "";
+if (firstKey(big) !== capKey) fail(`big number is ${firstKey(big)}, not the cautious ${capKey}`);
+const hc = sim.hero_central;
+const centralKey = `sim#variants/${hc.variant}/cases/${hc.case}/rules/${hc.beta}/share_removed/50`;
+if (!hero.includes(`data-k="${centralKey}"`)) fail(`hero lacks the "om sambandet håller" number ${centralKey}`);
+if (hero.indexOf(`data-k="${centralKey}"`) < hero.indexOf(`data-k="${capKey}"`)) fail("central figure comes before the cautious one");
+if (!hero.includes(`data-k="sim#variants/${hc.variant}/cases/${hc.case}/share_qh_total_beyond_observed/50"`)) fail("hero lacks the total-wind extrapolation share");
+if (hero.includes("/share_qh_beyond_observed/")) fail("hero uses the added-alone extrapolation share (review 6 M1)");
+if (!hero.includes('data-k="sim#by_refuser/groups/municipality_only/cautious"')) fail("hero lacks the municipal-only figure");
+// median note: shown exactly when median and mean differ by more than 3 points
+const capR = sim.variants[h.variant].cases[h.case].rules[h.cap_rule];
+const medShown = /<span class="median-note"[^>]*data-mean="sim#variants\/\{HV\}[^>]*>/.exec(result);
+if (!medShown) fail("hero has no median note element");
+else if (/\shidden/.test(medShown[0]) === (Math.abs(capR.share_removed[50] - capR.share_removed_median[50]) > 0.03)) fail("hero median note visibility is wrong");
+// Vems nej? block
+const vems = html.slice(html.indexOf('<section id="vems"'), html.indexOf("</section>", html.indexOf('<section id="vems"')));
+for (const g of sim.by_refuser.order) {
+  for (const k of ["n_parks", "total_gw", "cautious", "central"]) {
+    if (!vems.includes(`data-k="sim#by_refuser/groups/${g}/${k}"`)) fail(`Vems nej? lacks ${g}/${k}`);
+  }
+}
+if (!/Försvarsmakten/.test(vems) || !/kommunala vetot/.test(vems)) fail("Vems nej? must name Försvarsmakten and the kommunala vetot");
+if (/<table class="capt">/.test(html) === false) fail("method lacks the cap-sensitivity table");
 if (!/value="50"/.test(hero)) fail("slider is not prerendered at 50 %");
 
 // parks table: all rows present in the HTML (hidden only by JS-dependent CSS)

@@ -5,11 +5,13 @@ Step 6 in TASK.md. Made by `tools/simulate-parks-built/simulate_parks_built.py`:
     uv run --package simulate-parks-built simulate-parks-built
 
 It is deterministic (seeded) and rewrites everything in this folder from the inputs below,
-including this README. Runtime of the last run: 170 s. Status: Inputs are not flagged provisional.
+including this README. Runtime of the last run: 471 s. Status: Inputs are not flagged provisional.
 Reviewed adversarially on 2026-12-14 (research/review-6-sim.md): the numbers reproduce
-independently; see that file for the open presentation issues.
+independently. The lead's decisions on that review (JOURNAL.md 2026-12-14) are applied:
+K = 2000, refuser variants and the "built all of X" table, Aurora as the only uncertain-zone
+park, the cap-level sensitivity and the median across draws.
 
-## Inputs (last run; git HEAD 38e7f7a (inputs/tool uncommitted or modified))
+## Inputs (last run; git HEAD 473588c (inputs/tool uncommitted or modified))
 
 | file | mtime | sha256[:16] |
 |---|---|---|
@@ -96,13 +98,15 @@ independently; see that file for the open presentation issues.
    2026-12-14 23:00:00+00:00 (UTC, end exclusive), **6148 QH**.
    0 market QH had no production. (2026-10-01..11 have no market data; see
    data/market/README.md.)
-3. **Draws.** For pct = 0..100 and each variant: m = round-half-up(pct/100 · n) parks;
-   K = 500 draws. Each draw is a random permutation ("build order") of the n parks
+3. **Draws.** For pct = 0..100 and each variant: m = round-half-up(pct/100 · n) parks
+   (n = the variant's parks, so for a refuser variant pct is the share of *that group's*
+   parks); K = 2000 draws. Results depend on pct only through m, so each distinct m is computed
+   once and reused for the pcts that share it. Each draw is a random permutation ("build order") of the n parks
    (`numpy.random.default_rng([20261213, variant_no])`), and the subset at pct is its first m
    parks. So at every pct the K subsets are uniform random m-subsets, and across pct they are
    nested (common random numbers): results are monotone in pct per draw and the slider has no
    sampling jitter. Draws at different pct are therefore not independent. The same subsets
-   are used for every beta and for the binary rules, so they are directly comparable. Subsets are by
+   are used for every rule, so the rules are directly comparable. Subsets are by
    **count**, not GW: a 25% draw may or may not include Aurora (5.5 GW); the GW spread is in
    `counted_gw_p5/p95`. The same build orders are used for every production case.
 3b. **Production cases (step 4 review, research/review-4-production.md).** `production_mw`
@@ -114,7 +118,7 @@ independently; see that file for the open presentation issues.
    central offshore × 1.171 = NREL offshore loss only (validated against DK2 offshore
    actuals); low onshore × 0.92 = VBK-gap / one-week-calibration noise; high = per-QH-α onshore
    (approximated as a scalar) and DK2-fitted offshore. The whole case × variant × beta grid is
-   in `summary.*`; **site headlines**: cautious = production low, excl_uncertain_zone, rule 0.020_cap; cautious_uncapped = production low, excl_uncertain_zone, rule 0.020; central = production central, all, rule 0.0285.
+   in `summary.*`; **site headlines**: cautious = production low, excl_uncertain_zone, rule 0.020_cap; cautious_uncapped = production low, excl_uncertain_zone, rule 0.020; central = production central, all, rule 0.0285; central_excl = production central, excl_uncertain_zone, rule 0.0285.
 4. **Rule (partial decoupling, JOURNAL.md 2026-12-13).** Per draw and QH,
    `added_mw = Σ production_mw` of the drawn parks, `spread = price_se4 − price_se3`,
    `spread_new = max(0, spread − beta·added_mw)` where spread > 0 (QHs with SE4 at or below SE3
@@ -132,6 +136,11 @@ independently; see that file for the open presentation issues.
    2500 MW in 0.9% of QH, where the cap
    gives no reduction). Wind beyond the observed range is credited with **zero** effect, which is
    deliberately pessimistic. **This is the site's cautious ("försiktigt") headline.**
+   The cap level is a judgement value: 2500 MW is about the proxy's
+   99th percentile (2432 MW); the proxy's maximum is
+   3159 MW. Cap-level sensitivity: the same rule with the cap at
+   2000 MW (`0.020_cap2000`), 2500 MW (`0.020_cap`), 3160 MW (`0.020_cap3160`),
+   for central × all, central × excl_uncertain_zone, low × all, low × excl_uncertain_zone (table below).
 5. **Expensive QH:** `spread > 10` EUR/MWh (strict). Baseline:
    **5582 of 6148 QH (90.8%)**.
    Mean SE4 211.50, mean SE3 139.44, mean
@@ -140,7 +149,8 @@ independently; see that file for the open presentation issues.
    also has the threshold sensitivity €5, €10, €20 (`--thresholds`) for the
    central production case (`expensive_threshold_eur_mwh`, `n_expensive_before`; expensive QH
    before: €5: 5691, €10: 5582, €20: 5320).
-6. **Cross-checks (summary only, `beta` column):**
+6. **Cross-checks (summary only, `beta` column; central production case of `all` and
+   `excl_uncertain_zone` only; not shown on the page, lead 2026-12-14):**
    - `binary`: in an expensive QH, SE4 gets the SE3 price if `added_mw ≥ headroom_alt_to_10_mw`
      (`(spread − 10)/β_central`, step 5 review), otherwise unchanged. **This is not an
      independent check**: with β_central = 0.028477 the "stops being expensive" condition is
@@ -153,23 +163,34 @@ independently; see that file for the open presentation issues.
 
 Variants:
 - **all**: 51 parks (9 offshore), 17.01 GW nameplate.
-- **excl_uncertain_zone**: 49 parks (7 offshore), 10.66 GW nameplate.
-- `excl_uncertain_zone` drops aurora, stora-middelgrund (explicit list in the script,
-  `UNCERTAIN_ZONE`): the two counted offshore parks rated only "medium" SE4 confidence in
-  INDEX.md after the 2a review. Aurora: the TOML settles on an SE4 point (Vackamo, between
-  Emmaboda and Nybro) but notes that stages could have gone to Ekhyddan or Gotland (SE3).
-  Stora Middelgrund: the TOML (step 2b) cites a 2023 Svenska kraftnät connection decision at
-  Kårarp (Laholm, SE4), so its SE4 confidence is arguably high now; it is kept in the list as
-  a conservative choice (review 6; including it changes the cautious result by < 1 point).
-  `bidding_zone_basis` is free text, so it is not parsed.
+- **excl_uncertain_zone**: 50 parks (8 offshore), 11.51 GW nameplate.
+- **municipality_only**: 34 parks (3 offshore), 2.48 GW nameplate.
+- **government_only**: 7 parks (6 offshore), 14.12 GW nameplate.
+- **courts_and_county**: 10 parks (0 offshore), 0.42 GW nameplate.
+- `excl_uncertain_zone` drops aurora (explicit list in the script,
+  `UNCERTAIN_ZONE`). Aurora: the TOML settles on an SE4 point (Vackamo, between Emmaboda and
+  Nybro) but notes that stages could have gone to Ekhyddan or Gotland (SE3).
+  Stora Middelgrund was in this list until 2026-12-14; the lead removed it (review 6 M5)
+  because its reviewed TOML cites the 2023 Svenska kraftnät connection at Kårarp (Laholm,
+  SE4). `bidding_zone_basis` is free text, so it is not parsed.
+- Refuser variants (lead 2026-12-14, review 6 H1), by the TOML's `rejection.decided_by`:
+  `municipality_only` = municipality;
+  `government_only` = government;
+  `courts_and_county` = county_board or court;
+  they partition the `all` set (checked), so they include Aurora. Grounds per variant:
+  `municipality_only`: municipal_veto 34;
+  `government_only`: defence 6, nature 1;
+  `courts_and_county`: nature 8, other 2;
+  The "built all of X" table below is pct = 100 of each, under the setups
+  cautious = production low, rule 0.020_cap; central = production central, rule 0.0285.
 
 ## Files
 
 | file | content |
 |---|---|
-| `pct_NNN.pqt` (101 files) | one row per (production_case, variant, QH, beta): `production_case`, `variant`, `ts_utc`, `beta` (rule label, string as in the summary), `price_se4_min/median/mean/max_eur_mwh` across the K draws (rounded to 0.01 €), `share_draws_expensive` (threshold €10), `added_mw_median` (rounded to 1 MW). Float32. Partial rule only, and only for the pairs central × all × 0.020/0.0285/0.040/0.020_cap, low × excl_uncertain_zone × 0.020/0.020_cap, high × all × 0.040 (to keep the folder small). |
-| `summary.pqt`, `summary.csv` | one row per (production_case, variant, expensive_threshold_eur_mwh, pct, beta); thresholds other than €10 only for the central case. beta is a string (`"0.020"`, `"0.0285"`, `"0.040"`, `"binary"`, `"binary_step5"`). Columns: `n_parks` (drawn), `n_counted`, `mean_counted_gw` and `counted_gw_p5/p95` (nameplate of the drawn subsets), `share_expensive_qh_removed` = mean over draws of 1 − expensive_after/expensive_before, with `_p5/_p95` across draws; `mean_price_se4` (mean over QH, then over draws) with `_p5/_p95`; `mean_spread`; `mean_added_mw`; `share_qh_beyond_observed` = share of (draw, QH) with added_mw > 2500 MW; `share_qh_total_beyond_observed` = share of (draw, QH) with se4_wind_proxy_mw + added_mw > 2500 MW (the relevant one: beta was fitted on total SE4 wind). |
-| `site.json` | for the website (shape below): `headlines` (which case/variant/beta is cautious/central), `production_cases`, `baseline`, `pct` axis; per variant `n_parks_at_pct`, `mean_gw`, and per production case `mean_added_mw`, `share_qh_beyond_observed` and per rule arrays `share_removed` (+`_p5/_p95`) and `mean_price_se4` (+`_p5/_p95`) (binary rules only for central); `threshold_sensitivity[variant][thr][beta]` = share removed (central case). |
+| `pct_NNN.pqt` (101 files) | one row per (production_case, variant, QH, beta): `production_case`, `variant`, `ts_utc`, `beta` (rule label, string as in the summary), `price_se4_min/median/mean/max_eur_mwh` across the K draws (rounded to 0.01 €), `share_draws_expensive` (threshold €10), `added_mw_median` (rounded to 1 MW). Float32. Partial rule only, and only for the pairs central × all × 0.0285/0.020_cap, low × excl_uncertain_zone × 0.020/0.020_cap (to keep the folder small). |
+| `summary.pqt`, `summary.csv` | one row per (production_case, variant, expensive_threshold_eur_mwh, pct, beta); thresholds other than €10 only for the central case. beta is a string (`"0.020"`, `"0.0285"`, `"0.040"`, the cap rules `0.020_cap2000`, `0.020_cap`, `0.020_cap3160` (all but `0.020_cap` only for the cap-sensitivity pairs), `"binary"`, `"binary_step5"` (central case of the main variants)). Columns: `n_parks` (drawn), `n_counted`, `mean_counted_gw` and `counted_gw_p5/p95` (nameplate of the drawn subsets), `share_expensive_qh_removed` = mean over draws of 1 − expensive_after/expensive_before, with `_median` and `_p5/_p95` across draws; `mean_price_se4` (mean over QH, then over draws) with `_p5/_p95`; `mean_spread`; `mean_added_mw`; `share_qh_beyond_observed` = share of (draw, QH) with added_mw > 2500 MW; `share_qh_total_beyond_observed` = share of (draw, QH) with se4_wind_proxy_mw + added_mw > 2500 MW (the relevant one: beta was fitted on total SE4 wind). |
+| `site.json` | for the website (shape below). |
 
 Parquet files carry key-value metadata `provisional`, `made_by`, `readme`.
 
@@ -177,7 +198,8 @@ Parquet files carry key-value metadata `provisional`, `made_by`, `readme`.
 
 All arrays are indexed like `pct` (101 entries, pct = 0..100). Shares are fractions (0..1),
 prices EUR/MWh, power MW unless the key says GW. `<rule>` is one of `"0.020"`, `"0.0285"`,
-`"0.040"`, `"0.020_cap"` (all cases) and `"binary"`, `"binary_step5"` (central case only).
+`"0.040"`, `"0.020_cap"` (every case and variant), the other cap levels (cap-sensitivity
+pairs only) and `"binary"`, `"binary_step5"` (central case of `all`/`excl_uncertain_zone` only).
 
 ```
 {
@@ -187,15 +209,19 @@ prices EUR/MWh, power MW unless the key says GW. `<rule>` is one of `"0.020"`, `
   expensive_spread_eur_mwh: 10,      # threshold used everywhere except threshold_sensitivity
   observed_se4_wind_max_mw: 2500,
   production_cases: {low|central|high: {onshore: mult, offshore: mult}},
-  cap: {rule: "0.020_cap", beta: 0.02, formula: str},
-  headlines: {cautious|cautious_uncapped|central: {production_case, variant, rule}},
+  cap: {rule: "0.020_cap", beta: 0.02, formula: str, cap_mw: 2500},
+  cap_levels: {<cap rule>: cap_mw},              # cap-level sensitivity
+  cap_sensitivity_for: [{production_case, variant}],  # where all cap levels were run
+  headlines: {cautious|cautious_uncapped|central|central_excl: {production_case, variant, rule}},
   baseline: {n_qh, n_expensive, share_expensive, mean_price_se4, mean_price_se3, mean_spread,
              period_start_utc, period_end_utc (exclusive), n_expensive_by_threshold: {"5": n, ...},
-             share_qh_proxy_beyond_observed, mean_proxy_mw, max_proxy_mw},
+             share_qh_proxy_beyond_observed, mean_proxy_mw, max_proxy_mw, p99_proxy_mw},
   pct: [0..100],
   variants: {
-    all|excl_uncertain_zone: {
+    all|excl_uncertain_zone|municipality_only|government_only|courts_and_county: {
       n_parks: int, total_gw: float,             # counted parks in this variant
+      n_offshore: int, decided_by: [str],        # decided_by: [] for the main variants
+      grounds: {<rejection.grounds>: n},
       n_parks_at_pct: [int],                     # parks drawn at each pct
       mean_gw: [float],                          # mean nameplate GW of the drawn subsets
       cases: {
@@ -203,15 +229,22 @@ prices EUR/MWh, power MW unless the key says GW. `<rule>` is one of `"0.020"`, `
           mean_added_mw: [float],
           share_qh_beyond_observed: [float],       # added > 2500 MW
           share_qh_total_beyond_observed: [float], # proxy + added > 2500 MW
-          rules: { <rule>: {share_removed, share_removed_p5, share_removed_p95,
+          rules: { <rule>: {share_removed, share_removed_median, share_removed_p5, share_removed_p95,
                               mean_price_se4, mean_price_se4_p5, mean_price_se4_p95: [float]} }
         }
       }
     }
   },
-  threshold_sensitivity: {           # central production case
+  threshold_sensitivity: {           # central production case, main variants only
     all|excl_uncertain_zone: { "<thr>": {n_expensive_before: int,
                                          "0.020"|"0.0285"|"0.040": [share_removed]} }
+  },
+  refuser_variants: {<variant>: [decided_by values]},
+  built_all_setups: {cautious|central: {production_case, rule}},
+  built_all: {                       # pct = 100 of each variant (scalars, not arrays)
+    <variant>: {n_parks, total_gw,
+                cautious|central: {production_case, rule, share_removed, mean_price_se4,
+                                    share_qh_total_beyond_observed}}
   }
 }
 ```
@@ -220,136 +253,189 @@ prices EUR/MWh, power MW unless the key says GW. `<rule>` is one of `"0.020"`, `
 
 ### Site headline: cautious (production low, excl_uncertain_zone, rule 0.020_cap)
 
-| case | variant | rule (beta) | thr € | pct | parks | mean GW | expensive QH removed: mean [p5–p95] | mean SE4 €/MWh [p5–p95] | mean added MW | added > 2.5 GW | proxy + added > 2.5 GW |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| low | excl_uncertain_zone | 0.020_cap | 10 | 10 | 5 | 1.11 | 5.2% [0.3%–16.8%] | 204.7 [192.1–210.8] | 438 | 1% | 10% |
-| low | excl_uncertain_zone | 0.020_cap | 10 | 25 | 12 | 2.60 | 11.1% [1.2%–21.1%] | 198.0 [187.8–208.9] | 1029 | 10% | 26% |
-| low | excl_uncertain_zone | 0.020_cap | 10 | 50 | 25 | 5.38 | 18.6% [6.0%–22.7%] | 190.1 [185.6–202.4] | 2129 | 37% | 52% |
-| low | excl_uncertain_zone | 0.020_cap | 10 | 100 | 49 | 10.66 | 23.3% [23.3%–23.3%] | 184.9 [184.9–184.9] | 4224 | 74% | 79% |
+| case | variant | rule (beta) | thr € | pct | parks | mean GW | expensive QH removed: mean [p5–p95] | median | mean SE4 €/MWh [p5–p95] | mean added MW | added > 2.5 GW | proxy + added > 2.5 GW |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| low | excl_uncertain_zone | 0.020_cap | 10 | 10 | 5 | 1.09 | 5.1% [0.3%–16.3%] | 1.1% | 204.7 [192.9–210.8] | 432 | 1% | 10% |
+| low | excl_uncertain_zone | 0.020_cap | 10 | 25 | 13 | 2.90 | 12.5% [1.5%–21.1%] | 14.7% | 196.5 [187.8–208.2] | 1149 | 11% | 29% |
+| low | excl_uncertain_zone | 0.020_cap | 10 | 50 | 25 | 5.68 | 19.3% [10.9%–22.7%] | 20.4% | 189.4 [185.5–197.3] | 2249 | 40% | 54% |
+| low | excl_uncertain_zone | 0.020_cap | 10 | 100 | 50 | 11.51 | 23.6% [23.6%–23.6%] | 23.6% | 184.5 [184.5–184.5] | 4566 | 76% | 81% |
 
 ### Site headline: cautious_uncapped (production low, excl_uncertain_zone, rule 0.020)
 
-| case | variant | rule (beta) | thr € | pct | parks | mean GW | expensive QH removed: mean [p5–p95] | mean SE4 €/MWh [p5–p95] | mean added MW | added > 2.5 GW | proxy + added > 2.5 GW |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| low | excl_uncertain_zone | 0.020 | 10 | 10 | 5 | 1.11 | 6.6% [0.3%–23.7%] | 203.9 [187.5–210.8] | 438 | 1% | 10% |
-| low | excl_uncertain_zone | 0.020 | 10 | 25 | 12 | 2.60 | 16.7% [1.3%–44.3%] | 194.8 [175.4–208.9] | 1029 | 10% | 26% |
-| low | excl_uncertain_zone | 0.020 | 10 | 50 | 25 | 5.38 | 36.3% [6.9%–58.1%] | 180.6 [167.8–202.0] | 2129 | 37% | 52% |
-| low | excl_uncertain_zone | 0.020 | 10 | 100 | 49 | 10.66 | 62.8% [62.8%–62.8%] | 164.9 [164.9–164.9] | 4224 | 74% | 79% |
+| case | variant | rule (beta) | thr € | pct | parks | mean GW | expensive QH removed: mean [p5–p95] | median | mean SE4 €/MWh [p5–p95] | mean added MW | added > 2.5 GW | proxy + added > 2.5 GW |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| low | excl_uncertain_zone | 0.020 | 10 | 10 | 5 | 1.09 | 6.4% [0.3%–21.4%] | 1.2% | 203.9 [189.3–210.8] | 432 | 1% | 10% |
+| low | excl_uncertain_zone | 0.020 | 10 | 25 | 13 | 2.90 | 18.8% [1.7%–43.7%] | 18.6% | 192.8 [175.8–208.1] | 1149 | 11% | 29% |
+| low | excl_uncertain_zone | 0.020 | 10 | 50 | 25 | 5.68 | 38.0% [13.5%–58.6%] | 39.6% | 179.2 [167.4–196.0] | 2249 | 40% | 54% |
+| low | excl_uncertain_zone | 0.020 | 10 | 100 | 50 | 11.51 | 65.0% [65.0%–65.0%] | 65.0% | 163.5 [163.5–163.5] | 4566 | 76% | 81% |
 
 ### Site headline: central (production central, all, rule 0.0285)
 
-| case | variant | rule (beta) | thr € | pct | parks | mean GW | expensive QH removed: mean [p5–p95] | mean SE4 €/MWh [p5–p95] | mean added MW | added > 2.5 GW | proxy + added > 2.5 GW |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| central | all | 0.0285 | 10 | 10 | 5 | 1.56 | 16.0% [0.5%–65.3%] | 196.8 [163.8–210.3] | 757 | 8% | 17% |
-| central | all | 0.0285 | 10 | 25 | 13 | 4.31 | 42.1% [2.9%–75.7%] | 177.7 [156.7–205.7] | 2099 | 31% | 46% |
-| central | all | 0.0285 | 10 | 50 | 26 | 8.55 | 67.1% [39.8%–81.0%] | 161.9 [152.8–178.0] | 4166 | 66% | 73% |
-| central | all | 0.0285 | 10 | 100 | 51 | 17.01 | 83.6% [83.6%–83.6%] | 150.7 [150.7–150.7] | 8305 | 88% | 90% |
+| case | variant | rule (beta) | thr € | pct | parks | mean GW | expensive QH removed: mean [p5–p95] | median | mean SE4 €/MWh [p5–p95] | mean added MW | added > 2.5 GW | proxy + added > 2.5 GW |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| central | all | 0.0285 | 10 | 10 | 5 | 1.70 | 17.7% [0.5%–65.2%] | 6.7% | 195.6 [163.9–210.3] | 830 | 9% | 19% |
+| central | all | 0.0285 | 10 | 25 | 13 | 4.42 | 42.9% [3.0%–76.1%] | 44.8% | 177.2 [156.6–205.7] | 2161 | 33% | 47% |
+| central | all | 0.0285 | 10 | 50 | 26 | 8.76 | 67.9% [39.8%–81.2%] | 72.9% | 161.4 [152.8–177.6] | 4280 | 67% | 74% |
+| central | all | 0.0285 | 10 | 100 | 51 | 17.01 | 83.6% [83.6%–83.6%] | 83.6% | 150.7 [150.7–150.7] | 8305 | 88% | 90% |
 
-### Central production case, all rules, both variants
+### Site headline: central_excl (production central, excl_uncertain_zone, rule 0.0285)
 
-| case | variant | rule (beta) | thr € | pct | parks | mean GW | expensive QH removed: mean [p5–p95] | mean SE4 €/MWh [p5–p95] | mean added MW | added > 2.5 GW | proxy + added > 2.5 GW |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| central | all | 0.020 | 10 | 10 | 5 | 1.56 | 11.9% [0.4%–53.3%] | 200.0 [170.3–210.7] | 757 | 8% | 17% |
-| central | all | 0.020 | 10 | 25 | 13 | 4.31 | 32.8% [2.0%–68.2%] | 183.6 [161.7–207.4] | 2099 | 31% | 46% |
-| central | all | 0.020 | 10 | 50 | 26 | 8.55 | 57.8% [26.1%–75.3%] | 167.7 [157.2–185.6] | 4166 | 66% | 73% |
-| central | all | 0.020 | 10 | 100 | 51 | 17.01 | 78.8% [78.8%–78.8%] | 154.6 [154.6–154.6] | 8305 | 88% | 90% |
-| central | all | 0.020_cap | 10 | 10 | 5 | 1.56 | 7.2% [0.4%–22.4%] | 202.6 [186.8–210.7] | 757 | 8% | 17% |
-| central | all | 0.020_cap | 10 | 25 | 13 | 4.31 | 16.4% [1.8%–24.3%] | 192.5 [184.3–207.5] | 2099 | 31% | 46% |
-| central | all | 0.020_cap | 10 | 50 | 26 | 8.55 | 22.5% [17.6%–24.7%] | 185.9 [183.2–191.6] | 4166 | 66% | 73% |
-| central | all | 0.020_cap | 10 | 100 | 51 | 17.01 | 24.8% [24.8%–24.8%] | 182.8 [182.8–182.8] | 8305 | 88% | 90% |
-| central | all | 0.0285 | 10 | 10 | 5 | 1.56 | 16.0% [0.5%–65.3%] | 196.8 [163.8–210.3] | 757 | 8% | 17% |
-| central | all | 0.0285 | 10 | 25 | 13 | 4.31 | 42.1% [2.9%–75.7%] | 177.7 [156.7–205.7] | 2099 | 31% | 46% |
-| central | all | 0.0285 | 10 | 50 | 26 | 8.55 | 67.1% [39.8%–81.0%] | 161.9 [152.8–178.0] | 4166 | 66% | 73% |
-| central | all | 0.0285 | 10 | 100 | 51 | 17.01 | 83.6% [83.6%–83.6%] | 150.7 [150.7–150.7] | 8305 | 88% | 90% |
-| central | all | 0.040 | 10 | 10 | 5 | 1.56 | 20.9% [0.7%–72.6%] | 193.5 [159.1–209.9] | 757 | 8% | 17% |
-| central | all | 0.040 | 10 | 25 | 13 | 4.31 | 50.8% [4.9%–81.8%] | 172.3 [152.8–203.5] | 2099 | 31% | 46% |
-| central | all | 0.040 | 10 | 50 | 26 | 8.55 | 74.5% [52.7%–85.5%] | 157.2 [149.4–171.0] | 4166 | 66% | 73% |
-| central | all | 0.040 | 10 | 100 | 51 | 17.01 | 87.9% [87.9%–87.9%] | 147.6 [147.6–147.6] | 8305 | 88% | 90% |
-| central | all | binary | 10 | 10 | 5 | 1.56 | 16.0% [0.5%–65.3%] | 205.1 [176.7–211.4] | 757 | 8% | 17% |
-| central | all | binary | 10 | 25 | 13 | 4.31 | 42.0% [2.9%–75.7%] | 191.7 [167.7–211.1] | 2099 | 31% | 46% |
-| central | all | binary | 10 | 50 | 26 | 8.55 | 67.0% [39.8%–81.0%] | 174.7 [162.6–195.9] | 4166 | 66% | 73% |
-| central | all | binary | 10 | 100 | 51 | 17.01 | 83.6% [83.6%–83.6%] | 159.8 [159.8–159.8] | 8305 | 88% | 90% |
-| central | all | binary_step5 | 10 | 10 | 5 | 1.56 | 31.4% [0.0%–86.4%] | 189.7 [151.1–211.5] | 757 | 8% | 17% |
-| central | all | binary_step5 | 10 | 25 | 13 | 4.31 | 68.8% [20.7%–93.9%] | 163.1 [145.0–199.7] | 2099 | 31% | 46% |
-| central | all | binary_step5 | 10 | 50 | 26 | 8.55 | 89.1% [70.8%–97.1%] | 148.3 [142.3–161.0] | 4166 | 66% | 73% |
-| central | all | binary_step5 | 10 | 100 | 51 | 17.01 | 98.1% [98.1%–98.1%] | 141.3 [141.3–141.3] | 8305 | 88% | 90% |
-| central | excl_uncertain_zone | 0.020 | 10 | 10 | 5 | 1.11 | 7.9% [0.4%–27.7%] | 202.8 [184.3–210.7] | 509 | 2% | 13% |
-| central | excl_uncertain_zone | 0.020 | 10 | 25 | 12 | 2.60 | 19.6% [1.5%–50.1%] | 192.7 [172.1–208.6] | 1193 | 14% | 30% |
-| central | excl_uncertain_zone | 0.020 | 10 | 50 | 25 | 5.38 | 41.2% [7.7%–62.8%] | 177.7 [165.1–201.0] | 2469 | 45% | 57% |
-| central | excl_uncertain_zone | 0.020 | 10 | 100 | 49 | 10.66 | 66.8% [66.8%–66.8%] | 162.6 [162.6–162.6] | 4899 | 78% | 82% |
-| central | excl_uncertain_zone | 0.020_cap | 10 | 10 | 5 | 1.11 | 5.9% [0.4%–18.3%] | 204.0 [190.9–210.7] | 509 | 2% | 13% |
-| central | excl_uncertain_zone | 0.020_cap | 10 | 25 | 12 | 2.60 | 12.1% [1.3%–21.8%] | 197.0 [186.9–208.7] | 1193 | 14% | 30% |
-| central | excl_uncertain_zone | 0.020_cap | 10 | 50 | 25 | 5.38 | 19.5% [6.7%–23.2%] | 189.2 [185.0–201.5] | 2469 | 45% | 57% |
-| central | excl_uncertain_zone | 0.020_cap | 10 | 100 | 49 | 10.66 | 23.7% [23.7%–23.7%] | 184.4 [184.4–184.4] | 4899 | 78% | 82% |
-| central | excl_uncertain_zone | 0.0285 | 10 | 10 | 5 | 1.11 | 11.5% [0.5%–43.3%] | 199.9 [176.2–210.4] | 509 | 2% | 13% |
-| central | excl_uncertain_zone | 0.0285 | 10 | 25 | 12 | 2.60 | 27.4% [2.0%–62.3%] | 187.5 [165.5–207.4] | 1193 | 14% | 30% |
-| central | excl_uncertain_zone | 0.0285 | 10 | 50 | 25 | 5.38 | 52.4% [12.7%–71.5%] | 171.1 [159.6–196.9] | 2469 | 45% | 57% |
-| central | excl_uncertain_zone | 0.0285 | 10 | 100 | 49 | 10.66 | 75.2% [75.2%–75.2%] | 157.4 [157.4–157.4] | 4899 | 78% | 82% |
-| central | excl_uncertain_zone | 0.040 | 10 | 10 | 5 | 1.11 | 16.4% [0.6%–54.6%] | 196.6 [169.4–210.0] | 509 | 2% | 13% |
-| central | excl_uncertain_zone | 0.040 | 10 | 25 | 12 | 2.60 | 35.7% [2.9%–70.8%] | 182.3 [160.4–205.9] | 1193 | 14% | 30% |
-| central | excl_uncertain_zone | 0.040 | 10 | 50 | 25 | 5.38 | 61.9% [17.6%–78.0%] | 165.4 [155.3–191.8] | 2469 | 45% | 57% |
-| central | excl_uncertain_zone | 0.040 | 10 | 100 | 49 | 10.66 | 80.2% [80.2%–80.2%] | 153.3 [153.3–153.3] | 4899 | 78% | 82% |
-| central | excl_uncertain_zone | binary | 10 | 10 | 5 | 1.11 | 11.5% [0.5%–43.3%] | 207.8 [194.0–211.4] | 509 | 2% | 13% |
-| central | excl_uncertain_zone | binary | 10 | 25 | 12 | 2.60 | 27.3% [2.0%–62.3%] | 200.6 [179.5–211.2] | 1193 | 14% | 30% |
-| central | excl_uncertain_zone | binary | 10 | 50 | 25 | 5.38 | 52.4% [12.7%–71.5%] | 186.0 [171.6–208.7] | 2469 | 45% | 57% |
-| central | excl_uncertain_zone | binary | 10 | 100 | 49 | 10.66 | 75.1% [75.1%–75.1%] | 168.6 [168.6–168.6] | 4899 | 78% | 82% |
-| central | excl_uncertain_zone | binary_step5 | 10 | 10 | 5 | 1.11 | 26.0% [0.0%–73.8%] | 193.5 [159.2–211.5] | 509 | 2% | 13% |
-| central | excl_uncertain_zone | binary_step5 | 10 | 25 | 12 | 2.60 | 54.0% [2.8%–86.0%] | 173.9 [150.9–210.0] | 1193 | 14% | 30% |
-| central | excl_uncertain_zone | binary_step5 | 10 | 50 | 25 | 5.38 | 79.5% [47.8%–91.7%] | 155.4 [146.8–177.8] | 2469 | 45% | 57% |
-| central | excl_uncertain_zone | binary_step5 | 10 | 100 | 49 | 10.66 | 94.6% [94.6%–94.6%] | 144.1 [144.1–144.1] | 4899 | 78% | 82% |
+| case | variant | rule (beta) | thr € | pct | parks | mean GW | expensive QH removed: mean [p5–p95] | median | mean SE4 €/MWh [p5–p95] | mean added MW | added > 2.5 GW | proxy + added > 2.5 GW |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| central | excl_uncertain_zone | 0.0285 | 10 | 10 | 5 | 1.09 | 11.3% [0.5%–38.1%] | 2.1% | 200.0 [178.3–210.4] | 501 | 2% | 12% |
+| central | excl_uncertain_zone | 0.0285 | 10 | 25 | 13 | 2.90 | 31.0% [2.6%–61.7%] | 31.5% | 184.6 [165.7–206.3] | 1334 | 16% | 33% |
+| central | excl_uncertain_zone | 0.0285 | 10 | 50 | 25 | 5.68 | 54.8% [22.5%–71.9%] | 58.4% | 169.4 [159.3–187.8] | 2610 | 48% | 60% |
+| central | excl_uncertain_zone | 0.0285 | 10 | 100 | 50 | 11.51 | 76.4% [76.4%–76.4%] | 76.4% | 156.2 [156.2–156.2] | 5299 | 80% | 84% |
+
+### Built all of each group (pct = 100; refuser variants include Aurora)
+
+| variant (refuser) | parks | GW | cautious (low, 0.020_cap): removed / mean SE4 € | central (central, 0.0285): removed / mean SE4 € |
+|---|---|---|---|---|
+| all | 51 | 17.01 | 24.7% / 183.1 | 83.6% / 150.7 |
+| excl_uncertain_zone | 50 | 11.51 | 23.6% / 184.5 | 76.4% / 156.2 |
+| municipality_only | 34 | 2.48 | 9.2% / 199.0 | 18.8% / 191.0 |
+| government_only | 7 | 14.12 | 24.6% / 183.5 | 82.1% / 152.2 |
+| courts_and_county | 10 | 0.42 | 0.9% / 209.2 | 1.7% / 208.0 |
+
+### Cap-level sensitivity (rule 0.020 capped at each level)
+
+| case | variant | pct | 0.020_cap2000 (2000 MW): mean (median) | 0.020_cap (2500 MW): mean (median) | 0.020_cap3160 (3160 MW): mean (median) |
+|---|---|---|---|---|---|
+| central | all | 10 | 5.7% (2.9%) | 7.9% (3.3%) | 9.8% (3.7%) |
+| central | all | 25 | 11.6% (13.1%) | 16.6% (18.6%) | 21.8% (23.9%) |
+| central | all | 50 | 15.4% (16.1%) | 22.6% (23.7%) | 31.2% (33.1%) |
+| central | all | 100 | 16.6% (16.6%) | 24.8% (24.8%) | 35.1% (35.1%) |
+| central | excl_uncertain_zone | 10 | 4.3% (1.0%) | 5.9% (1.3%) | 7.0% (1.4%) |
+| central | excl_uncertain_zone | 25 | 9.7% (11.5%) | 13.6% (16.3%) | 17.2% (20.0%) |
+| central | excl_uncertain_zone | 50 | 14.0% (14.7%) | 20.2% (21.2%) | 26.9% (28.5%) |
+| central | excl_uncertain_zone | 100 | 16.1% (16.1%) | 23.9% (23.9%) | 33.4% (33.4%) |
+| low | all | 10 | 5.2% (2.4%) | 7.1% (2.7%) | 8.8% (3.0%) |
+| low | all | 25 | 11.1% (12.2%) | 15.7% (17.3%) | 20.4% (21.7%) |
+| low | all | 50 | 15.2% (15.9%) | 22.1% (23.4%) | 30.2% (32.3%) |
+| low | all | 100 | 16.6% (16.6%) | 24.7% (24.7%) | 34.9% (34.9%) |
+| low | excl_uncertain_zone | 10 | 3.8% (0.9%) | 5.1% (1.1%) | 5.9% (1.2%) |
+| low | excl_uncertain_zone | 25 | 9.0% (10.6%) | 12.5% (14.7%) | 15.5% (17.4%) |
+| low | excl_uncertain_zone | 50 | 13.5% (14.2%) | 19.3% (20.4%) | 25.4% (26.9%) |
+| low | excl_uncertain_zone | 100 | 16.0% (16.0%) | 23.6% (23.6%) | 32.8% (32.8%) |
+
+### Central production case, all rules, main variants
+
+| case | variant | rule (beta) | thr € | pct | parks | mean GW | expensive QH removed: mean [p5–p95] | median | mean SE4 €/MWh [p5–p95] | mean added MW | added > 2.5 GW | proxy + added > 2.5 GW |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| central | all | 0.020 | 10 | 10 | 5 | 1.70 | 13.1% [0.4%–53.2%] | 3.7% | 199.0 [170.3–210.7] | 830 | 9% | 19% |
+| central | all | 0.020 | 10 | 25 | 13 | 4.42 | 33.7% [2.1%–68.4%] | 29.2% | 183.1 [161.7–207.4] | 2161 | 33% | 47% |
+| central | all | 0.020 | 10 | 50 | 26 | 8.76 | 58.8% [26.1%–75.4%] | 64.4% | 167.1 [157.1–185.5] | 4280 | 67% | 74% |
+| central | all | 0.020 | 10 | 100 | 51 | 17.01 | 78.8% [78.8%–78.8%] | 78.8% | 154.6 [154.6–154.6] | 8305 | 88% | 90% |
+| central | all | 0.020_cap | 10 | 10 | 5 | 1.70 | 7.9% [0.4%–22.4%] | 3.3% | 201.8 [186.8–210.7] | 830 | 9% | 19% |
+| central | all | 0.020_cap | 10 | 25 | 13 | 4.42 | 16.6% [1.8%–24.3%] | 18.6% | 192.3 [184.3–207.5] | 2161 | 33% | 47% |
+| central | all | 0.020_cap | 10 | 50 | 26 | 8.76 | 22.6% [17.7%–24.7%] | 23.7% | 185.8 [183.2–191.3] | 4280 | 67% | 74% |
+| central | all | 0.020_cap | 10 | 100 | 51 | 17.01 | 24.8% [24.8%–24.8%] | 24.8% | 182.8 [182.8–182.8] | 8305 | 88% | 90% |
+| central | all | 0.020_cap2000 | 10 | 10 | 5 | 1.70 | 5.7% [0.3%–15.2%] | 2.9% | 203.5 [192.6–210.7] | 830 | 9% | 19% |
+| central | all | 0.020_cap2000 | 10 | 25 | 13 | 4.42 | 11.6% [1.5%–16.4%] | 13.1% | 196.2 [190.9–207.7] | 2161 | 33% | 47% |
+| central | all | 0.020_cap2000 | 10 | 50 | 26 | 8.76 | 15.4% [12.4%–16.6%] | 16.1% | 191.8 [190.2–195.3] | 4280 | 67% | 74% |
+| central | all | 0.020_cap2000 | 10 | 100 | 51 | 17.01 | 16.6% [16.6%–16.6%] | 16.6% | 189.9 [189.9–189.9] | 8305 | 88% | 90% |
+| central | all | 0.020_cap3160 | 10 | 10 | 5 | 1.70 | 9.8% [0.4%–30.6%] | 3.7% | 200.5 [180.6–210.7] | 830 | 9% | 19% |
+| central | all | 0.020_cap3160 | 10 | 25 | 13 | 4.42 | 21.8% [2.1%–34.1%] | 23.9% | 188.5 [177.1–207.4] | 2161 | 33% | 47% |
+| central | all | 0.020_cap3160 | 10 | 50 | 26 | 8.76 | 31.2% [22.2%–34.8%] | 33.1% | 179.4 [175.4–187.8] | 4280 | 67% | 74% |
+| central | all | 0.020_cap3160 | 10 | 100 | 51 | 17.01 | 35.1% [35.1%–35.1%] | 35.1% | 174.7 [174.7–174.7] | 8305 | 88% | 90% |
+| central | all | 0.0285 | 10 | 10 | 5 | 1.70 | 17.7% [0.5%–65.2%] | 6.7% | 195.6 [163.9–210.3] | 830 | 9% | 19% |
+| central | all | 0.0285 | 10 | 25 | 13 | 4.42 | 42.9% [3.0%–76.1%] | 44.8% | 177.2 [156.6–205.7] | 2161 | 33% | 47% |
+| central | all | 0.0285 | 10 | 50 | 26 | 8.76 | 67.9% [39.8%–81.2%] | 72.9% | 161.4 [152.8–177.6] | 4280 | 67% | 74% |
+| central | all | 0.0285 | 10 | 100 | 51 | 17.01 | 83.6% [83.6%–83.6%] | 83.6% | 150.7 [150.7–150.7] | 8305 | 88% | 90% |
+| central | all | 0.040 | 10 | 10 | 5 | 1.70 | 23.0% [0.7%–72.6%] | 10.9% | 192.0 [159.1–209.9] | 830 | 9% | 19% |
+| central | all | 0.040 | 10 | 25 | 13 | 4.42 | 51.6% [5.1%–81.8%] | 56.4% | 171.8 [152.8–203.4] | 2161 | 33% | 47% |
+| central | all | 0.040 | 10 | 50 | 26 | 8.76 | 75.1% [52.8%–85.5%] | 79.3% | 156.8 [149.4–170.6] | 4280 | 67% | 74% |
+| central | all | 0.040 | 10 | 100 | 51 | 17.01 | 87.9% [87.9%–87.9%] | 87.9% | 147.6 [147.6–147.6] | 8305 | 88% | 90% |
+| central | all | binary | 10 | 10 | 5 | 1.70 | 17.6% [0.5%–65.2%] | 6.7% | 204.4 [176.7–211.4] | 830 | 9% | 19% |
+| central | all | binary | 10 | 25 | 13 | 4.42 | 42.9% [3.0%–76.1%] | 44.7% | 191.1 [167.6–211.1] | 2161 | 33% | 47% |
+| central | all | binary | 10 | 50 | 26 | 8.76 | 67.9% [39.8%–81.1%] | 72.9% | 174.0 [162.3–195.7] | 4280 | 67% | 74% |
+| central | all | binary | 10 | 100 | 51 | 17.01 | 83.6% [83.6%–83.6%] | 83.6% | 159.8 [159.8–159.8] | 8305 | 88% | 90% |
+| central | all | binary_step5 | 10 | 10 | 5 | 1.70 | 34.2% [0.0%–86.2%] | 34.4% | 187.7 [151.1–211.5] | 830 | 9% | 19% |
+| central | all | binary_step5 | 10 | 25 | 13 | 4.42 | 69.5% [21.1%–93.9%] | 75.2% | 162.6 [145.0–199.2] | 2161 | 33% | 47% |
+| central | all | binary_step5 | 10 | 50 | 26 | 8.76 | 89.5% [71.7%–97.0%] | 92.5% | 148.0 [142.2–160.6] | 4280 | 67% | 74% |
+| central | all | binary_step5 | 10 | 100 | 51 | 17.01 | 98.1% [98.1%–98.1%] | 98.1% | 141.3 [141.3–141.3] | 8305 | 88% | 90% |
+| central | excl_uncertain_zone | 0.020 | 10 | 10 | 5 | 1.09 | 7.7% [0.4%–25.2%] | 1.4% | 202.9 [186.3–210.7] | 501 | 2% | 12% |
+| central | excl_uncertain_zone | 0.020 | 10 | 25 | 13 | 2.90 | 22.0% [1.9%–49.5%] | 22.0% | 190.5 [172.5–207.8] | 1334 | 16% | 33% |
+| central | excl_uncertain_zone | 0.020 | 10 | 50 | 25 | 5.68 | 43.1% [15.3%–63.2%] | 45.8% | 176.2 [164.7–194.0] | 2610 | 48% | 60% |
+| central | excl_uncertain_zone | 0.020 | 10 | 100 | 50 | 11.51 | 69.1% [69.1%–69.1%] | 69.1% | 161.1 [161.1–161.1] | 5299 | 80% | 84% |
+| central | excl_uncertain_zone | 0.020_cap | 10 | 10 | 5 | 1.09 | 5.9% [0.4%–17.8%] | 1.3% | 204.0 [191.4–210.7] | 501 | 2% | 12% |
+| central | excl_uncertain_zone | 0.020_cap | 10 | 25 | 13 | 2.90 | 13.6% [1.6%–21.8%] | 16.3% | 195.3 [186.9–207.9] | 1334 | 16% | 33% |
+| central | excl_uncertain_zone | 0.020_cap | 10 | 50 | 25 | 5.68 | 20.2% [12.0%–23.2%] | 21.2% | 188.4 [185.0–196.0] | 2610 | 48% | 60% |
+| central | excl_uncertain_zone | 0.020_cap | 10 | 100 | 50 | 11.51 | 23.9% [23.9%–23.9%] | 23.9% | 184.1 [184.1–184.1] | 5299 | 80% | 84% |
+| central | excl_uncertain_zone | 0.020_cap2000 | 10 | 10 | 5 | 1.09 | 4.3% [0.3%–12.5%] | 1.0% | 205.1 [195.5–210.8] | 501 | 2% | 12% |
+| central | excl_uncertain_zone | 0.020_cap2000 | 10 | 25 | 13 | 2.90 | 9.7% [1.4%–15.1%] | 11.5% | 198.3 [192.5–208.0] | 1334 | 16% | 33% |
+| central | excl_uncertain_zone | 0.020_cap2000 | 10 | 50 | 25 | 5.68 | 14.0% [8.8%–15.8%] | 14.7% | 193.5 [191.4–198.5] | 2610 | 48% | 60% |
+| central | excl_uncertain_zone | 0.020_cap2000 | 10 | 100 | 50 | 11.51 | 16.1% [16.1%–16.1%] | 16.1% | 190.8 [190.8–190.8] | 5299 | 80% | 84% |
+| central | excl_uncertain_zone | 0.020_cap3160 | 10 | 10 | 5 | 1.09 | 7.0% [0.4%–22.1%] | 1.4% | 203.2 [188.0–210.7] | 501 | 2% | 12% |
+| central | excl_uncertain_zone | 0.020_cap3160 | 10 | 25 | 13 | 2.90 | 17.2% [1.9%–29.5%] | 20.0% | 192.8 [181.3–207.8] | 1334 | 16% | 33% |
+| central | excl_uncertain_zone | 0.020_cap3160 | 10 | 50 | 25 | 5.68 | 26.9% [14.3%–32.3%] | 28.5% | 183.4 [178.1–194.4] | 2610 | 48% | 60% |
+| central | excl_uncertain_zone | 0.020_cap3160 | 10 | 100 | 50 | 11.51 | 33.4% [33.4%–33.4%] | 33.4% | 176.7 [176.7–176.7] | 5299 | 80% | 84% |
+| central | excl_uncertain_zone | 0.0285 | 10 | 10 | 5 | 1.09 | 11.3% [0.5%–38.1%] | 2.1% | 200.0 [178.3–210.4] | 501 | 2% | 12% |
+| central | excl_uncertain_zone | 0.0285 | 10 | 25 | 13 | 2.90 | 31.0% [2.6%–61.7%] | 31.5% | 184.6 [165.7–206.3] | 1334 | 16% | 33% |
+| central | excl_uncertain_zone | 0.0285 | 10 | 50 | 25 | 5.68 | 54.8% [22.5%–71.9%] | 58.4% | 169.4 [159.3–187.8] | 2610 | 48% | 60% |
+| central | excl_uncertain_zone | 0.0285 | 10 | 100 | 50 | 11.51 | 76.4% [76.4%–76.4%] | 76.4% | 156.2 [156.2–156.2] | 5299 | 80% | 84% |
+| central | excl_uncertain_zone | 0.040 | 10 | 10 | 5 | 1.09 | 16.1% [0.7%–51.5%] | 3.0% | 196.6 [170.8–210.0] | 501 | 2% | 12% |
+| central | excl_uncertain_zone | 0.040 | 10 | 25 | 13 | 2.90 | 40.2% [4.2%–70.4%] | 46.4% | 178.9 [160.5–204.2] | 1334 | 16% | 33% |
+| central | excl_uncertain_zone | 0.040 | 10 | 50 | 25 | 5.68 | 64.4% [33.6%–78.3%] | 68.3% | 163.7 [154.9–180.6] | 2610 | 48% | 60% |
+| central | excl_uncertain_zone | 0.040 | 10 | 100 | 50 | 11.51 | 82.0% [82.0%–82.0%] | 82.0% | 152.1 [152.1–152.1] | 5299 | 80% | 84% |
+| central | excl_uncertain_zone | binary | 10 | 10 | 5 | 1.09 | 11.3% [0.5%–38.1%] | 2.1% | 208.0 [197.2–211.4] | 501 | 2% | 12% |
+| central | excl_uncertain_zone | binary | 10 | 25 | 13 | 2.90 | 30.9% [2.6%–61.7%] | 31.5% | 199.1 [180.0–211.2] | 1334 | 16% | 33% |
+| central | excl_uncertain_zone | binary | 10 | 50 | 25 | 5.68 | 54.7% [22.5%–71.9%] | 58.4% | 184.6 [171.3–205.1] | 2610 | 48% | 60% |
+| central | excl_uncertain_zone | binary | 10 | 100 | 50 | 11.51 | 76.4% [76.4%–76.4%] | 76.4% | 167.3 [167.3–167.3] | 5299 | 80% | 84% |
+| central | excl_uncertain_zone | binary_step5 | 10 | 10 | 5 | 1.09 | 26.4% [0.0%–71.9%] | 3.3% | 193.1 [160.4–211.5] | 501 | 2% | 12% |
+| central | excl_uncertain_zone | binary_step5 | 10 | 25 | 13 | 2.90 | 60.1% [16.5%–86.0%] | 67.0% | 169.3 [151.2–202.0] | 1334 | 16% | 33% |
+| central | excl_uncertain_zone | binary_step5 | 10 | 50 | 25 | 5.68 | 81.8% [61.4%–92.5%] | 84.5% | 153.5 [145.7–167.1] | 2610 | 48% | 60% |
+| central | excl_uncertain_zone | binary_step5 | 10 | 100 | 50 | 11.51 | 95.5% [95.5%–95.5%] | 95.5% | 143.3 [143.3–143.3] | 5299 | 80% | 84% |
 
 ### Production-case sensitivity (variant all, beta 0.0285)
 
-| case | variant | rule (beta) | thr € | pct | parks | mean GW | expensive QH removed: mean [p5–p95] | mean SE4 €/MWh [p5–p95] | mean added MW | added > 2.5 GW | proxy + added > 2.5 GW |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| central | all | 0.0285 | 10 | 10 | 5 | 1.56 | 16.0% [0.5%–65.3%] | 196.8 [163.8–210.3] | 757 | 8% | 17% |
-| central | all | 0.0285 | 10 | 25 | 13 | 4.31 | 42.1% [2.9%–75.7%] | 177.7 [156.7–205.7] | 2099 | 31% | 46% |
-| central | all | 0.0285 | 10 | 50 | 26 | 8.55 | 67.1% [39.8%–81.0%] | 161.9 [152.8–178.0] | 4166 | 66% | 73% |
-| central | all | 0.0285 | 10 | 100 | 51 | 17.01 | 83.6% [83.6%–83.6%] | 150.7 [150.7–150.7] | 8305 | 88% | 90% |
-| high | all | 0.0285 | 10 | 10 | 5 | 1.56 | 17.0% [0.6%–66.9%] | 196.1 [162.8–210.2] | 813 | 9% | 18% |
-| high | all | 0.0285 | 10 | 25 | 13 | 4.31 | 44.0% [3.5%–77.0%] | 176.5 [155.8–205.0] | 2253 | 34% | 48% |
-| high | all | 0.0285 | 10 | 50 | 26 | 8.55 | 68.8% [43.2%–82.1%] | 160.8 [152.1–176.2] | 4473 | 68% | 75% |
-| high | all | 0.0285 | 10 | 100 | 51 | 17.01 | 84.5% [84.5%–84.5%] | 150.0 [150.0–150.0] | 8916 | 89% | 90% |
-| low | all | 0.0285 | 10 | 10 | 5 | 1.56 | 14.2% [0.5%–60.1%] | 198.2 [166.5–210.4] | 650 | 7% | 15% |
-| low | all | 0.0285 | 10 | 25 | 13 | 4.31 | 38.1% [2.6%–72.6%] | 180.2 [158.7–206.3] | 1803 | 26% | 42% |
-| low | all | 0.0285 | 10 | 50 | 26 | 8.55 | 63.4% [33.5%–78.8%] | 164.2 [154.6–181.1] | 3578 | 60% | 69% |
-| low | all | 0.0285 | 10 | 100 | 51 | 17.01 | 81.6% [81.6%–81.6%] | 152.3 [152.3–152.3] | 7133 | 86% | 88% |
+| case | variant | rule (beta) | thr € | pct | parks | mean GW | expensive QH removed: mean [p5–p95] | median | mean SE4 €/MWh [p5–p95] | mean added MW | added > 2.5 GW | proxy + added > 2.5 GW |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| central | all | 0.0285 | 10 | 10 | 5 | 1.70 | 17.7% [0.5%–65.2%] | 6.7% | 195.6 [163.9–210.3] | 830 | 9% | 19% |
+| central | all | 0.0285 | 10 | 25 | 13 | 4.42 | 42.9% [3.0%–76.1%] | 44.8% | 177.2 [156.6–205.7] | 2161 | 33% | 47% |
+| central | all | 0.0285 | 10 | 50 | 26 | 8.76 | 67.9% [39.8%–81.2%] | 72.9% | 161.4 [152.8–177.6] | 4280 | 67% | 74% |
+| central | all | 0.0285 | 10 | 100 | 51 | 17.01 | 83.6% [83.6%–83.6%] | 83.6% | 150.7 [150.7–150.7] | 8305 | 88% | 90% |
+| high | all | 0.0285 | 10 | 10 | 5 | 1.70 | 18.7% [0.6%–66.9%] | 7.5% | 194.8 [162.8–210.2] | 891 | 9% | 20% |
+| high | all | 0.0285 | 10 | 25 | 13 | 4.42 | 44.8% [3.6%–77.2%] | 47.4% | 176.0 [155.8–204.9] | 2320 | 35% | 49% |
+| high | all | 0.0285 | 10 | 50 | 26 | 8.76 | 69.6% [43.3%–82.2%] | 74.4% | 160.3 [152.0–175.7] | 4594 | 69% | 76% |
+| high | all | 0.0285 | 10 | 100 | 51 | 17.01 | 84.5% [84.5%–84.5%] | 84.5% | 150.0 [150.0–150.0] | 8916 | 89% | 90% |
+| low | all | 0.0285 | 10 | 10 | 5 | 1.70 | 15.6% [0.5%–60.1%] | 5.1% | 197.0 [166.5–210.4] | 713 | 8% | 17% |
+| low | all | 0.0285 | 10 | 25 | 13 | 4.42 | 38.9% [2.7%–72.7%] | 38.3% | 179.7 [158.7–206.2] | 1856 | 27% | 42% |
+| low | all | 0.0285 | 10 | 50 | 26 | 8.76 | 64.3% [33.3%–78.9%] | 69.5% | 163.7 [154.5–180.8] | 3675 | 62% | 70% |
+| low | all | 0.0285 | 10 | 100 | 51 | 17.01 | 81.6% [81.6%–81.6%] | 81.6% | 152.3 [152.3–152.3] | 7133 | 86% | 88% |
 
 ### Expensive-threshold sensitivity (central case, variant all)
 
-| case | variant | rule (beta) | thr € | pct | parks | mean GW | expensive QH removed: mean [p5–p95] | mean SE4 €/MWh [p5–p95] | mean added MW | added > 2.5 GW | proxy + added > 2.5 GW |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| central | all | 0.020 | 5 | 25 | 13 | 4.31 | 30.9% [1.9%–67.4%] | 183.6 [161.7–207.4] | 2099 | 31% | 46% |
-| central | all | 0.020 | 5 | 100 | 51 | 17.01 | 78.4% [78.4%–78.4%] | 154.6 [154.6–154.6] | 8305 | 88% | 90% |
-| central | all | 0.020 | 10 | 25 | 13 | 4.31 | 32.8% [2.0%–68.2%] | 183.6 [161.7–207.4] | 2099 | 31% | 46% |
-| central | all | 0.020 | 10 | 100 | 51 | 17.01 | 78.8% [78.8%–78.8%] | 154.6 [154.6–154.6] | 8305 | 88% | 90% |
-| central | all | 0.020 | 20 | 25 | 13 | 4.31 | 36.6% [4.2%–69.6%] | 183.6 [161.7–207.4] | 2099 | 31% | 46% |
-| central | all | 0.020 | 20 | 100 | 51 | 17.01 | 79.3% [79.3%–79.3%] | 154.6 [154.6–154.6] | 8305 | 88% | 90% |
-| central | all | 0.0285 | 5 | 25 | 13 | 4.31 | 40.3% [2.8%–75.1%] | 177.7 [156.7–205.7] | 2099 | 31% | 46% |
-| central | all | 0.0285 | 5 | 100 | 51 | 17.01 | 83.3% [83.3%–83.3%] | 150.7 [150.7–150.7] | 8305 | 88% | 90% |
-| central | all | 0.0285 | 10 | 25 | 13 | 4.31 | 42.1% [2.9%–75.7%] | 177.7 [156.7–205.7] | 2099 | 31% | 46% |
-| central | all | 0.0285 | 10 | 100 | 51 | 17.01 | 83.6% [83.6%–83.6%] | 150.7 [150.7–150.7] | 8305 | 88% | 90% |
-| central | all | 0.0285 | 20 | 25 | 13 | 4.31 | 45.6% [5.9%–76.8%] | 177.7 [156.7–205.7] | 2099 | 31% | 46% |
-| central | all | 0.0285 | 20 | 100 | 51 | 17.01 | 84.1% [84.1%–84.1%] | 150.7 [150.7–150.7] | 8305 | 88% | 90% |
-| central | all | 0.040 | 5 | 25 | 13 | 4.31 | 49.4% [3.8%–81.3%] | 172.3 [152.8–203.5] | 2099 | 31% | 46% |
-| central | all | 0.040 | 5 | 100 | 51 | 17.01 | 87.7% [87.7%–87.7%] | 147.6 [147.6–147.6] | 8305 | 88% | 90% |
-| central | all | 0.040 | 10 | 25 | 13 | 4.31 | 50.8% [4.9%–81.8%] | 172.3 [152.8–203.5] | 2099 | 31% | 46% |
-| central | all | 0.040 | 10 | 100 | 51 | 17.01 | 87.9% [87.9%–87.9%] | 147.6 [147.6–147.6] | 8305 | 88% | 90% |
-| central | all | 0.040 | 20 | 25 | 13 | 4.31 | 53.8% [9.1%–82.3%] | 172.3 [152.8–203.5] | 2099 | 31% | 46% |
-| central | all | 0.040 | 20 | 100 | 51 | 17.01 | 88.2% [88.2%–88.2%] | 147.6 [147.6–147.6] | 8305 | 88% | 90% |
+| case | variant | rule (beta) | thr € | pct | parks | mean GW | expensive QH removed: mean [p5–p95] | median | mean SE4 €/MWh [p5–p95] | mean added MW | added > 2.5 GW | proxy + added > 2.5 GW |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| central | all | 0.020 | 5 | 25 | 13 | 4.42 | 31.8% [2.1%–67.5%] | 26.6% | 183.1 [161.7–207.4] | 2161 | 33% | 47% |
+| central | all | 0.020 | 5 | 100 | 51 | 17.01 | 78.4% [78.4%–78.4%] | 78.4% | 154.6 [154.6–154.6] | 8305 | 88% | 90% |
+| central | all | 0.020 | 10 | 25 | 13 | 4.42 | 33.7% [2.1%–68.4%] | 29.2% | 183.1 [161.7–207.4] | 2161 | 33% | 47% |
+| central | all | 0.020 | 10 | 100 | 51 | 17.01 | 78.8% [78.8%–78.8%] | 78.8% | 154.6 [154.6–154.6] | 8305 | 88% | 90% |
+| central | all | 0.020 | 20 | 25 | 13 | 4.42 | 37.5% [4.4%–69.7%] | 35.9% | 183.1 [161.7–207.4] | 2161 | 33% | 47% |
+| central | all | 0.020 | 20 | 100 | 51 | 17.01 | 79.3% [79.3%–79.3%] | 79.3% | 154.6 [154.6–154.6] | 8305 | 88% | 90% |
+| central | all | 0.0285 | 5 | 25 | 13 | 4.42 | 41.2% [2.9%–75.3%] | 42.1% | 177.2 [156.6–205.7] | 2161 | 33% | 47% |
+| central | all | 0.0285 | 5 | 100 | 51 | 17.01 | 83.3% [83.3%–83.3%] | 83.3% | 150.7 [150.7–150.7] | 8305 | 88% | 90% |
+| central | all | 0.0285 | 10 | 25 | 13 | 4.42 | 42.9% [3.0%–76.1%] | 44.8% | 177.2 [156.6–205.7] | 2161 | 33% | 47% |
+| central | all | 0.0285 | 10 | 100 | 51 | 17.01 | 83.6% [83.6%–83.6%] | 83.6% | 150.7 [150.7–150.7] | 8305 | 88% | 90% |
+| central | all | 0.0285 | 20 | 25 | 13 | 4.42 | 46.4% [6.0%–77.1%] | 48.9% | 177.2 [156.6–205.7] | 2161 | 33% | 47% |
+| central | all | 0.0285 | 20 | 100 | 51 | 17.01 | 84.1% [84.1%–84.1%] | 84.1% | 150.7 [150.7–150.7] | 8305 | 88% | 90% |
+| central | all | 0.040 | 5 | 25 | 13 | 4.42 | 50.2% [4.0%–81.4%] | 54.6% | 171.8 [152.8–203.4] | 2161 | 33% | 47% |
+| central | all | 0.040 | 5 | 100 | 51 | 17.01 | 87.7% [87.7%–87.7%] | 87.7% | 147.6 [147.6–147.6] | 8305 | 88% | 90% |
+| central | all | 0.040 | 10 | 25 | 13 | 4.42 | 51.6% [5.1%–81.8%] | 56.4% | 171.8 [152.8–203.4] | 2161 | 33% | 47% |
+| central | all | 0.040 | 10 | 100 | 51 | 17.01 | 87.9% [87.9%–87.9%] | 87.9% | 147.6 [147.6–147.6] | 8305 | 88% | 90% |
+| central | all | 0.040 | 20 | 25 | 13 | 4.42 | 54.5% [9.1%–82.3%] | 59.9% | 171.8 [152.8–203.4] | 2161 | 33% | 47% |
+| central | all | 0.040 | 20 | 100 | 51 | 17.01 | 88.2% [88.2%–88.2%] | 88.2% | 147.6 [147.6–147.6] | 8305 | 88% | 90% |
 
 ## Run log
 
 - counted flag source: 61 parks from TOML (arkona, asmoarp-navlinge, aspeland, aurora, baltic-offshore-beta, berg-floxhult, bivatrygg, blekinge-offshore-2016, blekinge-offshore-2024, blotskog, boon-kistiga, bostorp-2017, bostorp-2025, brakne-hoby, byholma, cirrus, ebbegarde, falkenbergsmotet, fallnaveka, grano, grasgarde, grashult, grindtorpet, hanger, herrakra-vraneke, hogehult, holm-tonshult-1-5, hyllstorp, kanna, karnebo, karsamala, kronoback, liasjon, ljunga, mortelek, mortorp, mosjoberg, neptunus, nycklemossen, rosendal-lydinge-benarp, sallebraten, simmarp, sjollen, skackarp, skane-havsvindpark, skarvesjo, skogle, sodra-victoria, stora-middelgrund, stora-moshult, stora-moshult-2015, sydkustens-vind, taggen, tonshult, triton, trolleholm, trollestorp, ulatofta, urasa, valgrundet, vimmelstorp), 0 from INDEX.md
+- check ok: refuser variants partition the counted set (municipality_only 34, government_only 7, courts_and_county 10 = 51 parks, 17.01 GW)
 - check ok: pct=0 reproduces actual SE4 prices exactly (min/median/max bit-exact, mean to 1e-9; all cases, variants, betas, binary rules, thresholds)
 - check ok: share removed (mean) is non-decreasing in pct for every case/variant/threshold/rule; with nested subsets this holds per draw, not only in expectation
-- check ok (central, excl_uncertain_zone): beta ordering holds at every pct; binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = 0.0004
-- check ok (high, all): beta ordering holds at every pct; binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = 0.0005
 - check ok (central, all): beta ordering holds at every pct; binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = 0.0002
-- check ok (low, excl_uncertain_zone): beta ordering holds at every pct; binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = 0.0003
-- check ok (low, all): beta ordering holds at every pct; binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = 0.0002
-- check ok (high, excl_uncertain_zone): beta ordering holds at every pct; binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = 0.0003
-- check ok: beta ordering (share removed up, mean price down) at every threshold; capped rule never beats beta 0.020
+- check ok (central, excl_uncertain_zone): beta ordering holds at every pct; binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = 0.0003
+- check ok: beta ordering (share removed up, mean price down) at every threshold; capped rules ordered by cap level and never beat beta 0.020
 - check ok: production-case ordering low <= central <= high at every pct/rule
 - check ok: pct=100 has a single subset (p5 == p95)
 
@@ -375,10 +461,14 @@ prices EUR/MWh, power MW unless the key says GW. `<rule>` is one of `"0.020"`, `
   17.0 GW), so outcomes at a given pct vary widely between draws
   (see p5/p95), and at low pct the mean is well above the median draw (whether a large
   offshore park is in the subset). The p5–p95 band is park-choice variance only; it does not
-  include beta, production or model uncertainty. With K = 500 the mean share removed has a
-  Monte Carlo error of about ±1–2 percentage points and p5/p95 of several points (review 6).
+  include beta, production or model uncertainty. Review 6 measured, at K = 500, a Monte Carlo
+  error of about ±1.5–2 points on the mean and several points on p5/p95; with K = 2000 that
+  is roughly halved (±1 point on the mean). The median is reported next to the mean because
+  at low pct they differ a lot.
 - **Cap level.** The `0.020_cap` headline depends on the chosen observed maximum
   (2500 MW, about the proxy's p99); a lower or higher cap moves it
-  by several points (research/review-6-sim.md).
+  by several points (see the cap-level sensitivity table).
+- **Who refused.** Most of the GW are offshore parks refused by the government (see the
+  "built all of each group" table); the municipal vetoes alone are a much smaller effect.
 - **Inputs.** Park TOMLs (step 2b) and production (step 4) are final and reviewed.
   Market data has a gap on 2026-10-01..11 (not fetched; see data/market/README.md).

@@ -142,6 +142,11 @@ def build_sim(src: dict) -> dict:
     central = {"case": req(src, "headlines", "central", "production_case"),
                "variant": req(src, "headlines", "central", "variant"),
                "beta": rule_of(cent, "central")}
+    # the hero's "om sambandet håller" figure (lead 2026-12-14): central beta and production,
+    # same park set as the cautious headline
+    hero_central = {"case": req(src, "headlines", "central_excl", "production_case"),
+                    "variant": req(src, "headlines", "central_excl", "variant"),
+                    "beta": req(src, "headlines", "central_excl", "rule")}
     del heads
 
     pct = req(src, "pct")
@@ -167,6 +172,7 @@ def build_sim(src: dict) -> dict:
         "production_cases": req(src, "production_cases"),
         "headline": headline,
         "central": central,
+        "hero_central": hero_central,
         "baseline": {
             "n_qh": n_qh,
             "n_expensive_qh": req(src, "baseline", "n_expensive"),
@@ -174,6 +180,8 @@ def build_sim(src: dict) -> dict:
             "mean_price_se4_eur_mwh": r(req(src, "baseline", "mean_price_se4"), 1),
             "mean_price_se3_eur_mwh": r(req(src, "baseline", "mean_price_se3"), 1),
             "mean_spread_eur_mwh": r(req(src, "baseline", "mean_spread"), 1),
+            "max_proxy_mw": r(req(src, "baseline", "max_proxy_mw"), 0),
+            "p99_proxy_mw": r(req(src, "baseline", "p99_proxy_mw"), 0),
         },
         "variants": {},
     }
@@ -192,23 +200,24 @@ def build_sim(src: dict) -> dict:
         for c in CASES:
             cs = req(src, "variants", v, "cases", c)
             where = f"site.json variants.{v}.cases.{c}"
-            tot = cs.get("share_qh_total_beyond_observed")  # optional (7c review H1 request)
             cd = vd["cases"][c] = {
                 "mean_added_mw": rl(req(cs, "mean_added_mw", src=where), 0),
                 "share_qh_beyond_observed": rl(req(cs, "share_qh_beyond_observed", src=where), 3),
-                "share_qh_total_beyond_observed": rl(tot, 3) if tot is not None else None,
+                "share_qh_total_beyond_observed":
+                    rl(req(cs, "share_qh_total_beyond_observed", src=where), 3),
                 "rules": {},
             }
             rules = list(BETAS)
             if cap_rule:
                 rules.append(cap_rule)
-            if c == "central":
-                rules.append("binary")      # cross-check only; binary_step5 is dropped (B2)
+            # binary / binary_step5 are not exported: "binary" is algebraically the beta
+            # 0.0285 rule, so it is no check (review 6 H2, lead 2026-12-14).
             for b in rules:
                 rs = req(src, "variants", v, "cases", c, "rules", b)
                 w = f"{where}.rules.{b}"
                 cd["rules"][b] = {
                     "share_removed": rl(req(rs, "share_removed", src=w), 3),
+                    "share_removed_median": rl(req(rs, "share_removed_median", src=w), 3),
                     "share_removed_p5": rl(req(rs, "share_removed_p5", src=w), 3),
                     "share_removed_p95": rl(req(rs, "share_removed_p95", src=w), 3),
                     "mean_price_se4": rl(req(rs, "mean_price_se4", src=w), 1),
@@ -218,11 +227,12 @@ def build_sim(src: dict) -> dict:
                 for k, arr in cd["rules"][b].items():
                     if len(arr) != P:
                         die(f"{w}.{k} has length {len(arr)}, expected {P}")
-            for k in ("mean_added_mw", "share_qh_beyond_observed"):
+            for k in ("mean_added_mw", "share_qh_beyond_observed",
+                      "share_qh_total_beyond_observed"):
                 if len(cd[k]) != P:
                     die(f"{where}.{k} has length {len(cd[k])}, expected {P}")
     del variants
-    for h in (headline, central):
+    for h in (headline, central, hero_central):
         if h["variant"] not in out["variants"] or h["case"] not in CASES:
             die(f"headline {h} names a variant/case that is not exported")
 
@@ -239,6 +249,61 @@ def build_sim(src: dict) -> dict:
                       "removed_pct50": r(arr[50], 3), "removed_pct100": r(arr[100], 3)})
     out["threshold_table"] = {"variant": tv, "beta": caut_beta, "case": "central",
                               "rows": table}
+
+    # cap-level sensitivity (review 6 M2): the cautious setup with each cap level
+    if cap_rule:
+        hc, hv = headline["case"], headline["variant"]
+        if not any(x.get("production_case") == hc and x.get("variant") == hv
+                   for x in req(src, "cap_sensitivity_for")):
+            die(f"cap_sensitivity_for lacks the headline setup ({hc}, {hv})")
+        levels = req(src, "cap_levels")
+        if cap_rule not in levels:
+            die(f"cap_levels lacks the headline cap rule {cap_rule!r}")
+        crows = []
+        for lbl, mw in sorted(levels.items(), key=lambda kv: kv[1]):
+            w = f"site.json variants.{hv}.cases.{hc}.rules.{lbl}"
+            rs = req(src, "variants", hv, "cases", hc, "rules", lbl)
+            sr = req(rs, "share_removed", src=w)
+            crows.append({"rule": lbl, "cap_mw": r(mw, 0), "is_headline": lbl == cap_rule,
+                          "removed_pct25": r(sr[25], 3), "removed_pct50": r(sr[50], 3),
+                          "removed_pct100": r(sr[100], 3)})
+        out["cap_table"] = {"case": hc, "variant": hv, "rows": crows}
+
+    # who refused (review 6 H1): pct = 100 of each refuser variant, cautious and central
+    setups = req(src, "built_all_setups")
+    for k, want in (("cautious", (headline["case"], cap_rule or caut_beta)),
+                    ("central", (central["case"], central["beta"]))):
+        got = (req(setups, k, "production_case", src="site.json built_all_setups"),
+               req(setups, k, "rule", src="site.json built_all_setups"))
+        if got != want:
+            die(f"built_all_setups.{k} is {got}, the page expects {want}")
+    groups = []
+    for key, refusers in (("municipality_only", ["municipality"]),
+                          ("courts_and_county", ["county_board", "court"]),
+                          ("government_only", ["government"])):
+        if req(src, "refuser_variants", key) != refusers:
+            die(f"refuser_variants.{key} is not {refusers}")
+        ba = req(src, "built_all", key)
+        w = f"site.json built_all.{key}"
+        vs = req(src, "variants", key)
+        groups.append({
+            "key": key, "n_parks": req(ba, "n_parks", src=w),
+            "total_gw": r(req(ba, "total_gw", src=w), 2),
+            "n_offshore": req(vs, "n_offshore", src=f"site.json variants.{key}"),
+            "n_defence": req(vs, "grounds", src=f"site.json variants.{key}").get("defence", 0),
+            "cautious": r(req(ba, "cautious", "share_removed", src=w), 3),
+            "central": r(req(ba, "central", "share_removed", src=w), 3),
+            "cautious_mean_price_se4": r(req(ba, "cautious", "mean_price_se4", src=w), 1)})
+    ba_all = req(src, "built_all", "all")
+    if sum(g["n_parks"] for g in groups) != req(ba_all, "n_parks", src="site.json built_all.all"):
+        die("refuser groups do not add up to variant all")
+    out["by_refuser"] = {
+        "groups": {g["key"]: g for g in groups},
+        "order": [g["key"] for g in groups],
+        "all": {"n_parks": ba_all["n_parks"], "total_gw": r(ba_all["total_gw"], 2),
+                "cautious": r(req(ba_all, "cautious", "share_removed", src="site.json built_all.all"), 3),
+                "central": r(req(ba_all, "central", "share_removed", src="site.json built_all.all"), 3)},
+    }
     return out
 
 
@@ -507,16 +572,19 @@ def write_downloads(sim: dict, parks: dict) -> None:
     with (d / "sim-summary.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["variant", "production_case", "rule", "pct", "n_parks", "mean_gw",
-                    "share_removed_mean", "share_removed_p5", "share_removed_p95",
-                    "mean_price_se4_eur_mwh", "mean_added_mw", "share_qh_beyond_observed"])
+                    "share_removed_mean", "share_removed_median", "share_removed_p5",
+                    "share_removed_p95", "mean_price_se4_eur_mwh", "mean_added_mw",
+                    "share_qh_beyond_observed", "share_qh_total_beyond_observed"])
         for v, vd in sim["variants"].items():
             for c, cd in vd["cases"].items():
                 for b, rd in cd["rules"].items():
                     for i in sim["pct"]:
                         w.writerow([v, c, b, i, vd["n_parks_at_pct"][i], vd["mean_gw"][i],
-                                    rd["share_removed"][i], rd["share_removed_p5"][i],
-                                    rd["share_removed_p95"][i], rd["mean_price_se4"][i],
-                                    cd["mean_added_mw"][i], cd["share_qh_beyond_observed"][i]])
+                                    rd["share_removed"][i], rd["share_removed_median"][i],
+                                    rd["share_removed_p5"][i], rd["share_removed_p95"][i],
+                                    rd["mean_price_se4"][i], cd["mean_added_mw"][i],
+                                    cd["share_qh_beyond_observed"][i],
+                                    cd["share_qh_total_beyond_observed"][i]])
 
 
 def dump(name: str, obj) -> None:

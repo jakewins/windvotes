@@ -1,0 +1,25 @@
+{#- "Vems nej?" (review 6 H1, lead 2026-12-14): the effect if all parks of one refuser group
+    had been built. Neutral wording: who decided and on what basis, no judgement. #}
+<section id="vems" aria-labelledby="vems-h">
+  <h2 id="vems-h">{{ str.vems_h }}</h2>
+  <p>{{ "vems_intro" | t | safe }}</p>
+  <div class="table-wrap">
+  <table class="refusers">
+    <caption>{{ str.vems_caption }}</caption>
+    <thead><tr>{% for c in str.vems_cols %}<th scope="col"{% if loop.index0 > 0 %} class="num"{% endif %}>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {%- for g in d.sim.by_refuser.order %}
+      {%- set k = "sim#by_refuser/groups/" + g + "/" %}
+      <tr><th scope="row">{{ str.vems_rows[g] }}</th><td class="num">{% num k + "n_parks", "int" %}</td><td class="num">{% num k + "total_gw", "dec1" %}</td><td class="num">{% num k + "cautious", "pct5s" %}</td><td class="num">{% num k + "central", "pct5s" %}</td></tr>
+    {%- endfor %}
+      <tr class="total"><th scope="row">{{ str.vems_all }}</th><td class="num">{% num "sim#by_refuser/all/n_parks", "int" %}</td><td class="num">{% num "sim#by_refuser/all/total_gw", "dec1" %}</td><td class="num">{% num "sim#by_refuser/all/cautious", "pct5s" %}</td><td class="num">{% num "sim#by_refuser/all/central", "pct5s" %}</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul class="vems-notes">
+    <li>{{ "vems_municipality" | t | safe }}</li>
+    <li>{{ "vems_courts" | t | safe }}</li>
+    <li>{{ "vems_government" | t | safe }}</li>
+  </ul>
+  <p class="note">{{ "vems_note" | t | safe }}</p>
+</section>

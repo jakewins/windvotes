@@ -87,7 +87,7 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .chart .band { fill: var(--band); stroke: none; }
 .chart .mean { fill: none; stroke: var(--wind); stroke-width: 3; stroke-linejoin: round; }
 .chart .other { fill: none; stroke: var(--cont); stroke-width: 1; opacity: 0.8; }
-.chart .cap { fill: none; stroke: var(--wind); stroke-width: 2; stroke-dasharray: 5 4; }
+.chart .alt { fill: none; stroke: var(--wind); stroke-width: 2; stroke-dasharray: 5 4; }
 .chart .cursor { stroke: var(--fg); stroke-width: 1; stroke-dasharray: 2 3; }
 .chart .dot { fill: var(--wind); stroke: var(--bg); stroke-width: 2; }
 .chart .value { fill: var(--fg); font-weight: 700; font-size: 14px; }
@@ -96,7 +96,10 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .sw-mean { border-top: 3px solid var(--wind); height: 0 !important; }
 .sw-band { background: var(--band); }
 .sw-other { border-top: 1px solid var(--cont); height: 0 !important; }
-.sw-cap { border-top: 2px dashed var(--wind); height: 0 !important; }
+.sw-alt { border-top: 2px dashed var(--wind); height: 0 !important; }
+table.refusers td.num, table.capt td, table.capt th { font-variant-numeric: tabular-nums; }
+tr.total th, tr.total td { border-top: 2px solid var(--line); font-weight: 600; }
+tr.is-headline th, tr.is-headline td { font-weight: 600; }
 .source { font-size: 0.85rem; color: var(--fg-muted); }
 
 details.assumptions { margin-top: 1rem; }

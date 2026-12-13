@@ -1,7 +1,11 @@
 <header class="hero" id="top">
   <h1>{{ "h1" | t | safe }}</h1>
   <p class="lede">{{ str.lede }}</p>
-  <p class="result">{% if state0.CAP %}{{ "hero_cap" | t | safe }}{% else %}{{ "hero_nocap" | t | safe }}{% endif %}</p>
+  {#- Lead decision 2026-12-14 (review 6): lead with the cautious (capped) figure at 50 %,
+      then the central figure "om sambandet håller", then who refused. #}
+  <p class="result">{{ "hero_lead" | t | safe }}{% mednote "hero_median", "sim#variants/{HV}/cases/{HC}/rules/{HCAP}/share_removed/50", "sim#variants/{HV}/cases/{HC}/rules/{HCAP}/share_removed_median/50" %}{{ "hero_lead_end" | t | safe }}</p>
+  <p class="result-2">{{ "hero_central" | t | safe }}</p>
+  <p class="result-3">{{ "hero_who" | t | safe }}</p>
 
   <section class="slider-block" aria-labelledby="slider-label">
     <div class="js-only">
@@ -11,12 +15,10 @@
       <div class="ticks" aria-hidden="true">{% for p in [0, 25, 50, 75, 100] %}<span>{% num "sim#pct/" + p, "pctpt" %}</span>{% endfor %}</div>
     </div>
     <div class="big">
-      <p class="big-number">{{ "[[sim#variants/{V}/cases/{C}/rules/{B}/share_removed/{P}|pct5]]" | tx | safe }}</p>
-      <p class="big-caption">{{ str.big_caption }}<br><span class="range">{{ "big_range" | t | safe }}</span></p>
-      {%- if state0.CAP %}
-      <p class="big-number second">{{ "[[sim#variants/{V}/cases/{C}/rules/{CAP}/share_removed/{P}|pct5]]" | tx | safe }}</p>
-      <p class="big-caption">{{ str.big_cap_caption }}</p>
-      {%- endif %}
+      <p class="big-number">{{ "[[sim#variants/{V}/cases/{C}/rules/{CAP}/share_removed/{P}|pct5]]" | tx | safe }}</p>
+      <p class="big-caption">{{ str.big_caption }}<br><span class="range">{{ "big_range" | t | safe }}{% mednote "big_median", "sim#variants/{V}/cases/{C}/rules/{CAP}/share_removed/{P}", "sim#variants/{V}/cases/{C}/rules/{CAP}/share_removed_median/{P}" %}</span></p>
+      <p class="big-number second">{{ "[[sim#variants/{V}/cases/{C}/rules/{B}/share_removed/{P}|pct5]]" | tx | safe }}</p>
+      <p class="big-caption">{{ str.big_alt_caption }}{% mednote "big_median_alt", "sim#variants/{V}/cases/{C}/rules/{B}/share_removed/{P}", "sim#variants/{V}/cases/{C}/rules/{B}/share_removed_median/{P}" %}</p>
     </div>
     <p id="reactive" class="reactive" aria-live="polite">{{ "reactive" | t | safe }} {{ "reactive_beyond" | t | safe }}</p>
     <p class="price-line">{{ "price_line" | t | safe }}</p>
@@ -28,7 +30,7 @@
           <li><span class="sw sw-mean"></span>{{ str.legend_mean }}</li>
           <li><span class="sw sw-band"></span>{{ str.legend_band }}</li>
           <li><span class="sw sw-other"></span>{{ str.legend_other }}</li>
-          {%- if state0.CAP %}<li><span class="sw sw-cap"></span>{{ str.legend_cap }}</li>{% endif %}
+          <li><span class="sw sw-alt"></span>{{ str.legend_alt }}</li>
         </ul>
         <p class="source">{{ "source_sim" | t | safe }} · <a href="data/downloads/sim-summary.csv" download>{{ str.download }} (CSV)</a> · <a href="#method">{{ str.how_link }}</a></p>
       </figcaption>

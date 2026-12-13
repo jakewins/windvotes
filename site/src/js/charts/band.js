@@ -11,14 +11,17 @@ function pathOf(xs, ys, sx, sy) {
 }
 
 export function bandChart(sim, opts) {
+  // `main` (default: beta) is the rule drawn as the mean line with its band; when it differs
+  // from `beta` (the capped headline rule), the reader's beta is drawn dashed.
   const { variant, caseName, beta, pct, lang = "sv", labels } = opts;
+  const main = opts.main || beta;
   const width = Math.max(280, Math.round(opts.width || 360));
   const w = width - M.left - M.right;
   const h = H - M.top - M.bottom;
   const sx = (p) => M.left + (p / 100) * w;
   const sy = (s) => M.top + (1 - s) * h;
   const cs = sim.variants[variant].cases[caseName];
-  const r = cs.rules[beta];
+  const r = cs.rules[main];
   const xs = sim.pct;
 
   const band =
@@ -37,12 +40,12 @@ export function bandChart(sim, opts) {
   parts.push(`<text class="axis-title" x="${M.left + w / 2}" y="${H - 4}" text-anchor="middle">${escapeHtml(labels.x)}</text>`);
   // other betas: thin grey context lines
   for (const b of sim.betas) {
-    if (b === beta) continue;
-    parts.push(`<path class="other" d="${pathOf(xs, cs.rules[b].share_removed, sx, sy)}"/>`);
+    if (b === beta && b !== main) continue;
+    if (b !== main) parts.push(`<path class="other" d="${pathOf(xs, cs.rules[b].share_removed, sx, sy)}"/>`);
   }
   parts.push(`<path class="band" d="${band}"/>`);
-  if (sim.headline.cap_rule && cs.rules[sim.headline.cap_rule]) {
-    parts.push(`<path class="cap" d="${pathOf(xs, cs.rules[sim.headline.cap_rule].share_removed, sx, sy)}"/>`);
+  if (main !== beta) {
+    parts.push(`<path class="alt" d="${pathOf(xs, cs.rules[beta].share_removed, sx, sy)}"/>`);
   }
   parts.push(`<path class="mean" d="${pathOf(xs, r.share_removed, sx, sy)}"/>`);
   // cursor at the slider value
@@ -65,7 +68,7 @@ export function bandChart(sim, opts) {
 export function bandTable(data, state, labels, lang = "sv") {
   const rows = [0, 25, 50, 75, 100].map((p) => {
     const s = { ...state, P: p };
-    const base = "sim#variants/{V}/cases/{C}/rules/{B}/";
+    const base = `sim#variants/{V}/cases/{C}/rules/${state.CAP ? "{CAP}" : "{B}"}/`;
     return `<tr><th scope="row">${numberSpan(data, "sim#pct/{P}", "pctpt", s, lang)}</th>` +
       `<td>${numberSpan(data, base + "share_removed/{P}", "pct5", s, lang)}</td>` +
       `<td>${numberSpan(data, base + "share_removed_p5/{P}", "pct5", s, lang)}–${numberSpan(data, base + "share_removed_p95/{P}", "pct5", s, lang)}</td></tr>`;

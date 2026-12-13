@@ -41,6 +41,8 @@ export const FORMATS = {
   pct0: (v, l) => nf(l, { style: "percent", maximumFractionDigits: 0 }).format(v),
   // a model result, rounded to the nearest 5 % (plan L6): 0.382 -> "40 %"
   pct5: (v, l) => nf(l, { style: "percent", maximumFractionDigits: 0 }).format(Math.round(v * 20) / 20),
+  // like pct5, but whole percent below 10 % so small effects do not show as "0 %" or "10 %"
+  pct5s: (v, l) => nf(l, { style: "percent", maximumFractionDigits: 0 }).format(v < 0.095 ? v : Math.round(v * 20) / 20),
   // a number that already is a percent: 50 -> "50 %"
   pctpt: (v, l) => nf(l, { style: "percent", maximumFractionDigits: 0 }).format(v / 100),
   // a share as "N av 10": 0.908 -> "9"
@@ -86,8 +88,26 @@ export function numberSpan(data, tpl, fmt, state, lang = "sv") {
 // Copy strings carry numbers as [[file#path|fmt]] tokens; nothing else in copy may be a
 // number (tests/check-numbers.mjs enforces it).
 export function expand(str, data, state, lang = "sv") {
-  // {HV} {HC} {HB} {HCAP} are the fixed headline choices, filled in at build time (the
-  // element then does not follow the slider).
+  // {HV} {HC} {HB} {HCAP} are the fixed headline choices and {HCV} {HCC} {HCB} the hero's
+  // "om sambandet håller" choice, filled in at build time (the element then does not follow
+  // the slider).
   return str.replace(/\[\[([a-z-]+#[^|\]]+)\|([a-z0-9_]+)\]\]/g, (_, tpl, fmt) =>
-    numberSpan(data, tpl.replace(/\{H(V|C|B|CAP)\}/g, (m, k) => String(state.H[k])), fmt, state, lang));
+    numberSpan(data, fillHeadline(tpl, state), fmt, state, lang));
+}
+
+export function fillHeadline(tpl, state) {
+  return tpl.replace(/\{H(V|C|B|CAP|CV|CC|CB)\}/g, (m, k) => {
+    const v = state.H[k];
+    if (v === undefined || v === null) throw new Error(`key template ${tpl} needs H.${k}`);
+    return String(v);
+  });
+}
+
+// Median note (review 6 M3): shown only where the median across draws differs from the mean
+// by more than MEDIAN_GAP. `meanTpl`/`medianTpl` are key templates like those of numberSpan.
+export const MEDIAN_GAP = 0.03;
+export function medianDiffers(data, meanTpl, medianTpl, state) {
+  const a = resolve(data, fillKey(fillHeadline(meanTpl, state), state));
+  const b = resolve(data, fillKey(fillHeadline(medianTpl, state), state));
+  return Math.abs(a - b) > MEDIAN_GAP;
 }
