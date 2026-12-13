@@ -373,3 +373,41 @@ findings here, and authors log how each finding was resolved.
 - These are applied in step 6 as per-kind multipliers. The cautious site headline is
   production low + beta 0.020 + excl_uncertain_zone.
 - step 4 output stays provisional until step 2b finishes, then re-run.
+
+## 2026-12-13 — agent: 7c-review — step 7c review (adversarial)
+- Verdict: **not ready to build as written. Build only after the edits, which are now applied
+  in place** to `research/7c-site-plan.md` (see its "Review changes" section). Full review:
+  `research/review-7c-plan.md`.
+- Blocking findings, all resolved in the plan:
+  1. The hero "varje dag i höstas" is false: 2026-10-24 had 0 expensive QHs.
+  2. §2.1 `sim.json` did not match step 6's actual `site.json`. It is now an export-built
+     shape with an explicit key mapping. `share_qh_beyond_observed` and `mean_added_mw` are
+     per variant, and `binary_step5` is dropped.
+  3. The example-day default 2026-12-12 broke its own rule (the rule picks 2026-12-10), and
+     the rule was limited to 8 December days. The new rule is the median daily share
+     removed over all days, with a visible rank strip.
+- High findings:
+  - The headline is mostly extrapolation (5+ GW vs the 0–2.5 GW range β was fitted on), and
+    step 6's `share_qh_beyond_observed` counts the added MW alone, so it understates that.
+    "Försiktigt" is reserved for a capped rule.
+  - The raw wind bins are confounded by DE wind. The chart's claim is now the β line.
+  - The guess mechanic is cut. The result goes in the hero.
+  - The page is cut to 4 open + 3 collapsed sections.
+  - The p5–p95 range is labelled as park-draw variance only.
+  - SVG text would shrink to ~5 px on phones, so charts now render at real width.
+  - CI can't re-run the export (`data/raw` is gitignored), so it now checks manifest hashes.
+- Map licence: electricitymaps-contrib is AGPL-3.0 (checked via the GitHub API), so it is
+  not used. The SE4 outline is a Lantmäteriet CC0 kommun union (verify at download), with a
+  fallback of no polygon.
+- Requests:
+  - **Step 6:** add the rule `0.020_cap` (β·min(added, max(0, 2500 − se4_wind_proxy_mw))),
+    `share_qh_total_beyond_observed`, and `--thresholds 5,10,20`.
+  - **calibrate-headroom (optional):** partial-residual bins.
+  - **Lead:** the Nord Pool terms now block deploy, because the example-day JSON holds raw
+    prices.
+- Final minimal page:
+  - Open: 0 hero = result + slider; 1 Dyrare än SE3 (heatmap); 2 Egen el drar mot SE3
+    (β line); 3 De stoppade parkerna (map + table).
+  - Collapsed: 4 En typisk dag; 5 Invändningar; 6 Så räknade vi; 7 footer.
+  - Payoff in ~10 s. The open evidence chain takes ~2 min.
+- Not committed.
