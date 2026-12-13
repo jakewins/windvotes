@@ -107,6 +107,11 @@ appealed = true
 final = true                         # is the refusal final as of the access date?
 notes = "..."
 
+[overlap]                            # only if the project competes for the same site as others
+site_group = "south-skane-offshore"  # shared by all projects on (largely) the same site
+counted = true                       # exactly one project per site_group is counted (true)
+reason = "..."                       # why this one is (not) the counted representative
+
 [[sources]]
 url = "https://..."
 title = "..."
@@ -121,6 +126,12 @@ reviewed_on = 2026-12-13
 verdict = "ok"                       # "ok" | "ok_with_caveats" | "disputed"
 notes = "..."
 ```
+
+   **Overlap rule:** when several refused projects competed for the same site, count
+   one per `site_group`. By default it's the one that got furthest in permitting; on
+   a tie, the smallest nameplate (conservative). The others keep their TOML for the
+   "who refused what" list but have `counted = false`. Re-applications of the same
+   project share a site_group too.
 
    A small validator script (`tools/validate-parks`) checks the schema and that every
    numeric claim has at least one source.
@@ -149,14 +160,18 @@ notes = "..."
 
 ### 6. Monte Carlo → `tools/simulate-parks-built/` → `data/sim/pct_<NNN>.pqt`
    For pct in 0..100: draw K (300–1000) random subsets of the in-scope parks, each
-   holding pct% of them (by count; also report the GW). For each subset and QH, add
-   the parks' production to SE4. If the added production is ≥ `headroom_mw`, SE4
-   gets the SE3 price, otherwise it keeps its price. A partial-decoupling model is a
-   possible v2. Output: one row per QH per pct with `price_se4_min/median/mean/max`
-   across draws, and `share_draws_coupled_to_se3`. Also write a summary table: pct →
-   share of expensive QHs removed, and mean price. Run the whole thing with
-   `headroom_mw` scaled by ×0.7, ×1.0 and ×1.3 (column `headroom_scale`). The site
-   quotes the ×1.3 result as a floor (see research/7b-argument-path.md).
+   holding pct% of the counted parks (by count; also report the GW). For each subset
+   and QH, add the parks' production to SE4 and apply the **partial-decoupling
+   rule** (decided 2026-12-13 after research/review-5-market.md):
+   `spread_new = max(0, spread - beta * added_mw)`, `price_se4_new = price_se3 + spread_new`,
+   with `beta` (EUR/MWh per MW) ∈ {0.020, 0.0285, 0.040} (empirical 95% CI and
+   central). Output: one row per QH per pct per beta with
+   `price_se4_min/median/mean/max` across draws, and `share_draws_expensive`. Also
+   write a summary table: pct × beta → share of expensive QHs removed, mean SE4
+   price, and mean added MW. The site quotes the low-beta (0.020) result as the
+   cautious figure. Cross-check: the binary rule using
+   `headroom_alt_to_10_mw` (from tools/calibrate-headroom). Flag any QH where
+   added MW goes far beyond the observed SE4-wind range (extrapolation).
 
 ### 7. Website
 - 7a. Research successful explainer one-pagers on complex topics (what makes them

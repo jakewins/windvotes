@@ -1,0 +1,247 @@
+# data/market — SE4 prices, flows and injection headroom
+
+Made by `tools/fetch-market/fetch_market.py`, which you run with
+`uv run --package fetch-market fetch-market`. Add `--no-fetch` to rebuild from the
+cache only. Status: **unreviewed** (step 5, see JOURNAL.md).
+
+## Period covered
+
+- **2026-10-12 00:00 CET → 2026-12-14 24:00 CET**: 6148 QH, UTC
+  `2026-10-11T22:00Z … 2026-12-14T22:45Z`. This includes the 25-hour day on 2026-10-25.
+- **2026-10-01 … 2026-10-11 are missing.** The free Nord Pool data portal API returns
+  HTTP 401 for delivery days more than about 63 days back, so it is a rolling window.
+  We had no other free, no-auth source of zonal prices. ENTSO-E needs a token, and
+  energy-charts was not reachable from the sandbox. JAO does still publish those days.
+- All days were 15-min MTU. The script expands any hourly entry to 4 QH and logs it,
+  but this did not happen.
+- **Re-running extends the period.** Cached days are not downloaded again. A Nord Pool
+  day that was not yet `Final` is fetched again. **Back up `data/raw/nordpool/`
+  (4.6 MB).** Days that drop out of the 63-day window cannot be fetched again for
+  free.
+
+## Sources (free, no auth)
+
+| what | endpoint | cache |
+|---|---|---|
+| day-ahead prices, EUR/MWh | `dataportal-api.nordpoolgroup.com/api/DayAheadPrices?date=D&market=DayAhead&deliveryArea=SE2,SE3,SE4,DK1,DK2,GER,LT,PL&currency=EUR` | `data/raw/nordpool/prices_D.json` |
+| SE4 commercial flows per connection area, MW | `…/api/DayAheadFlow?date=D&deliveryArea=SE4` | `data/raw/nordpool/flows_D.json` |
+| Nordic flow-based (FB) domain used in the DA auction: non-redundant CNECs and allocation constraints, with RAM and zone-to-slack PTDFs for 12 bidding zones and 19 virtual HVDC hubs | `publicationtool.jao.eu/nordic/api/data/finalComputation?FromUtc&ToUtc&Skip=0&Take=100000&Filter={"NonRedundant":true}` | `data/raw/jao/fb_nonredundant_D.json.gz` (about 1.6 MB/day) |
+| market-clearing net positions per hub, MW (positive = injection into the Nordic grid) | `…/nordic/api/data/netPos?FromUtc&ToUtc&Skip=0&Take=100000` | `data/raw/jao/netpos_D.json.gz` |
+
+`D` is the CET delivery day. Nord Pool `deliveryStart` is UTC and is the start of the
+QH. JAO `dateTimeUtc` is also the QH start.
+
+## Files
+
+### `prices.pqt`
+`ts_utc` and `price_<zone>_eur_mwh` for `se2, se3, se4, dk1, dk2, de_lu` (Nord Pool
+"GER"), `lt`, `pl`.
+
+### `se4_flows.pqt`
+`ts_utc` and `net_import_<area>_mw`. **Sign: positive = into SE4 (import), negative =
+export from SE4.** These are commercial (scheduled) DA flows. The columns are:
+`se3_ac` (Nord Pool "SE3"), `se3_swl` ("SE3 (SWL)", the South-West Link HVDC),
+`se3_total` (the sum of the two), `dk2`, `de_lu` (Baltic Cable), `lt` (NordBalt),
+`pl` (SwePol), and `total` (Nord Pool `totalNetPosition`, the SE4 net import).
+
+### `headroom.pqt`
+`headroom_mw` is the estimated additional SE4 injection (MW, price-taking, for example
+wind) needed for SE4 to reach the SE3 price in that QH. It is 0 where SE4 is already
+within €1 of SE3 or below it.
+
+| column | meaning |
+|---|---|
+| `headroom_mw` | `export_headroom_mw + local_slack_mw` (0 if `method = se4_at_or_below_se3`) |
+| `method` | `jao_fb_lp` (5790 QH), `empirical_atc` (32 QH on 2026-11-06 where JAO published no net positions), `se4_at_or_below_se3` (326 QH) |
+| `export_headroom_mw` | the export part used in `headroom_mw` (FB if available, else empirical) |
+| `local_slack_mw` | the constant assumption, 300 (see below). Step 6 can swap it out: `headroom_mw - local_slack_mw + X` |
+| `export_headroom_fb_mw` | FB LP result with price-gated sinks (method below) |
+| `export_headroom_fb_ungated_mw` | the same LP with all 4 sinks open whatever the prices. This is an upper bound and is diagnostic only |
+| `export_headroom_empirical_mw` | ATC proxy: Σ over open sinks of (p99 observed SE4 export on that border − current export) |
+| `fb_binding_cnec` | the CNEC / allocation constraint that limits the gated LP |
+| `fb_base_min_margin_mw` | min over CNECs of RAM − PTDF·NP at the market point. It should be ≥ 0 and is ≥ −3e-5 |
+| `open_sinks` | the JAO hubs treated as able to absorb more SE4 export in that QH |
+| `price_se4_minus_se3_eur_mwh` | the spread |
+| `coupled_to_continent` | \|SE4 − X\| ≤ €1 for X in {DK2, DE_LU, LT} (PL is not included) |
+| `coupled_to_se3` | \|SE4 − SE3\| ≤ €1 |
+| `expensive` | SE4 − SE3 > €10 (TASK.md) |
+| `net_import_total_mw` | the SE4 net import |
+
+## Method
+
+### The model (stepwise, as in TASK.md step 6)
+Take a QH where SE4 is above SE3 and add Δ MW of zero-marginal-cost injection in SE4.
+1. **Export step.** While SE4 can still export to a continental neighbour that prices at
+   SE4's level, the extra power flows out at about the continental price and SE4's
+   price hardly moves. This lasts until a grid constraint binds:
+   `export_headroom_mw`.
+2. **Local step.** After that, SE4 (perhaps with DK2) is cut off from the continent. More
+   injection displaces whatever SE4-side supply or demand sets the price between the
+   continental and SE3 levels: `local_slack_mw`.
+3. When SE4 reaches the SE3 price, the SE3→SE4 constraints stop binding and SE4 gets
+   the SE3 price. Further injection only reduces imports from SE3.
+
+So `headroom_mw = export_headroom_mw + local_slack_mw`.
+
+### Export step: flow-based LP (primary, `jao_fb_lp`)
+The DA auction respects `PTDF · NP ≤ RAM` for every CNEC and allocation constraint.
+NP covers the 12 Nordic zones and the 19 virtual HVDC hubs. We take the published
+market-clearing net positions NP0 and get each constraint's margin `RAM − PTDF·NP0`.
+Every QH has a feasible base point: the minimum margin is −3e-5 MW, and negative
+rounding is clipped to 0.
+
+The sinks are the HVDC hubs that lead to the continent from SE4/DK2:
+`SE4_BC` (Baltic Cable → DE), `SE4_NB` (NordBalt → LT), `SE4_SP` (SwePol → PL) and
+`DK2_KO` (Kontek + Kriegers Flak CGS → DE, reached via Øresund). The LP:
+
+```
+max Σ_h s_h   s.t.   Σ_h s_h · (PTDF_SE4,k − PTDF_h,k) ≤ margin_k  ∀k,   s_h ≥ 0
+```
+where ΔNP_SE4 = +Σs and ΔNP_h = −s_h. Every other zone's NP is held fixed.
+
+**Sink gating.** A sink is open only if the price of its continental zone is within
+**€5** of SE4. For `DK2_KO`, both DK2 and DE must be within €5. The reasons:
+- If the neighbour is cheaper, it does not pull more SE4 power.
+- If it is more than €5 dearer, the link is already congested. This holds even when
+  the Nordic domain still has room, because the limit is on the other side: Core FB
+  (DE/PL) or the Baltic NTC. JAO Nordic data cannot see those constraints.
+
+  The ungated LP shows this directly. In expensive QHs it finds a median of about 2 GW
+  of Nordic-side room, yet the observed exports stay below their offered limits. For
+  example, Baltic Cable rarely exports more than about 216–430 MW against the 600/615
+  MW hub limit.
+- The tolerance is €5, not €1, because FB clearing leaves small, non-intuitive price
+  gaps of €1–3 between zones that are effectively coupled.
+
+**PTDF threshold.** |PTDF_SE4 − PTDF_h| < 0.05 is treated as 0. Without this,
+constraints with rounding-level sensitivities (around 1e-5) at 0 margin, such as
+`FI_PTC_RAC_SE1-FI`, block every export. Holding all other NPs fixed is too rigid
+anyway: the real market would re-dispatch around such tiny loadings. 5% is the usual
+zone-to-zone significance threshold in CNEC selection.
+
+The limiting constraints in expensive QHs are physically sensible: `DK2_SV_IMP`
+(Øresund SE4→DK2), `AC_Minimum_SE4_NB` (NordBalt 700 MW), `DK2_VE_EXP` (Kontek), and
+SE4 internal lines FL1/FL6.
+
+### Export step: empirical ATC proxy (fallback and cross-check)
+The capacity per sink is the p99 of observed SE4 exports over the period: BC 431,
+NB 700, SP 490, Øresund 1282 MW. The proxy uses the same gating. In expensive QHs it
+correlates with the FB LP at r = 0.94, with a mean of 582 MW against 529 MW for FB.
+At the 2026-12-12 09:00 CET reference QH, FB gives 1063 MW and the proxy 981 MW. The
+lead's earlier rough estimate was 1–1.8 GW.
+
+### Local step: `local_slack_mw = 300` (ASSUMPTION, not estimated from data)
+Public data does not identify how much supply or demand in SE4 (and DK2, when coupled)
+responds between the continental and SE3 prices. We would need zonal bid curves.
+Candidates are CHP flexibility, electric boilers, industrial demand response and oil
+peakers. **300 MW is a round central guess. Step 6 must run a sensitivity with 0 and
+1000 MW.**
+
+This term dominates the result. In 4229 of the 5582 expensive QHs (76%), SE4 is not
+price-coupled to the continent and the export headroom is mostly 0. So those QHs'
+headroom is 300 MW purely because of the assumption.
+
+## Results (6148 QH)
+
+| class | QH | share |
+|---|---|---|
+| expensive (SE4 − SE3 > 10) | 5582 | 90.8% |
+| coupled_to_continent | 1692 | 27.5% |
+| coupled_to_se3 | 214 | 3.5% |
+| expensive & coupled_to_continent | 1353 | 22.0% |
+| expensive & not coupled to continent ("island") | 4229 | 68.8% |
+
+Spread sensitivity (QH with SE4 − SE3 > X): X = 0 gives 5989, 10 gives 5582, 20 gives
+5320 and 50 gives 3882.
+
+`headroom_mw` in expensive QHs: mean 829, quantiles p0/10/25/50/75/90/100 =
+300/300/300/300/1280/2097/4814 MW. In 41.6% of them the FB export headroom is > 0.
+- Coupled to the continent: FB export mean 1220 and median 1205 MW.
+- Island: FB export mean 307, median 0.
+
+By month, the expensive QH counts and mean headroom are: Oct 1636 QH and 599 MW,
+Nov 2717 and 913, Dec 1229 and 949.
+
+Sensitivity of the FB export term (mean over expensive QH):
+
+| setting | mean (MW) | share > 0 |
+|---|---|---|
+| gate €1 | 115 | 13% |
+| gate €5 (used) | 529 | 42% |
+| gate €10 | 815 | 57% |
+| PTDF threshold 0.02 | 471 | — |
+| PTDF threshold 0.10 | 563 | — |
+
+## Assumptions and failure modes (for the reviewer)
+
+1. **The local slack is a guess** and it dominates most expensive QHs (see above).
+   This is the biggest risk. Too low makes wind look too effective.
+2. **The gate tolerance is a judgment call.** €1, €5 and €10 change the mean export
+   headroom by a factor of 7. The sink-open test also uses the *observed* prices.
+   After injection the continent's price would fall slightly, which is ignored.
+3. **The FB LP holds all other zones' NPs fixed.** In reality the market re-optimises
+   the whole Nordic and Core system. The LP can be too tight, because re-dispatch
+   could free capacity, or too loose, because it ignores Core/Baltic constraints
+   beyond the gating.
+4. **Constraints outside the Nordic domain are not modelled.** These are Core FB on
+   BC, Kontek and SwePol, and the Baltic NTC on NordBalt. The price gate covers them
+   only as a proxy.
+5. **Sinks exclude other routes.** Routes via DK2→Great Belt→DK1 and SE3→other
+   interconnectors are left out, which biases the export term low. DK2 local
+   absorption is part of "local slack", not the export term.
+6. **In FB clearing, "SE4 sits between SE3 and the continent" need not mean SE4's own
+   bids set the price.** Zonal prices are PTDF-weighted combinations of the CNEC
+   shadow prices. The stepwise model is a simplification, and we have no data to
+   check whether the local step is linear.
+7. **One injection is applied uniformly to SE4.** Real parks sit at specific nodes and
+   have their own PTDFs, which the zonal PTDF ignores.
+8. **The data gaps are:**
+   - 2026-10-01…11, with no prices or flows.
+   - 32 QH on 2026-11-06, with no JAO net positions; these use the empirical method.
+   - A day can be re-published after we cache it. JAO files are never fetched again.
+9. **The day-ahead result only.** Intraday and balancing are ignored, which is
+   consistent with the TASK.md definition of price.
+
+## Review additions (agent 5-review, 2026-12-13): `headroom_alt.pqt`, `se4_prodcons.pqt`
+
+Made by `tools/calibrate-headroom/calibrate_headroom.py`, which you run with
+`uv run --package calibrate-headroom calibrate-headroom` (add `--no-fetch` to use the cache
+only). The full findings are in `research/review-5-market.md`. **Status: proposed, not yet
+adopted.**
+
+### `se4_prodcons.pqt`
+Actual SE4 production per type and consumption per QH, from the Nord Pool data portal
+(`/api/ProductionData?deliveryArea=SE4` and `/api/Consumption?deliveryAreas=SE4`). It has the
+columns `prod_wind_mw`, `prod_solar_mw`, `prod_hydro_mw`, `prod_thermal_other_mw` (gas +
+"Other"), `prod_total_mw` and `consumption_mw`. **Only about the last 8 days are free**, so the
+file currently covers 2026-12-06 … 12-13 (768 QH). The cache is in
+`data/raw/nordpool/{production,consumption}_SE4_*.json`. **Back it up**, because the window
+rolls. Svenska kraftnät Mimer has the same series only up to about 2025-10.
+
+### `headroom_alt.pqt`
+| column | meaning |
+|---|---|
+| `headroom_alt_mw` | `spread / β` if the spread is > €1, else 0. This is the SE4 wind (MW) needed to bring SE4 to the SE3 price, assuming the spread falls linearly in SE4 wind |
+| `headroom_alt_low_mw`, `headroom_alt_high_mw` | the same, using the steep and shallow ends of the β 95% CI |
+| `headroom_alt_to_10_mw` | `(spread − 10) / β`, clipped at 0. This is the MW needed for the QH to stop being "expensive" |
+| `headroom_mw` | the step 5 value, for comparison |
+| `se4_wind_proxy_mw` | the SE4 wind proxy (see below) |
+| `spread_beta_*_eur_mwh_per_mw` | β (central, lo = shallow, hi = steep) |
+
+β = −d(spread)/d(SE4 wind) = **0.0285 €/MWh per MW (95% CI 0.020–0.040)**. It comes from an
+OLS over 63 days (6038 QH) of the SE4−SE3 spread on an SE4 wind proxy, with rest-of-Sweden
+wind, DE wind, DE load, SE load and hour-of-day as controls. The CI is from a day-block
+bootstrap. The **SE4 wind proxy** is Open-Meteo historical-forecast 100 m wind at 8 points
+over the SE4 fleet, passed through a generic power curve and then a linear fit to the 768 QH of
+Nord Pool SE4 wind actuals (r = 0.90, RMSE 189 MW). The controls come from energy-charts.info
+`public_power` for SE and DE.
+
+In expensive QH, the median `headroom_alt_mw` is 2.6 GW (1.9–3.8 GW), against 300 MW for
+`headroom_mw`. The main caveats are that DK2 wind and south-SE3 wind are not controlled
+directly, that the proxy is calibrated on December only, that a linear extrapolation beyond
+about 2.5 GW is needed, and that this is co-movement, not a structural market model.
+**Suggested step 6 rule:** `spread_new = max(0, spread − β·added_MW)`, swept over β ∈ {0.020,
+0.0285, 0.040}.
+
+Other raw caches: `data/raw/energy-charts/` (SE/DE public power, and SE4/SE3/DK2/DE-LU prices
+for Oct 1–11, which match Nord Pool exactly on the overlap) and `data/raw/open-meteo/`.

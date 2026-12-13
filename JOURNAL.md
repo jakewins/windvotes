@@ -36,3 +36,112 @@ findings here, and authors log how each finding was resolved.
 - URLs checked by HTTP 200 where possible. NYT, Bloomberg and Electricity Maps block
   bots, so those URLs are from memory and not verified.
 - Open: 7b should turn the recommended stepper into the minimal argument path.
+
+## 2026-12-13 — agent: 7b-argument — step 7b
+- Wrote `research/7b-argument-path.md`: the narrow claim (sv/en), a 6-step chain
+  (gap to SE3 → import at the continental price when the link is full → a little more SE4
+  production restores the SE3 price → that much wind was refused → this autumn's wind at
+  those sites would have delivered it → slider), a cut list, the predict-then-reveal question,
+  guardrails, and draft Swedish copy with placeholders.
+- Requests to upstream steps: step 6 should also output results with `headroom_mw` × 0.7 and
+  × 1.3, so the page can quote the pessimistic value as a floor ("minst …"). The
+  {example_day} must be chosen so that refused-park output beats headroom × 1.3, and the reason
+  for the choice must be stated on the page.
+- Open: all numbers are placeholders until data/market, data/wind-parks and data/sim exist.
+  Step 3 copy compares {X_GW} with one offshore park, which only works if the data supports it.
+  No SEK/bill figures in the MVP.
+
+## 2026-12-13 — agent: 5-market — step 5
+- Added the workspace member `tools/fetch-market/`. It writes `data/market/{prices,se4_flows,headroom}.pqt`
+  and a README (unreviewed). Raw caches are in `data/raw/nordpool/` (4.6 MB) and `data/raw/jao/` (109 MB, gz).
+- **Period: 2026-10-12 → 2026-12-14 CET (6148 QH). Oct 1–11 is missing.** The free Nord Pool
+  API returns 401 for days more than about 63 days back, so the window rolls. **Back up
+  `data/raw/nordpool/`, because those days cannot be fetched again.** ENTSO-E needs a token,
+  and energy-charts was blocked in the sandbox. All days are 15-min.
+- JAO Nordic FB publication works without auth (`finalComputation` with
+  `Filter={"NonRedundant":true}`, and `netPos`). Headroom method: an LP on the Nordic FB domain
+  gives the max extra SE4 export to the continental HVDC hubs (BC, NB, SP, Kontek). A sink
+  counts only if its zone price is within €5 of SE4, and PTDF diffs below 0.05 are ignored.
+  To that we add `local_slack_mw` = 300, a guess, for SE4 to slide from the continental price
+  to the SE3 price. An empirical p99-ATC proxy is the fallback (32 QH) and cross-check
+  (r = 0.94 vs FB). The 2026-12-12 09:00 CET reference QH gives 1063 MW FB export
+  headroom, consistent with the earlier 1–1.8 GW estimate.
+- Results:
+  - 90.8% of QH are expensive and 3.5% are coupled to SE3.
+  - Expensive QH are 1353 coupled to the continent and 4229 "island" (SE4 strictly between
+    SE3 and the continent, with links at their offered limits).
+  - Expensive headroom: median 300 and p75 1280, p90 2097.
+- Main risks for the reviewer:
+  1. The local slack is unmeasured and it alone sets the headroom in about 76% of
+     expensive QH.
+  2. The gate tolerance: at €1/€5/€10 the mean export headroom is 115/529/815 MW.
+  3. Core/Baltic constraints are covered only through price gating.
+  4. The LP holds the other zones' NPs fixed.
+- Requests to step 6: sweep `local_slack_mw` from 0 to 1000 (`headroom_mw - local_slack_mw + X`).
+- Open: adversarial review. The local-slack estimate is v2 (for example, a regression of the
+  SE4 price on SE4 wind output in island QH once step 3/4 data exists).
+
+## 2026-12-13 — agent: 2a-index — step 2a (index of refused SE4 parks)
+- Wrote `data/wind-parks/INDEX.md`: 68 candidate rows (53 onshore, 15 offshore), 7 partial refusals listed separately, plus an Excluded/uncertain list, Methodology and Totals. Status: draft, needs the adversarial review.
+- Backbone: Länsstyrelsen's Vindbrukskollen geodata export (ATOM feed → `ext_foms_val.VBK_miljotillstand_projektomrade.zip` / `..._vindkraftverk.zip`, saved in `data/raw/vindbrukskollen/`). Its per-project `ELID` field is the basis for SE3/SE4. SE4 includes southern Jönköpings län (Värnamo; parts of Gislaved, Gnosjö, Sävsjö, Vetlanda), but not Västra Götaland or Östergötland. Raw Westander, Chalmers and Darpö PDFs are in `data/raw/{westander,chalmers,naturvardsverket}/`.
+- Gross totals: onshore 492 turbines, MW mostly unknown. Offshore 2,305 turbines / ~25.9 GW gross, ~11.4 GW after removing overlapping sites and the low-confidence Aurora.
+- Westander reconciliation: 2022, 2023 and 2025 match. 2024 matches only if Stora Vädern (VBK: SE3) is counted as SE4. 2021 is short by ~8 projects / ~160 turbines (unnamed samråd or early-stage vetoes). Our 2014–2023 application-stage refusals (~415 turbines including partial refusals and withdrawals) are within ~5% of Westander's 397.
+- Open: the 2021 gap; MW for 42 onshore rows; offshore site overlaps (Triton / Skåne HVP / Arkona; Neptunus / Cirrus / Beta); several sources are paywalled local news, cited from snippets.
+
+## 2026-12-13 — agent: 5-review — step 5 review
+- Verdict: **the data is trustworthy, but `headroom_mw` should not be the central estimate.**
+  Full write-up: `research/review-5-market.md`.
+- Passed:
+  - Timestamps are correct: UTC, QH start, 96/day, 100 on 2026-10-25, no gaps or duplicates.
+  - All 49 184 price cells and 36 888 flow cells match the raw JSON, as do the reference QH values.
+  - The sign conventions are consistent across JAO, Nord Pool and the README.
+  - The classes reproduce exactly.
+  - My own FB LP formulation gives the same result to the MW at 4 QHs.
+- Errors found:
+  1. (high) **`local_slack_mw` = 300 is contradicted by data.** I used Nord Pool SE4 actual
+     production (free for about the last 8 days only) to calibrate an Open-Meteo SE4 wind proxy
+     (r = 0.90). Over 63 days, the SE4−SE3 spread falls by €0.0285/MWh per MW of SE4 wind
+     (95% CI 0.020–0.040, with controls). The fall is roughly linear, with no threshold. The
+     median expensive QH needs about 2.6 GW (1.9–3.8 GW), not 300 MW. In 168 events where SE4
+     wind rose by at least `headroom_mw` within 4 h, SE4 coupled to SE3 0 times.
+  2. (high) **The mechanism is mis-specified.** In intermediate QHs, the SE3→SE4 cut never
+     binds. The separation comes from SE3-internal and Småland CNECs (SVK_SNITT_3 ÖST>VÄST, FL8
+     Hall, FL1 Hageskruv, CL3 Åker), on which an SE4 injection has only 10–40% sensitivity. SE4
+     thermal output does not respond to wind.
+  3. (medium) **The PTDF threshold drives the export term.** At threshold 0, 0.001, 0.01 and
+     0.05, the mean is 79, 177, 350 and 529 MW.
+  4. (medium) **The €5 gate is symmetric, against what the README says.** It is also
+     permissive: links with a few-€ gap and little flow are already constrained.
+  5. (low) The 76%/"mostly 0" wording. The actual share with zero export headroom is 57%.
+  6. (low) **Oct 1–11 prices can be fetched.** energy-charts is reachable once allowlisted and
+     matches Nord Pool exactly.
+  7. (low) Two inconsistencies: PL is left out of `coupled_to_continent` but included in the
+     gates, and the `DK2_SB` sink is not used.
+- Added: `tools/calibrate-headroom/`, `data/market/{se4_prodcons,headroom_alt}.pqt`, and README
+  notes. Raw caches are in `data/raw/{energy-charts,open-meteo}/` and
+  `data/raw/nordpool/{production,consumption}_SE4_*`. **Back up the Nord Pool production
+  files, because the window rolls (about 8 days).** `headroom.pqt` is unchanged.
+- Recommendations for step 6:
+  - Replace the binary rule with partial decoupling,
+    `spread_new = max(0, spread − β·added_MW)`, with "expensive" meaning > €10, and sweep
+    β ∈ {0.020, 0.0285, 0.040}.
+  - If the binary rule is kept, use `headroom_alt_to_10_mw` with the β bounds. Drop the
+    ×0.7/1.3 scaling and the word "floor".
+- Open questions for the lead:
+  - Should we adopt `headroom_alt`?
+  - Should we re-fetch LT/PL prices for Oct 1–11 (HTTP 429) and backfill the study period?
+  - Should we add DK2 wind as a control when a source is available?
+
+## 2026-12-13 — lead — decision after step 5 review
+- Step 5 market data is accepted: prices and flows reproduce exactly against the
+  raw files.
+- `headroom_mw` (flow-based export room + 300 MW local slack) is rejected as the
+  central estimate. The empirical regression shows no threshold: the spread falls
+  ~0.0285 EUR/MWh per MW of SE4 wind (95% CI 0.020–0.040).
+- Step 6 now uses partial decoupling with a beta sweep (see TASK.md). The ×0.7/×1.3
+  headroom sweep from 7b is dropped, so 7b's copy needs updating to the beta band.
+- Open (low priority): backfill Oct 1–11 via energy-charts (LT/PL hit 429). Fix the
+  headroom diagnostics (PTDF threshold, abs() gate, PL in class) — this is now only a
+  diagnostic, so it's not blocking.
+- Nord Pool raw + production snapshots are tarred in data/raw/*.tar.gz. Before the
+  repo goes public, check Nord Pool's terms for redistributing the derived parquet.
