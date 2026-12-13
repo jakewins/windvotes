@@ -208,3 +208,88 @@ findings here, and authors log how each finding was resolved.
   5. **low:** wording fixes (180 m origin, negative-α share by kind, the forecast tail is
      not DA-auction information). Added a grid-cell consistency check.
 - Open: re-run after the step 2b TOMLs exist (unchanged). Not committed.
+
+## 2026-12-13 — agent: 4-production — step 4
+- Added the workspace member `tools/compute-production/`. It writes
+  `data/vetoed-production.pqt` (`ts_utc, slug, production_mw` float32, 57 parks × 7204 QH),
+  `data/vetoed-production-parks.csv` (per-park CF and sensitivities),
+  `data/vetoed-production-validation.csv` and `data/vetoed-production.README.md`.
+  Status: unreviewed.
+- **PROVISIONAL:** no step 2b TOMLs yet. Nameplate and `counted` come from INDEX.md (the MW
+  column, else turbines × 6 MW onshore / × 15 MW offshore). The parquet has the metadata
+  `provisional=true`. Re-run after 2b. TOML reading (`capacity.nameplate_mw`,
+  `capacity.hub_height_m`, `kind`, `overlap.counted`) is implemented.
+- **Model:**
+  - Curves from NREL turbine-models: onshore 2023 Bespoke 6 MW/170 m (264 W/m²), offshore
+    IEA 15 MW/240 m.
+  - Gaussian farm smoothing σ = k(0.6 + 0.2v) (Staffell & Pfenninger 2016).
+  - Loss prior from the NREL Cost of Wind Energy Review 2024 edition (18.8 % onshore,
+    15.5 % offshore).
+  - Default hubs 160 m onshore and 150 m offshore. Old refusals are modelled as modern
+    turbines ("as if built now").
+  - Shear follows the step-3 review: per-QH α unclamped inside 100–200 m.
+- **Validation:** the same code was run on the built SE4 fleet:
+  - Fleet: 628 VBK "Uppförd" SE4 turbines at their own hub heights, with the curve chosen by
+    nearest specific power, plus Lillgrund and Kårehamn (1 955 MW, 72 IFS points).
+  - Compared with Nord Pool SE4 actual wind (768 QH, Dec 6–13) / 2 687 MW installed (Green
+    Power Sweden Q4 2025).
+  - Before (literature only, per-QH α): r 0.977, CF 0.320 vs 0.262, bias +157 MW, RMSE 186 MW.
+  - Fixed α 0.14/0.08 overshoots less (CF 0.308), so **fixed α is central**.
+  - After tuning 2 global parameters (smoothing ×0.75, level ×0.854 on (1 − loss), giving
+    effective loss 30.7 % onshore / 27.8 % offshore): r 0.978, bias +2 MW, RMSE 89 MW, p95
+    matches (0.522 vs 0.521).
+  - Alternative: NREL losses with wind × 0.90 fits equally well (RMSE 92 MW). It is kept as
+    the `wind_scaled` sensitivity.
+- **Results (central, Oct 1–Dec 14):**
+  - Counted onshore CF 0.31 (per-QH α 0.35, uncalibrated 0.42). Counted offshore CF 0.44
+    (0.41–0.47 open Baltic; Oct 0.48, Nov 0.39, Dec 0.43).
+  - Counted fleet: 17.8 GW nameplate (incl. Aurora 5.5 GW), mean 7.5 GW, p10/p50/p90/max
+    2.0/7.6/11.9/12.5 GW. Excluding Aurora: mean 4.9 GW, max 8.6 GW.
+- **Issues for the reviewer:**
+  1. The calibration fleet's hubs average 105 m, so the IFS 100→200 m shear at 160 m is
+     barely tested. Per-QH α adds +15 % onshore.
+  2. VBK covers only 1 955 of 2 687 SE4 MW. The level fit assumes the missing MW perform
+     alike, which is conservative: it would be ~0.93, not 0.854, if they ran at CF 0.20.
+  3. Offshore uses the onshore-dominated calibration. A benchmark is DE offshore Q4-to-date
+     CF 0.34 (net of curtailment).
+  4. Only one December week of actuals.
+  5. The level factor caps parks at ~0.72 pu.
+  6. Lillgrund/Kårehamn positions and specs are from memory.
+  7. Coastal sea cells (Taggen, Sjollen, Valgrundet).
+- **For step 6:** the counted fleet exceeds the ~2.5 GW range the β was estimated on in 88 %
+  of QH. Flag the extrapolation.
+- Raw caches added: `data/raw/open-meteo/se4-fleet/` (4 MB), `data/raw/nrel-turbine-models/`,
+  `data/raw/nrel/` (CoWE 2024 PDF), `data/raw/greenpowersweden/` (Q4 2025 statistics) and
+  `data/raw/energy-charts/installed_power_de_monthly.json`. Not committed.
+
+## 2026-12-13 — agent: 2a-review — step 2a review (adversarial)
+- Reviewed `data/wind-parks/INDEX.md`. The full findings are in `research/review-2a-index.md`. **Verdict: ok with caveats, after fixes.** The fixes are applied directly to INDEX.md (see its "Review changes" section), because the author is done.
+- Blocking/should-fix findings, all resolved:
+  - (B) `horshaga-boestad-2019` and `almedal-goljhult` were height increases on parks that are now built (VBK TIO777/1139), so they counted built turbines as lost. Removed.
+  - (S) 4 procedural dismissals (avvisning) were counted as refusals: Ellanda, Lenhovda, Lilla Götestorp, Skäftesfall. Removed.
+  - (S) Stora Vädern is SE3 in VBK. Moved to uncertain.
+  - (S) Herråkra/Vraneke duplicates Bostorp 2017 (Darpö: "identiskt").
+  - (S) Blekinge Offshore 2024 was withdrawn after a Försvarsmakten objection. Karlshamn vetoed only 7 of 70 turbines.
+  - (S) Taggen's refusers are Kristianstad and Sölvesborg.
+  - (S) Stora Middelgrund: the grid point was undecided (Ringhals/SE3 is possible) and it was refused on nature grounds. Confidence lowered to medium.
+  - (S) Aurora lies east of Öland and its later grid plan points to Nybro/Emmaboda (SE4). Confidence raised from low to medium.
+  - (S) Refusal confidence lowered to medium for Liasjön, Trolleholm and Sjollen.
+  - (S) Asmoarp 20 → 12 turbines.
+  - Government rows now name the government: Löfven I for Bräkne-Hoby and Hanöbukten 2016, Kristersson for 2023/2024.
+- Added `site_group`/`counted` columns. Groups and counted members:
+  - south-skane-eez: Arkona (tie → smallest)
+  - blekinge-eez: Cirrus
+  - hanobukten-blekinge-offshore: 2016
+  - uppvidinge-bostorp: 2017
+  - vetlanda-stora-moshult: 2024
+- Corrected totals:
+  - 61 rows (46 onshore, 15 offshore) and 53 counted sites.
+  - Counted onshore: 43 sites / 411 turbines.
+  - Counted offshore: 10 sites / 15.1 GW. That is 9.6 GW without Aurora and 8.7 GW without Aurora and Stora Middelgrund.
+- Open, for step 2b and humans:
+  - About 6 unnamed 2021 SE4 vetoes (Westander 13 vs 5 + 2 height increases). The best lead is Hökanäs-Hovgård; ask Westander or the kommuner.
+  - Overlay Beta's map against Neptunus/Cirrus.
+  - Browser-check the paywalled Barometern/SMP/Smålänningen/Kristianstadsbladet/Vetlandaposten rows.
+  - Retrieve the Triton HFD 576-25 PDF.
+  - Refusers for Ulatofta and Skögle are unknown.
+  - The headline GW should be shown with and without the two medium-zone offshore parks.
