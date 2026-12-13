@@ -1,0 +1,101 @@
+{
+  "_comment": "Swedish copy. Numbers only as [[file#path|fmt]] tokens (see src/js/core.js). {HV}/{HC}/{HB}/{HCAP} = headline choice (static); {V}/{C}/{B}/{P}/{CAP} = the reader's choice (follows the slider). Keys listed in _todo_proofread need a native speaker's check before publishing.",
+  "_todo_proofread": ["lede", "hero_cap", "hero_nocap", "s3_totals", "objections", "method", "provisional_banner", "assumptions_hint"],
+
+  "title": "Stoppad vindkraft och elpriset i SE4",
+  "description": "Hur många av de dyra kvartarna i SE4 hade inte varit dyra om fler av de stoppade vindkraftsparkerna hade byggts? Räknat med riktiga priser och väder.",
+  "provisional_banner": "<strong>Preliminära siffror.</strong> Underlaget granskas fortfarande, och siffrorna kommer att ändras. Sidan är inte publicerad.",
+
+  "h1": "Dyrare än SE3 i [[sim#baseline/share_expensive_qh|of10]] av 10 kvartar",
+  "lede": "Elen i SE4, södra Sverige, var oftast dyrare än i SE3. Samtidigt har kommuner, domstolar och regeringen stoppat vindkraft som skulle ha anslutits i SE4. Vad hade hänt med priset om fler av parkerna hade byggts?",
+  "hero_cap": "Om hälften av de stoppade parkerna hade byggts, hade ungefär <strong>[[sim#variants/{HV}/cases/{HC}/rules/{HCAP}/share_removed/50|pct5]]</strong> av de dyra kvartarna i SE4 inte varit dyra, om effekten slutar vid den största vindmängd vi har kunnat mäta. Om den fortsätter lika: <strong>[[sim#variants/{HV}/cases/{HC}/rules/{HB}/share_removed/50|pct5]]</strong>. Räknat med den lägre skattningen av effekten, som om parkerna vore byggda, med vädret och elpriserna [[sim#period/first_day_local|date_dm]]–[[sim#period/last_day_local|date]].",
+  "hero_nocap": "Om hälften av de stoppade parkerna hade byggts, hade ungefär <strong>[[sim#variants/{HV}/cases/{HC}/rules/{HB}/share_removed/50|pct5]]</strong> av de dyra kvartarna i SE4 inte varit dyra. Det är räknat med den lägre skattningen av effekten, som om parkerna vore byggda, med vädret och elpriserna [[sim#period/first_day_local|date_dm]]–[[sim#period/last_day_local|date]]. I [[sim#variants/{HV}/cases/{HC}/share_qh_beyond_observed/50|pct0]] av kvartarna var tillskottet ensamt större än den största vindmängd vi har sett effekten av, så siffran bygger på att sambandet håller även där.",
+
+  "slider_label": "Andel av de stoppade parkerna som hade byggts",
+  "big_caption": "av de dyra kvartarna hade inte varit dyra",
+  "big_range": "beroende på vilka parker: [[sim#variants/{V}/cases/{C}/rules/{B}/share_removed_p5/{P}|pct5]]–[[sim#variants/{V}/cases/{C}/rules/{B}/share_removed_p95/{P}|pct5]]",
+  "big_cap_caption": "om effekten slutar vid den största vindmängd vi har mätt (lägre skattning)",
+  "reactive": "Om <strong>[[sim#pct/{P}|pctpt]]</strong> av de stoppade parkerna hade byggts ([[sim#variants/{V}/n_parks_at_pct/{P}|int]] av [[sim#variants/{V}/n_parks|int]], i snitt [[sim#variants/{V}/mean_gw/{P}|dec1]] GW), hade <strong>[[sim#variants/{V}/cases/{C}/rules/{B}/share_removed/{P}|pct5]]</strong> av de dyra kvartarna inte varit dyra. Beroende på vilka parker som byggts: [[sim#variants/{V}/cases/{C}/rules/{B}/share_removed_p5/{P}|pct5]]–[[sim#variants/{V}/cases/{C}/rules/{B}/share_removed_p95/{P}|pct5]]. Med den centrala skattningen av effekten: [[sim#variants/{V}/cases/{C}/rules/0.0285/share_removed/{P}|pct5]].",
+  "reactive_beyond": "I [[sim#variants/{V}/cases/{C}/share_qh_beyond_observed/{P}|pct0]] av kvartarna var tillskottet ensamt större än den största vindmängd vi har sett effekten av (cirka [[sim#observed_se4_wind_max_mw|gw1]] GW).",
+  "price_line": "Medelpris SE4: [[sim#baseline/mean_price_se4_eur_mwh|dec1]] → [[sim#variants/{V}/cases/{C}/rules/{B}/mean_price_se4/{P}|dec1]] €/MWh (SE3: [[sim#baseline/mean_price_se3_eur_mwh|dec1]], oförändrat i modellen).",
+  "assumptions": "Ändra antaganden",
+  "assumptions_hint": "Huvudsiffran använder de försiktigaste valen: den lägre skattningen av effekten, låg produktion och utan de två havsparker där det är osäkert om de hade anslutits i SE4.",
+  "beta_legend": "Hur mycket skillnaden mot SE3 minskar per MW vindkraft (€/MWh per MW)",
+  "beta_names": {"0.020": "lägre", "0.0285": "central", "0.040": "högre"},
+  "case_legend": "Hur mycket parkerna hade producerat",
+  "case_names": {"low": "låg", "central": "central", "high": "hög"},
+  "uz_label": "Räkna med Aurora och Stora Middelgrund (osäkert om de hade anslutits i SE4)",
+
+  "band_title": "Andel dyra kvartar som inte hade varit dyra, efter hur stor andel av parkerna som byggts",
+  "band_x": "andel av de stoppade parkerna som byggts",
+  "band_th": ["Andel byggda", "Inte längre dyra (medel)", "Beroende på vilka parker"],
+  "band_desc": "Vid {pct} byggda: ungefär {mean} av de dyra kvartarna inte dyra ({p5}–{p95} beroende på vilka parker).",
+  "legend_mean": "medel",
+  "legend_band": "beroende på vilka parker",
+  "legend_other": "andra skattningar av effekten",
+  "legend_cap": "om effekten slutar vid den största vindmängd vi har mätt",
+  "source_sim": "Källa: egen simulering, [[sim#k_draws|int]] slumpade urval av parker per läge, på Nord Pool day-ahead-priser [[sim#period/first_day_local|date_dm]]–[[sim#period/last_day_local|date]].",
+  "download": "Ladda ner",
+  "how_link": "Så räknade vi ↓",
+
+  "s1_h": "Dyrare än SE3",
+  "s1": "Mellan [[market#period/first_day_local|date_dm]] och [[market#period/last_day_local|date]] var elen i SE4 mer än [[sim#expensive_threshold_eur_mwh|int]] €/MWh dyrare än i SE3 under [[market#share_expensive_qh|pct0]] av alla kvartar. SE3 och SE4 påverkas av samma gaspris i Europa, så skillnaden uppstår i elnätet i södra Sverige. SE4 ligger oftast mittemellan: bara i [[market#share_same_as_continent|pct0]] av kvartarna hade SE4 samma pris som Danmark, Tyskland eller Litauen. Ledningarna norrifrån går för fullt, så resten köps söderifrån.",
+  "source_market": "Källa: Nord Pool day-ahead, [[market#period/first_day_local|date_dm]]–[[market#period/last_day_local|date]].",
+
+  "s2_h": "Egen el drar mot SE3",
+  "s2": "När SE4 själv producerade mer el sjönk skillnaden mot SE3. Det skedde jämnt, inte i ett hopp: ungefär [[wind-spread#beta/per_100mw_eur|dec1]] €/MWh per 100 MW vindkraft (osäkerhet: [[wind-spread#beta/per_100mw_eur_ci95/0|dec1]]–[[wind-spread#beta/per_100mw_eur_ci95/1|dec1]] €). Det är ett samband i data, inte ett experiment. Vi har bara sett upp till cirka [[wind-spread#observed_se4_wind_max_mw|gw1]] GW vind i SE4. Huvudsiffran överst använder den lägre skattningen, [[wind-spread#beta/per_100mw_eur_ci95/0|dec1]] €.",
+  "source_beta": "Källa: egen skattning på Nord Pool-data, [[market#period/first_day_local|date_dm]]–[[market#period/last_day_local|date]].",
+
+  "s3_h": "De stoppade parkerna",
+  "s3_totals": "Sedan 2014 har [[parks#totals/counted|int]] vindkraftsprojekt som skulle ha anslutits i SE4 stoppats eller fått nej, med sammanlagt [[parks#totals/turbines_counted|int]] vindkraftverk enligt ansökningarna. Kommuner stoppade [[parks#totals/by_refuser/municipality/n|int]] av dem, regeringen [[parks#totals/by_refuser/state/n|int]] och domstolar eller länsstyrelser [[parks#totals/by_refuser/court_county/n|int]]. Projekt som gällde samma plats räknas en gång.",
+  "s3_model": "I beräkningen ingår [[parks#totals/n_in_sim_excl_uncertain_zone|int]] parker med sammanlagt [[parks#totals/gw_in_sim_excl_uncertain_zone|dec1]] GW, eller [[parks#totals/gw_in_sim|dec1]] GW om man räknar med två havsparker där det är osäkert om de hade anslutits i SE4. För [[parks#totals/n_counted_not_in_sim|int]] projekt saknas uppgifter som behövs för beräkningen.",
+  "table_filter": "Sök kommun eller park",
+  "table_show_all": "Visa alla",
+  "table_cols": ["Park", "Kommun", "Typ", "MW i beräkningen", "Stoppades av", "År", "I beräkningen", "Källa"],
+  "table_caption": "Stoppade vindkraftsprojekt i SE4. ≈ = uppskattad effekt. Länkarna går till källan och till vår datafil för parken.",
+  "kind": {"onshore": "land", "offshore": "hav"},
+  "refuser": {"municipality": "kommunen", "government": "regeringen", "county_board": "länsstyrelsen", "court": "domstol", "null": "okänt"},
+  "in_sim": {"yes": "ja", "uz": "ja, men osäkert elområde", "not_counted": "nej, samma plats som ett annat projekt", "no_data": "nej, uppgifter saknas"},
+  "source_link": "källa",
+  "data_link": "data",
+  "source_parks": "Källa: kommunprotokoll, domar, regeringsbeslut och Länsstyrelsernas Vindbrukskollen; en källa per park.",
+
+  "s5_h": "Invändningar",
+  "objections": [
+    ["Det är gaspriset.", "Gaspriset påverkar både SE3 och SE4. Den här sidan handlar om skillnaden mellan dem, och den uppstår i elnätet i södra Sverige."],
+    ["Bygg ledningar i stället.", "Det fungerar också. Starkare ledningar norrifrån hade också minskat skillnaden. Den här sidan visar en annan möjlighet, som fanns men fick nej."],
+    ["Parkerna hade inte hunnit byggas till i år.", "Det stämmer för många av dem. Vi räknar som om de vore byggda, med höstens väder och priser. Det är ett tankeexperiment, inte en prognos."],
+    ["Ni har valt ut parkerna.", "För varje läge på reglaget provar vi [[sim#k_draws|int]] slumpade urval av parker. Listan har vi däremot sammanställt själva. Den är öppen, och varje park länkar till sin källa."],
+    ["Det blåser inte när det är dyrt.", "Vi använder inte medelvärden. Vi räknar kvart för kvart med vinden vid varje park, så en kvart räknas bara om det blåste just då. Vinden kommer från en vädermodell, inte från mätningar vid verk."],
+    ["Mer vindkraft sänker också priset i SE3 och Tyskland.", "Troligen lite. Modellen håller priserna i SE3 och grannländerna fasta och låter inte flödena ändras. I modellen kan SE4 som bäst få samma pris som SE3."],
+    ["Effekten är bara mätt upp till en viss mängd vind.", "Det stämmer. Sambandet är mätt när SE4 hade upp till cirka [[sim#observed_se4_wind_max_mw|gw1]] GW vind. Med många byggda parker blir tillskottet mycket större, och då bygger siffran på att sambandet håller även där. Effekten kan avta, till exempel om ledningarna söderut också blir fulla."],
+    ["SE4 hade inte kunnat ta emot så mycket mer el.", "Modellen antar att nätet hade klarat det. I verkligheten hade det krävt anslutningar och förstärkningar, och ibland hade parkerna fått minska produktionen. Siffrorna för många byggda parker är därför osäkrare än för få."],
+    ["Det är ett samband, inte ett experiment.", "Ja. Effekten per MW är skattad ur data med hänsyn till bland annat vinden i Tyskland. Vinden i Danmark (DK2) är inte med i skattningen, och vi vet inte åt vilket håll det drar. Därför använder huvudsiffran den lägre skattningen."],
+    ["Det fanns goda skäl att säga nej.", "Kanske. Vi tar inte ställning till skälen, som försvaret, naturen eller närboende. Vi visar en följd av besluten, inte om de var rätt."]
+  ],
+
+  "s6_h": "Så räknade vi",
+  "method": [
+    "<strong>Priser.</strong> Nord Pool day-ahead, kvart för kvart, [[sim#period/first_day_local|date_dm]]–[[sim#period/last_day_local|date]] ([[sim#period/n_qh|int]] kvartar, svensk tid). En kvart räknas som dyr när SE4 är mer än [[sim#expensive_threshold_eur_mwh|int]] €/MWh dyrare än SE3.",
+    "<strong>Parkerna.</strong> Varje stoppad park har en datafil med källor. Produktionen räknas fram kvart för kvart ur vindprognoser vid parkens plats, med effektkurvor och förluster. Vinden kommer från en vädermodell, inte från mätningar.",
+    "<strong>Effekten.</strong> För varje kvart minskar skillnaden mellan SE4 och SE3 med den skattade effekten gånger den tillförda vindkraften, men aldrig under noll. SE4 kan alltså som bäst få samma pris som SE3. Effekten skattades när SE4 hade upp till cirka [[sim#observed_se4_wind_max_mw|gw1]] GW vind; större tillskott är en förlängning av sambandet.",
+    "<strong>Slumpen.</strong> För varje andel byggda parker drar vi [[sim#k_draws|int]] slumpade urval. Huvudsiffran är medelvärdet. Intervallet \"beroende på vilka parker\" visar spridningen mellan urvalen (utan de 5 % lägsta och 5 % högsta).",
+    "<strong>Huvudsiffran</strong> använder den lägre skattningen av effekten, låg produktion och utan Aurora och Stora Middelgrund."
+  ],
+  "thr_h": "Om gränsen för en dyr kvart vore en annan",
+  "thr_cols": ["Gräns (€/MWh)", "Andel dyra kvartar", "Inte dyra vid hälften byggda", "Inte dyra vid alla byggda"],
+  "thr_note": "Lägre skattning av effekten, utan de två osäkra havsparkerna, central produktion.",
+  "cross_check": "Kontroll: en enklare regel, där SE4 får SE3-priset i de kvartar då tillskottet räcker för att ta bort hela skillnaden över gränsen, ger [[sim#variants/{HV}/cases/central/rules/binary/share_removed/100|pct5]] när alla parker är byggda. Den centrala skattningen ger [[sim#variants/{HV}/cases/central/rules/0.0285/share_removed/100|pct5]].",
+  "caveats_h": "Det här räknar modellen inte med",
+  "caveats": [
+    "Mer vindkraft i SE4 hade troligen sänkt priset lite även i Danmark och Tyskland, flödena hade gått andra vägar och elnätet kunde ha byggts ut. Modellen håller allt det fast.",
+    "Parkerna hade inte alla funnits i år även om de fått ja. Vi räknar som om de vore byggda, med höstens väder och marknad.",
+    "Vinden kommer från en vädermodell, inte från mätningar vid verk.",
+    "Vinden för det sista dygnet kommer från den senaste väderprognosen, eftersom det ännu inte finns något utfall."
+  ],
+  "files_h": "Data och kod",
+
+  "footer_data": "Datafiler från commit [[manifest#git_head|sha7]].",
+  "footer_repo": "Källkod och data",
+  "footer_licence": "Licens: TODO (bestäms före publicering)."
+}

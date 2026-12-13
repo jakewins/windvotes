@@ -1,0 +1,32 @@
+<section id="method" aria-labelledby="s6-h">
+  <details>
+    <summary><h2 id="s6-h">{{ str.s6_h }}</h2></summary>
+    {%- for m in str.method %}
+    <p>{{ m | tx | safe }}</p>
+    {%- endfor %}
+    <h3>{{ str.thr_h }}</h3>
+    <div class="table-wrap">
+    <table class="thr">
+      <thead><tr>{% for c in str.thr_cols %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {%- for row in d.sim.threshold_table.rows %}
+        {%- set k = "sim#threshold_table/rows/" + loop.index0 + "/" %}
+        <tr><th scope="row">{% num k + "threshold_eur_mwh", "int" %}</th><td>{% num k + "share_expensive_qh", "pct0" %}</td><td>{% num k + "removed_pct50", "pct5" %}</td><td>{% num k + "removed_pct100", "pct5" %}</td></tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="note">{{ str.thr_note }}</p>
+    <p>{{ "cross_check" | t | safe }}</p>
+    <h3>{{ str.caveats_h }}</h3>
+    <ul>{% for c in str.caveats %}<li>{{ c }}</li>{% endfor %}</ul>
+    <h3>{{ str.files_h }}</h3>
+    <ul class="files">
+      <li><a href="{{ cfg.repo_url }}/blob/main/data/sim/README.md">data/sim/README.md</a></li>
+      <li><a href="{{ cfg.repo_url }}/blob/main/data/market/README.md">data/market/README.md</a></li>
+      <li><a href="{{ cfg.repo_url }}/blob/main/data/vetoed-production.README.md">data/vetoed-production.README.md</a></li>
+      <li><a href="{{ cfg.repo_url }}/tree/main/data/wind-parks">data/wind-parks/</a></li>
+      <li><a href="data/downloads/sim-summary.csv" download>sim-summary.csv</a> · <a href="data/downloads/parks.csv" download>parks.csv</a> · <a href="data/manifest.json">manifest.json</a></li>
+    </ul>
+  </details>
+</section>

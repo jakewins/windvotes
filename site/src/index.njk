@@ -1,0 +1,22 @@
+---
+layout: base.njk
+lang: sv
+---
+{%- if d.manifest.any_provisional %}
+<div class="banner" role="note">{{ str.provisional_banner | safe }}</div>
+{%- endif %}
+<main id="main">
+{% include "sections/s0-hero.njk" %}
+{% include "sections/s1-expensive.njk" %}
+{% include "sections/s2-effect.njk" %}
+{% include "sections/s3-parks.njk" %}
+{% include "sections/s5-objections.njk" %}
+{% include "sections/s6-method.njk" %}
+</main>
+{% include "sections/s7-footer.njk" %}
+<script type="application/json" id="page-cfg">{{ {
+  lang: "sv",
+  state: { V: state0.V, C: state0.C, B: state0.B, P: state0.P, CAP: state0.CAP },
+  labels: { band_title: str.band_title, band_x: str.band_x, band_th: str.band_th, band_desc: str.band_desc },
+  variants: { withUncertain: "all", withoutUncertain: "excl_uncertain_zone" }
+} | json | safe }}</script>

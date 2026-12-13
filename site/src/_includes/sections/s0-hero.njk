@@ -1,0 +1,55 @@
+<header class="hero" id="top">
+  <h1>{{ "h1" | t | safe }}</h1>
+  <p class="lede">{{ str.lede }}</p>
+  <p class="result">{% if state0.CAP %}{{ "hero_cap" | t | safe }}{% else %}{{ "hero_nocap" | t | safe }}{% endif %}</p>
+
+  <section class="slider-block" aria-labelledby="slider-label">
+    <div class="js-only">
+      <label id="slider-label" for="pct">{{ str.slider_label }}</label>
+      <input id="pct" type="range" min="0" max="100" step="1" value="{{ state0.P }}"
+             aria-valuetext="">
+      <div class="ticks" aria-hidden="true">{% for p in [0, 25, 50, 75, 100] %}<span>{% num "sim#pct/" + p, "pctpt" %}</span>{% endfor %}</div>
+    </div>
+    <div class="big">
+      <p class="big-number">{{ "[[sim#variants/{V}/cases/{C}/rules/{B}/share_removed/{P}|pct5]]" | tx | safe }}</p>
+      <p class="big-caption">{{ str.big_caption }}<br><span class="range">{{ "big_range" | t | safe }}</span></p>
+      {%- if state0.CAP %}
+      <p class="big-number second">{{ "[[sim#variants/{V}/cases/{C}/rules/{CAP}/share_removed/{P}|pct5]]" | tx | safe }}</p>
+      <p class="big-caption">{{ str.big_cap_caption }}</p>
+      {%- endif %}
+    </div>
+    <p id="reactive" class="reactive" aria-live="polite">{{ "reactive" | t | safe }} {{ "reactive_beyond" | t | safe }}</p>
+    <p class="price-line">{{ "price_line" | t | safe }}</p>
+
+    <figure class="fig">
+      {% band %}
+      <figcaption>
+        <ul class="legend">
+          <li><span class="sw sw-mean"></span>{{ str.legend_mean }}</li>
+          <li><span class="sw sw-band"></span>{{ str.legend_band }}</li>
+          <li><span class="sw sw-other"></span>{{ str.legend_other }}</li>
+          {%- if state0.CAP %}<li><span class="sw sw-cap"></span>{{ str.legend_cap }}</li>{% endif %}
+        </ul>
+        <p class="source">{{ "source_sim" | t | safe }} · <a href="data/downloads/sim-summary.csv" download>{{ str.download }} (CSV)</a> · <a href="#method">{{ str.how_link }}</a></p>
+      </figcaption>
+    </figure>
+
+    <details class="assumptions js-only">
+      <summary>{{ str.assumptions }}</summary>
+      <p class="hint">{{ str.assumptions_hint }}</p>
+      <fieldset>
+        <legend>{{ str.beta_legend }}</legend>
+        {%- for b in d.sim.betas %}
+        <label class="opt"><input type="radio" name="beta" value="{{ b }}"{% if b == state0.B %} checked{% endif %}> {{ str.beta_names[b] }} ({% num "sim#betas/" + loop.index0, "beta" %})</label>
+        {%- endfor %}
+      </fieldset>
+      <fieldset>
+        <legend>{{ str.case_legend }}</legend>
+        {%- for c in d.sim.cases %}
+        <label class="opt"><input type="radio" name="case" value="{{ c }}"{% if c == state0.C %} checked{% endif %}> {{ str.case_names[c] }}</label>
+        {%- endfor %}
+      </fieldset>
+      <label class="opt"><input type="checkbox" name="uz"{% if state0.V == "all" %} checked{% endif %}> {{ str.uz_label }}</label>
+    </details>
+  </section>
+</header>

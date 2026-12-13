@@ -1,0 +1,587 @@
+"""Step 7d: write site/data/*.json, the website's only data source.
+
+Usage:
+    uv run --package export-site-data export-site-data [--final]
+
+Reads data/sim/site.json (step 6), data/market/*.pqt (step 5), data/wind-parks/*.toml and
+INDEX.md (step 2), data/vetoed-production-parks.csv (step 4). Writes into site/data/:
+
+    sim.json  market.json  wind-spread.json  parks.json  manifest.json
+    downloads/parks.csv  downloads/sim-summary.csv
+
+The site-facing shapes are defined in research/7c-site-plan.md section 2 (with the 7d
+additions documented in tools/export-site-data/README.md). Every key read from step 6 goes
+through `req()`, which stops the export with the full key path when it is missing: if step 6
+changes its output, fix the mapping here, never in the site JS.
+
+Provisional inputs are exported (marked `provisional: true`, and the page shows a banner).
+`--final` refuses to export when anything is provisional, for a release build.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import polars as pl
+import pyarrow.parquet as pq
+
+ROOT = Path(__file__).resolve().parents[2]
+SITE = ROOT / "site"
+OUT = SITE / "data"
+SITE_CONFIG = SITE / "site.config.json"
+
+SIM_JSON = ROOT / "data" / "sim" / "site.json"
+PRICES = ROOT / "data" / "market" / "prices.pqt"
+HEADROOM = ROOT / "data" / "market" / "headroom.pqt"
+HEADROOM_ALT = ROOT / "data" / "market" / "headroom_alt.pqt"
+PARKS_DIR = ROOT / "data" / "wind-parks"
+INDEX_MD = PARKS_DIR / "INDEX.md"
+PROD_PARKS_CSV = ROOT / "data" / "vetoed-production-parks.csv"
+PRODUCTION = ROOT / "data" / "vetoed-production.pqt"
+
+TZ = ZoneInfo("Europe/Stockholm")
+# Export config (plan 2.1): the betas the site offers, in order low / central / high.
+BETAS = ("0.020", "0.0285", "0.040")
+BETA_CENTRAL = "0.0285"
+CASES = ("low", "central", "high")
+THRESHOLDS = ("5", "10", "20")
+
+WARNINGS: list[str] = []
+
+
+def warn(msg: str) -> None:
+    WARNINGS.append(msg)
+    print(f"WARNING: {msg}", file=sys.stderr, flush=True)
+
+
+def die(msg: str) -> None:
+    sys.exit(f"export-site-data: {msg}")
+
+
+def req(d, *path, src="data/sim/site.json"):
+    """d[path[0]][path[1]]... or stop with the full key path (plan review B2)."""
+    cur = d
+    for i, k in enumerate(path):
+        if not isinstance(cur, dict) or k not in cur:
+            die(f"missing key {'.'.join(map(str, path[: i + 1]))!r} in {src} "
+                f"(have: {sorted(cur)[:20] if isinstance(cur, dict) else type(cur).__name__}). "
+                f"Fix the mapping in tools/export-site-data/export_site_data.py.")
+        cur = cur[k]
+    return cur
+
+
+def r(x, nd):
+    if x is None:
+        return None
+    v = round(float(x), nd)
+    return int(v) if nd == 0 else v
+
+
+def rl(xs, nd):
+    return [r(x, nd) for x in xs]
+
+
+def sha256(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def git(*args) -> str:
+    try:
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True,
+                              check=True).stdout.strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return ""
+
+
+def parse_utc(s: str) -> dt.datetime:
+    t = dt.datetime.fromisoformat(s)
+    return t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)
+
+
+def period_block(start_utc: str, end_utc: str, n_qh: int) -> dict:
+    s, e = parse_utc(start_utc), parse_utc(end_utc)  # end exclusive
+    return {"start_utc": s.isoformat(), "end_utc": e.isoformat(), "n_qh": n_qh,
+            "first_day_local": s.astimezone(TZ).date().isoformat(),
+            "last_day_local": (e - dt.timedelta(minutes=15)).astimezone(TZ).date().isoformat()}
+
+
+# ---- sim.json -----------------------------------------------------------------------------
+def build_sim(src: dict) -> dict:
+    """Map step 6's data/sim/site.json onto the site-facing shape (plan 2.1)."""
+    heads = req(src, "headlines")
+    caut = req(src, "headlines", "cautious")
+    cent = req(src, "headlines", "central")
+
+    def rule_of(h, name):
+        if "rule" in h:
+            return h["rule"]
+        return req(src, "headlines", name, "beta")   # older step 6 shape
+
+    caut_rule = rule_of(caut, "cautious")
+    cap_rule = None
+    if caut_rule.endswith("_cap"):
+        cap_rule = caut_rule
+        caut_beta = rule_of(req(src, "headlines", "cautious_uncapped"), "cautious_uncapped")
+    else:
+        caut_beta = caut_rule
+    if caut_beta not in BETAS:
+        die(f"headlines.cautious beta {caut_beta!r} not in export BETAS {BETAS}")
+    headline = {"case": req(src, "headlines", "cautious", "production_case"),
+                "variant": req(src, "headlines", "cautious", "variant"),
+                "beta": caut_beta, "cap_rule": cap_rule}
+    central = {"case": req(src, "headlines", "central", "production_case"),
+               "variant": req(src, "headlines", "central", "variant"),
+               "beta": rule_of(cent, "central")}
+    del heads
+
+    pct = req(src, "pct")
+    P = len(pct)
+    if pct != list(range(P)) or P != 101:
+        die(f"site.json pct axis is not 0..100 (len {P})")
+
+    base = req(src, "baseline")
+    n_qh = req(src, "baseline", "n_qh")
+    out = {
+        "schema_version": 1,
+        "provisional": bool(req(src, "provisional")),
+        "period": period_block(req(src, "baseline", "period_start_utc"),
+                               req(src, "baseline", "period_end_utc"), n_qh),
+        "expensive_threshold_eur_mwh": r(req(src, "expensive_spread_eur_mwh"), 1),
+        "k_draws": req(src, "k_draws"),
+        "observed_se4_wind_max_mw": r(req(src, "observed_se4_wind_max_mw"), 0),
+        "pct": pct,
+        "betas": list(BETAS),
+        "beta_cautious": caut_beta,
+        "beta_central": BETA_CENTRAL,
+        "cases": list(CASES),
+        "production_cases": req(src, "production_cases"),
+        "headline": headline,
+        "central": central,
+        "baseline": {
+            "n_qh": n_qh,
+            "n_expensive_qh": req(src, "baseline", "n_expensive"),
+            "share_expensive_qh": r(req(src, "baseline", "share_expensive"), 3),
+            "mean_price_se4_eur_mwh": r(req(src, "baseline", "mean_price_se4"), 1),
+            "mean_price_se3_eur_mwh": r(req(src, "baseline", "mean_price_se3"), 1),
+            "mean_spread_eur_mwh": r(req(src, "baseline", "mean_spread"), 1),
+        },
+        "variants": {},
+    }
+    del base
+
+    variants = req(src, "variants")
+    for v in ("all", "excl_uncertain_zone"):
+        vs = req(src, "variants", v)
+        vd = out["variants"][v] = {
+            "n_parks": req(vs, "n_parks", src=f"site.json variants.{v}"),
+            "total_gw": r(req(vs, "total_gw", src=f"site.json variants.{v}"), 2),
+            "n_parks_at_pct": req(vs, "n_parks_at_pct", src=f"site.json variants.{v}"),
+            "mean_gw": rl(req(vs, "mean_gw", src=f"site.json variants.{v}"), 2),
+            "cases": {},
+        }
+        for c in CASES:
+            cs = req(src, "variants", v, "cases", c)
+            where = f"site.json variants.{v}.cases.{c}"
+            tot = cs.get("share_qh_total_beyond_observed")  # optional (7c review H1 request)
+            cd = vd["cases"][c] = {
+                "mean_added_mw": rl(req(cs, "mean_added_mw", src=where), 0),
+                "share_qh_beyond_observed": rl(req(cs, "share_qh_beyond_observed", src=where), 3),
+                "share_qh_total_beyond_observed": rl(tot, 3) if tot is not None else None,
+                "rules": {},
+            }
+            rules = list(BETAS)
+            if cap_rule:
+                rules.append(cap_rule)
+            if c == "central":
+                rules.append("binary")      # cross-check only; binary_step5 is dropped (B2)
+            for b in rules:
+                rs = req(src, "variants", v, "cases", c, "rules", b)
+                w = f"{where}.rules.{b}"
+                cd["rules"][b] = {
+                    "share_removed": rl(req(rs, "share_removed", src=w), 3),
+                    "share_removed_p5": rl(req(rs, "share_removed_p5", src=w), 3),
+                    "share_removed_p95": rl(req(rs, "share_removed_p95", src=w), 3),
+                    "mean_price_se4": rl(req(rs, "mean_price_se4", src=w), 1),
+                    "mean_price_se4_p5": rl(req(rs, "mean_price_se4_p5", src=w), 1),
+                    "mean_price_se4_p95": rl(req(rs, "mean_price_se4_p95", src=w), 1),
+                }
+                for k, arr in cd["rules"][b].items():
+                    if len(arr) != P:
+                        die(f"{w}.{k} has length {len(arr)}, expected {P}")
+            for k in ("mean_added_mw", "share_qh_beyond_observed"):
+                if len(cd[k]) != P:
+                    die(f"{where}.{k} has length {len(cd[k])}, expected {P}")
+    del variants
+    for h in (headline, central):
+        if h["variant"] not in out["variants"] or h["case"] not in CASES:
+            die(f"headline {h} names a variant/case that is not exported")
+
+    # threshold table (plan 2.1, review M7): headline variant, cautious beta. Step 6 only
+    # runs thresholds for the central production case, so the table says so.
+    tv = headline["variant"]
+    table = []
+    for thr in THRESHOLDS:
+        ts = req(src, "threshold_sensitivity", tv, thr)
+        arr = req(ts, caut_beta, src=f"site.json threshold_sensitivity.{tv}.{thr}")
+        n_before = req(ts, "n_expensive_before", src=f"site.json threshold_sensitivity.{tv}.{thr}")
+        table.append({"threshold_eur_mwh": int(thr), "n_expensive_qh": n_before,
+                      "share_expensive_qh": r(n_before / n_qh, 3),
+                      "removed_pct50": r(arr[50], 3), "removed_pct100": r(arr[100], 3)})
+    out["threshold_table"] = {"variant": tv, "beta": caut_beta, "case": "central",
+                              "rows": table}
+    return out
+
+
+# ---- market.json --------------------------------------------------------------------------
+def build_market() -> dict:
+    h = pl.read_parquet(HEADROOM, columns=["ts_utc", "coupled_to_se3", "coupled_to_continent",
+                                           "expensive", "price_se4_minus_se3_eur_mwh"])
+    p = pl.read_parquet(PRICES, columns=["ts_utc", "price_se3_eur_mwh", "price_se4_eur_mwh"])
+    d = h.join(p, on="ts_utc", how="inner").sort("ts_utc")
+    if d.height != h.height:
+        warn(f"market: {h.height - d.height} headroom QH have no price row")
+    n = d.height
+    se3, cont = d["coupled_to_se3"], d["coupled_to_continent"]
+    classes = {
+        "both_equal": (se3 & cont).sum() / n,
+        "continent_only": (~se3 & cont).sum() / n,
+        "se3_only": (se3 & ~cont).sum() / n,
+        "between": (~se3 & ~cont).sum() / n,
+    }
+    if abs(sum(classes.values()) - 1) > 1e-9:
+        die("market classes do not sum to 1")
+    # recheck the expensive flag against TASK.md's definition
+    exp = d["price_se4_minus_se3_eur_mwh"] > 10
+    if (exp != d["expensive"]).sum():
+        die("headroom.pqt `expensive` disagrees with spread > 10")
+    days = (d.with_columns(pl.col("ts_utc").dt.convert_time_zone("Europe/Stockholm")
+                           .dt.date().alias("day"))
+            .group_by("day").agg(pl.col("expensive").sum().alias("n_exp"), pl.len().alias("n"))
+            .sort("day"))
+    t0, t1 = d["ts_utc"][0], d["ts_utc"][-1] + dt.timedelta(minutes=15)
+    return {
+        "schema_version": 1,
+        "period": period_block(t0.isoformat(), t1.isoformat(), n),
+        "classes": {k: r(v, 3) for k, v in classes.items()},
+        "share_same_as_continent": r(cont.sum() / n, 3),
+        "n_expensive_qh": int(exp.sum()),
+        "share_expensive_qh": r(exp.sum() / n, 3),
+        "n_days": days.height,
+        "n_days_without_expensive": int((days["n_exp"] == 0).sum()),
+        "mean_price_se4_eur_mwh": r(d["price_se4_eur_mwh"].mean(), 1),
+        "mean_price_se3_eur_mwh": r(d["price_se3_eur_mwh"].mean(), 1),
+    }
+
+
+# ---- wind-spread.json (7d-1: beta only; the bins come in 7d-2) ----------------------------
+def build_wind_spread(sim: dict) -> dict:
+    a = pl.read_parquet(HEADROOM_ALT, columns=["spread_beta_eur_mwh_per_mw",
+                                               "spread_beta_lo_eur_mwh_per_mw",
+                                               "spread_beta_hi_eur_mwh_per_mw"])
+    vals = {}
+    for k, col in (("central", "spread_beta_eur_mwh_per_mw"),
+                   ("lo", "spread_beta_lo_eur_mwh_per_mw"),
+                   ("hi", "spread_beta_hi_eur_mwh_per_mw")):
+        u = a[col].unique()
+        if len(u) != 1:
+            die(f"headroom_alt.pqt {col} is not a single constant ({len(u)} values)")
+        vals[k] = float(u[0])
+    # the sim's beta labels must be the rounded estimates
+    for lbl, v in zip(BETAS, (vals["lo"], vals["central"], vals["hi"])):
+        if abs(float(lbl) - v) > 0.0005:
+            warn(f"sim beta {lbl} differs from headroom_alt estimate {v:.5f}")
+    return {
+        "schema_version": 1,
+        "beta": {"central": r(vals["central"], 5), "ci95": [r(vals["lo"], 5), r(vals["hi"], 5)],
+                 "per_100mw_eur": r(vals["central"] * 100, 2),
+                 "per_100mw_eur_ci95": [r(vals["lo"] * 100, 2), r(vals["hi"] * 100, 2)]},
+        "observed_se4_wind_max_mw": sim["observed_se4_wind_max_mw"],   # one constant (M11)
+    }
+
+
+# ---- parks.json ---------------------------------------------------------------------------
+INDEX_COLS = ["n", "slug", "name", "kind", "kommun", "lan", "latlon", "turbines", "mw",
+              "refused_by", "year", "stage", "confidence", "site_group", "counted", "source"]
+
+
+def read_index() -> dict[str, dict]:
+    rows, in_table = {}, False
+    for line in INDEX_MD.read_text().splitlines():
+        if line.startswith("## Index"):
+            in_table = True
+            continue
+        if in_table and rows and (line.startswith("## ") or line.startswith("### ")):
+            break
+        if not (in_table and line.startswith("| ") and re.match(r"\|\s*\d+\s*\|", line)):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) != len(INDEX_COLS):
+            warn(f"INDEX.md row with {len(cells)} cells skipped: {line[:60]}")
+            continue
+        row = dict(zip(INDEX_COLS, cells))
+        row["slug"] = row["slug"].strip("`")
+        rows[row["slug"]] = row
+    if not rows:
+        die("no rows parsed from data/wind-parks/INDEX.md")
+    return rows
+
+
+def num_or_none(s: str):
+    m = re.match(r"\s*(\d+(?:\.\d+)?)", s or "")
+    return float(m.group(1)) if m else None
+
+
+def index_refuser(s: str):
+    s = s.lower()
+    for k in ("municipality", "government", "county_board", "court"):
+        if s.startswith(k):
+            return k
+    return None
+
+
+REFUSER_GROUP = {"municipality": "municipality", "government": "state",
+                 "county_board": "court_county", "court": "court_county", None: "unknown"}
+
+
+def first_url(s: str):
+    m = re.search(r"https?://\S+", s or "")
+    return m.group(0).rstrip(").,") if m else None
+
+
+def park_from_index(row: dict) -> dict:
+    lat = lon = None
+    m = re.match(r"\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)", row["latlon"])
+    if m:
+        lat, lon = float(m.group(1)), float(m.group(2))
+    refused = index_refuser(row["refused_by"])
+    t = num_or_none(row["turbines"])
+    return {
+        "name": row["name"], "kind": row["kind"], "kommun": row["kommun"], "lan": row["lan"],
+        "lat": lat, "lon": lon, "precision_km": None,
+        "mw": num_or_none(row["mw"]), "mw_is_estimate": None,
+        "turbines": int(t) if t is not None else None,
+        "refused_by": refused, "decision_body": None,
+        "year": int(row["year"]) if row["year"].isdigit() else None,
+        "grounds": None, "stage": row["stage"] or None,
+        "counted": row["counted"] == "yes",
+        "site_group": None if row["site_group"] in ("–", "-", "") else row["site_group"],
+        "bidding_zone": "SE4",
+        "source_url": first_url(row["source"]), "source_title": None,
+        "data_source": "index", "review_verdict": None,
+    }
+
+
+def park_from_toml(t: dict) -> dict:
+    loc, cap, rej = t.get("location", {}), t.get("capacity", {}), t.get("rejection", {})
+    ov = t.get("overlap")
+    srcs = t.get("sources", [])
+    src = next((s for s in srcs if any(x.startswith("rejection") for x in s.get("supports", []))),
+               srcs[0] if srcs else {})
+    date = rej.get("decision_date")
+    return {
+        "name": t["name"], "kind": t["kind"], "kommun": t.get("municipality"),
+        "lan": t.get("county"), "lat": loc.get("lat"), "lon": loc.get("lon"),
+        "precision_km": loc.get("precision_km"),
+        "mw": cap.get("nameplate_mw"), "mw_is_estimate": cap.get("is_estimate"),
+        "turbines": cap.get("turbine_count"),
+        "refused_by": rej.get("decided_by"), "decision_body": rej.get("decision_body"),
+        "year": date.year if isinstance(date, (dt.date, dt.datetime)) else None,
+        "grounds": rej.get("grounds"), "stage": rej.get("stage"),
+        "counted": bool(ov.get("counted", True)) if ov else True,
+        "site_group": ov.get("site_group") if ov else None,
+        "bidding_zone": t.get("bidding_zone"),
+        "source_url": src.get("url"), "source_title": src.get("title"),
+        "data_source": "toml", "review_verdict": t.get("review", {}).get("verdict"),
+    }
+
+
+def build_parks(sim: dict, repo_url: str) -> tuple[dict, list[Path]]:
+    from simulate_parks_built import UNCERTAIN_ZONE  # single source of truth (step 6)
+
+    index = read_index()
+    prod = {row["slug"]: row for row in csv.DictReader(PROD_PARKS_CSV.open())}
+    inputs = [INDEX_MD, PROD_PARKS_CSV]
+    tomls = {}
+    for f in sorted(PARKS_DIR.glob("*.toml")):
+        try:
+            tomls[f.stem] = tomllib.loads(f.read_text())
+            inputs.append(f)
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
+            warn(f"{f.name} does not parse ({e}); using INDEX.md for it")
+    parks = []
+    for slug in sorted(set(index) | set(tomls)):
+        if slug in tomls:
+            try:
+                p = park_from_toml(tomls[slug])
+            except KeyError as e:
+                warn(f"{slug}.toml lacks {e}; using INDEX.md for it")
+                if slug not in index:
+                    continue
+                p = park_from_index(index[slug])
+        else:
+            p = park_from_index(index[slug])
+        pr = prod.get(slug)
+        p["slug"] = slug
+        p["mw_sim"] = r(float(pr["nameplate_mw"]), 1) if pr else None
+        p["mw_sim_basis"] = pr["nameplate_basis"] if pr else None
+        p["mean_mw_q4"] = r(float(pr["mean_mw"]), 0) if pr else None
+        if pr and p["mw_is_estimate"] is None:
+            p["mw_is_estimate"] = " x " in pr["nameplate_basis"]
+        if pr and p["data_source"] == "toml" and p["mw"] is not None \
+                and abs(float(p["mw"]) - float(pr["nameplate_mw"])) > 0.05:
+            warn(f"{slug}: TOML nameplate {p['mw']} MW != production run "
+                 f"{pr['nameplate_mw']} MW (step 4 not re-run yet)")
+        p["uncertain_zone"] = slug in UNCERTAIN_ZONE
+        p["in_sim"] = bool(p["counted"] and pr is not None and p["bidding_zone"] == "SE4")
+        p["refuser_group"] = REFUSER_GROUP.get(p["refused_by"], "unknown")
+        p["provisional"] = (p["data_source"] == "index" or p["review_verdict"] is None
+                            or p["review_verdict"] == "disputed")
+        p["toml_url"] = (f"{repo_url}/blob/main/data/wind-parks/{slug}.toml"
+                         if p["data_source"] == "toml"
+                         else f"{repo_url}/blob/main/data/wind-parks/INDEX.md")
+        parks.append(p)
+
+    # sort: counted first, then by model MW desc, then name
+    parks.sort(key=lambda p: (not p["counted"], -(p["mw_sim"] or p["mw"] or 0), p["name"]))
+
+    counted = [p for p in parks if p["counted"]]
+    in_sim = [p for p in parks if p["in_sim"]]
+    in_sim_x = [p for p in in_sim if not p["uncertain_zone"]]
+
+    def gw(ps):
+        return r(sum(p["mw_sim"] or 0 for p in ps) / 1000, 2)
+
+    by_ref = {}
+    for g in ("municipality", "state", "court_county", "unknown"):
+        ps = [p for p in counted if p["refuser_group"] == g]
+        by_ref[g] = {"n": len(ps), "turbines": sum(p["turbines"] or 0 for p in ps),
+                     "gw": gw([p for p in ps if p["in_sim"]])}
+    totals = {
+        "rows": len(parks), "counted": len(counted),
+        "turbines_counted": sum(p["turbines"] or 0 for p in counted),
+        "n_counted_turbines_unknown": sum(p["turbines"] is None for p in counted),
+        "n_counted_not_in_sim": len(counted) - len(in_sim),
+        "n_in_sim": len(in_sim), "n_in_sim_excl_uncertain_zone": len(in_sim_x),
+        "gw_in_sim": gw(in_sim), "gw_in_sim_excl_uncertain_zone": gw(in_sim_x),
+        "n_from_toml": sum(p["data_source"] == "toml" for p in parks),
+        "n_provisional": sum(p["provisional"] for p in parks),
+        "by_refuser": by_ref,
+    }
+    # consistency with the simulation (inputs are produced at different times)
+    for v, ps in (("all", in_sim), ("excl_uncertain_zone", in_sim_x)):
+        sv = sim["variants"][v]
+        if sv["n_parks"] != len(ps) or abs(sv["total_gw"] - gw(ps)) > 0.011:
+            warn(f"parks vs sim ({v}): parks.json has {len(ps)} parks / {gw(ps)} GW in the "
+                 f"model, sim has {sv['n_parks']} / {sv['total_gw']} GW (re-run step 4/6)")
+    out = {"schema_version": 1,
+           "provisional": any(p["provisional"] for p in parks),
+           "totals": totals, "parks": parks}
+    return out, inputs
+
+
+# ---- downloads ----------------------------------------------------------------------------
+PARK_CSV_COLS = ["slug", "name", "kind", "kommun", "lan", "lat", "lon", "mw", "mw_sim",
+                 "mw_is_estimate", "turbines", "refused_by", "decision_body", "year", "grounds",
+                 "stage", "counted", "site_group", "uncertain_zone", "in_sim", "mean_mw_q4",
+                 "provisional", "data_source", "source_url", "toml_url"]
+
+
+def write_downloads(sim: dict, parks: dict) -> None:
+    d = OUT / "downloads"
+    d.mkdir(parents=True, exist_ok=True)
+    with (d / "parks.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=PARK_CSV_COLS, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(parks["parks"])
+    with (d / "sim-summary.csv").open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["variant", "production_case", "rule", "pct", "n_parks", "mean_gw",
+                    "share_removed_mean", "share_removed_p5", "share_removed_p95",
+                    "mean_price_se4_eur_mwh", "mean_added_mw", "share_qh_beyond_observed"])
+        for v, vd in sim["variants"].items():
+            for c, cd in vd["cases"].items():
+                for b, rd in cd["rules"].items():
+                    for i in sim["pct"]:
+                        w.writerow([v, c, b, i, vd["n_parks_at_pct"][i], vd["mean_gw"][i],
+                                    rd["share_removed"][i], rd["share_removed_p5"][i],
+                                    rd["share_removed_p95"][i], rd["mean_price_se4"][i],
+                                    cd["mean_added_mw"][i], cd["share_qh_beyond_observed"][i]])
+
+
+def dump(name: str, obj) -> None:
+    """Indented JSON (diffable), with lists of scalars kept on one line (smaller)."""
+    txt = json.dumps(obj, ensure_ascii=False, indent=1)
+    txt = re.sub(r'\[\s*([^\[\]{}"]*?)\s*\]',
+                 lambda m: "[" + re.sub(r",\s+", ",", m.group(1)) + "]", txt)
+    (OUT / name).write_text(txt + "\n")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--final", action="store_true",
+                    help="refuse to export if any input is provisional (release build)")
+    args = ap.parse_args()
+
+    cfg = json.loads(SITE_CONFIG.read_text())
+    repo_url = cfg["repo_url"].rstrip("/")
+    OUT.mkdir(parents=True, exist_ok=True)
+
+    if not SIM_JSON.exists():
+        die(f"{SIM_JSON.relative_to(ROOT)} not found: run step 6 (simulate-parks-built) first")
+    sim = build_sim(json.loads(SIM_JSON.read_text()))
+    market = build_market()
+    if market["n_expensive_qh"] != sim["baseline"]["n_expensive_qh"] \
+            or market["period"]["n_qh"] != sim["period"]["n_qh"]:
+        warn(f"market ({market['n_expensive_qh']}/{market['period']['n_qh']} expensive QH) and "
+             f"sim ({sim['baseline']['n_expensive_qh']}/{sim['period']['n_qh']}) disagree: "
+             "re-run step 6 on the current market data")
+    wind = build_wind_spread(sim)
+    parks, park_inputs = build_parks(sim, repo_url)
+
+    prod_meta = pq.read_schema(PRODUCTION).metadata or {}
+    prod_prov = prod_meta.get(b"provisional", b"false").lower() in (b"true", b"1")
+
+    provisional = {"sim": sim["provisional"], "parks": parks["provisional"],
+                   "vetoed_production": prod_prov}
+    if args.final and any(provisional.values()):
+        die(f"--final: provisional inputs {provisional}; refusing to export")
+
+    for name, obj in (("sim.json", sim), ("market.json", market),
+                      ("wind-spread.json", wind), ("parks.json", parks)):
+        dump(name, obj)
+    write_downloads(sim, parks)
+
+    inputs = [SIM_JSON, PRICES, HEADROOM, HEADROOM_ALT, PRODUCTION, *park_inputs]
+    tracked = set(git("ls-files", "--", *[str(p.relative_to(ROOT)) for p in inputs]).splitlines())
+    dirty = set(git("status", "--porcelain", "--", *[str(p.relative_to(ROOT)) for p in inputs])
+                .replace("?? ", "   ").split())
+    manifest = {
+        "schema_version": 1,
+        "generated_by": "tools/export-site-data",
+        "git_head": git("rev-parse", "HEAD"),
+        "provisional": provisional,
+        "any_provisional": any(provisional.values()),
+        "warnings": WARNINGS,
+        "inputs": [{"path": str(p.relative_to(ROOT)), "sha256": sha256(p),
+                    "committed": str(p.relative_to(ROOT)) in tracked
+                    and str(p.relative_to(ROOT)) not in dirty}
+                   for p in inputs],
+    }
+    dump("manifest.json", manifest)
+    print(f"export-site-data: wrote {OUT.relative_to(ROOT)}/ "
+          f"(provisional: {', '.join(k for k, v in provisional.items() if v) or 'none'}; "
+          f"{len(WARNINGS)} warnings)", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

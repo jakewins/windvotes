@@ -1,0 +1,10 @@
+{
+ "schema_version": 1,
+ "beta": {
+  "central": 0.02848,
+  "ci95": [0.01992,0.03993],
+  "per_100mw_eur": 2.85,
+  "per_100mw_eur_ci95": [1.99,3.99]
+ },
+ "observed_se4_wind_max_mw": 2500
+}
