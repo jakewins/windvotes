@@ -293,3 +293,83 @@ findings here, and authors log how each finding was resolved.
   - Retrieve the Triton HFD 576-25 PDF.
   - Refusers for Ulatofta and Skögle are unknown.
   - The headline GW should be shown with and without the two medium-zone offshore parks.
+
+## 2026-12-13 — agent: 7c-plan — step 7c (site plan)
+- Wrote `research/7c-site-plan.md`. Status: unreviewed; the 7c review is next. Nothing was built.
+- Framework: Eleventy 3 + vanilla ES modules, no client bundler. The chart functions are pure
+  `→ SVG string` and are shared by the build-time prerender and the client. sv at `/`, en at `/en/`.
+- Data contract: the site reads only `site/data/*.json`, written by a new
+  `tools/export-site-data` (committed; CI checks it is fresh). The files are:
+  - `sim.json` (validated copy of `data/sim/site.json`)
+  - `market.json` (classes + heatmap)
+  - `strip.json` (slider recolouring)
+  - `example-day.json`
+  - `wind-spread.json` (review-5 B1 bins + β)
+  - `parks.json`
+  - `basemap.svg` (static map; no tiles or map library)
+  - CSV downloads and a `manifest.json` of input hashes
+- Narrative updated from 7b:
+  - SE4 is more than €10 above SE3 in 90.8 % of QHs and matches the continent in only 27.5 %
+    (checked against `headroom.pqt`). The new frame is "SE4 sits between".
+  - Local production pulls SE4 toward SE3 at about €3 per 100 MW. `headroom_mw` and the
+    ×0.7/×1.3 sweep are dropped.
+  - The headline is β = 0.020 with `excl_uncertain_zone`, and is never called a "floor".
+  - The page shows the extrapolation share (beyond 2.5 GW observed).
+- Open:
+  - Can step 6 provide `share_qh_beyond_observed` and the hourly strip aggregates?
+  - Threshold control or a static table?
+  - Licence of the SE4 polygon.
+  - Fairness of the example-day pick rule.
+  - The Nord Pool redistribution question before deploy.
+
+## 2026-12-13 — agent: 4-review — step 4 review (adversarial)
+- Verdict: **method ok with caveats. 2 bugs fixed. The offshore level is disputed.** Full review:
+  `research/review-4-production.md`.
+- Passed:
+  - Curves (units, grid, cut-in/out; spot values at 4/8/11/15/26 m/s).
+  - Smoothing against windpowerlib 0.2.2 (≤ 0.001 pu below 20 m/s).
+  - Shear code matches the step-3 method.
+  - NREL losses (18.8 / 15.5 %) and SE4 2 687 MW checked in the cached PDFs.
+  - Lillgrund (48 × SWT-2.3-93, 110.4 MW, hub 65 m) and Kårehamn (16 × V112-3.0, 48 MW, hub 80 m;
+    Borgholm = SE4 per VBK) verified.
+  - Output integrity: 57 × 7 204 rows, no nulls or dups, ≤ 0.72 pu, market timestamps a subset.
+- Findings:
+  1. **high, fixed:** any TOML disabled the INDEX fallback. With the 11 new 2b TOMLs, a re-run
+     wrote 9 parks and `provisional=false`. It now merges per slug.
+  2. **high, method:** the offshore uses the onshore level 0.854. Out-of-sample on DK2 offshore
+     (Energinet realtime, Oct 1–Dec 13, ~1.05 GW, actual CF 0.416) the central chain gives 0.341
+     (−18 %), the NREL-only loss ~−5 %, and the fitted (1−loss) is 0.90–0.94. **Recommend offshore
+     central = NREL 15.5 % loss** (counted offshore CF 0.512 = central × 1.171; new column
+     `cf_offshore_nrel_loss`). Current = low, DK2 fit (× 1.25) = high.
+  3. medium: VBK is the miljötillstånd register (Blekinge 11 MW). The ~730 MW gap is C-class and
+     single turbines at windier coastal sites, so "conservative level" is not established
+     (±8 %).
+  4. medium: one-week calibration noise ~7 % (DK2 weekly fits 0.76–0.96). The smoothing is
+     barely identified.
+  5. medium: residuals against IFS α support the time variation of the per-QH shear, but not a
+     larger mean shear at tall hubs. Keep fixed α central onshore and per-QH as the high case.
+  6. medium (2b): the fallback turbines × 6 MW at a 160 m hub inflates old applications 2–3×.
+     The TOMLs should use the MW as applied.
+  7. low, fixed: the fleet-weather cache never refetched forecast hours. It now uses
+     `_fetched_utc`. Validation unchanged.
+  8. low: Nord Pool SE4 production is hourly data reshaped to QH (lag −2…−3 QH). The level is
+     unaffected.
+  9. Also low: crude nearest-SP curve mapping, no air density, peak cap 0.69/0.72 pu.
+- For step 6 and the lead:
+  - 91 % of market QH are "expensive" (> €10), so expensive ≠ low-wind. The threshold
+    sensitivity matters.
+  - Proposed cases: central (onshore as is, offshore NREL loss), low (onshore × 0.92, offshore
+    as now), high (per-QH α onshore, offshore × 1.25), and capacity without Aurora / Stora
+    Middelgrund.
+- Re-ran compute-production (57 parks, provisional; validation identical). README updated with a
+  "Review changes" section. Not committed.
+
+## 2026-12-13 — lead — decision after step 4 review
+- Adopted the production cases from research/review-4-production.md:
+  - central: onshore as computed; offshore ×1.171 (NREL loss only, close to the DK2
+    offshore actuals)
+  - low: onshore ×0.92, offshore ×1.0
+  - high: onshore ×1.15, offshore ×1.25
+- These are applied in step 6 as per-kind multipliers. The cautious site headline is
+  production low + beta 0.020 + excl_uncertain_zone.
+- step 4 output stays provisional until step 2b finishes, then re-run.
