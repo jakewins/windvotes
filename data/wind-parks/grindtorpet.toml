@@ -1,0 +1,118 @@
+schema_version = 1
+slug = "grindtorpet"
+name = "Grindtorpet (Eolus)"
+kind = "onshore"
+developer = "Eolus Vind AB (556389-3956; renamed Eolus Aktiebolag in 2025)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO729), and Eolus' own press release on the permit application says the site 'is located in electricity price area 4'."
+county = "Kalmar"
+municipality = "Nybro"
+
+[location]
+lat = 57.058
+lon = 15.819
+precision_km = 2
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO729 / OMRID 0881-V-008 (SWEREF99 TM E 547777-551580, N 6322689-6325412; area 5.67 km2), converted to WGS84 by us with the inverse Gauss-Krüger routine in tools/compute-production. The 8 VBK turbine records that carry coordinates (TIV1 and TIV9-TIV15, i.e. mostly the older 15-position samråd layout; TIV2-TIV8 of the 2025 application have X/Y = 0) average 57.056, 15.820. Eolus' project page gives 57.0572, 15.8191. About 4 km north of Kråksmåla."
+
+[capacity]
+turbine_count = 8
+nameplate_mw = 56.0
+turbine_mw = 7.0
+basis = "Estimate: 8 turbines x 7.0 MW = 56 MW. The 2025 permit application was for at most 8 turbines with a total height of at most 300 m and about 210 GWh/yr (Eolus press release 2025-02-03 and project page; Vindbrukskollen registers TOTALHOJD 300 for positions TIV1-TIV8). No MW figure is published. 6-7 MW is the typical rating for >250 m turbines applied for in 2025; 7.0 MW is chosen because the stated 210 GWh/yr implies about 24 MW average output, i.e. a capacity factor of about 43% at 56 MW (about 50% at 48 MW, which is implausibly high). Hub height is not published and is left out. Earlier layout (2020 information letter): up to 15 turbines of about 250 m, 270 GWh/yr; this was cut to 8 x 300 m before the application."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Nybro kommun (S, the M-led Blå union, C and SD publicly said kommunfullmäktige should use the kommunal veto; no formal KF veto decision found); Eolus then withdrew the application at Länsstyrelsen Kalmar län (dnr 1118-2025)"
+decision_date = 2025-04-22
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd 2021 (VBK: samråd inlämnat 2021-10-08, dnr 8682-2021, Länsstyrelsen decided BMP 2021-12-22). Eolus filed the permit application with Länsstyrelsen Kalmar län on 2025-01-31 (dnr 1118-2025; press release 2025-02-03). SD filed a KF motion (reported by Sveriges Radio P4 Kalmar 2025-03-11) asking the kommun to veto the 8-turbine park at Kråksmåla. Eolus' project manager answered the veto debate in Barometern on 2025-03-03 ('Kommunen beslutar inte om en vindkraftspark kan byggas'). In March 2025 Barometern also reported that S proposed that kommunfullmäktige use its veto, that Blå union and C also wanted a veto (V leaning the same way), and then that all parties agreed and the project was 'begravs' (buried). VBK records the application as withdrawn (ANS_ATER) on 2025-04-22 with no decision on the merits, status 'Inte aktuellt eller återkallad'. decision_date is the withdrawal date from VBK; the date of any formal KF/KS vote (if one was taken before the withdrawal) was not found. This fits TASK.md's 'withdrawn because of an expected veto, recorded only if a source says so': the Barometern headlines/ledes say so, but the articles are paywalled (HTTP 403 to automated fetch), so the quotes come from search-result snippets. Needs a human browser check: barometern.se articles 'S säger nej till vindpark' and 'Politiken rörande överens - projektet Grindtorpet begravs' (dates, whether a formal KF decision was taken), and Nybro kommun's KS/KF minutes for March-April 2025. The Eolus project page still lists the project as 'Planning' (not updated). VBK area and the Eolus page agree on location; no other refused project overlaps this site (INDEX: site_group '-', counted)."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO729 (Grindtorpet)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection.decision_date", "rejection.stage", "rejection.final"]
+quote = "TIO_ID: TIO729; OMRID: 0881-V-008; PROJNAMN: Grindtorpet; Status: Inte aktuellt eller återkallad; LANSKOD: Kalmar Län; KOMKOD: Nybro; ELID: SE4; ORGNAMN: Eolus Vind AB; ORGNR: 556389-3956; SAMR_INL: 2021-10-08; ANS_INL: 2025-01-31; ANS_DNR: 1118-2025; ANS_BESLUT: (empty); ANS_ATER: 2025-04-22"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO729-TIV1 to TIV15"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIV_ID: TIO729-TIV1 ... TIO729-TIV8; STATUS: Ej aktuell; TOTALHOJD: 300; NAVHOJD: (empty); PLAN_EFFEKT_TOT: (empty); X/Y_KOORD: 0 for TIV2-TIV8 (TIV1: 549839, 6324343). TIV9-TIV15: TOTALHOJD (empty), with coordinates [older 15-position samråd layout]"
+
+[[sources]]
+url = "https://www.eolus.com/en/blog/mfn_news/eolus-applies-for-wind-power-in-high-demand-area/"
+title = "Eolus Applies for Wind Power in High-Demand Area (press release, 2025-02-03)"
+publisher = "Eolus"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.nameplate_mw", "capacity.turbine_mw", "bidding_zone", "developer", "municipality", "rejection.stage"]
+quote = "Eolus has submitted an application for an environmental permit for the Grindtorpet wind farm in Nybro municipality. ... it is located in electricity price area 4. ... With up to eight wind turbines, 210 million kWh can be produced annually. ... Number of turbines: max 8; Total height: max 300 m"
+
+[[sources]]
+url = "https://www.eolus.com/en/projects/grindtorpet"
+title = "Grindtorpet (project page)"
+publisher = "Eolus"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "capacity.turbine_count", "capacity.nameplate_mw"]
+quote = "estimates that the area can accommodate a wind power park with maximum eight wind turbines ... Annual production: 210 GWh ... Maximum height: 300 m ... Coordinates: 57.0572, 15.8191"
+
+[[sources]]
+url = "https://www.eolus.com/wp-content/uploads/2020/09/Informationsutskick-Grindtorpet.pdf"
+title = "Information om projektering av vindkraft (Grindtorpet), 2020-09-08"
+publisher = "Eolus Vind AB"
+accessed = 2026-12-13
+supports = ["capacity.basis", "developer"]
+quote = "Området bedöms maximalt kunna rymma 15 vindkraftverk med en totalhöjd om ungefär 250 meter. Vindkraftparkens beräknade produktion är omkring 270 miljoner kWh per år"
+
+[[sources]]
+url = "https://www.barometern.se/nybro/s-sager-nej-till-vindpark-foreslar-kommunalt-veto/"
+title = "S säger nej till vindpark - föreslår kommunalt veto (paywalled; quote from search-result lede, needs browser check)"
+publisher = "Barometern"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.grounds", "rejection"]
+quote = "Socialdemokraterna vill att kommunfullmäktige utnyttjar sin vetorätt och stoppar planerna för vindparken Grindtorpet utanför Kråksmåla."
+
+[[sources]]
+url = "https://www.barometern.se/nybro/politiken-rorande-overens-projektet-grindtorpet-begravs/"
+title = "Politiken rörande överens - projektet Grindtorpet begravs (paywalled; headline only, needs browser check)"
+publisher = "Barometern"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.grounds", "rejection.final", "rejection"]
+quote = "Politiken rörande överens"
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/sd-vill-stoppa-all-ny-vindkraft-i-hogsby-och-nybro"
+title = "SD vill stoppa all ny vindkraft i Högsby och Nybro (P4 Kalmar, 2025-03-11)"
+publisher = "Sveriges Radio"
+accessed = 2026-12-13
+supports = ["rejection.grounds", "rejection"]
+quote = "i Kråksmåla med 8 verk ... Där vill SD att kommunen lägger in sitt veto."
+
+[[sources]]
+url = "https://www.eolus.com/wp-content/uploads/2025/03/250303-Insandare-Barometern_Sodra-Sverige-har-ett-stort-underskott-pa-elproduktion.pdf"
+title = "Södra Sverige har ett stort underskott på elproduktion (Eolus reply, published in Barometern 2025-03-03)"
+publisher = "Eolus (Carl Sterky, projektledare)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "rejection"]
+quote = "Vi har lämnat in en ansökan om att uppföra åtta vindkraftverk i Nybro kommun i närheten av Kråksmåla. Den handläggs nu av länsstyrelsen ... Kommunen beslutar inte om en vindkraftspark kan byggas"
+
+[[sources]]
+url = "https://storage.mfn.se/301ed440-55c2-40e5-9262-fc5f2bd720da/eolus-vind-changes-name-to-eolus.pdf"
+title = "Eolus Vind changes name to Eolus (press release, 2025-06-09)"
+publisher = "Eolus"
+accessed = 2026-12-13
+supports = ["developer"]
+quote = "The company’s full new name is Eolus Aktiebolag (publ). The organization number (556389–3956) remains unchanged"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: VBK records TIO729 and TIV1-TIV15 read from data/raw/vindbrukskollen (gpkg). ELID SE4, Eolus Vind AB 556389-3956, SAMR_INL 2021-10-08, ANS_INL 2025-01-31, ANS_DNR 1118-2025, ANS_ATER 2025-04-22, no ANS_BESLUT, status 'Inte aktuellt eller återkallad'. TIV1-TIV8 have TOTALHOJD 300. The project-area envelope (E 547777-551580, N 6322689-6325412) matches the file. Its midpoint converts to 57.0577, 15.8190, which agrees with the Eolus page (57.0572, 15.8191), north of Kråksmåla in Nybro. There is no built park on the site and no later re-application in VBK. Eolus press release 2025-02-03 and the project page were re-fetched: max 8 turbines, max 300 m, 210 GWh/yr, price area 4, no MW figure. MW estimate: 210 GWh / 8760 h = 24 MW mean. 8 x 7 MW gives CF about 43%, plausible for 300 m machines (hub about 200 m) in inland Småland, and 7 MW is inside the >250 m guideline. The true rating could be 6-7.2 MW, so 48-58 MW. Changes: (1) location.basis and the VBK turbine quote corrected. The 8 VBK turbine records with coordinates are TIV1 plus TIV9-TIV15 (mostly the old samråd layout), and TIV2-TIV8 have X/Y = 0. The centroid is unaffected. (2) decision_body reworded. The sources show parties announcing support for a veto, not a formal KF veto decision. (3) Added sources: Sveriges Radio P4 Kalmar 2025-03-11 (SD motion for a veto against the 8-turbine Kråksmåla park), Eolus' reply in Barometern 2025-03-03 (confirms the application was pending at Länsstyrelsen and that the veto was being debated), and the Eolus rename press release 2025-06-09 (backs the developer field). Caveats: no source states in so many words that Eolus withdrew BECAUSE of the expected veto. The link rests on the paywalled Barometern headline 'Politiken rörande överens - projektet Grindtorpet begravs', whose indexed lede says Blå union and C want a veto and that the project will most likely not be built, plus the timing (veto debate in March 2025, withdrawal on 2025-04-22). The Barometern articles (HTTP 403) need a human browser check for their dates and wording. A Nybro KS protocol of 2025-11-24 (nybro.tromanpublik.se, now 404) reportedly treats the SD motion. A human should check whether KF took a formal position on Grindtorpet. decided_by = municipality, stage = withdrawn and grounds = municipal_veto are kept, in line with TASK.md's rule on withdrawals under an expected veto. INDEX overlap (site_group '-', counted) agrees, and no overlapping project was found."

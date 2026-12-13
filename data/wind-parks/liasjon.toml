@@ -1,0 +1,113 @@
+schema_version = 1
+in_scope = false
+lead_decision = "2026-12-14 lead: out of scope (conservative). No municipal body voted; the official text gives the developer's pause a different reason; only Westander's secondary table calls it a veto. TASK.md admits withdrawals only when a source says they were due to an expected veto."
+slug = "liasjon"
+name = "Vindpark Liasjön"
+kind = "onshore"
+developer = "Eurowind Energy AB"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen project area TIO1128 (Vindpark Liasjön, Eurowind Energy) has ELID = SE4. Osby is in Skåne, which is entirely SE4. The technical description says the park would connect to E.ON's regional grid, most likely about 9 km north of the park (exact connection point not given; anywhere 9 km north of the site is still in Osby/Älmhult, both SE4)."
+county = "Skåne"
+municipality = "Osby"
+
+[location]
+lat = 56.455
+lon = 14.016
+precision_km = 2
+basis = "Mean of the 10 turbine positions that Vindbrukskollen marks 'Aktuell' for OMRID 1273-V-001 (TIO1128), converted from SWEREF99 TM (N 6257198, E 439356) to WGS84. The positions span about 2.2 x 1.2 km. Including the 5 positions marked 'Ej aktuell' (the earlier 15-turbine layout) moves the centroid only to 56.457, 14.022. The application says the area is about 7 km north of Osby."
+
+[capacity]
+turbine_count = 10
+nameplate_mw = 72.0
+turbine_mw = 7.2
+hub_height_m = 184
+basis = "Developer states 'minst 72 MW' (at least 72 MW). This equals 10 turbines x the 7.2 MW reference turbine (Vestas V172-7.2, rotor 172 m, hub 184 m, total 270 m) used in the application's technical description. The application (2024-06-18) is for at most 10 turbines of at most 270 m total height; turbine model was not fixed, and the technical description says 7-11 MW models are plausible, so 72 MW is the conservative end. Hub height 184 m is the reference turbine's, not a binding permit value. Earlier layouts had 15 positions (5 now 'Ej aktuell' in VBK)."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Osby kommun (kommunfullmäktige was to give the 16 kap. 4 § miljöbalken tillstyrkan statement on 2025-03-10, prepared by kommunstyrelsen on 2025-02-26); no vote took place because the applicant paused/withdrew the application that day"
+decision_date = 2025-02-26
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "Weak refusal (INDEX refusal confidence: medium). Eurowind filed the permit application with MPD Skåne on 2024-06-18; Länsstyrelsen kungjorde it in late January 2025. Osby kommunstyrelsen was to take the tillstyrkan question on 2025-02-26 before KF on 2025-03-10. On 2025-02-26 Eurowind 'pausar' the application and said it would 'tillfälligt dra tillbaka ansökan' to give more time to the parties that had not yet met the company; the item was removed from the KS agenda. No KS or KF vote took place, so there is no formal avstyrkan. The link to the veto rests on (a) the timing (withdrawal on the day of the KS meeting), (b) Westander's 2025 list, which records 'Skåne Osby Ansökan Veto' under its method that counts a 'tydligt ställningstagande om veto utan att behöva fatta ett formellt beslut', and (c) local press (NSK) reportedly describing a political majority leaning to no (M and SD against, S for, C undecided; this party breakdown is NOT verified by any source fetched for this file); the NSK articles returned HTTP 403 to automated fetches and need a human browser check. final = false: the developer and Svenska kyrkan (landowner) describe the project as 'pausat' / 'pausat tills vidare' (2025-06-26), not cancelled, and Vindbrukskollen (area record changed 2026-11-05) still shows status 'Tillståndsansökan inlämnad' with no ANS_ATER (withdrawal) date, so it could be resubmitted. decision_date is the date of the pause/withdrawal, not a council decision. Westander counts the same 10 turbines in its Skåne 2025 subtotal (Liasjön 10 + BivaTrygg 19 = 29)."
+
+[[sources]]
+url = "https://www.osby.se/nyheter/nyheter-2025/2025/2025-02-26-ansokan-om-vindkraftspark-pausad.html"
+title = "Ansökan om vindkraftspark pausad"
+publisher = "Osby kommun"
+accessed = 2026-12-13
+supports = ["rejection", "developer", "municipality"]
+quote = "Eurowind Energy AB pausar per den 26 februari 2025 sin ansökan om att uppföra vindkraftspark Liasjön. ... Kommunstyrelsen skulle hantera frågan på sitt sammanträde idag onsdag 26 februari inför kommunfullmäktiges sammanträde den 10 mars. ... Eurowind Energy kommer därför tillfälligt dra tillbaka ansökan för att ge lite mer tid till de politiska partier som ännu inte träffat oss."
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025 (Westander & Kaufmann, 2026-02-23), section 8 'Kommunala beslut 2025'"
+publisher = "Westander Klimat och Energi / Green Power Sweden"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.grounds"]
+quote = "Skåne Osby Ansökan Veto ... eller gjort ett tydligt ställningstagande om veto utan att behöva fatta ett formellt beslut."
+
+[[sources]]
+url = "https://www.eurowindenergyprojekt.se/vaara-parker/vindpark-liasjoen/"
+title = "Vindpark Liasjön (project page)"
+publisher = "Eurowind Energy"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "rejection.final", "rejection.stage", "developer"]
+quote = "Vindparkens installerade effekt uppgår till minst 72 MW ... Projektet är pausat. ... Efter en kompletteringsrunda kungjorde Länsstyrelsen ansökan i slutet av januari 2025. ... Eurowind Energy har dock valt att dra tillbaka ansökan för att ge mer tid till dialog gällande projektets förutsättningar."
+
+[[sources]]
+url = "https://eurowindenergy.com/media/2e5b1ekg/tillståndsansökan-liasjön-web.pdf"
+title = "Ansökan om tillstånd enligt 9 kap. miljöbalken, Vindpark Liasjön (to MPD Skåne, 18 juni 2024)"
+publisher = "Eurowind Energy AB"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "developer", "county", "municipality", "location.basis"]
+quote = "yrkar att Miljöprövningsdelegationen vid Länsstyrelsen i Skåne län (\"MPD\") lämnar Sökanden tillstånd enligt 9 kap. miljöbalken till uppförande och drift av en gruppstation om högst 10 vindkraftverk med en totalhöjd om vardera högst 270 meter"
+
+[[sources]]
+url = "https://eurowindenergy.com/media/cjvb150r/teknisk_beskrivning_liasjön.pdf"
+title = "Teknisk beskrivning vindpark Liasjön (Sweco, 2024-04-19)"
+publisher = "Sweco for Eurowind Energy AB"
+accessed = 2026-12-13
+supports = ["capacity.turbine_mw", "capacity.hub_height_m", "capacity.basis", "bidding_zone_basis"]
+quote = "det anses rimligt att de verksmodeller som blir aktuella för vindparken har en installerad effekt om 7–11 MW ... Referensverk Effekt 7,2 MW Rotordiameter 172 m Navhöjd 184 m Totalhöjd 270 m ... Det mest aktuella alternativet är att ansluta vindparken cirka 9 km norr om vindparken"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_ext_foms_val.VBK_miljotillstand_projektomrade.xml"
+title = "Vindbrukskollen: miljötillstånd projektområden (ATOM/shape export), TIO1128 Vindpark Liasjön"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "county", "municipality", "developer", "rejection.final"]
+quote = "TIO_ID TIO1128; OMRID 1273-V-001; PROJNAMN Vindpark Liasjön; Status Tillståndsansökan inlämnad; KOMKOD Osby; Akt_verk 10; ELID SE4; ORGNAMN Eurowind Energy; SAMR_INL 2022-07-06; ANS_INL 2024-06-18; ANS_BESLUT (empty); ANS_ATER (empty); andrad_dat 20261105135606"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ATOM/ATOM_ext_foms_val.VBK_miljotillstand_vindkraftverk.xml"
+title = "Vindbrukskollen: miljötillstånd vindkraftverk (ATOM/shape export), positions 1273-V-001-001..015"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "location.precision_km"]
+quote = "OMRID 1273-V-001: 15 positions, TOTALHOJD 270, NAVHOJD (empty), PLAN_EFFEK (empty); STATUS Aktuell for -003,-004,-006,-008,-009,-010,-011,-012,-014,-015; Ej aktuell for -001,-002,-005,-007,-013"
+
+[[sources]]
+url = "https://www.svenskakyrkan.se/lundsstift/vindkraftsetablering---tidigt-samrad"
+title = "Vindkraftsetablering – tidigt samråd (Förfrågan från Eurowind Energy AB avseende vindkraftpark i området Liasjön)"
+publisher = "Svenska kyrkan, Lunds stift (landowner)"
+accessed = 2026-12-13
+supports = ["rejection.final"]
+quote = "Projektet är pausat tills vidare."
+
+[[sources]]
+url = "https://www.osby.se/download/18.321a5b12195366dd85fce7b/1740473571363/Kommunstyrelsens%20arbetsutskott%202025-02-19.pdf"
+title = "Protokoll Kommunstyrelsens arbetsutskott 2025-02-19, § 29 Information remiss vindkraftspark Liasjön (Dnr KS-2025-00009)"
+publisher = "Osby kommun"
+accessed = 2026-12-13
+supports = ["rejection.decision_body", "rejection.decision_date", "rejection.stage"]
+quote = "Kommunen har fått två olika remisser, en ställd till miljö- och byggnämnden samt en ställd till Osby kommun (kommunfullmäktige). ... Kommunstyrelsen kommer hantera och bereda ärendet den 26 februari 2025 till kommunfullmäktige den 10 mars 2025. Kommunfullmäktige ska särskilt yttra sig avseende miljöbalken kap 16, § 4"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Re-fetched and checked every source. The Osby kommun news item (2025-02-26), the Eurowind project page ('minst 72 MW', 10 verk, 270 m, 'Projektet är pausat', 'valt att dra tillbaka ansökan'), the Svenska kyrkan page ('Uppdatering 2025-06-26: Projektet är pausat tills vidare'), the application PDF ('högst 10 vindkraftverk ... högst 270 meter'), the Sweco technical description (7–11 MW, reference turbine 7.2 MW / hub 184 m / total 270 m, V172-7.2 used for noise, E.ON regional grid ~9 km north) and the Westander 2021–2025 report (method text and the 'Skåne Osby Ansökan Veto' row) all match their quotes. I downloaded the Vindbrukskollen shape exports and confirmed TIO1128: status 'Tillståndsansökan inlämnad', ELID SE4, Akt_verk 10, ANS_INL 2024-06-18, ANS_BESLUT and ANS_ATER empty, andrad_dat 2026-11-05. 15 positions, 10 'Aktuell'. Their mean, recomputed, is 56.4554 N, 14.0160 E; the project-area polygon centroid is 56.456, 14.021. Both match the file and lie about 7 km north of Osby, not on a built park. New source: the Osby KSau protocol of 2025-02-19 § 29. It confirms that the remiss went to kommunfullmäktige for the 16:4 MB tillstyrkan, with KS to prepare it on 2025-02-26 and KF to decide on 2025-03-10. Changes: (1) decision_body now names kommunfullmäktige as the body holding the veto (KS only prepares the matter); (2) bidding_zone_basis no longer claims an 'Osby/Älmhult border' connection point that the source does not state; (3) the unverified NSK party breakdown (M/SD against, S for, C undecided) is marked as unverified in rejection.notes; (4) the VBK quotes now use the actual shapefile column names (andrad_dat, PLAN_EFFEK, ANS_BESLUT); (5) the KSau source was added. Capacity: 72 MW is the developer's own figure ('minst'), so is_estimate = false is defensible, but the true size is unknown in a 70–110 MW range. Overlap: no other refused project on this site; none in INDEX, so no [overlap] table. Main caveat, which is why the verdict is not 'ok': this is a weak refusal. No municipal body voted. The only official text (Osby kommun, quoting Eurowind) gives the reason as more time for parties that had not met the company, not an expected veto. TASK.md records a withdrawal for an expected veto only 'if a source says so'. The one source that says so is Westander's table, a secondary source whose method explicitly counts stances taken without a formal decision. The local press (NSK, HTTP 403, needs a human browser check) reportedly backs this up. VBK still lists the application as submitted (not withdrawn), and both the developer and the landowner say 'paused', so final = false is correct. The lead should decide whether a paused, non-final project with only a Westander-attested veto stays counted. The Osby KS 2025-02-26 protocol (where the item 'utgått') was not found online."

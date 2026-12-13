@@ -1,0 +1,86 @@
+schema_version = 1
+slug = "rosendal-lydinge-benarp"
+name = "Rosendal/Lydinge/Benarp (Öresundskraft)"
+kind = "onshore"
+developer = "Öresundskraft Kraft & Värme AB (556501-1003), with PEAB Anläggning as co-applicant"
+bidding_zone = "SE4"
+bidding_zone_basis = "Site is in Helsingborgs kommun, Skåne, which lies wholly in SE4; Vindbrukskollen records ELID = SE4 for the project area (TIO628)."
+county = "Skåne"
+municipality = "Helsingborg"
+
+[location]
+lat = 56.088
+lon = 12.860
+precision_km = 1.5
+basis = "Mean of the six Vindbrukskollen turbine positions TIO628-TIV1..TIV6 (SWEREF99 TM, converted to WGS84 by us with pyproj EPSG:3006->4326): 56.0877, 12.8601. The positions run from 56.0960, 12.8423 (NW) to 56.0778, 12.8713 (SE), about 2.6 km. The midpoint of the VBK project-area envelope (N 6216540-6219287, E 365073-367969) is 56.0877, 12.8548. The site is east of Mörarp near the Bjuv kommun border, about 3-5 km east of Hyllstorp."
+
+[capacity]
+turbine_count = 6
+nameplate_mw = 24.0
+turbine_mw = 4.0
+basis = "estimate: 6 turbines x 4.0 MW. Turbine count and total height (6 x 180 m) are from the application as summarised in the Darpö case list and from the six VBK turbine records (TOTALHOJD 180, no MW, hub height or rotor recorded). No source states MW. 4.0 MW is the low end of the ~4-5 MW band used in this project for ~180-200 m total height; the application was filed 2015-06-15, when 180 m machines were typically 3.3-3.6 MW (so 20-22 MW is plausible as built then), while a 2020s build at 180 m would be about 4-4.5 MW. Hub height is not known and is left out. Reviewer addition: VBK has a second, older record for the same application (TIO1163 'Lydinge-Benarp', PEAB Anläggning, samråd 2010, same ANS_DNR 551-17128-2015 and ANS_INL 2015-06-15) with 4 turbines in the southern part of the site at 170 m total height, 110 m hub, 120 m rotor and PLAN_EFFEKT 3.0 MW each. That is the only project-specific MW figure found and points to about 3.0-3.5 MW per turbine as planned (18-21 MW for 6 turbines). 4.0 MW is kept because the permit would have fixed total height, not MW, and a build after a 2018 permit at 180 m tip could use 4.0-4.5 MW machines (e.g. 136-145 m rotor at about 110 m hub); it is consistent with other 180-200 m estimates in this set (Simmarp, Mörtorp, Bostorp-2017). The plausible range is 18-27 MW."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Mark- och miljödomstolen vid Växjö tingsrätt (M 5510-17), upholding the refusal by Miljöprövningsdelegationen, Länsstyrelsen Skåne (dnr 551-17128-2015, 2017-11-28); Mark- och miljööverdomstolen did not grant leave to appeal"
+decision_date = 2018-08-28
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Not a municipal veto: the Chalmers appendix leaves the 'not granted because of the veto' column empty for this project (6 applied, 6 not granted). (The author's claim that Helsingborg designated Benarp-Lydinge as a wind area in its ÖP is not backed by any listed source and was removed by the reviewer from the main statement; it is plausible but unverified.) Application filed 2015-06-15 (samråd from 2012-10-12, dnr 551-23551-2012) by Öresundskraft Kraft & Värme and PEAB Anläggning for 6 turbines x 180 m. Länsstyrelsen first recommended dropping one turbine because of red kite; after the 2016 events at Rögle-Västraby it required technical measures and further study, and Skånes Ornitologiska Förening opposed (especially the three northern turbines near a new wetland). MPD Skåne refused the permit on 2017-11-28: red kite, common buzzard and marsh harrier breeding nearby (2 nests within 1 km), the area matters for wintering raptors, and six high-risk bat species with high activity; comparing it with Hyllstorp (3-5 km away, refused for similar reasons) the MPD found Rosendal-Lydinge richer in birds and bats and refused under 2 kap. 6 § MB. The companies appealed; on 2018-08-28 the MMD (M 5510-17) upheld the refusal, finding that a permit would breach 4 § artskyddsförordningen. The Darpö list records a further appeal with no leave to appeal ('Överklagat, ej PT'). Vindbrukskollen gives OVERKL_BESL 2018-12-05 (Avslag) and LAGAKRAFT 2018-12-05; this is probably the date MÖD refused leave, but VBK's appeal date does not match the MMD date in Darpö, so decision_date uses the MMD judgment (the last ruling on the merits, documented by Darpö). Either way the year is 2018. The MPD decision, MMD judgment M 5510-17 and the MÖD leave decision were not found online; a browser or court request could confirm the MÖD date and whether the turbine count was reduced on appeal. Overlap: INDEX gives no site_group. Hyllstorp (GiroVind, VBK TIO1001, about 3 km west) is a separate application on a separate site and is counted separately. VBK shows all six positions as 'Ej aktuell' and no later application on the site. VBK also holds TIO1163 (PEAB, same dnr 551-17128-2015, an earlier 4-turbine layout of the southern part) and two pre-2014 projects on the same land (TIO968 'Rosendal', refused 2003; TIO459 'Lydinge-Benarp', withdrawn 2004); these are outside the 2014+ scope or the same application, so they must not be counted as separate refused projects."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2017 Tillstånd till vindkraftverk på Rosendal 2:1 mfl, Helsingborg'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-13
+supports = ["rejection", "developer", "capacity.turbine_count", "capacity.basis", "name"]
+quote = "Ink 2015-06-15: Öresundskrafts Kraft & Värme/PEAB Anläggning, 6vk/180m. ... MPD/Skåne 2017-11-28; 17128-2015; ... visar att Rosendal-Lydinge är rikare på både fåglar o fladdermöss, MPD avslår därför ansökan mht till Hyllstorp o 2:6. MMD/Växjö 2018-08-28; M 5510-17: Bolagen klagade utan framgång ... AB 2020-02-17: Överklagat, ej PT."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO628 (Rosendal/Lydinge/Benarp)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "developer", "county", "municipality", "rejection.final", "location.lat", "location.lon"]
+quote = "PROJNAMN: Rosendal/Lydinge/Benarp; Status: Tillståndsansökan avslagen; KOMKOD: Helsingborg; ELID: SE4; ORGNAMN: Öresundskraft Kraft & Värme AB; ANS_INL: 2015-06-15; ANS_DNR: 551-17128-2015; ANS_BESLUT: 2017-11-28; ANS_UTFALL: Avslag; OVERKL_INL: 2017-12-20; OVERKL_BESL: 2018-12-05; OVERKL_UTF: Avslag; LAGAKRAFT: 2018-12-05"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO628-TIV1 to TIO628-TIV6"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "capacity.turbine_count", "capacity.basis"]
+quote = "TIV_ID: TIO628-TIV1; STATUS: Ej aktuell; TOTALHOJD: 180; NAVHOJD: None; PLAN_EFFEKT_TOT: None; X_KOORD: 366279; Y_KOORD: 6218379 (six records TIV1-TIV6, all TOTALHOJD 180)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Johnsson/Westander, Kommunala vetot – landbaserad vindkraft (Chalmers, 2023), appendix table (columns: län, kommun, projekt, år slutligt beslut, verk i ursprunglig ansökan, godkända verk, ej tillstånd, ej tillstånd pga veto)"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-13
+supports = ["rejection.grounds", "rejection.decision_date", "capacity.turbine_count"]
+quote = "Skåne  Helsingborg  Rosendal/Lydinge  2018  6    6"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/helsingborg/vindkraftspark-oroar-over-kommungransen"
+title = "Vindkraftspark oroar över kommungränsen (SVT Helsingborg, 2015-11-23; does not name the developer, matched to this project by count, height, timing and the Hyllinge/Bjuv border location)"
+publisher = "SVT Nyheter"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count"]
+quote = "Sex vindkraftverk ... nästan lika höga som Turning Torso ... planeras i utkanten av Helsingborg"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk and _projektomrade, records TIO1163 (Lydinge-Benarp, PEAB Anläggning; same application dnr as TIO628)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.basis", "capacity.turbine_mw"]
+quote = "TIV_ID: TIO1163-TIV1; PROJNAMN: Lydinge-Benarp; STATUS: Ej aktuell; TOTALHOJD: 170; NAVHOJD: 110; ROTDIAMETE: 120; PLAN_EFFEK: 3.0 (project area TIO1163: ORGNAMN PEAB Anläggning AB; SAMR_INL 2010-03-31; ANS_INL 2015-06-15; ANS_DNR 551-17128-2015)"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: Darpö case list (Naturvårdsverket PDF) Rosendal 2:1 entry, all quoted text found (6vk/180m, Öresundskraft/PEAB, MPD Skåne 2017-11-28 dnr 17128-2015 refusal under 2:6 MB compared with Hyllstorp, MMD Växjö 2018-08-28 M 5510-17 upheld on 4 § artskyddsförordningen, 'Överklagat, ej PT'). VBK exports downloaded and parsed: TIO628 fields match the quote (ELID SE4, Helsingborg, Avslag, OVERKL_BESL and LAGAKRAFT 2018-12-05); the six turbine positions average 56.0877, 12.8601, so the location is right and there is no built park there. Chalmers appendix row 'Rosendal/Lydinge 2018 6 6' confirmed, veto column empty. SVT 2015-11-23 confirmed (six turbines almost as tall as Turning Torso, edge of Helsingborg, no developer named). A web search found no published MÖD leave decision. Changes: (1) added VBK TIO1163 as a new source, an older PEAB record under the same application dnr with 3.0 MW / 170 m turbines, the only project-specific MW figure; 4.0 MW kept but the basis now gives the 18-27 MW range and notes the 3.0 MW planned rating; (2) removed the unsourced claim that Helsingborg's ÖP designated the site as a wind area from the main statement and flagged it as unverified; (3) noted the duplicate and pre-2014 VBK records on the same land so they are not counted twice. Uncertain: exact final date (MMD 2018-08-28 or the MÖD leave refusal, probably 2018-12-05 per VBK); MW rating; The author's scope question is settled: TASK.md counts a refused permit (county board / MPD, court) as refused whatever the grounds, so this nature-ground refusal is in scope. SE4 membership, refusing body, grounds, stage and finality are confirmed."

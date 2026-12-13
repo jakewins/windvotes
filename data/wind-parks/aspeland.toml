@@ -1,0 +1,102 @@
+schema_version = 1
+slug = "aspeland"
+name = "Aspelands vindkraftpark (Njordr)"
+kind = "onshore"
+developer = "Njordr AB (559214-5923), subsidiary of Njordr AS"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO1100). The developer's own application describes the site as 'i elområde 4' and names a new 132 kV line south-west to Virserum (E.ON regional grid) as the main grid-connection option. Hultsfred kommun is split SE3/SE4; this site east of Målilla is on the SE4 side per VBK."
+county = "Kalmar"
+municipality = "Hultsfred"
+
+[location]
+lat = 57.374
+lon = 15.883
+precision_km = 2
+basis = "Mean of the 12 Vindbrukskollen turbine positions for TIO1100 (SWEREF99 TM E 551903-554601, N 6358272-6360469), converted to WGS84 by us (Lantmäteriet Gauss-Krüger formulas, checked against the Hyllstorp file's pyproj result). The project-area envelope midpoint is 57.376, 15.886. The centroid is about 5 km ESE of Målilla tätort and about 12 km south of Hultsfred; the application says Målilla lies about 2 km north-west of the project-area edge and Hultsfred about 12 km north of the area. Not a built park: all 12 VBK positions are 'Ej aktuell'."
+
+[capacity]
+turbine_count = 12
+nameplate_mw = 78.0
+turbine_mw = 6.5
+basis = "estimate: 12 turbines x 6.5 MW. The application (Njordr, 2022-10-07) and the KF protocol give 12 turbines with a maximum total height of 270 m; no MW, model, hub height or rotor is stated (VBK turbine records: PLAN_EFFEKT_TOT empty, FABRIKAT 'Uppgift saknas'). 6.5 MW is the midpoint of the 6-7 MW range used in this project for >250 m turbines applied for in 2022. Cross-check: the application's stated expected output of about 300 GWh/yr implies roughly 41-44% capacity factor at 78-84 MW, so 6.5-7 MW per turbine is consistent with the developer's own figure; 78 MW is the conservative end. Second cross-check: Njordr's 2025 restart on a reduced part of the same site (VBK TIO1027) states 11 turbines x 7.27 MW = 79.97 MW at 255 m total height, 275 GWh/yr, so ~6.5-7.3 MW per turbine is what the developer itself plans for this site."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Hultsfreds kommunfullmäktige (KF § 8/2023, dnr 2022/154); formal refusal by Miljöprövningsdelegationen, Länsstyrelsen Kalmar län (dnr 8350-2022)"
+decision_date = 2023-02-06
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Njordr AB filed a permit application with the MPD in Kalmar län in October 2022 (VBK: inlämnad 2022-10-10; samråd from 2021-02-08). Kommunstyrelsen voted 6-5 on 2023-01-10 (KS § 11/2023) to propose avstyrkan. Kommunfullmäktige on 2023-02-06 decided by 24 votes to 21 to 'avstyrka fortsatt prövning' under 16 kap. 4 § MB (S and V reserved themselves). The MPD then refused the application on 2023-02-20 (VBK ANS_UTFALL 'Avslag'), which became final (laga kraft) on 2023-04-10; VBK records no appeal. decision_date is the KF veto date; the MPD avslag followed two weeks later. The MPD decision text itself was not retrieved; its date, outcome and laga-kraft date come from VBK. VBK now marks all 12 turbines 'Ej aktuell'. RE-APPLICATION IN PROGRESS: Njordr has restarted the project on a reduced area of the same site (VBK TIO1027 'Aspelands vindkraftpark', samråd inlämnat 2025-03-26, dnr 2911-2025, BMP decision 2025-04-29; 11 turbines x 255 m, 79.97 MW planned, status 'Samråd inför tillståndsansökan'). Njordr's project page says it wants to 'ge kommunen en ny möjlighet' because of the new government incentives. No permit application or kommun decision on the restart was found as of the access date. The 2023 refusal of the 2022 application is final, but if the restart is later permitted and built this site should leave the refused set (or be treated as delayed rather than lost)."
+
+[[sources]]
+url = "https://www.hultsfred.se/files/2023/02/KF2023-02-06webb.pdf"
+title = "Kommunfullmäktige Hultsfred, sammanträdesprotokoll 2023-02-06, KF § 8/2023 'Begäran om ställningstagande för vindkraftverk vid Aspeland'"
+publisher = "Hultsfreds kommun"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.decision_date", "capacity.turbine_count", "developer", "municipality", "name"]
+quote = "Kommunfullmäktige beslutar att utifrån bestämmelserna om kommunens ställningstagande enligt 16 kap 4 § i miljöbalken avstyrka fortsatt prövning av ansökan från Njordr gällande Aspelands vindkraftspark öster om Målilla. ... en gruppstation med 12 stycken 270 meter höga vind-kraftverk ... Med 24 ja-röster och 21 nej-röster finner ordförande att kommunfullmäktige beslutar att avstyrka ansökan från Njordr AB."
+
+[[sources]]
+url = "https://www.hultsfred.se/files/2023/01/KS2023-01-10webb.pdf"
+title = "Kommunstyrelsen Hultsfred, sammanträdesprotokoll 2023-01-10, KS § 11/2023 (Aspeland)"
+publisher = "Hultsfreds kommun"
+accessed = 2026-12-13
+supports = ["rejection"]
+quote = "Med 6 nej-röster och 5 ja-röster finner ordförande att kommunstyrelsen beslutar att avslå ansökan från Njordr AB."
+
+[[sources]]
+url = "https://njordrweb.blob.core.windows.net/aspeland/1.-Tillstandsansokan.pdf"
+title = "Ansökan om tillstånd enligt 9 kap. miljöbalken för uppförande och drift av vindkraftsanläggning, Hultsfreds kommun (Aspeland), Enköping 2022-10-07"
+publisher = "Njordr AB"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.nameplate_mw", "bidding_zone", "developer", "location", "county"]
+quote = "uppföra och driva en gruppstation för vindkraft med tolv vindkraftverk ... Respektive vindkraftverk får ha en totalhöjd om maximalt 270 meter. ... i elområde 4 där det råder underskott på el ... Huvudalternativet är att en ny 132 kV luftledning anläggs åt sydväst till Virserum. ... indikerar en årlig produktion på 300 GWh."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1100 (Aspeland)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "developer", "county", "municipality", "rejection.appealed", "rejection.final", "location"]
+quote = "PROJNAMN: Aspeland; Status: Tillståndsansökan avslagen; KOMKOD: Hultsfred; ELID: SE4; ORGNAMN: Njordr AB; ANS_INL: 2022-10-10; ANS_DNR: 8350-2022; ANS_BESLUT: 2023-02-20; ANS_UTFALL: Avslag; OVERKL_INL: (empty); LAGAKRAFT: 2023-04-10"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1100-TIV1 to TIO1100-TIV12"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "capacity.turbine_count"]
+quote = "TIV_ID: TIO1100-TIV1; STATUS: Ej aktuell; TOTALHOJD: 270; NAVHOJD: (empty); PLAN_EFFEKT_TOT: (empty); X_KOORD: 553134; Y_KOORD: 6358272 (12 records, all TOTALHOJD 270)"
+
+[[sources]]
+url = "https://www.njordr.se/projects"
+title = "Njordr: Projekt (Aspelands vindkraftspark)"
+publisher = "Njordr AB"
+accessed = 2026-12-13
+supports = ["rejection.notes", "rejection", "capacity.basis", "developer"]
+quote = "Njordr avser inleda ett nytt avgränsningssamråd om vindkraftspark Aspeland ... Njordr lämnade tidigare in en tillståndsansökan år 2022 till Länsstyrelsen, när den lyftes för kommunal tillstyrkan vintern 2023 så valde politikerna att inte tillstyrka projektet med knapp marginal. ... Installerad effekt 80 MW Antal vindkraftverk 11 Produktion 275 GWh Totalhöjd 255 meter"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1027 (Aspelands vindkraftpark, 2025 restart)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["rejection.notes", "capacity.basis"]
+quote = "TIO_ID: TIO1027; PROJNAMN: Aspelands vindkraftpark; Status: Samråd inför tillståndsansökan; ORGNAMN: Njordr AB; ELID: SE4; Akt_verk: 11; PLAN_EFFEKT_TOT: 79.97; CALPROD: 275.0; SAMR_INL: 2025-03-26; SAMR_DNR: 2911-2025; SAMR_UTFALL: BMP"
+
+[[sources]]
+url = "https://www.dagenshultsfred.se/nyheter/e/133156/stort-drama-nar-ks-sa-nej-till-vindkraftsprojekt/"
+title = "Stort drama när KS sa nej till vindkraftsprojekt (2023-01-10)"
+publisher = "Dagens Hultsfred"
+accessed = 2026-12-13
+supports = ["rejection", "capacity.turbine_count"]
+quote = "Omröstningen slutade 6–5 till nej-sidan."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: downloaded and read the KF 2023-02-06 protocol (KF § 8/2023: avstyrka under 16 kap. 4 § MB, 24-21, S and V reserved; 12 x 270 m; Tillingeby 6:1, Stora Aby 23:10, 23:11, 7:7), the KS 2023-01-10 protocol (§ 11/2023, 6-5), the Njordr application of 2022-10-07 (tolv verk, max 270 m, 'i elområde 4', 132 kV to Virserum, 300 GWh/yr, 7.7 m/s at hub) and the Dagens Hultsfred article; all quotes match. Re-read VBK TIO1100 and its 12 turbine records from the local export (ELID SE4, ANS_BESLUT 2023-02-20 Avslag, LAGAKRAFT 2023-04-10, no appeal fields) and recomputed the centroid with pyproj (57.3741, 15.8830): matches. Changes: (1) the author wrote 'No re-application found in VBK', which is wrong. VBK TIO1027 and Njordr's project page show a 2025 restart by Njordr on a reduced area of the same site (11 x 255 m, 79.97 MW, samråd 2025-03-26, no application yet). I added both as sources and described the restart in rejection.notes. INDEX site_group '-' is kept because the restart is not a refused project and has no INDEX row; the lead should decide whether an active restart should affect counting, and must drop or reclassify this site if the restart is permitted. (2) Fixed the location text: the centroid is ~5 km ESE of Målilla, not 2 km SE (2 km is from the area edge per the application). (3) Added the restart's developer-stated 7.27 MW/turbine as a second cross-check for the 78 MW estimate, which I keep (12 x 6.5 MW, the conservative end of 78-87 MW). Uncertain: the MPD Kalmar decision text (dnr 8350-2022) was not found online; its date and outcome rest on VBK only. decision_date uses the KF veto date (2023-02-06), consistent with decided_by = municipality. SE4 is well supported (VBK ELID, the application's own words, Virserum connection in the E.ON regional grid)."

@@ -1,0 +1,126 @@
+schema_version = 1
+slug = "sydkustens-vind"
+name = "Sydkustens vind"
+kind = "offshore"
+developer = "Kustvind AB (joint venture based in Skurup; VD Magnus Jiborn); grid line via subsidiary Kustvind Elnät AB"
+bidding_zone = "SE4"
+bidding_zone_basis = "The site is in Swedish territorial water 8-15 km off the Skåne south coast (Skurup and Trelleborg kommuner). The 2021 consultation document says the export cable lands near the coast and connects via E.ON to the nearest substation, Trelleborg Norra (western option) or Östra Klagstorp (eastern option); the eastern corridor (landfall at Smygehamn, 130 kV cable to Östra Klagstorp) was chosen in 2022/2024. All of these are in Trelleborg kommun, Skåne, which is entirely in SE4. Kustvind's own FAQ says the power is delivered to 'prisområde SE04'."
+county = "Skåne"
+municipality = "Skurup"
+
+[location]
+lat = 55.29
+lon = 13.54
+precision_km = 6
+basis = "Read by us off Figur 1 (project-area polygon 'Etableringsområde vindkraft', map dated 2020-10-21, with an 8 km scale bar) in Kustvind's April 2021 samrådsunderlag. The polygon centroid lies about 11 km east and 6.5 km south of the Smygehamn landfall (55.345 N, 13.365 E), giving roughly 55.29 N, 13.54 E. The polygon is about 12 km E-W by 5 km N-S, consistent with the stated ~59-60 km2 and with the text 'ca 8 km söder om kustlinjen mellan Smygehuk och Abbekås', two thirds in Skurup and one third in Trelleborg. No corner coordinates were published in the documents we read. INDEX.md had 55.33, 13.55 (about 4.5 km further north, near the northern edge of the area)."
+
+[capacity]
+turbine_count = 33
+nameplate_mw = 500
+hub_height_m = 160
+basis = "Developer's stated figure: 'Beräknad effekt 500 MW', 25-33 turbines depending on technology (kustvind.se project page; 2021 and 2022 consultation documents). turbine_count is the applied maximum (33). The 2021 document gives two example layouts: 33 turbines with 160 m tower, 234 m rotor, 277 m total height; or 25 turbines with 170 m tower, 270 m rotor, 305 m total height (max total height cut to 304 m in Nov 2022 after an aviation-obstacle analysis), with 15-20 MW turbines. hub_height_m = 160 is the tower height of the 33-turbine layout (layout 2 would be 170 m). Per-turbine rating is not fixed (500/33 = 15.2 MW; 500/25 = 20 MW), so turbine_mw is left out."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Kommunstyrelsen i Trelleborg (no on 2021-09-08) and kommunstyrelsen i Skurup (earlier no, date not found); both kept their veto (16 kap. 4 § miljöbalken) when the application was before mark- och miljödomstolen in 2023; application later withdrawn by Kustvind"
+decision_date = 2021-09-08
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Timeline: scoping consultation May 2021 (SMHI reply 2021-08-31), continued consultation Nov 2022. Skurup's kommunstyrelse said no first (exact date not found; Skurup's KS chair already rejected 'det förslag till havsbaserad vindkraft som förekommer' in Dec 2020, citing the 2002 local referendum). Trelleborg's kommunstyrelse said no on 2021-09-08 (date from riksdag written question 2021/22:299: on the same day Trelleborg KS said yes to a 7.5 TWh park and no to the 2 TWh park, which is Sydkustens vind's stated 2 TWh/yr); Skånska Dagbladet reported it on 2021-09-13 (cited on Kustvind's news page dated 2021-09-20). decision_date = 2021-09-08 is that Trelleborg KS decision, the earliest exactly dated municipal no (reviewer corrected it from the 2021-09-13 newspaper date). It was a position taken at the scoping-consultation stage; the Skurup KS date and the formal tillstyrkan refusals in the court case are not found. In Dec 2022 Skurup's KS chair said the municipality was 'orubbliga'. Kustvind nevertheless took the application to mark- och miljödomstolen (SVT 2023-05-23: municipalities called to a first hearing in September 2023; both still said no). Kustvind then withdrew the permit application, describing it as temporary ('valt att tillfälligt återkalla ansökan'), to await national political processes (the proposed removal of the municipal veto for offshore wind). The withdrawal date is not found; it is before 2024-01-29 (date of the Sweco consultation document that reports it), so INDEX's '2023' is plausibly the withdrawal year. 'final = true' means this application is dead; the project itself is not abandoned: Kustvind ran a grid-connection consultation in 2024 and still promotes the project in 2026, and could re-apply if the veto rules change. INDEX gives a turbine split of Skurup 24 / Trelleborg 9 (2/3 vs 1/3 of the area); we did not find a primary source for that split. balticwind.eu reportedly says Försvarsmakten also opposed the project (2021), but the site failed TLS verification for automated fetches, so this is unverified and not used. Needs a human browser check: the SkD 2021-09-13 article (paywalled), the Ystad Allehanda articles 'Nej till vindkraftspark utanför sydkusten' and 'Kustvind ger inte upp' (403), Skurup/Trelleborg KS protocols for 2021, and the Växjö tingsrätt MMD case number and withdrawal (avskrivning) date."
+
+[[sources]]
+url = "https://kustvind.se/sydkustens-vind/"
+title = "Sydkustens vind (project page)"
+publisher = "Kustvind AB"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "developer", "municipality", "county"]
+quote = "Beräknat antal turbiner 25 – 33 beroende på teknikval Beräknad effekt 500 MW Beräknad årsproduktion 2 TWh ... Projektet Sydkustens vind är beläget 8-15 km från kusten, i territorialhavet inom Skurups och Trelleborgs kommun."
+
+[[sources]]
+url = "https://kustvind.se/wp-content/uploads/2021/04/samradsunderlag-sydkustens-vind.pdf"
+title = "Samrådsunderlag, avgränsningssamråd Sydkustens vind (april 2021)"
+publisher = "Kustvind AB / DGE Mark och Miljö"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "location.precision_km", "bidding_zone", "municipality", "county", "capacity.turbine_count", "capacity.hub_height_m", "capacity.nameplate_mw"]
+quote = "Projektområdet är beläget i Östersjön ca 8 km söder om kustlinjen mellan Smygehuk och Abbekås. Två tredjedelar av området ligger i Skurups kommun och en tredjedel i Trelleborgs kommun. ... genom E.ON:s försorg, till närmaste transformatorstation, Trelleborg Norra i det västra alternativet och Östra Klagstorp i det östra alternativet. ... Layout 1 omfattar 33 stycken vindkraftverk med en tornhöjd på 160 meter, rotordiameter på 234 meter och 277 meters totalhöjd."
+
+[[sources]]
+url = "https://kustvind.se/wp-content/uploads/2022/11/samradsunderlag-2-sydkustens-vind.pdf"
+title = "Fortsatt avgränsningssamråd, Sydkustens vind (november 2022)"
+publisher = "Kustvind AB"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.nameplate_mw", "bidding_zone"]
+quote = "Vindkraftsparken kommer att omfatta upp till 33 vindkraftverk med en totalhöjd på maximalt 270 meter eller 25 vindkraftverk med en totalhöjd på maximalt 304 meter. ... Vindkraftsparken har en potential om 500 MW installerad effekt"
+
+[[sources]]
+url = "https://kustvind.se/fragor-och-svar/"
+title = "Frågor och svar: Havsbaserad vindkraft utanför Sydkusten"
+publisher = "Kustvind AB"
+accessed = 2026-12-13
+supports = ["bidding_zone"]
+quote = "Närhet till efterfrågan: Elen levereras till prisområde SE04, med högst elpriser och störst behov av ny elproduktion"
+
+[[sources]]
+url = "https://kustvind.se/nej-till-vindkraftpark-utanfor-skurup/"
+title = "Nej till vindkraftpark utanför Skurup (news item 2021-09-20, citing Skånska Dagbladet 2021-09-13)"
+publisher = "Kustvind AB"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.grounds"]
+quote = "Kommunstyrelsen i Skurup har tidigare sagt nej till Kustvinds planer på att etablera en vindkraftpark cirka 8–15 kilometer från kusten mellan Smygehamn och Abbekås. Nu väljer kommunstyrelsen i Trelleborg att göra samma sak. Skånska Dagbladet, 13 september 2021"
+
+[[sources]]
+url = "https://svt.se/nyheter/lokalt/skane/over-1200-vindkraftverk-stoppade-av-kommuner"
+title = "Över 1 200 vindkraftverk stoppade av kommuner (2021-10-18, updated 2024-03-14)"
+publisher = "SVT Nyheter Skåne"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.grounds"]
+quote = "Förslaget om att bygga 25-33 vindkraftverk till havs mellan Smygehamn och Abbekås i Skåne har blivit en het potatis bland lokalborna. Trelleborgs kommun har valt att säga nej."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/skane/kommunalradet-vi-andrar-oss-inte-om-vindkraftsparken"
+title = "Fortsatt nej till vindkraftspark i Skurup: \"Vi är orubbliga\" (2022-12-27)"
+publisher = "SVT Nyheter Skåne"
+accessed = 2026-12-13
+supports = ["rejection.decided_by"]
+quote = "Vi är orubbliga"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/skane/vindkraftsstriden-pa-sydkusten-vidare-till-domstol"
+title = "Striden om vindkraft på sydkusten vidare till domstol (2023-05-23)"
+publisher = "SVT Nyheter Skåne"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.grounds", "rejection.appealed"]
+quote = "De berörda kommunerna Skurup och Trelleborg fortsätter säga nej. I höst prövas bägge sidors argument av mark- och miljödomstolen. ... Kommunerna är kallade till en första förhandling i september. – Domstolen kan inte undanröja deras veton"
+
+[[sources]]
+url = "https://kustvind.se/wp-content/uploads/2024/04/samradsunderlag-20240219.pdf"
+title = "Samrådsunderlag: ny 130 kV markförlagd kraftledning Smygehamn - Östra Klagstorp (Sweco for Kustvind Elnät AB, 2024-01-29/2024-02-19)"
+publisher = "Kustvind Elnät AB / Sweco Sverige AB"
+accessed = 2026-12-13
+supports = ["rejection.stage", "rejection.final", "bidding_zone"]
+quote = "Kustvind har efter tidigare samrådsprocess, utförd av E.ON, valt att tillfälligt återkalla ansökan om tillstånd för vindkraftsparken Sydkustens vind i Sveriges sjöterritorium 8–15 kilometer utanför kusten i Skurups och Trelleborgs kommun. Kustvind väljer att avvakta resultatet av relevanta politiska processer på nationell nivå"
+
+[[sources]]
+url = "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/_h911299/"
+title = "Felaktiga påståenden om vindkraftverk i Trelleborgs kommun (skriftlig fråga 2021/22:299 av Louise Meijer (M), 2021-10-28)"
+publisher = "Sveriges riksdag"
+accessed = 2026-12-13
+supports = ["rejection.decision_date", "rejection.decision_body", "rejection.decided_by"]
+quote = "Trelleborgs kommunstyrelse fattade den 8 september 2021 ett positivt beslut om en havsbaserad vindkraftspark som har en produktionskapacitet på 7,5 TWh per år. ... Samma dag sa kommunen nej till en havsbaserad vindkraftspark med en produktionskapacitet på 2 TWh"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/skane/skurup-ger-havsbaserad-vindkraft-kalla-handen"
+title = "Skurup ger havsbaserad vindkraft kalla handen (2020-12-08)"
+publisher = "SVT Nyheter Skåne"
+accessed = 2026-12-13
+supports = ["rejection.decision_body", "rejection.grounds"]
+quote = "Året efter arrangerades en folkomröstning om havsbaserad vindkraft. Det blev ett nej. Och det nejet gäller än. – Det förslag till havsbaserad vindkraft som förekommer vore ganska inskränkande på kommuninvånarnas vardag"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: fetched every cited URL (kustvind.se project page, FAQ and 2021-09-20 news item; the 2021, 2022 and 2024 consultation PDFs; three SVT articles) and confirmed each quote and what it backs. 500 MW, 25-33 turbines, 2 TWh/yr, 160 m tower for the 33-turbine layout, the 8-15 km territorial-water location in Skurup/Trelleborg, the SE04 delivery claim, and the 'tillfälligt återkalla ansökan' wording in the 2024 Sweco document are all verbatim. Re-measured the project-area polygon on Figur 1 of the 2021 document (8 km scale bar, offset from the Smygehamn landfall) and got about 55.28 N, 13.55 E, so the file's 55.29, 13.54 (precision 6 km) stands; INDEX's 55.33 would put the centroid only about 6 km offshore, inside the stated 8 km minimum. The site is about 20 km north of the south-skane-eez group (Arkona/Triton/Skåne HVP) and does not overlap it, so no [overlap] table (INDEX '-'). SE4 is clear (all candidate grid points are in Trelleborg kommun). CHANGED: (1) decision_date 2021-09-13 -> 2021-09-08. The 13th is only the Skånska Dagbladet report date; a new source, riksdag written question 2021/22:299, dates Trelleborg's KS decision to 8 September 2021 (no to the 2 TWh park, matching Sydkustens vind's 2 TWh/yr, the same day as a yes to a 7.5 TWh park). Removed rejection.decision_date from the Kustvind news item's supports. (2) Rewrote decision_body to name the dated Trelleborg decision and the 2023 court-stage vetoes. (3) Fixed the SVT 2023-05-23 quote so it is verbatim and in source order. (4) Added two sources: the riksdag question and SVT 2020-12-08 (Skurup already against an offshore park before the scoping consultation). Remaining uncertainty for the lead: (a) the 2021-09-08 no was given at scoping-consultation stage; the formal 16:4 vetoes on the application in mark- och miljödomstolen (2023) are undated, and so is the withdrawal (between the autumn 2023 hearing and 2024-01-29), so INDEX's year 2023 is also defensible; (b) final = true is consistent with karnebo (withdrawn, possible new attempt) but not with liasjon (final = false for a 'temporary' withdrawal); here the application was actually withdrawn, which supports final = true, but Kustvind calls the withdrawal temporary and still promotes the project; (c) the Skurup KS decision date, the MMD case number and the INDEX turbine split (24/9) are still unsourced; (d) balticwind.eu (Försvarsmakten objection, withdrawal report) fails TLS for automated fetches, and SkD/Ystad Allehanda need a human browser check."

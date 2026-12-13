@@ -1,0 +1,78 @@
+schema_version = 1
+slug = "grano"
+name = "Gränö/Lindås (Kumbro Vind)"
+kind = "onshore"
+developer = "Kumbro Vind AB (556914-8249)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO287). The site is in Nybro kommun, Kalmar län, about 56.79 N, which is well inside SE4. No grid-connection statement from the developer was found."
+county = "Kalmar"
+municipality = "Nybro"
+
+[location]
+lat = 56.789
+lon = 15.767
+precision_km = 1.5
+basis = "Mean of the 3 Vindbrukskollen turbine positions for TIO287 (TIO287-TIV1..TIV3, SWEREF99 TM, E 546432-547271, N 6293628-6294574), converted to WGS84 by us with pyproj (EPSG:3006 to 4326). The turbine positions span 56.784-56.793 N, 15.760-15.774 E."
+
+[capacity]
+turbine_count = 3
+nameplate_mw = 9.9
+turbine_mw = 3.3
+basis = "Vindbrukskollen turbine records TIO287-TIV1..TIV3 each give PLAN_EFFEKT_TOT = 3.3 MW, so 3 x 3.3 MW = 9.9 MW as applied. The Darpö case list gives 3 turbines of 200 m total height (applied 2016-05-31); 3.3 MW is below this project's generic rule of thumb for 180-200 m (~4-5 MW), but that rule reflects later application years; for a 2016 application a 3.3-3.45 MW machine on a ~130-140 m hub (e.g. the Vestas V126/V136 class, ~200 m tip) was typical, so the registered figure is plausible and is used unchanged (reviewer note). VBK gives no hub height or rotor diameter, so hub height is left out."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Nybro kommun (avstyrkte, i.e. municipal veto under MB 16:4); formal avslag by Miljöprövningsdelegationen, Länsstyrelsen Kalmar län (dnr 551-4175-16)"
+decision_date = 2017-11-15
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Kumbro Vind AB filed samråd 2015-07-02 and the permit application on 2016-05-31 for 3 turbines of 200 m at Gränö 1:12 m.fl. Nybro kommun did not tillstyrka ('kommunen avstyrker'), and the MPD Kalmar refused the application on 2017-11-15 'pga kommunalt veto'. It was not appealed; VBK gives laga kraft 2017-12-06. decision_date is the MPD date, because the date of the Nybro KS/KF decision was not found online (a human check of Nybro kommun protocols from 2016-2017 could add it). The Chalmers appendix lists Gränö/Lindås (Nybro, 2017) with 3 turbines applied, 3 not granted, 3 not granted because of the veto. VBK shows no later wind project on the same site (the nearest other VBK projects are the single built Stengårdsholma turbine, TIO147, about 5.7 km away, and Arise's Björkkärret, TIO1394, samråd 2026, whose area starts about 5 km to the NE and does not overlap). The same properties (Gränö 1:12, Lindås 1:11) were later proposed for a ~209 ha, ~150 MWp solar plant by Neoen (samråd 2024); that is not a wind re-application, so it does not affect the overlap rule, but the lead may want to note it."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (bilaga till Hur många fick lov?), Jan Darpö, 2021-06-18"
+publisher = "Jan Darpö / Naturvårdsverket"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "rejection.decision_date", "rejection.decided_by", "rejection.decision_body", "rejection.grounds", "rejection.appealed", "rejection.final", "developer"]
+quote = "2017 Tillstånd till vindkraftverk på Gränö 1.12 mfl, Nybro. Ink 2016-05-31: KumBro Vind AB, 3vk/200m, kommunen avstyrker. MPD/Kalmar 2017-11-15; 4175-2016: Avslag pga kommunalt veto. PP 2021-05-10: Överklagades inte."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (appendix)"
+publisher = "Chalmers (Johnsson, Westander), 2023-10-11"
+accessed = 2026-12-13
+supports = ["name", "capacity.turbine_count", "rejection.grounds", "municipality"]
+quote = "Kalmar län  Nybro  Gränö/Lindås  2017  3  3  3"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO287 (Gränö)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "developer", "county", "municipality", "rejection.decision_date", "rejection.final", "rejection.notes"]
+quote = "TIO287: PROJNAMN: Gränö; Status: Tillståndsansökan avslagen; LANSKOD: Kalmar Län; KOMKOD: Nybro; ELID: SE4; ORGNAMN: Kumbro Vind AB; SAMR_INL: 2015-07-02; ANS_INL: 2016-05-31; ANS_DNR: 551-4175-16; ANS_BESLUT: 2017-11-15; ANS_UTFALL: Avslag; LAGAKRAFT: 2017-12-06"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO287-TIV1 to TIO287-TIV3"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.turbine_mw", "capacity.nameplate_mw", "location.lat", "location.lon", "location.precision_km"]
+quote = "TIO287-TIV1: PLAN_EFFEKT_TOT: 3.3; X_KOORD: 546432; Y_KOORD: 6294574. TIO287-TIV2: PLAN_EFFEKT_TOT: 3.3; X_KOORD: 546925; Y_KOORD: 6294191. TIO287-TIV3: PLAN_EFFEKT_TOT: 3.3; X_KOORD: 547271; Y_KOORD: 6293628. STATUS: Ej aktuell"
+
+[[sources]]
+url = "https://sweden.neoen.com/app/uploads/2024/09/Inbjudan-till-samrad-for-allmanheten-Nybro-solcellsanlaggning.pdf"
+title = "Inbjudan till samråd för allmänheten, Nybro solcellsanläggning"
+publisher = "Neoen Renewables Sweden AB / Norconsult, 2024-09"
+accessed = 2026-12-13
+supports = ["name", "municipality", "rejection.notes"]
+quote = "Neoen Renewables Sweden AB (Neoen) undersöker möjligheten att bygga en markbaserad solcellsanläggning på fastigheterna Gränö 1:12, 1:41, Brånahult 1:23 och Lindås 1:11 i Nybro kommun"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: downloaded the Darpö case list (Naturvårdsverket PDF) and the Chalmers appendix; both quotes are verbatim (Darpö: 'Ink 2016-05-31: KumBro Vind AB, 3vk/200m, kommunen avstyrker. MPD/Kalmar 2017-11-15; 4175-2016: Avslag pga kommunalt veto. PP 2021-05-10: Överklagades inte.'; Chalmers: Nybro Gränö/Lindås 2017, 3/3/3). Read VBK TIO287 and TIO287-TIV1..3 in data/raw/vindbrukskollen: ELID SE4, Kumbro Vind AB 556914-8249, ANS_DNR 551-4175-16, avslag 2017-11-15, laga kraft 2017-12-06, three turbines each PLAN_EFFEKT_TOT 3.3, status 'Ej aktuell'. Re-converted the turbine coordinates with pyproj: mean 56.7887, 15.7673 (the project-area bbox centre is 56.7886, 15.7731), which matches the file and lies about 10 km NW of Nybro town; nothing is built on the site. decided_by = municipality, grounds = municipal_veto, stage = application, final = true are correct; I found no appeal or re-application for wind. Overlap: searched VBK within ~8 km; only Stengårdsholma (1 built turbine, ~5.7 km) and Arise's Björkkärret (TIO1394, samråd 2026, ~5 km NE, no overlap), so INDEX's '–'/counted holds. Changes: (1) capacity.basis: corrected the author's claim that 3.3 MW is low for 200 m; for a 2016 application a ~3.3-3.45 MW turbine on a ~130-140 m hub is typical, so 9.9 MW is plausible, kept with is_estimate = false. (2) Added a new source (Neoen solar samråd 2024) showing the same properties Gränö 1:12/Lindås 1:11 are now proposed for a ~150 MWp solar plant, and noted this in rejection.notes. Remaining uncertainty: the date of the Nybro KS/KF avstyrkan is still unknown (decision_date is the MPD date); hub height unknown. A web search found no Nybro protocol online for 2016-2017; this needs a human check of Nybro kommun's archive."

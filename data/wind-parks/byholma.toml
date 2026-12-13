@@ -1,0 +1,87 @@
+schema_version = 1
+slug = "byholma"
+name = "Vindkraftpark Byholma (Byholma Vind AB)"
+kind = "onshore"
+developer = "Byholma Vind AB (556802-0308), Bjärred"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO875). The site is in Ljungby kommun, Kronobergs län, about 20 km west-south-west of Ljungby town (by our centroid); all of Kronoberg is in SE4."
+county = "Kronoberg"
+municipality = "Ljungby"
+
+[location]
+lat = 56.768
+lon = 13.606
+precision_km = 3
+basis = "Mean of the 15 Vindbrukskollen turbine positions for TIO875 (SWEREF99 TM mean E 414790, N 6292381; positions span E 413926-415679, N 6288453-6294569), converted to WGS84 by us with pyproj (EPSG:3006 -> EPSG:4326). These are the positions of the original 15-turbine layout; the revised 12-turbine layout that the kommun voted on is not in VBK, so the centroid may be off by about 1 km. VBK project-area polygon is about 9.4 km2. The MBN protocol names the property Hallarp 1:9."
+
+[capacity]
+turbine_count = 12
+nameplate_mw = 36.0
+turbine_mw = 3.0
+hub_height_m = 119
+basis = "estimate: 12 turbines x 3.0 MW. Count: the application (filed 2011-09-20) was for 15 turbines of max 190 m total height; after revision 12 turbines of the same height remained when the kommun decided (Ljungby KS 2014-01-14 § 3 and MBN 2013-11-20 § 200). Rating and hub height: Vindbrukskollen turbine records TIO875-TIV1..TIV15 give PLAN_EFFEKT_TOT 3.0 MW each, TOTALHOJD 190 m, NAVHOJD 119 m, ROTDIAMETER 112 m (consistent with a 3-3.45 MW class turbine of that era, and inside the TASK range of ~2.5-3.5 MW for this height in 2011-2014). Using VBK's planned 3.0 MW per turbine on the revised count gives 36 MW; the INDEX figure of 45 MW is VBK's 15 positions x 3.0 MW, i.e. the original, pre-revision application. The Chalmers appendix also gives 15 (applied) turbines. Marked as an estimate because no source states a total MW for the revised 12-turbine application."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Ljungby kommunstyrelsen (Ks § 3, 2014-01-14, Ks2013/0508), on a request for tillstyrkan from Länsstyrelsen (application dnr 551-3162-11, filed with Länsstyrelsen i Kronobergs län; by 2013 the permit was handled by the miljöprövningsdelegation at Länsstyrelsen i Kalmar län, which the MBN protocol notifies)"
+decision_date = 2014-01-14
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Timeline. Samråd 2008 (VBK SAMR_INL 2008-12-05). Permit application to Länsstyrelsen Kronoberg filed 2011-09 (VBK ANS_INL 2011-09-12; kommun protocol says it arrived 2011-09-20), 15 turbines x max 190 m, later revised to 12. Supplements arrived 2013-10-09/2013-10-28 and Länsstyrelsen asked the kommun on 2013-10-14 whether it tillstyrker. Miljö- och byggnämnden proposed on 2013-11-20 (§ 200) to avstyrka after a vote (6 nej to 5 ja); the förvaltning had found the application complete and called the siting a political question, noting that the lake Bolmen (riksintresse for friluftsliv, protected in the kommun's wind plan) lies next to the site; the KS arbetsutskott on 2013-12-17 passed it on without proposal. Kommunstyrelsen on 2014-01-14 voted 6 for tillstyrkan, 9 against, and so decided to avstyrka; in Ljungby the KS, not KF, takes this decision. The applicant then withdrew the application: VBK records ANS_ATER ('Återkallat av sökande') 2014-03-20, while its ANS_UTFALL field says 'Avslag' with no ANS_BESLUT date, so the exact formal ending (withdrawal vs. avslag) is ambiguous in VBK; either way the kommun's no was decisive and nothing was appealed. Darpö's 2021 case list of MPD Kalmar/Kronoberg wind decisions has entries for Ljungby cases in 2014-2016 (Kånna, Borsna, Simmarp) but none for Byholma/Hallarp, which fits a withdrawal with no MPD decision on the merits. The Chalmers appendix lists Byholma (2014) as 15 applied, 15 not granted, 15 not granted because of the veto. stage = application because the veto came during the permit application, not before it. No re-application on this site found in VBK (status 'Inte aktuellt eller återkallad'). Nearby: SR Energy's Skäckarp (TIO782, refused 2021) is about 2 km south and does not overlap, so no site_group. Not checked: the separate omröstningsbilaga (vote list) and the Länsstyrelsen file for dnr 551-3162-11."
+
+[[sources]]
+url = "https://insynsverige.se/documentHandler.ashx?did=1741452"
+title = "Ljungby kommun, Kommunstyrelsen sammanträdesprotokoll 2014-01-14, Ks § 3 'Yttrande om Ljungby kommun tillstyrker eller avstyrker tillståndspliktig vindkraftsetablering vid Byholma' (Ks2013/0508)"
+publisher = "Ljungby kommun (via InsynSverige)"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.decision_body", "rejection.grounds", "rejection.stage", "capacity.turbine_count", "capacity", "municipality", "name"]
+quote = "Kommunstyrelsen beslutar att avstyrka ansökan om etablering av vindkraftspark i Byholma. ... Den ursprungliga ansökan omfattade 15 vindkraftverk med en totalhöjd om högst 190 meter. Efter revidering återstår 12 vindkraftverk med samma totalhöjd. ... Omröstningen resulterar 6 ja-röster och 9 nej-röster."
+
+[[sources]]
+url = "https://insynsverige.se/documentHandler.ashx?did=1740402"
+title = "Ljungby kommun, KS ärendedokument 'Byholma' (KSAU beredningsprotokoll 2013-12-17 Ks § 3 and Miljö- och byggnämnden sammanträdesprotokoll 2013-11-20 § 200, Dnr 2008/2712)"
+publisher = "Ljungby kommun (via InsynSverige)"
+accessed = 2026-12-13
+supports = ["developer", "rejection", "capacity.turbine_count", "location"]
+quote = "Fastighet: Hallarp 1:9 / Sökande: Byholma Vind AB, Trollsjövägen 16, 723 77 Bjärred / Beslut: Miljö- och byggnämnden föreslår kommunstyrelsen att avstyrka vindkraftsetableringen."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO875 (Byholma)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "developer", "county", "municipality", "rejection.appealed", "rejection.final", "rejection.notes"]
+quote = "PROJNAMN: Byholma; Status: Inte aktuellt eller återkallad; LANSKOD: Kronobergs Län; KOMKOD: Ljungby; ELID: SE4; ORGNAMN: Byholma Vind AB; ORGNR: 556802-0308; SAMR_INL: 2008-12-05; ANS_INL: 2011-09-12; ANS_DNR: 551-3162-11; ANS_UTFALL: Avslag; ANS_ATER: 2014-03-20; OVERKL_INL: (empty)"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO875-TIV1 to TIO875-TIV15"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.nameplate_mw"]
+quote = "TIV_ID: TIO875-TIV1; STATUS: Ej aktuell; TOTALHOJD: 190; NAVHOJD: 119; ROTDIAMETER: 112; PLAN_EFFEKT_TOT: 3.0; X_KOORD: 415148; Y_KOORD: 6294569 (15 records, all 190 m / 119 m / 3.0 MW)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Johnsson & Westander, Kommunala vetot – landbaserad vindkraft (Chalmers, 2023), appendix table"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.grounds"]
+quote = "Kronoberg   Ljungby   Byholma   2014   15   15   15 (År slutligt beslut; antal verk i ursprunglig ansökan; totalt antal verk som ej fick tillstånd; antal verk som ej fått tillstånd pga veto)"
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Jan Darpö, Bilaga till forskningsrapporten 'Hur många fick lov?' (case list of wind permit decisions 2014-2020), section MPD/Kalmar (Kalmar och Kronobergs län)"
+publisher = "Naturvårdsverket (author Jan Darpö, Uppsala universitet)"
+accessed = 2026-12-13
+supports = ["rejection.decision_body", "rejection.notes"]
+quote = "MPD vid länsstyrelsen i Kalmar: Kalmar och Kronobergs län; ... 2014 Tillstånd till vindkraftverk på Kånna 8:2 mfl, Ljungby ... 2016 Tillstånd till vindkraftverk på Simmarp 1:18, Ljungby"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: downloaded the Ljungby KS protocol 2014-01-14 Ks § 3 (did=1741452) and confirmed the quote, the decision to avstyrka, the 6-9 vote, that KS (not KF) decides in Ljungby, and the revision from 15 to 12 turbines of max 190 m. Read the scanned KSAU/MBN document (did=1740402) page by page: KSAU 2013-12-17 passed the case on without proposal; MBN 2013-11-20 § 200 (Hallarp 1:9, Byholma Vind AB, Bjärred) proposed avstyrkan by 6-5. Fresh VBK download: TIO875 matches every quoted field (SE4, Byholma Vind AB, 556802-0308, SAMR_INL 2008-12-05, ANS_INL 2011-09-12, dnr 551-3162-11, ANS_UTFALL Avslag, ANS_ATER 2014-03-20, no ANS_BESLUT, no appeal); 15 turbine records all 190 m / 119 m hub / 112 m rotor / 3.0 MW, mean E 414790 N 6292381, which pyproj converts to 56.7676, 13.6059, so the coordinates are right (polygon centroid 56.763, 13.605 is 0.5 km away; precision_km = 3 is fair). The site is about 21 km WSW of Ljungby town, by lake Bolmen, inside Kronoberg (SE4); no built or granted turbines within 8 km in VBK. Overlap: only TIO490 (Skäckarp, bifall 2013, 1.5 km away) and TIO782 (Skäckarp, refused 2021, 2.0 km away) lie within 6 km and neither intersects, so no site_group and counted = true agree with INDEX. No later VBK project covers the site, so no sign of a re-application or grant. Decision 2014-01-14 is after the 2014-01-01 cutoff, so it is in scope. Chalmers appendix row confirmed (2014, 15/15/15). CHANGED: (1) decision_body no longer says the tillstyrkan request came from Länsstyrelsen i Kronobergs län; the kommun protocols only say 'Länsstyrelsen', the MBN protocol notifies Länsstyrelsen Kalmar län, and from 2012 the MPD in Kalmar handled Kronoberg permits (Darpö). (2) Added the MBN vote count and the förvaltning's Bolmen remark to rejection.notes. (3) Added a new source (Darpö case list via Naturvårdsverket): it has no Byholma decision, which supports a withdrawal rather than an MPD avslag. Capacity: 12 x 3.0 MW = 36 MW is an honest estimate (count from the kommun protocol, rating from VBK's planned 3.0 MW per turbine, inside the TASK range for 190 m); INDEX's 15 / 45 MW is the pre-revision layout, and the lead should update INDEX to 12 / 36. STILL UNCERTAIN: formal ending (VBK says both Avslag and withdrawn 2014-03-20; the Länsstyrelsen file for 551-3162-11 was not checked); the separate KS omröstningsbilaga was not checked; the revised 12-turbine positions are not published."

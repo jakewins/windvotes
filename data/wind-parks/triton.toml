@@ -1,0 +1,106 @@
+schema_version = 1
+slug = "triton"
+name = "Triton"
+kind = "offshore"
+developer = "OX2 (51%) and Ingka Investments (49%); applicant Tritonia Vindpark AB"
+bidding_zone = "SE4"
+bidding_zone_basis = "The site is in the Swedish EEZ about 30 km south of Ystad, off the Skåne south coast. The Esbo notification names Ystad, Trelleborg, Svedala and Kävlinge (Skåne, all SE4) as candidate grid connection points, with Barsebäck or north-east Skåne as other options. OX2's project page states 'Price area SE4' and says Triton 'could supply electricity zone 4 (SE4)'. Svenska kraftnät had not assigned a connection point."
+county = "Skåne"
+municipality = "Ystad"
+
+[location]
+lat = 55.13
+lon = 13.76
+precision_km = 20
+basis = "Centroid of the convex hull of the seven corner points A-G (SWEREF99 TM) in Table 1 of the Esbo notification (Oct 2021), converted to WGS84 by us with pyproj (EPSG:3006 to 4326). The hull area is 262 km2, which agrees with the stated ~250 km2. The area is a long east-west strip (about 43 km E-W by 9 km N-S, lon 13.45-14.12, lat 55.10-55.18), so precision_km is set to 20 to cover its ends. The plain mean of the corners is 55.139, 13.752."
+
+[capacity]
+turbine_count = 129
+nameplate_mw = 1400
+basis = "Developer's current figure: OX2's project page gives 'Capacity 1,4 GW' and 68-129 turbines, max 340 m. This is lower than what was refused: the 2022 SEZ application, Länsstyrelsen Skåne's Natura 2000 permit of 2023-07-04 (which describes the project as it stood during the review) and the Oct 2021 Esbo notification all give at most 129 turbines, max 370 m total height and 1 700-1 900 MW (Esbo: about 1 800 MW). The OX2 page also still gives 'upp till 7,5 TWh', which matches 1.7-1.9 GW (about 45-50 % capacity factor) but would need an implausible ~61 % at 1.4 GW, so the 1.4 GW figure may be a later redesign that OX2 has not documented. We use the developer's lower, more recent 1.4 GW as the conservative figure. Triton is not counted in its site_group, so this choice does not change the totals. turbine_count is the applied maximum (129). The per-turbine rating and hub height were never fixed (the Esbo layouts use 129 x 15 MW or 68 x 25 MW), so they are left out."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet (KN2023/00909, KN2023/00515)"
+decision_date = 2024-11-04
+stage = "application"
+grounds = "defence"
+appealed = true
+final = true
+notes = "The application under the lag (1992:1140) om Sveriges ekonomiska zon was filed in winter 2021/2022. Länsstyrelsen Skåne, which prepared the case for the government, recommended a permit on 2023-06-08 (per OX2). On 2024-11-04 the government refused the SEZ permit because Försvarsmakten judged the park to conflict with riksintresse for totalförsvaret (3 kap. 9-10 §§ MB), and wrote off the continental-shelf cable application. It was one of 13 Baltic EEZ parks refused that day. OX2 applied for rättsprövning (judicial review). Högsta förvaltningsdomstolen ruled on 2026-10-29 (mål 576-25) that there were no grounds to set the decision aside, so the refusal is final. The HFD ruling text itself was not retrieved: the guessed domstol.se PDF path returned 404, and the ruling is cited from hurbra.se and OX2's statement. A human should check domstol.se for the HFD 576-25 PDF."
+
+[overlap]
+site_group = "south-skane-eez"
+counted = false
+reason = "Triton, Skåne Havsvindpark (Ørsted) and Arkona (Eolus) were applied for in largely the same EEZ area south of Skåne. Their western corner points match within a few metres (Triton A-C 403619/6112590, 407304/6114240, 410152/6115460 SWEREF99TM; see arkona.toml and skane-havsvindpark.toml), and Triton's application says Ørsted and Eolus plan 'inom delvis samma område'. Skåne HVP's area (about 13.40-14.12 E, 55.01-55.15 N) covers almost the whole east-west extent of Triton (13.45-14.12 E, 55.10-55.18 N), so Triton and Skåne HVP largely compete for one site. Arkona (13.41-13.66 E) overlaps only Triton's western third. All three were refused by the government on 2024-11-04 at application stage, so on the TASK.md tie rule the smallest nameplate is counted: Arkona (1.4 GW applied). Triton's HFD rättsprövning reviews the lawfulness of the government decision; it is not a further permitting stage, so it does not make Triton 'furthest'. Note for the lead: at OX2's current 1.4 GW Triton ties with Arkona on nameplate; at the refused 1.7-1.9 GW it is larger. Either way Arkona stays counted (on an exact tie Arkona is still the conservative pick, as it overlaps the smallest area). We keep the INDEX value (not counted)."
+
+[[sources]]
+url = "https://arkiv.regeringen.se/contentassets/7960e4517dfe43d7aef1e82675325b41/ansokan-om-tillstand-enligt-lagen-19921140-om-sveriges-ekonomiska-zon-m.m.-for-vindkraftsparken-triton.pdf"
+title = "Regeringsbeslut II:14, 2024-11-04: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftsparken Triton"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-13
+supports = ["rejection", "developer"]
+quote = "Regeringen avslår Tritonia Vindpark AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon avseende uppförande och drift av vindkraftsparken Triton. ... inte kan tillåtas med hänsyn till områdets betydelse för försvarets intressen."
+
+[[sources]]
+url = "https://arkiv.regeringen.se/pressmeddelanden/2024/11/avslag-pa-13-havsbaserade-vindkraftparker-i-ostersjon/"
+title = "Avslag på 13 havsbaserade vindkraftparker i Östersjön (pressmeddelande 2024-11-04)"
+publisher = "Regeringen, Försvarsdepartementet och Klimat- och näringslivsdepartementet"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.decision_body"]
+quote = "Regeringen har den 4 november 2024 beslutat att inte ge tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon för att bygga och driva 13 projekterade vindkraftparker i Östersjön ... Triton"
+
+[[sources]]
+url = "https://sgavmst.dk/media/nwwdwxdl/esbokonventionen-underraettelse-vindpark-triton.pdf"
+title = "Vindpark Triton: Underlag till underrättelse enligt artikel 3 Esbokonventionen (oktober 2021)"
+publisher = "OX2 AB / Structor Miljöbyrån (published by the Danish Miljøstyrelsen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "bidding_zone", "municipality", "county"]
+quote = "Den planerade vindparken ligger cirka 30 kilometer söder om Ystad ... Tabell 1. Koordinater för hörnpunkter i Triton enligt SWEREF99TM. A 403619 6112590 ... F 443831 6110450 ... kommunerna Ystad, Trelleborg, Svedala och Kävlinge är tänkbara alternativa nätanslutningspunkter"
+
+[[sources]]
+url = "https://www.ox2.com/files//tillstandsansokan_sez_20220221.pdf"
+title = "Tillståndsansökan enligt lagen om Sveriges ekonomiska zon, Vindpark Triton (2022-02-21)"
+publisher = "Tritonia Vindpark AB (OX2)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.basis", "overlap"]
+quote = "Vindparken kommer som mest att bestå av 129 vindkraftverk med en totalhöjd om maximalt 370 meter över medelvattennivån. Den totala installerade effekten beräknas uppgå till mellan 1700–1900 MW. ... Eolus Vind AB planerar vindparker inom delvis samma område som vindpark Triton."
+
+[[sources]]
+url = "https://www.ox2.com/projects/triton/"
+title = "Triton (project page)"
+publisher = "OX2"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "bidding_zone", "developer", "rejection.appealed", "rejection.final"]
+quote = "Number of turbines 68-129 Height Max 340 m Production upp till 7,5 TWh Capacity 1,4 GW Price area SE4 Owner Ingka Investments 49%, OX2 51% ... In response to the Supreme Administrative Court's ruling not to overturn the Government's decision to reject the permit for the offshore wind farm Triton"
+
+[[sources]]
+url = "https://hurbra.se/?p=41015"
+title = "Vindkraftsparken Triton får fortsatt nej – HFD låter beslutet stå fast"
+publisher = "hurbra.se"
+accessed = 2026-12-13
+supports = ["rejection.final", "rejection.appealed"]
+quote = "Högsta förvaltningsdomstolen (HFD) har nu kommit fram till att det inte finns skäl att upphäva beslutet. ... Domen meddelades torsdagen den 29 oktober 2026."
+
+[[sources]]
+url = "https://www.ox2.com/files//beslut_tillstand_20230704.pdf"
+title = "Beslut 2023-07-04, 521-50553-2021: Ansökan om tillstånd enligt 7 kap. 28 a § miljöbalken för vindpark Triton (Natura 2000-tillstånd)"
+publisher = "Länsstyrelsen Skåne (published by OX2)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.basis"]
+quote = "Vindkraftparken kommer som mest att omfatta 129 vindkraftverk med en totalhöjd om 370 meter och beräknas generera omkring 7,5 TWh ... Den totala effekten för vindkraftparken uppskattas till mellan 1700-1900 MW."
+
+[[sources]]
+url = "https://www.regeringen.se/regeringens-politik/miljo-och-klimat/havsbaserad-vindkraft/"
+title = "Havsbaserad vindkraft (status list of offshore wind permit cases)"
+publisher = "Regeringen"
+accessed = 2026-12-13
+supports = ["rejection.decision_date", "rejection.final"]
+quote = "Triton 2024-11-04 Avslag"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: (1) Government decision PDF (II:14, KN2023/00515 and KN2023/00909, 2024-11-04, signed by Romina Pourmokhtari): it refuses the SEZ permit on defence grounds (3 kap. 9-10 §§ MB, Försvarsmakten objection) and writes off the cable case. The quote is verbatim. (2) Press release 2024-11-04: Triton is among the 13 refused parks. It is published by both Försvarsdepartementet and Klimat- och näringslivsdepartementet, as the file says. (3) Esbo notification: corner points A-G, about 30 km S of Ystad, about 250 km2, about 1 800 MW, and the candidate grid kommuner are all confirmed. I re-ran the pyproj conversion: hull centroid 55.131 N, 13.758 E, hull area 262 km2. This matches the file. (4) SEZ application 2022-02-21: 129 turbines, 370 m, 1700-1900 MW and 'inom delvis samma område' are verbatim. (5) OX2 project page: 1,4 GW, 68-129 turbines, max 340 m, SE4, the 2023-06-08 Länsstyrelsen recommendation and the 2026-10-29 HFD statement are all confirmed. (6) hurbra.se: the HFD ruling in mål 576-25 on 2026-10-29 (a Thursday) is confirmed. (7) New source: regeringen.se's offshore wind status page still lists 'Triton 2024-11-04 Avslag', with no later re-application or grant. (8) New source: Länsstyrelsen Skåne's Natura 2000 permit (2023-07-04) shows the project under review was still 129 x 370 m and 1 700-1 900 MW. Changes: capacity.basis now says that 1.4 GW is below the refused 1.7-1.9 GW and does not fit OX2's own 7.5 TWh figure. overlap.reason is corrected: the author said Triton overlaps the others only at its western corner, but Skåne HVP's polygon covers almost all of Triton's east-west extent, so Triton and Skåne HVP largely share one site, and only Arkona is limited to the western part. Added the two sources above. Kept counted = false and nameplate 1 400 MW (counted = false, so the nameplate does not change the totals). Municipality: the nearest settlements (Beddingestrand, Smygehamn, about 22 km away) are in Trelleborg kommun, but the coast due north of the centroid is in Ystad kommun, and the developer and the TASK example use Ystad, so Ystad is kept. Still uncertain: the HFD 576-25 ruling PDF could not be found on domstol.se (the guessed /2026/domar-och-beslut/576-25.pdf path returns 404), so finality rests on OX2's statement and hurbra.se. A human should check the ruling on domstol.se."

@@ -1,0 +1,94 @@
+schema_version = 1
+slug = "sallebraten"
+name = "Vindkraftspark Sällebråten (Arise)"
+kind = "onshore"
+developer = "Arise Windpower AB (556274-6726), now Arise AB"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO187). The site is in Ljungby kommun, Kronobergs län, near Lidhult, and all of Kronoberg is in SE4."
+county = "Kronoberg"
+municipality = "Ljungby"
+
+[location]
+lat = 56.828
+lon = 13.335
+precision_km = 1
+basis = "Area-weighted centroid of the Vindbrukskollen project-area polygon for TIO187 (SWEREF99 TM E 398405, N 6299482; envelope E 397676-399364, N 6298761-6300177, area about 1.4 km2), converted to WGS84 by us. The three VBK turbine positions (TIO187-TIV1..3) convert to 56.833/13.338, 56.826/13.335 and 56.830/13.325. INDEX.md gives 56.83, 13.34."
+
+[capacity]
+turbine_count = 3
+nameplate_mw = 20
+turbine_mw = 6.67
+basis = "estimate: 3 turbines x about 6.67 MW = 20 MW. Count and height: the 2021 application was for 3 turbines of 260 m total height (VBK TIO187-TIV1..3, TOTALHOJD 260; SVT 2022: '3 verk med totalhöjd på 260 meter'). VBK gives no rating (PLAN_EFFEKT_TOT = 0, FABRIKATID 'Uppgift saknas'). The 20 MW figure is Arise's own number for the later, re-planned Sällebråten hybrid park (brochure dated 2024-02: 'Installerad effekt vindpark: 20 MW', 'Antal vindkraftverk: 3 st', 260 m height mentioned for the revenue-sharing radius). That is the same site, turbine count and height, but a later plan than the refused 2021 application, so it is marked as an estimate. It is consistent with the TASK range for >250 m total height (6-7 MW per turbine; 3 x 6.5 = 19.5 MW). The 20 MW of solar in the hybrid plan is excluded. Hub height not known, so left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Ljungby kommun, kommunstyrelsen"
+decision_date = 2022-04-14
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Timeline. Samråd filed 2021-04-09 (VBK SAMR_INL, Länsstyrelsen Kronoberg dnr 2345-2021). Application to the MPD (Kalmar län) 2021-12-17 (dnr 11048-2021): 3 turbines, 260 m total height. Ljungby's miljö- och byggnämnd was positive, but the question went to kommunstyrelsen, which could veto it (Smålänningen headlines 'Nämnd positiv till vindkraft i Sällebråten' and 'Kämpar mot vindkraftverk in i det sista'; both pages return HTTP 403 to automated fetches, so a human browser check is needed for their dates and wording). SVT (2022-05-05) lists the 2022 Ljungby decision on 'Vindkraftspark Sällebroten' as NEJ, says that kommunstyrelsen took decisions on four wind projects in 2017-2022 (up to April), and says 'Sedan 2017 har det blivit tre veton'. The four KS decisions listed are Trollestorp/Bäckaryd/Berghem 2019 (NEJ), Skäckarp 2021 (NEJ), Staverhult 2021 (JA) and Sällebroten 2022 (NEJ), so the three vetoes include Sällebråten. This indicates that KS took a formal veto decision on or before April 2022, not only an expected one. Arise withdrew the application on 2022-04-14 (VBK ANS_ATER); VBK status 'Inte aktuellt eller återkallad'. decision_date is the withdrawal date, because the date of the kommunstyrelse 'no' was not found: Ljungby's 2022 KS protocols could not be located online. It must be on or before 2022-04-14 if the withdrawal followed the no, and before 2022-05-05 in any case. A human should check Ljungby kommunstyrelsen protocols for Feb-Apr 2022. Stage = withdrawn follows INDEX.md. The SVT wording (KS 'fattat beslut', 'tre veton') points to a formal KS veto before the withdrawal, but the protocol was not found. If the KS vote is confirmed, stage could arguably be 'application' (the veto came while the application was before the MPD); 'withdrawn' is kept to follow INDEX.md and the convention used for other withdrawals after a stated municipal no. final = true for the 2021 application. Caveat: Arise later re-planned the site as a hybrid park (3 turbines + solar + batteries, brochure 2024-02, samråd planned for early 2024), and its project site (checked 2026-12-13) says only 'Projekt Sällebråten Hybridpark är pausat tillsvidare' and gives 'Planerad effekt 40 MW' (20 MW wind + 20 MW solar per the brochure). A reason for the pause such as missing political support could not be verified on any reachable page. History: the brochure says the project began in 2011 as the much larger 'Treriksröset' park across Halmstad, Hylte and Ljungby. Treriksröset was permitted (MÖD M 9473-13, 2014-08-27, which only adjusted conditions), so it is not a refusal and creates no overlap group. Hylte kommunstyrelsen noted a samrådsyttrande on Sällebråten on 2021-08-31, which agrees with the 2021 samråd. Arise AB was taken over by Aneo and delisted in January 2026. Westander counts 1 SE4 veto with 3 turbines in 2022, which INDEX.md attributes to this project."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO187 (Sällebråten)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "location.lat", "location.lon", "location.precision_km", "county", "municipality", "developer", "rejection.decision_date", "rejection.stage", "rejection.final"]
+quote = "PROJNAMN: Sällebråten; Status: Inte aktuellt eller återkallad; KOMKOD: Ljungby; ELID: SE4; ORGNAMN: Arise Windpower AB; SAMR_INL: 2021-04-09; ANS_INL: 2021-12-17; ANS_DNR: 11048-2021; ANS_ATER: 2022-04-14"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO187-TIV1 to -TIV3"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity", "location"]
+quote = "TIV_ID: TIO187-TIV1, TIO187-TIV2, TIO187-TIV3; STATUS: Ej aktuell; TOTALHOJD: 260; FABRIKATID: Uppgift saknas"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/smaland/ljungby-sager-ja-till-vindkraft-i-tatorten-for-att-gynna-lokala-arbetstillfallen"
+title = "Ljungbys kommunalråd: Säger alla nej till vindkraft blir vi av med vetot"
+publisher = "SVT Nyheter Småland"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.grounds", "capacity.turbine_count"]
+quote = "Under åren 2017-2022 (april) har kommunstyrelsen i Ljungby fattat beslut om fyra vindkraftsprojekt. ... Sedan 2017 har det blivit tre veton ... 2022: Vindkraftspark Sällebroten: 3 verk med totalhöjd på 260 meter utanför Lidhult – NEJ"
+
+[[sources]]
+url = "https://sallebratenhybridpark.se/wp-content/uploads/2024/02/arise-folder-sallebraten-v2.pdf"
+title = "Hybridpark i Sällebråten. Solceller och vindkraft för bättre balans av förnybar energi"
+publisher = "Arise"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.turbine_count", "developer"]
+quote = "Installerad effekt vindpark: 20 MW ... Installerad effekt solpark: 20 MW ... Antal vindkraftverk: 3 st ... (vid verkshöjd på 260 meter)"
+
+[[sources]]
+url = "https://sallebratenhybridpark.se/"
+title = "Arise Sällebråten hybridpark"
+publisher = "Arise"
+accessed = 2026-12-13
+supports = ["rejection.final", "rejection.notes"]
+quote = "Projekt Sällebråten Hybridpark är pausat tillsvidare."
+
+[[sources]]
+url = "https://www.hylte.se/download/18.b852f67187e4bb11ac432/1683201009983/Protokoll%20KS%202021-08-31.pdf"
+title = "Hylte kommun, Kommunstyrelsen, mötesprotokoll 2021-08-31, § 123 Meddelanden 2021"
+publisher = "Hylte kommun"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "Samrådsyttrande över planer på ny vindkraftspark, Sällebråten i Ljungby kommun"
+
+[[sources]]
+url = "https://www.domstol.se/globalassets/filer/domstol/markochmiljooverdomstolen/avgoranden/2014/m-9473-13.pdf"
+title = "Mark- och miljööverdomstolen, dom 2014-08-27, mål M 9473-13 (Arise AB, vindkraftpark Treriksröset)"
+publisher = "Svea hovrätt, Mark- och miljööverdomstolen"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "Mark- och miljööverdomstolen ändrar mark- och miljödomstolens dom endast på följande sätt."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: re-read VBK TIO187 and TIO187-TIV1..3 from data/raw/vindbrukskollen (gpkg): ELID SE4, Arise Windpower AB 556274-6726, Ljungby, SAMR_INL 2021-04-09, ANS_INL 2021-12-17 (MPD Kalmar, dnr 11048-2021), ANS_ATER 2022-04-14, no ANS_BESLUT, status 'Inte aktuellt eller återkallad'; three turbines at 260 m, no rating. Recomputed the WGS84 conversion of the area centroid (E 398405, N 6299482 -> 56.8281, 13.3352) and of the three turbine points; they match the file. The site is west of Lidhult in Ljungby, it was never built, and Kronoberg is entirely SE4. Re-fetched SVT 2022-05-05 (quote confirmed) and the Arise brochure PDF (text extracted: 'Installerad effekt vindpark: 20 MW', 'Installerad effekt solpark: 20 MW', 'Antal vindkraftverk: 3 st', 260 m height). Re-fetched the project home page: 'pausat tillsvidare' is confirmed, and it now shows 'Planerad effekt 40 MW' (wind + solar). The 20 MW wind estimate (3 x 6.67 MW for 260 m machines, 2021) is reasonable and honestly labelled. Changes: (1) Removed the unverified claim that the project site says the pause is due to missing 'politiskt stöd'; no reachable page says this. (2) Added SVT's statements that KS took decisions on four wind projects through April 2022 and that there have been 'tre veton' since 2017, which together indicate a formal KS veto on Sällebråten; widened the SVT quote and added rejection.decision_body to its supports. (3) Added two new sources: the Hylte KS protocol of 2021-08-31 (samrådsyttrande on Sällebråten) and the MÖD 2014 Treriksröset judgment, which shows that the earlier, larger Arise project on this land was permitted, not refused, so there is no overlap group. (4) Noted the Aneo takeover of Arise. Kept decision_date = 2022-04-14 (withdrawal date, an upper bound for the KS vote), stage = withdrawn (INDEX.md and the convention for withdrawals after a stated no; 'application' is arguable if the KS vote came first), grounds = municipal_veto, final = true for the 2021 application, and no [overlap] (INDEX: '-', counted). Remaining uncertainties: the exact KS decision date and protocol (Ljungby's 2022 KS protocols were not found online); the Smålänningen articles return HTTP 403 to automated fetches and need a human browser check; a future re-application of the paused hybrid park is possible."

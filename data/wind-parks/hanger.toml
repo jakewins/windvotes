@@ -1,0 +1,78 @@
+schema_version = 1
+slug = "hanger"
+name = "Vindpark Hånger (Hånger 1:18 m.fl., ENO Energy)"
+kind = "onshore"
+developer = "ENO Energy Sweden AB (556877-9598)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO758). The site is in the south of Värnamo kommun, Jönköpings län, close to the Kronoberg border (Länsstyrelsen Kronoberg was a consultee), about 18 km south-south-west of Värnamo town (our distance check from the VBK centroid; the earlier '25 km south-west' was wrong)."
+county = "Jönköping"
+municipality = "Värnamo"
+
+[location]
+lat = 57.042
+lon = 13.922
+precision_km = 1.5
+basis = "Area-weighted centroid of the Vindbrukskollen project-area polygon for TIO758 (SWEREF99 TM E 434592, N 6322534; envelope E 433657-435689, N 6321099-6323815, area about 1.8 km2), converted to WGS84 by us. The mean of the 11 VBK turbine positions TIO758-TIV1..TIV11 (E 434652, N 6322549) converts to about 57.042, 13.923. Matches INDEX.md (57.04, 13.92)."
+
+[capacity]
+turbine_count = 11
+nameplate_mw = 44.0
+turbine_mw = 4.0
+basis = "estimate: 11 turbines x 4.0 MW. Count and height: the application (filed 2015-06-11, MPD Östergötland dnr 6210-2015) was for 11 turbines of 200 m total height (Darpö case list '11vk/200m'; the Chalmers appendix and VBK's 11 turbine positions also give 11). No MW rating is stated in any source we reached: VBK has PLAN_EFFEKT_TOT = 0 and FABRIKATID 'Uppgift saknas', and no TOTALHOJD/NAVHOJD on the turbine records. The TASK guidance for 180-200 m total height is about 4-5 MW; for a 2015 application, 200 m machines were mostly 3.45-4.2 MW (e.g. Vestas V126-3.45 or V136-4.2 at about 132-137 m hub), so we take the low end, 4.0 MW, consistent with the simmarp and mortorp files. Hub height not stated, so it is left out."
+is_estimate = true
+
+[rejection]
+decided_by = "county_board"
+decision_body = "Miljöprövningsdelegationen, Länsstyrelsen i Östergötlands län (which handled Jönköpings län cases)"
+decision_date = 2016-08-19
+stage = "application"
+grounds = "nature"
+appealed = false
+final = true
+notes = "The MPD refused the whole application on 2016-08-19 because the site is an important locality for the barbastelle bat (barbastell) and curtailment would probably not work, risking the local and regional population. Länsstyrelsen Jönköping had advised refusal (bats, white-tailed eagle migration); Länsstyrelsen Kronoberg supported the application. Not appealed (Darpö); VBK gives laga kraft 2016-09-16. This is not a municipal veto: the Chalmers appendix lists 11 applied and 11 not granted, with nothing in the 'not granted because of veto' column. Not found online: the MPD decision document itself and Värnamo kommun's tillstyrkan; a human could request the decision from Länsstyrelsen Östergötland (dnr 6210-2015)."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Bilaga till forskningsrapporten Hur många fick lov? (case list of wind permit decisions, Jan Darpö, 2021-06-18): 2016 Tillstånd till vindkraftverk på Hånger 1:18 mfl, Värnamo"
+publisher = "Naturvårdsverket / Jan Darpö (Uppsala universitet)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity", "rejection", "rejection.decision_date", "rejection.grounds", "rejection.appealed", "rejection.final", "developer"]
+quote = "Ink 2015-06-11: eno Energy Sweden, 11vk/200m ... MPD/Östergötland 2016-08-19; 6210-2015: Avslag, viktig lokal för barbastellen, avstängning fungerar troligen inte, därför risk för den lokala o regionala populationen. OL 2020-02-06: Överklagades inte."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson/Westander, Chalmers, 2023), appendix of applications 2014-2022"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "rejection", "rejection.grounds"]
+quote = "Jönköpings län   Värnamo   Hånger   2016   11   11"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO758 (Hånger)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "developer", "rejection.decision_date", "rejection.final"]
+quote = "PROJNAMN: Hånger; Status: Tillståndsansökan avslagen; LANSKOD: Jönköpings Län; KOMKOD: Värnamo; ELID: SE4; ORGNAMN: ENO- Energy Sweden AB; ANS_MYNDIGHETID: Östergötlands Län; ANS_INL: 2015-06-11; ANS_DNR: 6210-2015; ANS_BESLUT: 2016-08-19; ANS_UTFALL: Avslag; LAGAKRAFT: 2016-09-16"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO758-TIV1 to -TIV11"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "location"]
+quote = "TIV_ID: TIO758-TIV1 ... TIO758-TIV11; PROJNAMN: Hånger; STATUS: Ej aktuell; FABRIKATID: Uppgift saknas"
+
+[[sources]]
+url = "https://www.thewindpower.net/windfarm_en_6800_hanger.php"
+title = "Hanger (Sweden) wind farm entry"
+publisher = "The Wind Power"
+accessed = 2026-12-13
+supports = ["location"]
+quote = "Hanger ... Värnamo ... 0.45 MW ... Operational ... Precise localization: No"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Re-checked independently. Darpö case list (downloaded, pdftotext): entry 'Tillstånd till vindkraftverk på Hånger 1:18 mfl, Värnamo' confirms filing 2015-06-11, eno Energy Sweden, 11vk/200m, MPD/Östergötland 2016-08-19 dnr 6210-2015 Avslag on barbastelle grounds, Lst Jönköping avstyrker / Lst Kronoberg tillstyrker, 'Överklagades inte'; the quote matches verbatim (with ellipses). Chalmers appendix row 'Jönköpings län Värnamo Hånger 2016 11 11' found; veto column empty, so county_board/nature is right and this is not a municipal veto. VBK project-area export parsed myself: TIO758 fields (ELID SE4, ORGNAMN, ANS_DNR 6210-2015, ANS_BESLUT 20160819, ANS_UTFALL Avslag, LAGAKRAFT 20160916) all match; my own SWEREF99 TM to WGS84 conversion of the polygon vertex mean gives 57.043, 13.924, consistent with the file's 57.042, 13.922. VBK turbine export: 11 Hånger positions (TIO758-TIV1..11), all 'Ej aktuell'; no other VBK project area within 8 km and no other VBK turbines within 6 km, so no overlap, no re-application at the site and not a built park. Change: fixed bidding_zone_basis distance (site is about 18 km SSW of Värnamo town, not 25 km SW). Added source: thewindpower.net lists a separate operational 0.45 MW single turbine called 'Hanger' at an imprecise position about 5 km NE of the project area; it is not this project and does not overlap. Web searches found no news, kommun or developer pages for the project. Remaining uncertainty: nameplate is an estimate (11 x 4.0 MW for 200 m total height in 2015; plausible, range roughly 38-50 MW); the MPD decision document and Värnamo kommun's statement were not found online and need a request to Länsstyrelsen Östergötland (dnr 6210-2015)."

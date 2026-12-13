@@ -1,0 +1,86 @@
+schema_version = 1
+slug = "boon-kistiga"
+name = "Boön-Kistiga vindkraftspark"
+kind = "onshore"
+developer = "Hydro REIN and IOWN Energy (project company 'Wind Power by Hydro REIN and IOWN Energy AB', org.nr 559456-7868, per Vindbrukskollen)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Site is in Älmhult kommun, Kronoberg, which lies wholly in SE4; Vindbrukskollen records ELID = SE4 for the project area (TIO307)."
+county = "Kronoberg"
+municipality = "Älmhult"
+
+[location]
+lat = 56.665
+lon = 14.377
+precision_km = 2
+basis = "Area-weighted centroid of the Vindbrukskollen project-area polygon TIO307 (a MultiPolygon of two parts, matching the 'två områden' in the KF protocol; SWEREF99 TM N 6280295, E 461788), converted to WGS84 by us with pyproj (56.6652, 14.3766). The polygon envelope spans about 56.646-56.679 N, 14.349-14.402 E. VBK has no turbine coordinates (X/Y = 0 for all seven turbine records)."
+
+[capacity]
+turbine_count = 7
+nameplate_mw = 49
+turbine_mw = 7.0
+basis = "estimate: 7 turbines x 7 MW. Turbine count (max seven) from the samråd proposal as described in the Älmhult KF protocol and the seven VBK turbine records; each VBK turbine record gives total height 300 m (hub height, rotor and model not given). 7 MW is the top of our >250 m band, chosen because VBK's calculated production for the area (CALPROD 175 GWh/yr) implies about 3,600 full-load hours at 49 MW, which is already high; a lower rating would imply an implausible capacity factor. Hub height is not stated, so it is left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Älmhults kommunfullmäktige, 2025-09-29 § 123 (KS 2025/28), on the proposal of kommunstyrelsen 2025-09-19 § 141"
+decision_date = 2025-09-29
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "During the samråd phase (samrådsunderlag filed with Länsstyrelsen Kronoberg 2025-01-20 per VBK; samråd decision 'BMP' 2025-06-10), the kommunfullmäktige formally decided to tell the companies that if they apply for the project as presented in the samråd proposal, KF will use its veto. Stated reasons: lack of local acceptance, the 2025 översiktsplan's 1,000 m guideline distance to homes, and a 2011 KF decision downgrading the area from 'lämpligt' to 'mindre lämpligt'. No permit application was filed, so there is no MPD decision. final = false because the veto is conditional on the presented proposal and Vindbrukskollen (last changed 2026-10/11) still lists the project as 'Samråd inför tillståndsansökan' with all seven turbines 'Aktuell'; we found no developer statement that the project was abandoned or revised. smp.se articles (paywalled / HTTP 403 to automated fetches) were seen only as search-result headlines; a human browser check could confirm whether the developers have since withdrawn. The KF decision was taken without a vote (bifall from S, KD, M and C; 'Ordförande ... finner att kommunfullmäktige beslutar så') and was sent to Hydro Rein and IOWN Energy. A further smp.se headline ('Markägare vill backa ur avtal om vindkraft') reports that one landowner wants to leave the lease agreement, which, if true, could shrink or end the project as presented; not verified."
+
+[[sources]]
+url = "https://www.almhult.se/download/18.78462a9a199a31fc41ebb740/1759832082442/Kommunfullm%C3%A4ktige%20sammantr%C3%A4desprotokoll%202025-09-29.pdf"
+title = "Kommunfullmäktige sammanträdesprotokoll 2025-09-29, § 123 Vindkraftverk Boön-Kistiga vindkraftspark"
+publisher = "Älmhults kommun"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.stage", "rejection.grounds", "rejection.notes", "capacity.turbine_count", "developer", "municipality"]
+quote = "Kommunfullmäktige meddelar bolaget att om de ansöker om att anlägga ett vindkraftsverk enligt förslaget i projektet Boön/Kistiga enligt presenterat samrådsförslag så kommer Älmhults kommunfullmäktige att utnyttja sitt veto. ... Det förslag som skickats ut på samråd innefattar som mest sju verk uppdelat på två områden och de sökande är två bolag: Hydro Rein och IOWN Energy."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO307 (Boön-Kistiga)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "county", "municipality", "developer", "location.lat", "location.lon", "capacity.turbine_count", "capacity.nameplate_mw", "rejection.final", "rejection.notes"]
+quote = "TIO_ID: TIO307; OMRID: 0765-V-012; PROJNAMN: Boön-Kistiga; Status: Samråd inför tillståndsansökan; LANSKOD: Kronobergs Län; KOMKOD: Älmhult; Akt_verk: 7; PLAN_EFFEK: 0.0; CALPROD: 175.0; ELID: SE4; ORGNAMN: Wind Power by Hydro REIN and IOWN Energy AB; ORGNR: 559456-7868; SAMR_INL: 2025-01-20; SAMR_BESLU: 2025-06-10; SAMR_UTFAL: BMP; ANS_INL: (empty); andrad_dat: 20261021042206"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO307-TIV1 to TIV7"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.turbine_mw", "capacity.nameplate_mw", "capacity.basis"]
+quote = "TIV_ID: TIO307-TIV1; PROJNAMN: Boön-Kistiga; STATUS: Aktuell; TOTALHOJD: 300.0; NAVHOJD: (empty); ROTDIAMETE: (empty); FABRIKATID: Uppgift saknas; PLAN_EFFEK: (empty); X_KOORD: 0.0; Y_KOORD: 0.0 (same for TIV2-TIV7)"
+
+[[sources]]
+url = "https://www.smp.se/almhult/lattade-narboende-efter-kommunens-nej-till-vindkraftverk-men-vart-arbete-ar-langt-ifran-over"
+title = "Lättade närboende efter kommunens nej till vindkraftverk: ”Men vårt arbete är långt ifrån över”"
+publisher = "Smålandsposten"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "Lättade närboende efter kommunens nej till vindkraftverk (headline only, from a web search result; smp.se returns HTTP 403 to automated fetches. Needs a human browser check.)"
+
+[[sources]]
+url = "https://www.smp.se/artikel/nej-fran-partierna-om-vindkraftsplanerna-ballovarre-det-kommunala-vetot-ar-hotat"
+title = "Nej från partierna om vindkraftsplanerna"
+publisher = "Smålandsposten"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "Nej från partierna om vindkraftsplanerna (headline only, from a web search result; not fetched. Needs a human browser check.)"
+
+[[sources]]
+url = "https://www.smp.se/almhult/markagare-vill-backa-ur-avtal-om-vindkraft-mycket-hot-och-hat/"
+title = "Markägare vill backa ur avtal om vindkraft: ”Mycket hot och hat”"
+publisher = "Smålandsposten"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "Markägare vill backa ur avtal om vindkraft (headline only, from a web search result; smp.se returns HTTP 403 to automated fetches. Date and content need a human browser check.)"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: downloaded the Älmhult KF protocol 2025-09-29 (HTTP 200) and confirmed § 123 (KS 2025/28): the decision text, 'som mest sju verk uppdelat på två områden', Hydro Rein and IOWN as applicants, the three stated grounds (acceptance, ÖP 2025 1,000 m guideline, 2011 KF downgrade to 'mindre lämpligt'), the Beslutsunderlag (KS 2025-09-19 § 141, KSAU 2025-09-02 § 108) and that it was decided without a vote. Downloaded both Vindbrukskollen shapefile exports and confirmed TIO307: status 'Samråd inför tillståndsansökan', ELID SE4, KOMKOD Älmhult, Akt_verk 7, CALPROD 175, SAMR_INL 2025-01-20, SAMR_BESLU 2025-06-10 (BMP), no application (ANS_INL empty), last changed 2026-10-21; 7 turbine records, all 'Aktuell', TOTALHOJD 300, no hub/rotor/model/MW, X/Y = 0. Recomputed the polygon centroid in EPSG:3006 -> WGS84 (56.6652, 14.3766) and envelope; it is about 20 km NE of Älmhult town, consistent with press descriptions ('nordöst om Älmhult'), and it is not a built park. The only other VBK project area within 10 km is Bölsnäs (status 'Inte aktuellt eller återkallad'), not in INDEX, so no overlap; INDEX's '–'/counted = yes is kept. Hydro REIN's IOWN portfolio page (23 Swedish projects across SE2-SE4) does not name projects, so no developer statement on status was found. Changes: corrected the two VBK quotes to the actual export field names and values (SAMR_BESLU/SAMR_UTFAL instead of an invented SAMR_BESLUT_BMP; PLAN_EFFEK, ROTDIAMETE, empty instead of None), added PLAN_EFFEK 0.0 and the no-application/changed-date fields; added the no-vote detail and the landowner headline to rejection.notes; added the smp.se landowner article as a source (headline only). Capacity: 7 x 7 MW = 49 MW is a reasonable estimate for 300 m turbines planned in 2025 (7 MW class, e.g. 170+ m rotors); the CALPROD argument is plausible but CALPROD's method is not documented by VBK, so the estimate rests mainly on the height band. Remaining uncertainty: this is a conditional advance statement during samråd, not a veto on an application, so whether it counts as a refusal is a lead decision (INDEX includes it); final = false is appropriate. smp.se articles (3) need a human browser check, including whether the project was withdrawn or revised after the KF decision."

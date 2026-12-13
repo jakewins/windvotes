@@ -1,0 +1,106 @@
+schema_version = 1
+slug = "blekinge-offshore-2024"
+name = "Blekinge Offshore (revised application, 2024)"
+kind = "offshore"
+developer = "Blekinge Offshore AB (owned by Eolus Offshore AB, a wholly owned Eolus Vind AB subsidiary and majority owner, and Vingkraft AB)"
+bidding_zone = "SE4"
+bidding_zone_basis = "The site is in Swedish territorial water in Hanöbukten, off Blekinge (SE4). The application says the location was chosen 'för att möjliggöra tillförsel av förnybar el till elprisområde SE4', and Eolus's project page says the park would add about 4.3 TWh/yr 'to the Malmö electricity price area (SE4)'. The export cable connection point was not fixed; the application names Stärnö south of Karlshamn (site of the Karlshamnsverket and the stamnät), which is in SE4."
+county = "Blekinge"
+municipality = "Sölvesborg"
+
+[location]
+lat = 55.942
+lon = 14.998
+precision_km = 8
+basis = "Centroid of the 9-point utredningsområde polygon (points A-I, SWEREF 99 TM) in Tabell 1 of the June 2022 avgränsningssamråd document, converted by us to WGS84 with pyproj (EPSG:3006 to 4326) and shapely. The polygon area is 158 km2, which agrees with the ~150 km2 in the 2024 application (whose Bilaga A map/coordinates were not retrieved, so the final area may differ slightly). The polygon spans lat 55.856-56.018, lon 14.887-15.112 (about 18 x 14 km), hence precision_km = 8. Eolus's project page marks the project at 55.9418, 14.9877, within 1 km of our centroid. The host municipality is set to Sölvesborg because Eolus's withdrawal press release places the area 'i Sölvesborgs kommuns territorialvatten' and Westander attributes only 7 turbines to Karlshamn's veto; the application itself says the area lies 'inom Sölvesborg och Karlshamns kommuner'. (Westander's split is not clean: it counts 7 turbines for Karlshamn's veto but all 70 for Sölvesborg's tillstyrkan.)"
+
+[capacity]
+turbine_count = 70
+nameplate_mw = 1000
+basis = "Developer stated: the application (MMD Växjö M 1133-24, filed 2024-02-26) asks for at most 70 turbines of at most 330 m total height, with 'en total installerad effekt om upp till cirka 1 000 MW' and about 4.3 TWh/yr; Eolus's project page also says approximately 1,000 MW. The turbine model and layout were not fixed (1 000 MW / 70 implies about 14.3 MW per turbine), so turbine_mw and hub_height_m are left out. If Karlshamn's veto of its 7 positions had stood, the CEO said the Karlshamn part would be removed, which would leave about 63 turbines (~900 MW pro rata; not used here)."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "No formal refusal and no government decision: Blekinge Offshore AB withdrew its application at Mark- och miljödomstolen vid Växjö tingsrätt (M 1133-24) after Försvarsmakten's yttrande ahead of the main hearing said it saw no possibility of coexistence in the project area. decided_by = 'government' stands for the state's defence objection (Försvarsmakten is a government agency, not Regeringen), the closest value the schema allows. Karlshamn's kommunstyrelse also voted no (2024-09-17), but only for its part of the park, so 'municipality' would overstate it."
+decision_date = 2025-03-05
+stage = "withdrawn"
+grounds = "defence"
+appealed = false
+final = false
+notes = "Revised version of the project the government (Löfven I) refused on defence grounds on 2016-12-20 (see blekinge-offshore-2016). Since 2021 the project was redesigned with about 40% smaller area, 90% fewer turbines and about 2 km between turbines. Avgränsningssamråd June 2022; permit application under 9 and 11 kap. MB filed with MMD Växjö on 2024-02-26 (M 1133-24), with a parallel KSL application to the government for the internal cable net. Försvarsmakten opposed the plans in its yttrande to the court in early July 2024 (SVT 2024-08-28: it 'motsätter sig' the plans, among other things because the park would disturb the military exercise area off Blekinge). Municipal positions (16 kap. 4 § MB): Sölvesborg tillstyrkte all 70 turbines, with support from all its political parties; Karlshamn's kommunstyrelse voted no on 2024-09-17 (SVT 2024-09-17; M, SD, KD and MED against, S, V and C for; Westander counts 1 veto covering 7 turbines), and Blekinge Offshore's vd Anders Nilsson had said that in that case the Karlshamn part would be removed. So the municipal veto alone would not have stopped the project. On 2025-03-05 Blekinge Offshore withdrew the application, citing Försvarsmakten's statement that it would not take part in the coming main hearing and saw no coexistence possibility, and also the lack of economic conditions and national political will. This counts as in scope under TASK.md because the source (the developer's own press release) states the withdrawal was caused by the defence objection. decision_date is the withdrawal/press-release date; the court's avskrivning decision date was not retrieved (the domstol.se kungörelse PDF returned 404) and needs a human check. final = false: Eolus describes the project as 'paused' and says it will return 'när förutsättningarna ändras', so a new application is possible. Karlshamn's KS protocol itself was not retrieved. Note: Eolus's current project page says development is 'paused due to market conditions', and the press release also cites the lack of economic conditions and national political will, so defence was the stated trigger but not the only reason."
+
+[overlap]
+site_group = "hanobukten-blekinge-offshore"
+counted = false
+reason = "Same site and same project company as the 2016 application (blekinge-offshore-2016), which the government refused in a formal decision on 2016-12-20. Under the TASK.md overlap rule the project that got furthest in permitting is counted: the 2016 government refusal is a final permitting decision, while the 2024 application was withdrawn before the main hearing. Re-applications of the same project share a site_group. Note for the lead: the 2024 area (~150 km2) is about 40% smaller than the 2016 area and the 2024 capacity (1.0 GW) is lower than 2016's 2.5 GW, so if the lead prefers a conservative nameplate the 2024 figure is the smaller one; we keep the INDEX value (not counted)."
+
+[[sources]]
+url = "https://storage.mfn.se/161e466b-cf04-4646-92ea-695d8990a073/blekinge-offshore-aterkallar-ansokan-om-vindkraft-i-hanobukten.pdf"
+title = "Blekinge Offshore återkallar ansökan om vindkraft i Hanöbukten (pressmeddelande, Hässleholm 5 mars 2025)"
+publisher = "Eolus Vind AB"
+accessed = 2026-12-13
+supports = ["rejection", "capacity.turbine_count", "municipality", "developer", "overlap"]
+quote = "Blekinge Offshore AB drar tillbaka ansökan om miljötillstånd för en havsbaserad vindkraftspark utanför Sölvesborgs kust. Bakgrunden är att Försvarsmakten i sitt yttrande inför huvudförhandlingen inte ser möjlighet till samexistens i projektområdet. ... Därför drar vi tillbaka vår ansökan och återkommer när förutsättningarna ändras. ... i ett område i Sölvesborgs kommuns territorialvatten ... tillstyrkan från samtliga Sölvesborgs politiska partier ... Antal verk: max 70 st Totalhöjd: max 330 m"
+
+[[sources]]
+url = "https://sgavmst.dk/media/py2h20nu/vaexjoe-tr-m-1133-24-aktbil-1-ansoekan-fraan-blekinge-offshore.pdf"
+title = "Ansökan om tillstånd enligt 9 och 11 kap. miljöbalken, Blekinge Offshore (Växjö tingsrätt M 1133-24, aktbil 1, inkom 2024-02-26)"
+publisher = "Blekinge Offshore AB / Foyen Advokatfirma (published by the Danish Miljøstyrelsen)"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "bidding_zone", "bidding_zone_basis", "developer", "county", "rejection.stage"]
+quote = "gruppstation för vindkraft omfattande högst 70 vindkraftverk med en maximal totalhöjd om högst 330 meter ... Blekinge Offshore har en beräknad total installerad effekt om upp till cirka 1 000 megawatt (\"MW\") ... en möjlig landtagningspunkt är på Stärnö söder om Karlshamn ... möjliggöra tillförsel av förnybar el till elprisområde SE4"
+
+[[sources]]
+url = "https://sgavmst.dk/media/3x4boida/220607_samraadsunderlag_ver3_komprimerad-1.pdf"
+title = "Blekinge Offshore avgränsningssamråd, samrådsunderlag (2022-06-07)"
+publisher = "Blekinge Offshore AB / Sweco (published by the Danish Miljøstyrelsen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "location.precision_km", "bidding_zone_basis"]
+quote = "Tabell 1: Koordinater för utredningsområdet för Blekinge Offshore. ... A 497193,59 6208109,12 ... F 506959,57 6204114,92 G 501663,92 6190112,45 H 499304,65 6190083,18 I 492938,50 6197058,09 ... goda möjligheter att ansluta vindkraftsparken till befintligt stamnät för el på närliggande Stärnöhalvön"
+
+[[sources]]
+url = "https://www.eolus.com/en/projects/blekinge-offshore"
+title = "Blekinge Offshore (project page)"
+publisher = "Eolus"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "bidding_zone", "location.lat", "location.lon", "rejection.final", "rejection.decided_by", "rejection.grounds"]
+quote = "Blekinge Offshore 55.9418, 14.9877. Project development of Blekinge Offshore is paused due to market conditions. ... approximately 1,000 MW of installed capacity, providing an addition of about 4.3 TWh of renewable electricity per year to the Malmö electricity price area (SE4). In March 2025 Blekinge Offshore AB withdrew its application for an environmental permit for an offshore wind farm off the coast of Sölvesborg, Sweden. The decision came after the Swedish Armed Forces, in their statement ahead of the ma[in hearing]"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/blekinge/planer-pa-vindkraftspark-i-hanobukten-dras-tillbaka"
+title = "Planer på vindkraftspark i Hanöbukten dras tillbaka (2025-03-05)"
+publisher = "SVT Nyheter Blekinge"
+accessed = 2026-12-13
+supports = ["rejection.decision_date", "rejection.decided_by", "rejection.notes"]
+quote = "Därför drar vi tillbaka vår ansökan och återkommer när förutsättningarna ändras."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/blekinge/efter-forsvarets-nej-oklart-hur-karlshamn-staller-sig-till-vindkraftspark"
+title = "Efter försvarets nej – oklart hur Karlshamn ställer sig till vindkraftspark (2024-08-28)"
+publisher = "SVT Nyheter Blekinge"
+accessed = 2026-12-13
+supports = ["rejection.notes", "rejection.grounds"]
+quote = "Om Karlshamns kommun använder sin vetorätt får vi ta väck den delen av parken"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/b8be4563116db850.pdf"
+title = "Kommunala vetot i sjöterritoriet 2019–2025 (Westander & Kaufmann, 2026-02-25), table 'Samtliga kommunala beslut om vindkraft i sjöterritoriet 2019–2025, per kommun'"
+publisher = "Westander Klimat och Energi / Green Power Sweden"
+accessed = 2026-12-13
+supports = ["rejection.notes", "municipality"]
+quote = "Karlshamn 1 (7) 0 (0) 1 (7) ... Sölvesborg 1 (37) 1 (70) 2 (107)"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/blekinge/karlshamn-sager-nej-till-vindkraftpark"
+title = "Karlshamn röstade nej till vindkraftspark (2024-09-17)"
+publisher = "SVT Nyheter Blekinge"
+accessed = 2026-12-13
+supports = ["rejection.notes", "rejection.decision_body"]
+quote = "Kommunstyrelsen i Karlshamn röstade emot Blekinge Offshores planer på en vindkraftspark ute till havs. ... Blekinge Offshore planerar 70 vindkraftverk som ska vara 330 meter höga sydost om Hanö i Sölvesborgs och Karlshamns kommun."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Re-fetched all 7 cited sources (curl) and confirmed every quote: Eolus press release 2025-03-05, the application (M 1133-24, INKOM 2024-02-26; 70 turbines, 330 m, ~1 000 MW, 4.3 TWh, ~150 km2, SE4 wording, Stärnö), the 2022 samråd Tabell 1 coordinates, Eolus project page (marker 55.9418, 14.9877; SE4; 'paused'), both SVT articles, and Westander p. 9 (Karlshamn veto 1 (7), Sölvesborg tillstyrkan 1 (70)). The samråd polygon (SWEREF 99 TM E 492.9-507.0 km, N 6190-6208 km) centres near E 500 km / N 6199 km, i.e. about 55.94 N 15.00 E, about 5-10 km ESE of Hanö, in open water in SE4; no park is built there. Changed: added a new source the author did not use (SVT 2024-09-17), which dates Karlshamn's KS no-vote to 2024-09-17 and closes that open issue; noted Försvarsmakten's yttrande was in early July 2024; clarified that decided_by = 'government' is a convention (Försvarsmakten is an agency, and no Regeringen decision exists); softened the municipality basis, since Westander's 7 vs 70 split is not internally consistent; added that Eolus now says the project is paused 'due to market conditions'. Kept: capacity (developer-stated, not an estimate), stage withdrawn, grounds defence, final = false, overlap (2016 counted, as INDEX). Remaining uncertainty: the court's avskrivning date (domstol.se kungörelse PDFs for M 1133-24 return 404; needs a human check), Karlshamn's KS protocol, and whether a withdrawal caused by a Försvarsmakten yttrande fits TASK.md's scope rule, which only mentions withdrawals caused by an expected veto. This does not affect totals, because the entry is not counted."

@@ -1,0 +1,126 @@
+schema_version = 1
+slug = "nycklemossen"
+name = "Vindpark Nycklemossen (Böle; Fred. Olsen Renewables)"
+kind = "onshore"
+developer = "Fred. Olsen Renewables AB (556591-2077)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO230, Kalmar kommun, which VBK places wholly in SE4). The developer planned to connect inside the project area to E.ON's existing 130 kV regional line Blomstermåla-Kalmar and marketed the park as '330 GWh fossilfri el i SE4'."
+county = "Kalmar"
+municipality = "Kalmar"
+
+[location]
+lat = 56.874
+lon = 16.305
+precision_km = 3
+basis = "Mean of the 10 turbine coordinates in the application's andrahandsyrkande (SWEREF 99 TM, E 578320-580873, N 6302570-6306633), converted to WGS84 by us. The 16-turbine layout (same coordinates as the 16 VBK turbine records TIO230-TIV1..16) and the VBK project-area envelope (56.857-56.901 N, 16.270-16.330 E, midpoint 56.879, 16.300) give nearly the same point. About 5 km north of Rockneby, between Böle and Gunnarsbo, bordering Mönsterås kommun."
+
+[capacity]
+turbine_count = 10
+nameplate_mw = 66.0
+turbine_mw = 6.6
+basis = "Developer stated: 'Maximalt 16 vindkraftverk (105 MW installerad kapacitet) eller maximalt 10 vindkraftverk (66 MW installerad effekt)', total height 270 m; the application uses the Siemens Gamesa SG 6.6-170 as example turbine and expects 6-8 MW per turbine. We use the 10-turbine andrahandsyrkande (66 MW), which is what Kalmar kommun's decisions concerned (December 2025 reporting refers to 'ett av de tio verken') and what INDEX records; the 16-turbine first claim (105 MW) is not used. Later reporting (Barometern, March 2026, paywalled) says only nine turbines remained in the revised application; at 6.6 MW that would be 59.4 MW. Hub height is not stated in any source (VBK NAVHOJD empty); with a 170 m rotor and 270 m total height it would be about 185 m, but this is left to the simulation default."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Kalmar kommun, kommunstyrelsen (kommunal tillstyrkan under 16 kap. 4 § miljöbalken); formal refusal by Länsstyrelsen Kalmar län, miljöprövningsdelegationen (dnr 10439-2023)"
+decision_date = 2026-03-03
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Application filed 2023-12-20 to Länsstyrelsen Kalmar (MPD dnr 10439-2023): up to 16 turbines x 270 m, alternatively 10. Länsstyrelsen's own environment unit advised against it on siting grounds (2 kap. 6 § MB, red-listed species). Sequence of the kommun decisions (from local press and politicians' blogs; the kommun protocols were not found online): (1) Kommunstyrelsen on Tuesday 2025-12-02 tillstyrkte 9 of the 10 Nycklemossen turbines and refused all of neighbouring Ebbegärde ('vi tillstyrkte 9 verk av 43'), on condition that Försvarsmakten and Länsstyrelsen were positive. (2) About 2025-12-05 Försvarsmakten, after three earlier positive statements, said the parks would cause 'påtaglig skada på riksintresse för totalförsvarets militära del' (reasons classified). (3) At an extra KS meeting in December 2025 the kommun decided to use its veto (avstyrka). (4) Fred. Olsen revised the application and asked for a new decision; on Tuesday 2026-03-03 KS decided for the third time and again said no (M, KD, SD and S against C, V and L). The MPD then refused the application on 2026-05-07; VBK gives laga kraft 2026-06-07 and records no appeal. decision_date is the final KS veto (2026-03-03, inferred from a 2026-02-26 blog post saying the case would be in KS 'på tisdag' and from Barometern's report of the third decision); INDEX gives year 2025, which is the first veto. Grounds: the refusal is a municipal veto, but the kommun's switch from yes to no was triggered by Försvarsmakten's objection, so 'defence' is a strong secondary cause and the MPD may also have cited it. The MPD decision text was not retrieved; Barometern articles (paywalled) need a human browser check for the exact KS dates and the turbine count of the revised application (reportedly nine)."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO230 (Nycklemossen)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection.final", "rejection.appealed"]
+quote = "PROJNAMN: Nycklemossen; Status: Tillståndsansökan avslagen; KOMKOD: Kalmar; ELID: SE4; ORGNAMN: Fred Olsen Renewables AB; ANS_INL: 2023-12-20; ANS_DNR: 10439-2023; ANS_BESLUT: 2026-05-07; ANS_UTFALL: Avslag; OVERKL_INL: (empty); LAGAKRAFT: 2026-06-07"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO230-TIV1 to TIV16"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon"]
+quote = "TIV_ID: TIO230-TIV1 ... TIO230-TIV16; STATUS: Ej aktuell; TOTALHOJD: 270; NAVHOJD: (empty); PLAN_EFFEK: (empty)"
+
+[[sources]]
+url = "https://fredolsenrenewables.com/media/ewee05i4/tillstaandsansoekan-nycklemossen.pdf"
+title = "Ansökan om tillstånd enligt miljöbalken, Vindpark Nycklemossen (2023-12-14)"
+publisher = "Fred. Olsen Renewables AB"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.turbine_mw", "location", "developer", "municipality"]
+quote = "ii) I det fall tillstånd inte kan lämnas för yrkande enligt ovan, lämnar tillstånd för uppförande och drift av 10 vindkraftverk med en totalhöjd om maximalt 270 meter ... vindkraftverkens effekt beräknas till cirka 6-8 MW/vindkraftverk. Som exempelverk för denna ansökan har Siemens Gamesa SG 6,6-170 använts."
+
+[[sources]]
+url = "https://fredolsenrenewables.com/media/23flmpox/informationsutstaellning-juni-2025.pdf"
+title = "Informationsutställning 2025 (posters, Vindpark Nycklemossen)"
+publisher = "Fred. Olsen Renewables AB"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "bidding_zone_basis"]
+quote = "Vindparken projekteras enligt två alternativ: Maximalt 16 vindkraftverk (105 MW installerad kapacitet) eller maximalt 10 vindkraftverk (66 MW installerad effekt). ... Vindparken Nycklemossen planeras att anslutas till det regionala nätet via befintlig 130 kV ledning mellan Blomstermåla och Kalmar"
+
+[[sources]]
+url = "https://ekonomibladet.se/vindkraft-stoppas-plotsligt/"
+title = "Vindkraft stoppas plötsligt (2025-12-06)"
+publisher = "Ekonomibladet"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "Nu, tre dagar efter kommunstyrelsen hanterat ärendet så kommer deras yttrande som innebär ett stopp för både Ebbegärde och Nycklemossen."
+
+[[sources]]
+url = "https://bulletin.nu/forsvaret-stoppar-tva-vindkraftsparker-i-kalmar"
+title = "Försvaret stoppar två vindkraftsparker i Kalmar (undated on page; c. 2025-12-05 from image metadata)"
+publisher = "Bulletin"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "påtaglig skada på riksintresse för totalförsvarets militära del"
+
+[[sources]]
+url = "https://www.johanstankar.se/2026/02/26/vamos-arena-lagt-kort-ligger-for-nycklemossen/"
+title = "Vamos arena & lagt kort ligger för Nycklemossen (2026-02-26)"
+publisher = "Johan Persson (S), kommunalråd Kalmar (blog)"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.decision_body"]
+quote = "Frågan dömdes av före jul då kommunstyrelsen fattade beslut om att avstyrka ansökan om en vindkraftspark i Nycklemossen. ... Ärendet kommer upp på kommunstyrelsen på tisdag."
+
+[[sources]]
+url = "https://www.barometern.se/kalmar/majoriteten-fortsatt-splittrad-om-vindpark-pa-nycklemossen-men-beslutet-blev-ett-nej"
+title = "Majoriteten fortsatt splittrad om vindpark på Nycklemossen – men beslutet blev ett nej (March 2026; paywalled, seen as search snippet only)"
+publisher = "Barometern"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_date"]
+quote = "För tredje gången har kommunstyrelsen fattat ett beslut om veto eller inte för en vindkraftpark på Nycklemossen ... Kommunstyrelsens besked blev ett nej, men C, V och L ville godkänna parken."
+
+[[sources]]
+url = "https://www.barometern.se/kalmar/beskedet-kommunen-ska-lagga-veto-pa-vindkraftpark-i-nycklemossen"
+title = "Beskedet: Kommunen ska lägga veto på vindkraftpark i Nycklemossen (December 2025; paywalled, HTTP 403 to automated fetch)"
+publisher = "Barometern"
+accessed = 2026-12-13
+supports = ["rejection.grounds"]
+quote = "Beskedet: Kommunen ska lägga veto på vindkraftpark i Nycklemossen"
+
+[[sources]]
+url = "https://thoralfsblogg.com/2026/07/13/den-har-politiska-annonsen-skaver/"
+title = "Den här politiska annonsen skaver (2026-07-13)"
+publisher = "Thoralfs blogg"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "Nu vann M, KD, SD och S omröstningen och stoppade vindkraftsparken en andra gång."
+
+[[sources]]
+url = "https://vindkraftsupplysningen.se/debatt/fred.-olsen-pa-retratt-vindkraftsetableringar-faller-en-efter-en"
+title = "Fred. Olsen på reträtt: vindkraftsetableringar faller en efter en (2025-12-02, opinion)"
+publisher = "Vindkraftsupplysningen"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "Nycklemossen har politiken – i vad som mest liknar en politisk kompromiss – valt att tillstyrka etableringen. ... Länsstyrelsen avstyrker ansökan. Platsen uppfyller inte kravet på lämplig lokalisering enligt 2 kap. 6 § miljöbalken."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Re-checked independently. VBK export downloaded and parsed: TIO230 Nycklemossen, Kalmar, ELID SE4, Fred Olsen Renewables AB 556591-2077, ANS_INL 2023-12-20, dnr 10439-2023, ANS_BESLUT 2026-05-07 Avslag, LAGAKRAFT 2026-06-07, no appeal field; 16 turbine points TIV1-16, all 270 m, NAVHOJD empty; project bbox 56.857-56.901 N, 16.270-16.330 E. All match the file. Application PDF re-read: 16 turbines first claim, 10 turbines alternative (coordinates recomputed: mean = 56.8736 N, 16.3046 E, matches location), 270 m, 6-8 MW/verk, SG 6.6-170 example. Information exhibition PDF confirms '105 MW ... 66 MW', 130 kV Blomstermåla-Kalmar connection, 'SE4'. Ekonomibladet (2025-12-06), Johan Persson blog (2026-02-26, a Thursday, so 'på tisdag' = 2026-03-03, also a Tuesday) and Thoralfs blogg quotes confirmed. Changes: trimmed the Bulletin quote to the part I could verify verbatim and noted the article is undated on the page; added a new source (Vindkraftsupplysningen, 2025-12-02) confirming KS's initial tillstyrkan and Länsstyrelsen's avstyrkan. Kept: decided_by municipality, grounds municipal_veto, stage application, final true, no overlap table (INDEX '–'; Ebbegärde is a separate site and application). Caveats: (1) decision_date 2026-03-03 is inferred from the blog's 'på tisdag' plus Barometern's 'för tredje gången' snippet; the Kalmar KS protocol was not found online. Thoralfs blogg says 'en andra gång', so the count of KS decisions is inconsistent between sources, but all agree the last one was a no. INDEX year 2025 is the first veto. (2) Capacity: 66 MW / 10 turbines is the developer's andrahandsyrkande; Barometern (paywalled) reportedly says only nine turbines remained in the revised application (~59.4 MW at 6.6 MW). Not changed, because no reachable source confirms it. (3) Defence (Försvarsmakten objection, about 2025-12-05) triggered the kommun's switch to a veto; the lead may want a defence flag. (4) The MPD decision text of 2026-05-07 was not found online. Its grounds (veto vs. siting) are unconfirmed. Needs a human browser check: Barometern articles (HTTP 403), the Kalmar KS protocols for Dec 2025 and 2026-03-03, the MPD decision. The developer project page (fredolsenrenewables.com/all-projects/nycklemossen/) still shows status 'Development', a stale page with no later news. It does not show a re-application."

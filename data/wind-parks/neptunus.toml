@@ -1,0 +1,82 @@
+schema_version = 1
+slug = "neptunus"
+name = "Neptunus energipark"
+kind = "offshore"
+developer = "OX2 AB (via subsidiary Neptunus Energipark AB), with Ingka Investments"
+bidding_zone = "SE4"
+bidding_zone_basis = "The Espoo notification (OX2, June 2023), Figure 14 'Potential connection points for electricity on land', shows only four Svenska kraftnät transmission grid stations: Nybro, Hemsjö, Karlshamn and Hurva. All four are in SE4. The site is about 50 km off the Blekinge coast, and Blekinge is entirely SE4. Caveat: the same document says export corridors 'to mainland Sweden and to one or more European countries' were being considered, and that up to 100 % of the turbine capacity could go to offshore hydrogen production. So not all output was certain to be injected in SE4."
+county = "Blekinge"
+municipality = "Karlskrona"
+
+[location]
+lat = 55.616
+lon = 16.382
+precision_km = 5
+basis = "Area centroid (shoelace) of the five SWEREF99 TM corner points in the Espoo notification, Figure 1: A N6178423 E600766, B N6151590 E600723, C N6151300 E583167, D N6165578 E569318, E N6167437 E559086. Converted to WGS84 with a UTM zone 33 inverse (SWEREF99 TM = TM on GRS80, central meridian 15 E, k0 0.9996). The computed polygon area is 644 km2, which matches the stated 'approximately 645 square kilometres'. The area spans about 40 km E-W and 27 km N-S, from 55.50 to 55.74 N and 15.94 to 16.61 E. precision_km covers possible changes to the area between the 2023 Espoo notification and the January 2024 application. Municipality is the nearest coastal kommun: the western corner (E) is about 35 km from Utklippan and about 50 km from the mainland at Torhamn, both in Karlskrona kommun. INDEX.md gives 'Karlskrona/Ronneby'; Karlskrona is the nearer of the two."
+
+[capacity]
+turbine_count = 207
+nameplate_mw = 3100
+basis = "Developer stated: the January 2024 EEZ permit application covered 'a total installed capacity of 3,100 MW' with 'up to 207 wind turbines with a maximum height of 420 meter' (OX2 press release). The 2023 Espoo notification gives 120-207 turbines, rotor diameter 240-390 m, total height up to 420 m, 'nameplate capacity of approximately 3,100 megawatts' and 13-15 TWh/yr. Per-turbine rating is not stated: 3,100 MW over 207 turbines is about 15 MW each, and over 120 turbines about 26 MW each, so turbine_mw is left out. Hub height is not stated, so it is left out. Caveat: the application also covered offshore hydrogen production of up to 370,000 t/yr. The Espoo notification says up to 100 % of the turbine capacity could be used for hydrogen, so the electricity reaching the SE4 grid could have been much less than 3,100 MW. The same press release says '1,900 MW is included in OX2's project development portfolio'. The release does not explain the gap, and it is not the park size. Inconsistency: section 3.2 of the 2023 Espoo notification says 'an nameplate capacity of approximately 4,500 megawatts', while sections 1.3 and the Summary say about 3,100 MW. The 3,100 MW figure is used because the January 2024 application is the later document and states it explicitly."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet, regeringsbeslut II:8, KN2023/04661 and KN2024/00769 (signed by Romina Pourmokhtari)"
+decision_date = 2024-11-04
+stage = "application"
+grounds = "defence"
+appealed = false
+final = true
+notes = "The government refused Neptunus Energipark AB's application under lagen (1992:1140) om Sveriges ekonomiska zon to build and operate the park. It wrote off the related application under lagen (1966:314) om kontinentalsockeln for the export cables. Reason: Försvarsmakten judged that the park conflicts with riksintresse för totalförsvaret (3 kap. 9-10 §§ miljöbalken). The government found that the park could not be allowed 'med hänsyn till områdets betydelse för försvarets intressen', despite the added fossil-free power. It was one of 13 Baltic EEZ parks refused the same day. A government decision cannot be appealed. Only rättsprövning in HFD is possible, and the deadline for applying is three months. A web search found no HFD rättsprövning for Neptunus (one exists for Triton, HFD 576-25). So 'appealed = false' and 'final = true' rest on that negative search, not on a positive source. A human could confirm this by searching domstol.se/HFD for 'Neptunus Energipark' or KN2023/04661. Reviewer check (2026-12-13): the regeringen.se overview page 'Havsbaserad vindkraft' lists Neptunus as 'Avslag' (2024-11-04) and mentions no rättsprövning. A web search again found an HFD ruling only for Triton (mål 576-25, decision stands). Re-application: none found."
+
+[overlap]
+site_group = "blekinge-eez"
+counted = false
+reason = "Following INDEX.md (blekinge-eez, Cirrus counted). OX2's own Espoo notification supports the grouping: 'Freja Offshore is designing a wind farm called Cirrus, which partially overlaps the Neptune site', and Njordr's Beta 'will overlap the southern part of the Neptunus project site'. That makes the INDEX grouping of Beta with Neptunus better supported than INDEX.md says ('no coordinates found'). All three were refused by the government on 2024-11-04 at application stage. That is a tie on permitting stage, so the rule picks the smallest nameplate: Cirrus (2,000 MW in INDEX) is smaller than Neptunus (3,100 MW) and Beta (3,340 MW). Note for the lead: in 2023 the Espoo notification described Cirrus as about 2,550 MW, which is still smaller than Neptunus, so the choice does not change. Other overlapping proposals named in the Espoo notification (RWE Ymer, Ørsted Baltic Central, Wind Power A/S Södra Östersjön 1) were not refused SE4 applications in INDEX.md and do not affect this group."
+
+[[sources]]
+url = "https://arkiv.regeringen.se/contentassets/7960e4517dfe43d7aef1e82675325b41/ansokan-om-tillstand-enligt-lagen-19921140-om-sveriges-ekonomiska-zon-m.m.-for-vindkraftsparken-neptunus.pdf"
+title = "Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftsparken Neptunus (regeringsbeslut II:8, 2024-11-04, KN2023/04661, KN2024/00769)"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-13
+supports = ["rejection", "developer", "county"]
+quote = "Regeringen avslår Neptunus Energipark AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon avseende uppförande och drift av vindkraftsparken Neptunus. ... Försvarsmakten bedömer att vindkraftsparken kommer i konflikt med riksintresse för totalförsvaret."
+
+[[sources]]
+url = "https://arkiv.regeringen.se/pressmeddelanden/2024/11/avslag-pa-13-havsbaserade-vindkraftparker-i-ostersjon/"
+title = "Avslag på 13 havsbaserade vindkraftparker i Östersjön (pressmeddelande, 2024-11-04)"
+publisher = "Regeringen, Försvarsdepartementet and Klimat- och näringslivsdepartementet"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds"]
+quote = "Regeringen har den 4 november 2024 beslutat att inte ge tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon för att bygga och driva 13 projekterade vindkraftparker i Östersjön utanför Sveriges territorialvatten."
+
+[[sources]]
+url = "https://sgavmst.dk/media/pychlmju/neptunus-esbo-230609-final-version-en.pdf"
+title = "Neptunus energy farm: Espoo notification (2023-06-09), sections 1.3, 3.2.7 (Figure 14) and 7 (other wind farms)"
+publisher = "OX2 AB / Neptunus Energipark AB (hosted by the Danish Agency for Climate Data / sgavmst.dk)"
+accessed = 2026-12-13
+supports = ["location", "bidding_zone", "capacity.nameplate_mw", "capacity.turbine_count", "overlap"]
+quote = "When completed, the energy farm will contain 120–207 wind turbines with a total height of a maximum of 420 metres ... expected to have a nameplate capacity of approximately 3,100 megawatts ... Freja Offshore is designing a wind farm called Cirrus, which partially overlaps the Neptune site"
+
+[[sources]]
+url = "https://www.ox2.com/newsroom/press-releases-news/2024/ox2-and-ingka-investments-apply-for-permit-to-construct-the-offshore-energy-hub-neptunus"
+title = "OX2 and Ingka Investments apply for permit to construct the offshore energy hub Neptunus (2024-01-16)"
+publisher = "OX2 AB"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "developer", "name"]
+quote = "The energy hub Neptunus is planned to comprise up to 207 wind turbines with a maximum height of 420 meter and will be situated about 50 kilometers from the coast. The application encompasses a total installed capacity of 3,100 MW."
+
+[[sources]]
+url = "https://www.uvp-portal.de/sites/default/files/2024-11/241113_Distribution%20of%20final%20decision%20regarding%20multiple%20OWF%20in%20Swedish%20EEZ_5.pdf"
+title = "Distribution of final decisions regarding 13 planned offshore windfarms in Swedish EEZ in the Baltic Sea (Espoo Art. 6 letter, 2024-11-12)"
+publisher = "Naturvårdsverket (Swedish Environmental Protection Agency), hosted on UVP-Portal (Germany)"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.final"]
+quote = "On the 4th of November 2024, the Swedish government announced their decission for the planned offhore windfarms: ... \u201cNeptunus\u201d ... The Swedish government has rejected the above mentioned applications for permit under the Act (1992:1140) on the Swedish Economic Zone"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked by downloading and reading all four cited sources. (1) Government decision II:8 PDF: the avslag wording, KN2023/04661 and KN2024/00769, the written-off kontinentalsockel case, Försvarsmakten riksintresse grounds and the Pourmokhtari signature all match. Kristersson government, 2024-11-04, application stage. (2) Press release: the 13-park wording matches and Neptunus is listed. (3) Espoo notification: the Figure 1 corner points match exactly. I recomputed the shoelace centroid with an independent TM inverse and got 55.6158 N, 16.3823 E and 643.9 km2. The author is right that INDEX's 55.60, 16.31 is about 5 km west. The point lies in open sea in the EEZ, with no built park. Figure 14 shows only Nybro, Hemsjö, Karlshamn and Hurva (all SE4). The Cirrus/Beta overlap quotes and Cirrus at 2,550 MW are verbatim. (4) OX2 press release: the 207 turbines, 420 m and 3,100 MW quote matches. Changes: (a) I removed the author's claim that OX2's 1,900 MW portfolio figure is its share after selling 49 % to Ingka. 51 % of 3,100 is about 1,580, not 1,900, and no source given supports it. (b) I added the Espoo notification's internal inconsistency: section 3.2 says about 4,500 MW, the rest says 3,100 MW. (c) I added a source the author did not use: the Naturvårdsverket Espoo Art. 6 letter of 2024-11-12, which confirms the refusal and the defence grounds. (d) I added a note on the regeringen.se overview page and on the search for a rättsprövning or re-application. Remaining caveats: 'appealed = false' still rests on negative searches only. A human should check domstol.se for an HFD case by Neptunus Energipark AB. The 3,100 MW includes a hydrogen option of up to 100 %, so the SE4 grid injection is uncertain. Municipality: the EEZ is outside every kommun, and Karlskrona is the nearest coast. Overlap: blekinge-eez with Cirrus counted, as in INDEX. The Espoo notification supports Neptunus overlapping both Cirrus and Beta. Not counted."

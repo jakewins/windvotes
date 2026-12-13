@@ -1,0 +1,86 @@
+schema_version = 1
+slug = "berg-floxhult"
+name = "Vindpark Berg/Flöxhult (Berg 1:9 m.fl.)"
+kind = "onshore"
+developer = "Stena Renewable AB (applicant per the Darpö case list and Stena's own 2020 samrådsunderlag; Vindbrukskollen lists SR Energy AB, 556711-9549, as organisation)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO300). The site is in Uppvidinge kommun, Kronobergs län, about 10 km south-east of Åseda; all of Kronoberg is in SE4."
+county = "Kronoberg"
+municipality = "Uppvidinge"
+
+[location]
+lat = 57.089
+lon = 15.524
+precision_km = 3
+basis = "Vindbrukskollen TIO300: the project-area polygon centroid is 57.0869, 15.5264 (WGS84, converted by us from SWEREF99 TM), and the mean of the 45 VBK turbine positions TIO300-TIV1..TIV45 is 57.0908, 15.5219 (SWEREF99 TM mean E 531629, N 6327615; positions span E 527605-536238, N 6323926-6331805, about 8.6 x 7.9 km). We use the midpoint of the two. INDEX.md gives 57.09, 15.53."
+
+[capacity]
+turbine_count = 40
+nameplate_mw = 160.0
+turbine_mw = 4.0
+basis = "estimate: 40 turbines x 4.0 MW = 160 MW. The count is the applied maximum ('max 40 vindkraftsverk', box model) from the Darpö case list, also given in the Chalmers appendix (40 applied, 40 not granted) and in Stena's 2020 samrådsunderlag (MPD permit for 40 turbines). The 4.0 MW rating is the planned per-turbine figure (PLAN_EFFEK 4.0) on each of the 45 Vindbrukskollen positions, which also give TOTALHOJD 200 m; 4 MW is consistent with a ~200 m total height in a 2014 application. INDEX.md's 180 MW is 45 VBK positions x 4 MW; we use the applied maximum of 40 instead. Hub height is not recorded (VBK NAVHOJD empty), so it is left out."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Växjö tingsrätt, mark- och miljödomstolen (mål M 2326-16); Mark- och miljööverdomstolen denied leave to appeal (prövningstillstånd) 2018-08-14"
+decision_date = 2018-03-22
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Stena Renewable applied on 2014-01-07 for max 40 turbines over/up to 200 m (box model) on Berg 1:9 m.fl. (samråd from 2012-05-28 per VBK, dnr 551-2726-2012). Miljöprövningsdelegationen (Länsstyrelsen Kalmar) granted the permit on 2016-04-14 (dnr 107-14) with conditions on distances to wetlands, lekking sites and a bat site. Stena and 57 individuals and associations appealed. The MMD in Växjö set the permit aside and refused the application on 2018-03-22 (M 2326-16): for a protected bird species (details partly under secrecy) the applicant had not shown the project would not harm the population, contrary to 4 § artskyddsförordningen and 2 kap. 6 § MB (citing MÖD M 3892-17). MÖD denied prövningstillstånd on 2018-08-14 (Darpö list), so the refusal is final; VBK gives laga kraft 2018-04-01, which conflicts with the PT date and is probably the date of the MMD ruling plus appeal time. Not a municipal veto: the Chalmers appendix lists 40 not granted but none 'because of the veto'. We did not retrieve the MMD ruling itself (not found on domstol.se); a human could request M 2326-16 from Växjö tingsrätt. Developer naming: Darpö and Stena's 2020 document name Stena Renewable as applicant; VBK lists SR Energy AB; INDEX.md says SR Energy. Related later project: Stena's Hökanäs-Hovgård (up to 37 turbines x 270 m, samråd 2020) covers part of the same area ('under namnet Berg'); it is not in the INDEX main table (Known gaps #1 lists it as a possible unnamed 2021 veto). If it is ever added, it should share a site_group with this row."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO300 (Berg)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "county", "municipality", "developer", "location", "location.lat", "location.lon", "rejection.decision_date", "rejection.appealed", "rejection.stage"]
+quote = "PROJNAMN: Berg; Status: Tillståndsansökan avslagen; KOMKOD: Uppvidinge; ELID: SE4; ORGNAMN: SR Energy AB; SAMR_INL: 2012-05-28; ANS_BESLUT: 2016-04-14; ANS_UTFALL: Bifall; OVERKL_BES: 2018-03-22; OVERKL_UTF: Avslag; LAGAKRAFT: 2018-04-01"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO300-TIV1 to -TIV45"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location", "location.lat", "location.lon", "capacity.turbine_mw", "capacity.nameplate_mw"]
+quote = "TIO300-TIV1: STATUS Ej aktuell; TOTALHOJD 200; PLAN_EFFEK 4.0; Y_KOORD 6331805; X_KOORD 530093 ... TIO300-TIV45: Y_KOORD 6325949; X_KOORD 530782"
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (2016 Tillstånd till vindkraftverk på Berg 1:9 mfl, Uppvidinge)"
+publisher = "Naturvårdsverket (compiled by Jan Darpö)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.nameplate_mw", "developer", "rejection", "rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "rejection.appealed", "rejection.final", "rejection.stage"]
+quote = "Ink 2014-01-07: Stena Renewable ansöker om tillstånd till max 40 vindkraftsverk med höjd överstigande 200m (vindpark Berg/Flöxhult), boxmodell. ... MMD/Växjö 2018-03-22; M 2326-16: ... strid emot 4 § AF o därmed 2:6 MB (ref MÖD 2017-11-06; M 3892-17), ansökan avslås. ... PP 2019-12-12; ej PT 2018-08-14."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (appendix: applications per kommun)"
+publisher = "Chalmers tekniska högskola (Johnsson, Westander)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "name", "rejection.grounds"]
+quote = "Kronoberg   Uppvidinge   Berg/Flöxhult                       2018           40                         40"
+
+[[sources]]
+url = "https://www.uppvidinge.se/download/18.3d4008bb173dbb76ad9e57a6/1597927685035/Samr%C3%A5dsunderlag_H%C3%B6kan%C3%A4s-Hovg%C3%A5rd.pdf"
+title = "Samrådsunderlag Vindpark Hökanäs-Hovgård (Stena Renewable, 2020)"
+publisher = "Stena Renewable AB / WSP (hosted by Uppvidinge kommun)"
+accessed = 2026-12-13
+supports = ["developer", "capacity.turbine_count", "rejection.final", "rejection.decided_by"]
+quote = "Stena Renewable har tidigare ansökt om tillstånd ... under namnet Berg. Tillståndsansökan för Berg lämnades in vid årsskiftet 2013/2014. Miljöprövningsdelegationen vid länsstyrelsen beslutade i april 2016 om tillstånd för 40 vindkraftverk, vilket upphävdes av Mark- och Miljödomstolen i mars 2018. Mark- och Miljööverdomstolen gav inte heller prövningstillstånd"
+
+[[sources]]
+url = "https://www.domstol.se/globalassets/filer/domstol/markochmiljooverdomstolen/avgoranden/2018/m-1633-18.pdf"
+title = "Svea hovrätt, Mark- och miljööverdomstolen, protokoll 2018-03-29, mål M 1633-18 (överlämnande av handling i mål M 2326-16)"
+publisher = "Svea hovrätt, Mark- och miljööverdomstolen"
+accessed = 2026-12-13
+supports = ["developer", "rejection.decision_body"]
+quote = "Motpart ... 3. Stena Renewable AB ... ÖVERKLAGAT AVGÖRANDE Växjö tingsrätts, mark- och miljödomstolen, beslut 2018-02-08 i mål nr M 2326-16"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Re-checked every source. Darpö list (pp. 25, Berg 1:9): quote verbatim; confirms Stena Renewable applied 2014-01-07 for max 40 turbines (box model), MPD Kalmar granted 2016-04-14 (107-14), MMD Växjö M 2326-16 refused 2018-03-22 on 4 § AF / 2:6 MB for a protected bird species, and 'ej PT 2018-08-14'. Chalmers appendix: row 'Berg/Flöxhult 2018 40 [granted blank] 40 [veto blank]' confirmed, so not a veto. Stena's 2020 Hökanäs-Hovgård samrådsunderlag (pp. 4 and ~10): quote verbatim; confirms MPD permit for 40, set aside by MMD March 2018, no PT from MÖD. VBK exports re-read: TIO300 fields as quoted (ELID SE4, ORGNAMN SR Energy AB 556711-9549, OVERKL_BES 2018-03-22, LAGAKRAFT 2018-04-01); 45 positions, all TOTALHOJD 200, PLAN_EFFEK 4.0; mean position recomputed 57.0908, 15.5219 and polygon centroid ~57.087, 15.526, so the file's coordinates are right. No built turbines inside the Berg polygon (nearest built Tvinnesheda-Badeboda turbine is ~2 km outside); Blötskog (TIO830) lies ~1.5-1.9 km outside the polygon, so no overlap with that INDEX row. Added source not used by the author: MÖD protocol M 1633-18 (2018-03-29) on domstol.se, a primary document that names Stena Renewable AB as party in Växjö MMD case M 2326-16 (it concerns release of secret bird documents in that case; note the Darpö list wrongly says Stena appealed it, the appellants were Föreningen Svenskt Landskapsskydd and others). Changes: added that source; removed 'rejection.decided_by' from the Chalmers source's supports (Chalmers does not name a refusing body). Agreed disagreements with INDEX.md for the lead: (1) refusing body is the MMD Växjö (2018-03-22), not the MÖD; MÖD only refused leave to appeal (2018-08-14); decided_by = court is unchanged. (2) Capacity 160 MW (40 applied/granted-then-refused x 4.0 MW VBK planned rating) instead of INDEX's 180 MW (45 VBK positions x 4); 4 MW at 200 m total height in a 2013/14 application is at the low end of the guideline band but is the figure the source records, so it is kept. (3) Applicant was Stena Renewable AB; VBK's SR Energy AB has org nr 556711-9549 and srenergy.se links to a 'stena-renewable-ab' LinkedIn page, so it is very likely the same company renamed, but we did not confirm the name change with Bolagsverket. Hökanäs-Hovgård (VBK TIO1287, SR Energy, samråd 2020-04-15) overlaps about 15 km2 of Berg's 42 km2 area; VBK status is 'Inte aktuellt eller återkallad' and srenergy.se calls it 'politiskt svårframkomligt' with no decision, so the Berg refusal was neither overturned nor re-granted; if Hökanäs-Hovgård is ever added it must share a site_group with this row. Remaining uncertainty: the MMD judgment M 2326-16 itself and the MÖD PT decision were not retrieved (not on domstol.se); VBK LAGAKRAFT 2018-04-01 conflicts with the 2018-08-14 PT date, which only affects finality timing. A human can request M 2326-16 from Växjö tingsrätt."

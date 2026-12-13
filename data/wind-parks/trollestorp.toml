@@ -1,0 +1,84 @@
+schema_version = 1
+slug = "trollestorp"
+name = "Trollestorp/Bäckaryd/Berghem (along the E4 south-west of Ljungby)"
+kind = "onshore"
+bidding_zone = "SE4"
+bidding_zone_basis = "The site is in Ljungby kommun, Kronobergs län, about 7-11 km south-west of Ljungby town along the E4 (SVT). All of Kronoberg is in SE4, and every Ljungby kommun project in the Vindbrukskollen export has ELID = SE4, including Kånna (TIO1346), about 4 km east of our centroid, and Hamneda (TIO456), about 12 km to the south. The project itself has no Vindbrukskollen record."
+county = "Kronoberg"
+municipality = "Ljungby"
+
+[location]
+lat = 56.772
+lon = 13.868
+precision_km = 5
+basis = "No project area is published. SVT only says 'fyra fastigheter sydväst om Ljungby tätort längs E4:an'. We placed the project at the mean of the three named places, as geocoded by OpenStreetMap Nominatim: Trollestorp hamlet (56.776, 13.843, Kånna parish), Bäckaryd hamlet (56.740, 13.861) and Berghem locality in Kånna (56.799, 13.901). There is another Berghem about 15 km further south-west at Bölminge (56.675, 13.701). We chose the Kånna one because it lies about 1 km from the E4 and sits between the other two places, which matches 'längs E4:an'. OSM data (Overpass, ref 'E 4') shows the E4 running through 56.737-56.744 N / 13.85-13.86 E (at Bäckaryd), 56.773 N / 13.882 E (about 2.5 km east of Trollestorp) and 56.794-56.807 N / 13.89-13.90 E (next to Berghem, Kånna). The precision of 5 km covers the spread of the three places. The real turbine area is unknown. Reviewer note: 'fyra fastigheter' suggests that Trollestorp, Bäckaryd and Berghem are the registry tract names (trakter) of the properties, not only hamlet names. Ljungby miljö- och byggnämnd protocols show a 'Berghem' tract on the south-west edge of Ljungby town (Berghem 1:24 at Ringvägen north of väg 25; Berghem 1:7 at the Karlsro industrial area) and a 'Bäckaryd 3:18' property. This supports the Kånna/Ljungby-side Berghem, between the town and Trollestorp, over the Bölminge Berghem, which is about 6 km west of the E4 and next to the approved Staverhult area. No Vindbrukskollen project area covers the centroid: the nearest, Kånna (TIO1346), has its west edge at about 13.915 E, about 3 km east."
+
+[capacity]
+nameplate_mw = 16.8
+turbine_mw = 4.2
+basis = "estimate, very uncertain: SVT says the request covered an unspecified number of turbines ('Opreciserat antal vindkraftverk') on four properties, and no source gives a count, height or developer, so turbine_count is left out. We assumed 4 turbines, one per property, as a placeholder. The site is a narrow corridor along the E4 between the hamlets of Kånna, Trollestorp and Bäckaryd, and Ljungby's 2018 vindkraftsplan requires a setback from the E4 of at least fall height + 50 m (at least 200 m). Both point to a small project, not a large park. For the rating we used 4.2 MW, a typical ~180-200 m class turbine for a 2019 request (TASK range ~4-5 MW). 4 x 4.2 = 16.8 MW. A plausible range is about 2-8 turbines (8-35 MW)."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Ljungby kommun, kommunstyrelsen"
+decision_date = 2019-07-01
+stage = "early_dialogue"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Only one source describes this project: SVT's list (2022-05-05) of the wind decisions taken by Ljungby kommunstyrelsen in 2017 to April 2022, which has the entry '2019: Trollestorp/Bäckaryd/Berghem: Opreciserat antal vindkraftverk på fyra fastigheter sydväst om Ljungby tätort längs E4:an – NEJ'. SVT counts it among Ljungby's vetoes ('Sedan 2017 har det blivit tre veton': this one, Skäckarp 2021 and Sällebråten 2022). DATE IS APPROXIMATE: only the year 2019 is known. 2019-07-01 is a mid-year placeholder, not a found date. Stage = early_dialogue: there was no samråd and no application. The request had no turbine count, and the project has no Vindbrukskollen record (we searched the export for Trollestorp, Bäckaryd and Berghem, and the Ljungby projects in it do not include this one). It also does not appear in the Chalmers (Johnsson/Westander 2023) appendix, which lists only decided permit applications. The developer is unknown. It may have been the landowners themselves ('fyra fastigheter'), so the developer field is left out. Context, not a stated reason: the site lies outside the three priority areas of Ljungby's vindkraftsplan (KF 2018-04-23: Nr 1 nordväst om Lidhult, Nr 2 Skäckarp, Nr 3 Staverhult). final = true: no application followed, an early-stage veto cannot be appealed, and no later project at this site appears in Vindbrukskollen. Overlap: none found. The nearest refused project is Kånna (TIO1346, refused 2014, area of about 3.9 km2 centred about 4 km east of our centroid). Its area does not reach the three named places, and without a published area for this request there is no evidence of a shared site, so INDEX's '–' (counted) stands. CAVEAT FOR THE LEAD: this row is thin. There is no count, height, developer or date, and the capacity is a placeholder. Whether a KS 'nej' to an unspecified request counts as a refused project is a judgement call. NEEDS A HUMAN CHECK: the Ljungby kommunstyrelse protocol from 2019 (not found online; insynsverige.se hosts some Ljungby protocols, but the one we opened, KS 2019-03-12 p. 28, has no wind item) and Smålänningen's 2019 coverage (smalanningen.se returns HTTP 403 to automated fetches)."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/smaland/ljungby-sager-ja-till-vindkraft-i-tatorten-for-att-gynna-lokala-arbetstillfallen"
+title = "Ljungbys kommunalråd: Säger alla nej till vindkraft blir vi av med vetot (published 2022-05-05)"
+publisher = "SVT Nyheter Småland"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.stage", "location.basis", "municipality", "county", "capacity.basis", "name"]
+quote = "Under åren 2017-2022 (april) har kommunstyrelsen i Ljungby fattat beslut om fyra vindkraftsprojekt ... 2019: Trollestorp/Bäckaryd/Berghem: Opreciserat antal vindkraftverk på fyra fastigheter sydväst om Ljungby tätort längs E4:an – NEJ"
+
+[[sources]]
+url = "https://nominatim.openstreetmap.org/search?format=json&countrycodes=se&viewbox=13.4,56.95,14.2,56.6&bounded=1&q=Trollestorp"
+title = "OpenStreetMap Nominatim geocoding of Trollestorp, Bäckaryd and Berghem (Ljungby kommun)"
+publisher = "OpenStreetMap contributors / Nominatim"
+accessed = 2026-12-13
+supports = ["location", "location.lat", "location.lon"]
+quote = "56.7761116 13.8431297 Trollestorp, Ljungby kommun, Kronobergs län, 341 32, Sverige; 56.7396945 13.8614249 Bäckaryd, Ljungby kommun, Kronobergs län, Sverige; 56.7993069 13.9010722 Berghem, Kånna, Ljungby kommun, Kronobergs län, 341 32, Sverige"
+
+[[sources]]
+url = "https://overpass-api.de/api/interpreter?data=[out:json];way[\"ref\"=\"E 4\"](56.70,13.75,56.85,13.98);out center;"
+title = "OpenStreetMap Overpass query: E4 road segments between 56.70-56.85 N, 13.75-13.98 E"
+publisher = "OpenStreetMap contributors / Overpass API"
+accessed = 2026-12-13
+supports = ["location.basis"]
+quote = "way centres (lat, lon): (56.737, 13.852), (56.744, 13.86), (56.758, 13.874), (56.773, 13.882), (56.782, 13.883), (56.794, 13.891), (56.807, 13.9)"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, Ljungby kommun records (no Trollestorp/Bäckaryd/Berghem record)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "rejection.stage", "rejection.final"]
+quote = "TIO_ID: TIO1346; PROJNAMN: Kånna; KOMKOD: Ljungby; ELID: SE4 ... TIO_ID: TIO456; PROJNAMN: Hamneda; KOMKOD: Ljungby; ELID: SE4"
+
+[[sources]]
+url = "https://www.ljungby.se/download/18.18665bfc19ae7e0ffc63170/1764940684471/Vindkraftsplan.pdf"
+title = "Tillägg till översiktsplanen: Vindkraft i Ljungby kommun"
+publisher = "Ljungby kommun"
+accessed = 2026-12-13
+supports = ["capacity.basis", "rejection.notes"]
+quote = "Antagen av kommunfullmäktige den 23 april 2018, Kf § 38 ... Avstånd mellan vindkraftverk och de större vägarna E4 och väg 25 ska vara minst fallhöjden på verken + 50 meter, dock minst 200 meter. ... Nr 1. Område nordväst om Lidhult ... Nr 2. Skäckarp ... Nr 3. Staverhult"
+
+[[sources]]
+url = "https://insynsverige.se/documentHandler.ashx?did=10134"
+title = "Ljungby kommun, miljö- och byggnämnden, sammanträdesprotokoll 2010-12-15, § 237 (Berghem tract, context for location only)"
+publisher = "Ljungby kommun (via insynsverige.se)"
+accessed = 2026-12-13
+supports = ["location.basis"]
+quote = "Detaljplan för väg mellan Karlsro industriområde och väg 25 del av Berghem 1:7 med flera"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: (1) SVT 2022-05-05 (byline Kaisa Lappalainen) fetched live. The quoted list entry '2019: Trollestorp/Bäckaryd/Berghem: Opreciserat antal vindkraftverk på fyra fastigheter sydväst om Ljungby tätort längs E4:an – NEJ', the intro sentence and 'Sedan 2017 har det blivit tre veton' are all verbatim. The source supports decided_by = municipality (kommunstyrelsen), year 2019, the early stage and veto grounds. (2) Nominatim fetched live: the coordinates of Trollestorp, Bäckaryd and both Berghems are as stated. The mean (56.772, 13.868) is correct and lies about 8 km SW of Ljungby centre, in Ljungby kommun. No built park is there. (3) Vindbrukskollen export (local copy in data/raw) re-read: there are 15 Ljungby project areas, all ELID SE4, and none named Trollestorp, Bäckaryd or Berghem. I converted their SWEREF99 TM bounding boxes to WGS84 and none covers the centroid. Kånna TIO1346 (56.761-56.783 N, 13.915-13.977 E) is the nearest, about 3 km east, so there is no overlap and INDEX '–' (counted) stands. (4) The Ljungby vindkraftsplan PDF was fetched live, and 'den 23 april 2018, Kf § 38' and the E4 setback rule (fallhöjden + 50 m, minst 200 m) are verbatim. (5) Extra source: insynsverige Ljungby MBN protocols (2009-03-25 and 2010-12-15) show that 'Berghem' and 'Bäckaryd' are property tract names, with Berghem 1:x on the SW edge of Ljungby town. Added this to location.basis as support for choosing the Kånna-side Berghem. Changed: Hamneda's direction corrected from 'south-east' to 'south' (its area is at 56.645-56.669 N, 13.847-13.885 E, due south of the centroid). Overpass was over capacity, so I did not re-check the E4 way centres; I relied on the OSM geography above. Remaining uncertainty: the only description of the project is SVT's one-line entry. decision_date 2019-07-01 is a placeholder (year only). The capacity of 16.8 MW (4 x 4.2 MW) is a placeholder with no count or height behind it. Range 8-35 MW. The KS 'nej' may have been an early position on a landowner request, not a formal tillstyrkan under 16 kap. 4 § MB. A human should check the 2019 Ljungby KS protocols (insynsverige.se did not have one with this item) and Smålänningen 2019 (HTTP 403). Lead's call: whether this thin row should count in the refused set."

@@ -1,0 +1,86 @@
+schema_version = 1
+slug = "kanna"
+name = "Kånna (Scanergy South)"
+kind = "onshore"
+developer = "Scanergy South AB (556758-6614)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO1346). The site is in Ljungby kommun, Kronobergs län, which lies wholly in SE4, about 6-7 km south of Ljungby town centre, by the village of Kånna."
+county = "Kronoberg"
+municipality = "Ljungby"
+
+[location]
+lat = 56.772
+lon = 13.941
+precision_km = 2
+basis = "Area-weighted centroid of the Vindbrukskollen project-area polygon for TIO1346 (SWEREF99 TM E 435292, N 6292492; envelope E 433694-437503, N 6291342-6293676, area about 3.9 km2), converted to WGS84 by us. The seven VBK turbine records (TIO1346-TIV1..7) have zero coordinates, so turbine positions are not available. Matches INDEX.md (56.77, 13.94)."
+
+[capacity]
+turbine_count = 7
+nameplate_mw = 25.2
+turbine_mw = 3.6
+basis = "estimate: 7 turbines x 3.6 MW. Count and height: the application (MPD Kalmar dnr 551-1929-13, filed 2013) was for 7 turbines of 210 m total height (Darpö case list; VBK turbine records TOTALHOJD 210; Chalmers appendix 7 turbines). No MW rating is stated anywhere: VBK has PLAN_EFFEKT_TOT = 0 and FABRIKATID 'Uppgift saknas'. 3.6 MW is chosen for a 2013 application at 210 m total height: turbines of that size in 2013-2016 were in the 3.3-3.6 MW class (e.g. about 126 m rotor on about 147 m hub). The same developer's parallel Ljunga application in Ljungby (filed 2011, 190 m) is recorded in VBK at 3.5 MW per turbine. This is below the TASK.md height-only guide (about 4-5 MW at 180-200 m); using 4.5 MW instead would give 31.5 MW. Hub height not known, so left out. Reviewer note: TASK.md defines nameplate_mw as what would have been built; had the 2014 refusal gone the other way, construction would have been about 2016-2017, when turbines that fit a 210 m tip height (rotor about 120-130 m on a hub of about 145-150 m) were rated about 3.3-3.6 MW. 3.6 MW is therefore at the top of the plausible era range, not an underestimate; the reviewer kept it. The per-turbine rating is our judgement and is not stated in any source."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Ljungby kommun (avstyrkte); Miljöprövningsdelegationen, Länsstyrelsen i Kalmar län, refused the permit because of the kommun's avstyrkande"
+decision_date = 2014-12-18
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Scanergy South AB applied to MPD Kalmar (which handles Kronobergs län) for a permit for 7 turbines of 210 m on Kånna 8:2 m.fl. (dnr 551-1929-13). Darpö gives the filing date as 2013-03-13; VBK gives ANS_INL 2013-05-17. Ljungby kommun avstyrkte (did not give its tillstyrkan under MB 16:4), and the MPD refused on 2014-12-18 'pga kommunens avstyrkande'. Not appealed; laga kraft 2015-01-08 (VBK). The date of the kommun's own avstyrkande decision was not found online (Ljungby's 2013-2014 minutes were not located), so decision_date is the MPD refusal that gave the veto effect; a human could check Ljungby KF/KS protocols for 2014. VBK status: 'Tillståndsansökan avslagen'. Chalmers (2023) counts all 7 turbines as not granted because of the veto. Note that Darpö spells the applicant 'Scanerergy South AB' (typo). Scanergy South's neighbouring Ljunga project (slug ljunga) is a separate site about 16 km to the north-east (VBK TIO986 turbine positions around SWEREF99 TM E 446300, N 6304000), not an overlap."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Jan Darpö, Bilaga till forskningsrapporten Hur många fick lov? (ärendelista vindkraft, 2021-06-18): 2014 Tillstånd till vindkraftverk på Kånna 8:2 mfl, Ljungby"
+publisher = "Naturvårdsverket (Jan Darpö, Uppsala universitet)"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.decision_date", "rejection.grounds", "rejection.appealed", "capacity.turbine_count", "capacity", "developer"]
+quote = "Ink 2013-03-13: Scanerergy South AB, 7 verk om 210m, Ljungby kommun avstyrker MPD/Kalmar 2014-12-18; 1929-13: avslag pga kommunens avstyrkande. PP 2020-02-12: Överklagades inte."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1346 (Kånna)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "location.lat", "location.lon", "location", "county", "municipality", "developer", "rejection.decision_date", "rejection.final"]
+quote = "PROJNAMN: Kånna; Status: Tillståndsansökan avslagen; KOMKOD: Ljungby; ELID: SE4; ORGNAMN: Scanergy South AB; ANS_INL: 2013-05-17; ANS_DNR: 551-1929-13; ANS_BESLUT: 2014-12-18; ANS_UTFALL: Avslag; LAGAKRAFT: 2015-01-08"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1346-TIV1 to -TIV7"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity"]
+quote = "TIV_ID: TIO1346-TIV1 ... TIO1346-TIV7; STATUS: Ej aktuell; TOTALHOJD: 210; FABRIKATID: Uppgift saknas"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO986-TIV1 to -TIV10 (Ljunga, same developer; used for the per-turbine rating comparison)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_mw", "capacity.nameplate_mw"]
+quote = "TIO986-TIV1: TOTALHOJD 190, NAVHOJD 135, ROTDIAMETER 120, PLAN_EFFEKT_TOT 3.5"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Johnsson, Henryson, Westander, Magnusson: Kommunala vetot – landbaserad vindkraft (2023-10-11), Bilaga: Veto per kommun"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "rejection", "rejection.grounds", "rejection.decided_by"]
+quote = "Kronoberg  Ljungby  Kånna  2014  7  7  7 (År slutligt avgjort; Antal verk i ursprunglig ansökan; Totalt antal verk som ej fått tillstånd; Antal verk som ej fått tillstånd pga veto)"
+
+[[sources]]
+url = "https://sv.wikipedia.org/wiki/K%C3%A5nna"
+title = "Kånna"
+publisher = "Wikipedia (svenska)"
+accessed = 2026-12-13
+supports = ["location", "municipality", "county"]
+quote = "Kånna är en tätort i Kånna distrikt i Ljungby kommun, Kronobergs län och kyrkby i Kånna socken i Småland."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: (1) Darpö list fetched live from naturvardsverket.se (byte-identical to data/raw copy); Kånna 8:2 entry confirms 7 x 210 m, Ljungby kommun avstyrker, MPD Kalmar 2014-12-18 dnr 1929-13 avslag pga kommunens avstyrkande, not appealed. Removed a period the author had inserted into that quote. (2) Chalmers 2023 appendix fetched live: row 'Kronoberg Ljungby Kånna 2014 7 7 7' present. (3) VBK projektomrade TIO1346 and the seven turbine records queried from the local GeoPackage: status, ELID SE4, org, ANS_INL 2013-05-17, ANS_DNR 551-1929-13, ANS_BESLUT 2014-12-18 Avslag, LAGAKRAFT 2015-01-08, TOTALHOJD 210, no MW, zero turbine coordinates: all as stated. Ljunga TIO986 records: 190 m, 135 m hub, 120 m rotor, 3.5 MW, as stated. (4) Coordinates: re-converted SWEREF99 TM E 435292 N 6292492 to 56.7719, 13.9413; the envelope corners give 56.761-56.783 N, 13.915-13.977 E, about 2.4 km ESE of Kånna village (Wikipedia 56.781, 13.905) and about 7 km S of Ljungby. Not a built park: no VBK turbines with coordinates within 6 km, and no later application at the site (all Ljungby VBK areas listed; none re-uses Kånna). (5) Overlap: INDEX '–'; Ljunga is about 16 km NE, so no site_group is right (corrected '15 km' to '16 km'). (6) Capacity: 7 x 3.6 MW = 25.2 MW estimate kept. It is below the TASK.md height-only guide (4-5 MW at 180-200 m), but that guide describes later turbines; for a 2013 application that would have been built about 2016-2017, 3.3-3.6 MW is the realistic class, and the same developer's Ljunga (2011, 190 m) is 3.5 MW in VBK. Range to show the lead: 23.1 MW (3.3) to 31.5 MW (4.5). Added a reviewer note to capacity.basis. (7) Added Wikipedia (Kånna locality) as an independent location source. Searched for Ljungby kommun minutes on the avstyrkande (web search; insynsverige.se Ljungby MBN protocols 2010 were irrelevant) and found none. Remaining caveats: the date of Ljungby kommun's own avstyrkande is unknown, so decision_date is the MPD refusal date (needs a human check of Ljungby KS/KF protocols 2013-2014); the filing date differs between Darpö (2013-03-13) and VBK (2013-05-17); the MW rating is an estimate."

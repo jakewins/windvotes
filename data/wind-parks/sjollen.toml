@@ -1,0 +1,102 @@
+schema_version = 1
+slug = "sjollen"
+name = "Sjollen vindkraftspark"
+kind = "offshore"
+developer = "Eolus Vind AB (project company Sjollen Offshore AB)"
+bidding_zone = "SE4"
+bidding_zone_basis = "The park would be in Swedish territorial waters in the middle of Öresund, in Kävlinge and Malmö kommuner (Skåne, all SE4). The samrådsunderlag says it would connect by four 66 kV sea cables to a new transformer station on the existing Barsebäcksverket industrial site (Kävlinge), which is in SE4."
+county = "Skåne"
+municipality = "Kävlinge (+Malmö)"
+
+[location]
+lat = 55.678
+lon = 12.894
+precision_km = 6
+basis = "Project point given on Eolus's Sjollen project page (55.677778, 12.894173), the same point INDEX.md uses. The samrådsunderlag describes the area as about 12 km long and just over 2 km wide (23.5-24 km2), north-west of the Sjollen shoal between Saltholm and Lomma, 4.6-9.5 km from the Swedish coast, with its western edge on the Swedish-Danish territorial border. precision_km = 6 covers half the 12 km length. We did not digitise the area polygon."
+
+[capacity]
+turbine_count = 23
+nameplate_mw = 240
+basis = "Developer stated: the 2021 avgränsningssamråd document (Sweco for Eolus, rev 2021-06-15) gives 'cirka 20 vindkraftverk' at 'cirka 250' m total height with 'Total installerad effekt (MW) 240-300', and Naturvårdsverket's Esbo notification repeats 240-300 MW. We use the lower end of the developer's range, 240 MW (conservative). Eolus's current project page says 'max 23' turbines, max 250 m, and 1.1-1.3 TWh a year, but gives no MW; turbine_count is that later maximum. A third-party database (power-technology.com) lists 300 MW. Sjollen Offshore AB's 2023 statement to Naturvårdsverket gives 'upp till 23 vindkraftverk med en totalhöjd om maximalt 270 meter' (the later layout), and Malmö stad's vindkraft page splits the 23 into 7-8 in Malmö and the rest in Kävlinge. The stated 1.1-1.3 TWh a year would mean a capacity factor of about 52-62% at 240 MW but 42-49% at 300 MW, so the true size was probably nearer the top of the range; 240 MW is kept as the conservative developer-stated lower bound. Per-turbine rating and hub height were never fixed (240-300 MW over about 20 turbines implies roughly 12-15 MW each), so they are left out."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Kävlinge kommunstyrelsen"
+decision_date = 2021-09-22
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "Weak refusal (INDEX refusal confidence: medium). Eolus held an avgränsningssamråd in mid-2021 (samrådsunderlag rev 2021-06-15; SMHI's samråd reply is dated 2021-08-20; Naturvårdsverket sent the Esbo notification to Denmark on 2021-07-06 with the samrådsunderlag attached) and asked Kävlinge for its view ahead of a possible application. On 2021-09-22 Kävlinge kommunstyrelsen decided that the kommun 'ställer sig negativ till havsbaserad vindkraft i kommunen' (environmental effects, fishing, shipping, recreation, the open view over the sound). This is a general position, not a formal avstyrkan of a filed application: no permit application was ever filed. Stage: INDEX.md says early_dialogue ('before samråd'), but the samrådsunderlag and Esbo notification show the avgränsningssamråd had started before the KS decision, so we set stage = 'consultation'. The no did not end the project at once: Eolus continued studies in 2023 (Novus poll in Kävlinge and Lomma, a hinderljusanalys dated 2023-09-15, an offer of 3 MSEK a year to local associations). SVT (2023-09-13) quotes Kävlinge's first deputy KS chair that the översiktsplan adopted in autumn 2022 says the area is not suitable for wind power, and that the kommun would use the veto if it came to that ('just nu finns det inte ens en ansökan'). Eolus's project page now says 'Project development is paused due to market conditions', and in January 2026 Eolus said it paused offshore development in early 2025 and impaired its offshore portfolio from 8,800 MW to 1,000 MW, leaving Västvind as its only offshore project on the balance sheet. So the developer's own stated reason for the current pause is market conditions, not the veto; the veto is the standing municipal block. final = false: the project is paused, not cancelled, and Kävlinge's position is a policy stance that could change. Malmö's position was not found (Malmö stad's energy page names the Sjollen shoal as the city's main offshore wind potential). Westander counts a Kävlinge sea veto (15 turbines per INDEX.md); this matches Kävlinge's share of the park, since Malmö stad's vindkraft page puts 7-8 of the 23 turbines in Malmö. Malmö's översiktsplan supports wind power at Sjollen, so Malmö did not oppose it. We count the whole park because a veto from one of the two kommuner would block the permit for the park as applied. Needs a human check: the Kävlinge KS protocol of 2021-09-22 (only the kommun's press release was retrieved) and whether Malmö took a formal position."
+
+[[sources]]
+url = "https://www.mynewsdesk.com/se/kavlinge/pressreleases/kaevlinge-kommun-staeller-sig-negativ-till-vindkraft-i-oeresund-3130526"
+title = "Kävlinge kommun ställer sig negativ till vindkraft i Öresund (pressmeddelande 2021-09-23)"
+publisher = "Kävlinge kommun (via Mynewsdesk)"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "rejection.stage", "municipality"]
+quote = "Vindkraftsföretaget Eolus Vind undersöker möjligheterna för en ny vindkraftspark vid grundet Sjollen i Öresund och har bett om Kävlinge kommuns synpunkter inför en eventuell ansökan och miljökonsekvensbeskrivning. Kommunstyrelsen beslutade igår den 22 september att Kävlinge kommun ställer sig negativ till havsbaserad vindkraft i kommunen. Parkområdet som Eolus Vind planerar är cirka 12 km långt och 2 km brett och ligger i Kävlinge och Malmö kommuner."
+
+[[sources]]
+url = "https://projects.eolus.com/wp-content/uploads/sites/2/2023/10/Sjollen_samradsunderlag_rev_210615.pdf"
+title = "Samrådsunderlag – avgränsningssamråd, Vindkraftpark Sjollen (Sweco, 2021-04-20, rev 06-15)"
+publisher = "Eolus Vind AB / Sweco"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "bidding_zone", "location", "municipality", "county", "rejection.stage"]
+quote = "Det identifierade utredningsområdet är förlagt inom svenskt territorialhav i direkt anslutning till danskt territorialhav. Området har en total yta om knappt 24 km2, en area som ger tillräckligt utrymme för uppförande av cirka 20 vindkraftverk med en installerad effekt på cirka 240 och 300 MW. ... Parken förbinds med en transformatorstation som uppförs i Barsebäck med fyra stycken sjökablar (66 kV)"
+
+[[sources]]
+url = "https://sgavmst.dk/media/rjpnuyqd/nv-05784-21-underraettelsebrev-sjollen.pdf"
+title = "Underrättelse till Danmark i enlighet med Esbokonventionen om planerna på havsbaserad vindkraftpark Sjollen (NV-05784-21, 2021-07-06)"
+publisher = "Naturvårdsverket (published by the Danish Miljøstyrelsen)"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "rejection.stage", "developer"]
+quote = "Vindkraftparkområdet är 12 km långt och drygt två km brett med en installerad effekt på cirka 240 och 300 MW. Vindkraftsparken planeras att ha cirka 20 vindkraftverk med en planerad maxhöjd på cirka 250 meter. ... Bilagor Samrådsunderlag Sjollen"
+
+[[sources]]
+url = "https://www.eolus.com/en/projects/sjollen-vindkraftspark/"
+title = "Sjollen vindkraftspark (project page)"
+publisher = "Eolus Vind AB"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "location.lat", "location.lon", "rejection.final", "developer"]
+quote = "Number of units max 23 Project area 24 km² Total unit height max 250 m Project status paused ... Project development is paused due to market conditions."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/skane/sa-ska-kavlinge-kommun-lockas-till-vindkraftspark-i-oresund"
+title = "Så ska Kävlinge kommun lockas till vindkraftspark i Öresund (2023-09-13)"
+publisher = "SVT Nyheter Skåne"
+accessed = 2026-12-13
+supports = ["rejection.final", "rejection.notes"]
+quote = "Vi har en översiktsplan som vi antog förra hösten där vi säger att det här inte är ett lämpligt område för vindkraft. ... Skulle det komma till det får vi göra det, men just nu finns det inte ens en ansökan."
+
+[[sources]]
+url = "https://www.eolus.com/en/blog/mfn_news/eolus-recognises-impairments-of-projects-presents-preliminary-results-for-q4-2025-and-revises-financial-goals/"
+title = "Eolus recognises impairments of projects, presents preliminary results for Q4 2025 and revises financial goals (2026-01-27)"
+publisher = "Eolus Vind AB"
+accessed = 2026-12-13
+supports = ["rejection.final", "rejection.notes"]
+quote = "Eolus's offshore wind project portfolio decreases from a total of 8,800 MW to 1,000 MW due to impairment charges. ... The only remaining offshore wind power project on the balance sheet is Västvind."
+
+[[sources]]
+url = "https://naturvardsverket.se/4acea6/contentassets/06e5c565409845df9d88cc88f9412b40/uppdatering-aug-23/230330-yttrande-sjollen-offshore-ab.pdf"
+title = "Yttrande i samråd enligt Esbokonventionens protokoll gällande utvecklingen av Köpenhamns lufthamn, Kastrup (NV-06983-22), Sjollen Offshore AB, 2023-03-30"
+publisher = "Sjollen Offshore AB (Eolus), published by Naturvårdsverket"
+accessed = 2026-12-13
+supports = ["developer", "capacity.turbine_count", "municipality"]
+quote = "Sjollen Offshore AB, ett helägt dotterbolag till Eolus Vind AB (publ) ... Projektet avser etablering och drift av en havsbaserad vindkraftpark med upp till 23 vindkraftverk med en totalhöjd om maximalt 270 meter"
+
+[[sources]]
+url = "https://malmo.se/Stadsutveckling/Tema/Energisatsningar/Vindkraft.html"
+title = "Vindkraft (Energisatsningar)"
+publisher = "Malmö stad"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "rejection.notes"]
+quote = "I Malmös översiktsplan redovisas stadens intresse för vindkraftsetableringar på grundet Sjollen, nordväst om Malmö hamn. Den del av grundet som ligger inom Malmö stads gränser skulle kunna rymma 7-8 verk ... Inkluderas de delar av grundet som ligger inom en annan kommun beräknas totalt 23 verk kunna uppföras"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: Kävlinge press release (2021-09-23; KS decision 2021-09-22, 'inför en eventuell ansökan', about 20 turbines, park in Kävlinge and Malmö); samrådsunderlag PDF (cirka 20 verk, 240-300 MW, about 250 m, 23.5 km2, four 66 kV cables to Barsebäck; Eolus Vind AB as verksamhetsutövare, area in Malmö stad and Kävlinge); Naturvårdsverket Esbo letter NV-05784-21 dated 2021-07-06 (quote matches). These dates show the avgränsningssamråd had started before the KS decision, so I agree with stage = consultation over INDEX's early_dialogue. Eolus project page (coordinates 55.677778, 12.894173; max 23; max 250 m; paused due to market conditions). SVT 2023-09-13 quotes are from Johan Douglies (M), first deputy KS chair; the fetch tool confirmed them but they should still be checked word for word in a browser. Eolus Q4 2025 release (2026-01-27): 8,800 to 1,000 MW and Västvind the only one left; offshore paused in Q1 2025. The coordinates are in open water in mid-Öresund between Saltholm and the Lomma/Bjärred coast, about 7 km off the coast. This is not a built park (Lillgrund is about 18 km south). SE4 is clear. Added: the Sjollen Offshore AB 2023 statement (confirms the project company and up to 23 turbines; the 2023 height was max 270 m, not 250) and Malmö stad's vindkraft page (7-8 of the 23 turbines in Malmö). This explains Westander's 15 as Kävlinge's share. Malmö's ÖP supports the site. Added the capacity-factor note: 1.1-1.3 TWh fits 300 MW better than 240, but 240 MW is kept as the developer-stated lower bound (conservative), with is_estimate = false. Caveats: the turbine_count of 23 is the 2023 maximum while 240 MW comes from the 2021 layout of about 20 turbines; the refusal is a policy position on an unfiled project, not a formal veto; Eolus's own reason for the pause is market conditions; the KS protocol of 2021-09-22 was not retrieved. No overlap: agrees with INDEX."
+

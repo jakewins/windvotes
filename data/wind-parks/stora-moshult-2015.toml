@@ -1,0 +1,83 @@
+schema_version = 1
+slug = "stora-moshult-2015"
+name = "Stora Moshult 1:12 (2015 application)"
+kind = "onshore"
+developer = "Åkesson & Bjerknaes AB (556798-1310)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vetlanda kommun is split between SE3 and SE4. Vindbrukskollen records ELID = SE4 for the Stora Moshult project area (TIO707), which is the area used by the developer's later application on the same property. The site is about 57.21 N, 15.03 E, in the south-east of Vetlanda kommun."
+county = "Jönköping"
+municipality = "Vetlanda"
+
+[location]
+lat = 57.208
+lon = 15.03
+precision_km = 2
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO707 (SWEREF99 TM E 500868-503020, N 6339909-6341204), converted to WGS84 by us with pyproj (EPSG:3006 to 4326). The mean of the four VBK turbine positions gives 57.208, 15.029. Caveat: the VBK record describes the developer's later application (dnr 551-7949-19). We found no coordinates for the 2014 application. It was for the same property (Stora Moshult 1:12), so we assume the same area, hence the 2 km radius."
+
+[capacity]
+turbine_count = 2
+nameplate_mw = 7.0
+turbine_mw = 3.5
+basis = "estimate: 2 turbines x 3.5 MW. Count and height come from the Darpö case list: 'Ink 2014-03-12: Åkesson & Bjerknaes, 2/210m/150m'. We read this as total height 210 m and hub height 150 m (150 m hub + about 60 m blade fits a 117-126 m rotor), but the notation is unusual and could mean two alternative total heights, so hub_height_m is left out. A turbine of about 210 m total height in a 2014 application (e.g. Vestas V126-3.45 or Nordex N131-3.3 on a 144-147 m hub) would be about 3.3-3.6 MW. If 150 m was meant as the total height, about 2.5-3 MW. Plausible range is 5-7.2 MW. Chalmers (2023) also gives 2 turbines applied, all stopped by the veto. VBK has no planned effect for TIO707."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Vetlanda kommunstyrelse (avstyrkte, 2015-09-02 § 122); the avslag was formally issued by Miljöprövningsdelegationen, Länsstyrelsen i Östergötlands län (dnr 2416-2014), because of the municipal veto"
+decision_date = 2015-10-02
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Application filed 2014-03-12 by Åkesson & Bjerknaes for 2 turbines. Vetlanda kommunstyrelse avstyrkte on 2015-09-02 (§ 122, per the KSAU protocol of 2024-03-11). The MPD Östergötland (which handled Jönköping cases) refused on 2015-10-02 'pga kommunalt veto'. The decision was not appealed (Darpö, checked 2020-02-06), so it is final. The developer re-applied for the same property (dnr 551-7949-19). The kommun tillstyrkte that one on 2020-04-01 (KS § 34), and the MPD granted a permit on 2020-09-17. After an appeal, the kommun withdrew its tillstyrkan in 2024 (KSAU proposal 2024-03-11, KS decision 2024-04-10 § 37, MMD Växjö M 2331-23), and the appeal outcome was avslag on 2024-07-30 (VBK). That later round is the separate row `stora-moshult`. The date used here is the formal MPD refusal. The kommun's veto decision was 2015-09-02."
+
+[overlap]
+site_group = "vetlanda-stora-moshult"
+counted = false
+reason = "Kept as in INDEX.md. This is the first application on the Stora Moshult 1:12 site by the same developer. The 2019/2020 re-application (`stora-moshult`) reached the appeal stage (MPD bifall 2020-09-17, then refused on appeal 2024-07-30), which is further than this application stage refusal, so that row is counted and this one is not. Both have 2 turbines (the later one had 2 x about 220 m per press, with 4 VBK positions), so the choice of row does not change the turbine count much."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list, 2021-06-18), entry '2015 Tillstånd till vindkraftverk på Stora Moshult 1:12, Vetlanda'"
+publisher = "Naturvårdsverket (Jan Darpö, Uppsala universitet)"
+accessed = 2026-12-13
+supports = ["name", "developer", "municipality", "capacity.turbine_count", "capacity.basis", "rejection", "rejection.decision_date", "rejection.appealed", "rejection.final"]
+quote = "Ink 2014-03-12: Åkesson & Bjerknaes, 2/210m/150m. Kommunen avstyrker. MPD/Östergötland 2015-10-02; 2416-2014: Avslag pga kommunalt veto. OL 2020-02-06: Överklagades inte."
+
+[[sources]]
+url = "https://vetlanda.se/download/18.7150ddee18e85ff00c56daf/1712670267956/Kommunstyrelsens%20arbetsutskott,%20protokoll,%202024-03-11.pdf"
+title = "Vetlanda kommun, kommunstyrelsens arbetsutskott, protokoll 2024-03-11, § 54 (KLF 2015/262), Yttrande över ansökan om gruppstation för vindkraft på Stora Moshult"
+publisher = "Vetlanda kommun"
+accessed = 2026-12-13
+supports = ["rejection.decision_body", "rejection.decided_by", "rejection.notes", "overlap"]
+quote = "Frågan om etablering av vindkraft på fastigheten har tidigare behandlats av kommunstyrelsen genom beslut 2015-09-02 §122 varvid ansökan om uppförande av vindkraftverk avstyrktes."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson, Henryson, Westander, Magnusson, 2023-10-11), Bilaga: Veto per kommun"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "rejection.grounds"]
+quote = "Jönköpings län   Vetlanda   St Moshult   2015   2   2   2"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO707 (Stora Moshult)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "overlap"]
+quote = "PROJNAMN: Stora Moshult; Status: Tillståndsansökan avslagen; KOMKOD: Vetlanda; ELID: SE4; ORGNAMN: Åkesson & Bjerknaes AB; ORGNR: 556798-1310; ANS_DNR: 551-7949-19; ANS_BESLUT: 2020-09-17; ANS_UTFALL: Bifall; OVERKL_BESL: 2024-07-30; OVERKL_UTF: Avslag"
+
+[[sources]]
+url = "https://www.domstol.se/globalassets/filer/domstol/markochmiljooverdomstolen/avgoranden/2023/m-3092-22-dom-2023-04-28.pdf"
+title = "Mark- och miljööverdomstolen, dom 2023-04-28, mål M 3092-22 (Åkesson & Bjerknaes AB; later Stora Moshult application)"
+publisher = "Svea hovrätt, Mark- och miljööverdomstolen"
+accessed = 2026-12-13
+supports = ["developer", "location"]
+quote = "Klagande Åkesson & Bjerknaes AB ... Den ligger nära Ramkvilla, som har röstats fram som den vackraste platsen i Vetlanda kommun. ... Hela området runt Stora och Lilla Moshult har hus i traditionell byggnadsstil"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: (1) Darpö/Naturvårdsverket case list, downloaded and read: entry '2015 Tillstånd till vindkraftverk på Stora Moshult 1:12, Vetlanda', quote matches word for word (Ink 2014-03-12, 2/210m/150m, Kommunen avstyrker, MPD/Östergötland 2015-10-02; 2416-2014 Avslag pga kommunalt veto, Överklagades inte). So the refusing body, date, grounds, stage, appealed = false and final = true are confirmed. (2) Vetlanda KSAU 2024-03-11 § 54 (KLF 2015/262): direct curl gets 403 from vetlanda.se, but WebFetch returned the PDF; the quote about 'beslut 2015-09-02 §122 ... avstyrktes' matches word for word. The case number KLF 2015/262 carried into 2024 supports grouping with `stora-moshult`. The 2015-09-02 § 122 protocol itself was not found online. The 2020-04-01 KS and 2020-03-23 KSAU protocol URLs from search return 404; a human should check the Vetlanda archive. (3) Chalmers 2023 appendix row 'Vetlanda St Moshult 2015 2 2 2' confirmed. (4) VBK export downloaded and read: TIO707 has ELID SE4, status 'Tillståndsansökan avslagen', ANS_DNR 551-7949-19, and no record of the 2014 application (dnr 2416-2014). Nearby Vetlanda records are a mix of SE3 and SE4 (for example Lilla Götestorp and Skäftesfall are SE4, Kullboarp and Lockarp SE3), so SE4 depends on assuming the 2014 site is the same as TIO707. That is reasonable (same property, same developer, same kommun case number) but not proven, so keep medium confidence. (5) Finality: the re-application (`stora-moshult`) was granted by the MPD in 2020 but refused on appeal in 2024, so no permit exists and nothing was built on the site. Counting this row as not counted is correct under the overlap rule. (6) Capacity: Darpö's own notation elsewhere is 'Nvk/Hm' = count/total height, so 210 m total height is the most likely reading, and the third '150m' field is unexplained (hub height or an alternative). 3.5 MW per turbine is realistic for a 2014 application of about 210 m (V126-3.45 class). The TASK rule of thumb would interpolate to about 4.5-5 MW (9-10 MW total), so 7 MW is at the conservative end. Kept, with that caveat. Added source: MÖD M 3092-22 (developer as party; site near Ramkvilla, which fits the 57.21 N, 15.03 E location). Changed: Darpö source supports no longer lists capacity.nameplate_mw (Darpö gives no MW) and now lists capacity.basis and the rejection date/appeal/final fields. Added the KS 2024-04-10 § 37 reference in the notes. Remaining uncertainty: the 2014 turbine positions, the exact rating, and the 2015 KS protocol text."

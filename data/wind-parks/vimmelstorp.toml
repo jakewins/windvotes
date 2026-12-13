@@ -1,0 +1,86 @@
+schema_version = 1
+slug = "vimmelstorp"
+name = "Vimmelstorp (ENO Energy)"
+kind = "onshore"
+developer = "ENO Energy Sweden AB (556877-9598)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO953 'Vimmelstorp', OMRID 0662-V-015). The site is near Skeppshult in the south-west of Gislaveds kommun, on the border with Hylte (Halland, SE4). Gislaved is split between SE3 and SE4; this project-level VBK field is the deciding evidence, and the neighbouring VBK areas just across the border in Hylte (Mogård TIO1144, Fängsjö TIO1399) and Frostnäs (TIO247, Gislaved) are also ELID SE4. No grid-connection statement from the developer was found."
+county = "Jönköping"
+municipality = "Gislaved"
+
+[location]
+lat = 57.116
+lon = 13.467
+precision_km = 2
+basis = "Mean of the 9 Vindbrukskollen turbine positions for TIO953 (TIO953-TIV1..TIV9, SWEREF99 TM E 406634-407679, N 6330064-6332866), converted to WGS84 by us with pyproj (EPSG:3006 to 4326). The VBK project-area bounding box (E 406498-407880, N 6329888-6332978) spans about 57.103-57.131 N, 13.456-13.478 E. The 9 VBK positions match the 9 turbines in the application."
+
+[capacity]
+turbine_count = 9
+nameplate_mw = 40.5
+turbine_mw = 4.5
+basis = "estimate: 9 turbines x 4.5 MW. Turbine count and the 200 m total height are from Sveriges Radio P4 Jönköping (2020-09-25 and 2020-10-07) and Hallandsposten (2021-03-13); the count matches the Chalmers appendix (9 applied, 9 not granted due to veto) and the 9 VBK turbine positions. No MW, turbine model or hub height is stated in any source found (VBK turbine records: FABRIKAT 'Uppgift saknas', no TOTALHOJD or PLAN_EFFEKT). 4.5 MW is the midpoint of the 4-5 MW range used in this project for ~180-200 m total height, appropriate for an application filed in November 2019. Hub height is unknown and left out. Reviewer cross-check (not sourced, not used as evidence): the developer is the Swedish arm of the German turbine maker eno energy, whose eno126 platform (ratings roughly 3.5-4.8 MW) with a 137 m tower gives exactly 200 m total height, so a 4-5 MW per-turbine rating is consistent with an in-house turbine."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Gislaveds kommunstyrelse (unanimous no, 2020-10-07); ENO Energy Sweden withdrew the application on 2020-10-16, before kommunfullmäktige's scheduled veto vote on 2020-10-22. KF later sent the matter back (återremiss) and in early 2021 stated that a park at Vimmelstorp is 'inte lämpligt'."
+decision_date = 2020-10-07
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Timeline. ENO Energy Sweden AB started samråd in 2017 (VBK SAMR_INL 2017-04-03) and filed a permit application with Länsstyrelsen (MPD) on 2019-11-18 (VBK ANS_INL, dnr 15501-2019) for nine turbines of 200 m total height at Vimmelstorp outside Skeppshult, one of them about 200 m from the Hylte border and 800 m from the village Käringanäs. On 2020-09-25 the Alliance parties announced they would vote no in kommunfullmäktige in October (SR P4 Jönköping). On 2020-10-07 a unanimous kommunstyrelse said no; KF holds the veto and was to decide on 2020-10-22 (SR). ENO withdrew the application on 2020-10-16 (VBK ANS_ATER), shortly before the KF vote (Hallandsposten). KF then återremitterade the item and in spring 2021 concluded that a wind park at Vimmelstorp is 'inte lämpligt', and started a thematic addendum to the översiktsplan on wind power (Hallandsposten 2021-03-13). decision_date is the unanimous kommunstyrelse no of 2020-10-07 (SR P4 Jönköping), the last municipal step before the withdrawal; this follows the karnebo convention of using the last municipal step when its date is confirmed. The VBK withdrawal date 2020-10-16 is the alternative; both fall in 2020. The Chalmers appendix (Johnsson/Westander 2023) counts this application under 2020 with all 9 turbines 'not granted due to veto', consistent with TASK.md's rule that a withdrawal after a stated veto counts as a municipal refusal. VBK status 'Inte aktuellt eller återkallad', 0 active turbines; no later VBK project overlaps the TIO953 area (nearest: Mogård TIO1144 in Hylte, about 3 km SW, samråd 2024 by a different developer), so final = true and no site_group is needed (INDEX: '–', counted). NEEDS A HUMAN BROWSER CHECK: the Gislaved KS protocol of 2020-10-07 and the KF protocols of 2020-10-22 and the 2021 item were not located on gislaved.se; Västbo Nyheter (vn.se, 2020-10-23 column on the case) returned HTTP 403 to automated fetch."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson, Henryson, Westander, Magnusson; Chalmers 2023), appendix: per-application table"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "rejection.grounds", "rejection.decided_by", "name", "municipality", "county"]
+quote = "Jönköpings län  Gislaved  Vimmelstorp  2020  9  9  9 (columns: År slutligt beslut; Antal verk i ursprunglig ansökan; Antal godkända verk [blank]; Totalt antal verk som ej fick tillstånd; Antal verk som ej fått tillstånd pga veto)"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO953 (Vimmelstorp)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "developer", "county", "municipality", "rejection.decision_date", "rejection.stage", "rejection.final", "rejection.appealed", "location"]
+quote = "TIO_ID: TIO953; OMRID: 0662-V-015; PROJNAMN: Vimmelstorp; Status: Inte aktuellt eller återkallad; LANSKOD: Jönköpings Län; KOMKOD: Gislaved; ELID: SE4; ORGNAMN: ENO- Energy Sweden AB; ORGNR: 556877-9598; SAMR_INL: 2017-04-03; ANS_INL: 2019-11-18; ANS_DNR: 15501-2019; ANS_ATER: 2020-10-16; Akt_verk: 0"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO953-TIV1 to TIO953-TIV9"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "capacity.turbine_count"]
+quote = "TIV_ID: TIO953-TIV1; PROJNAMN: Vimmelstorp; STATUS: Ej aktuell; FABRIKATID: Uppgift saknas; X_KOORD: 407263; Y_KOORD: 6332866 (9 records, TIV1-TIV9)"
+
+[[sources]]
+url = "https://sverigesradio.se/artikel/7570092"
+title = "Kommunstyrelsen säger nej till vindkraftpark i Vimmelstorp (2020-10-07)"
+publisher = "Sveriges Radio P4 Jönköping"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "capacity.turbine_count", "capacity.basis"]
+quote = "En enig kommunstyrelse sa under onsdagseftermiddagen nej till vindkraft vid Vimmelstorp i Gislaveds kommun. ... Planerna att bygga nio stycken 200 meter höga vindkraftverk ... Kommunfullmäktige har vetorätt och tar ställning i frågan den 22 oktober."
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/7561566"
+title = "Nya beskedet: stopp för vindkraftverk i Vimmelstorp (2020-09-25)"
+publisher = "Sveriges Radio P4 Jönköping"
+accessed = 2026-12-13
+supports = ["rejection.grounds", "capacity.turbine_count", "capacity.basis"]
+quote = "Planen var att det skulle bli nio stycken vindkraftverk på 200 meter styck men nu är det alltså stopp."
+
+[[sources]]
+url = "https://www.hallandsposten.se/nyheter/hylte/efter-vimmelstorp-gislaved-gor-en-ny-vindkraftsplan.a2e0ecde-f0a2-47cb-9a47-cca0ecdd9576"
+title = "Efter Vimmelstorp: Gislaved gör en ny vindkraftsplan (2021-03-13)"
+publisher = "Hallandsposten"
+accessed = 2026-12-13
+supports = ["rejection.stage", "rejection.decision_body", "rejection.final", "developer", "capacity.turbine_count", "location"]
+quote = "drog energiföretaget Eno Energy Sweden drog tillbaka sin ansökan. Den var om att få bygga nio stycken 200 meter höga vindkraftverk i Vimmelstorp utanför Skeppshult."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: re-fetched both Sveriges Radio P4 Jönköping articles (2020-09-25 'Nya beskedet: stopp för vindkraftverk i Vimmelstorp'; 2020-10-07 'Kommunstyrelsen säger nej till vindkraftpark i Vimmelstorp') and the Hallandsposten article (published 2021-03-13); all quotes are verbatim and the facts match (9 x 200 m, enig KS no, KF veto vote set for 2020-10-22, Eno withdrew shortly before the KF veto decision, KF återremitterade and later called the site 'inte lämpligt'). Re-downloaded both Vindbrukskollen exports and re-read TIO953 and TIO953-TIV1..9: ELID SE4, ENO- Energy Sweden AB 556877-9598, SAMR_INL 2017-04-03, ANS_INL 2019-11-18, ANS_DNR 15501-2019, ANS_ATER 2020-10-16, status 'Inte aktuellt eller återkallad', Akt_verk 0, PLAN_EFFEKT_TOT 0, FABRIKATID 'Uppgift saknas'. Recomputed the WGS84 mean of the 9 turbine points with pyproj: 57.1159, 13.4672, which matches the file; the bounding box also matches. No VBK turbine of any other project lies within 6 km, so the point is not a built park. Overlap: the only VBK project areas within 8 km are Mogård TIO1144 (bbox gap about 2.9 km, SW) and Fängsjö TIO1399 (about 6.7 km W), both in Hylte, both in samråd and not refused, so no site_group (matches INDEX '–', counted). Confirmed the Chalmers 2023 appendix row (Gislaved, Vimmelstorp, 2020, 9 applied, blank granted, 9 not granted, 9 due to veto) and checked that the 2026 Chalmers follow-up report (publication 553097) does not mention Vimmelstorp. Changes: (1) decision_date 2020-10-16 -> 2020-10-07, the confirmed unanimous KS no, consistent with karnebo (last municipal step before the withdrawal); the VBK withdrawal date is kept in notes as the alternative, same year. SR 2020-10-07 now lists rejection.decision_date in supports. (2) Removed capacity.nameplate_mw and capacity.turbine_mw from the SR source's supports: SR gives no MW figure, and an estimate does not need to be sourced; replaced them with capacity.basis. (3) Corrected the Chalmers quote (it skipped the blank 'Antal godkända verk' column) and the author list. (4) Added an unsourced reviewer cross-check to capacity.basis: ENO Energy is the Swedish arm of the turbine maker eno energy, whose eno126 (about 3.5-4.8 MW) on a 137 m tower reaches 200 m, which fits the 4.5 MW estimate. Searched for further sources: gislaved.se site search for 'Vimmelstorp' returns only an unrelated 2025 local-dialogue document; a Hylte samhällsbyggnadsnämnd AU 2020-09-15 attachment (Bilaga 6, ljudberäkning, probably Hylte's remiss on this application, which may give the turbine model and rating) returned 'page not found'; Västbo Nyheter (vn.se 2020-05-29 'Vindkraftverk kan spräcka den tysta idyllen') returns HTTP 403; docplayer (a 2013 archaeological survey 'Vindkraft i Vimmelstorp') does not resolve. No new reachable source was found to add. Remaining uncertainty: MW rating (an estimate; 9 x 4.0-4.8 MW gives 36-43 MW); SE4 rests on VBK ELID alone in a split kommun at the Halland border; the KS 2020-10-07 and KF 2020-10-22/2021 protocols and the Hylte AU 2020-09-15 attachments need a human browser check."

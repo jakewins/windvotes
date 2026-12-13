@@ -476,3 +476,24 @@ findings here, and authors log how each finding was resolved.
   - 25+ export warnings: TOML nameplates differ from the production run, so step 4/6 must be
     re-run after 2b.
   - The plan M8 Nord Pool question still blocks going public.
+
+## 2026-12-14 — lead — step 2b done; dispute decisions
+- All 61 park TOMLs were authored and adversarially reviewed: 1 ok, 56 ok_with_caveats, 4
+  disputed. `validate-parks --require-review` passes.
+- Added optional `in_scope` / `lead_decision` fields (TASK.md schema). The sim and the
+  site export treat `in_scope = false` as not counted.
+- Decisions:
+  - kronoback + skarvesjo are the same application (dnr 9179-13). They share a
+    site_group, and only skarvesjo is counted.
+  - herrakra-vraneke gets its own site_group and is counted. The reviewer's evidence
+    of a separate application outweighs INDEX's duplicate premise.
+  - taggen is out of scope (in_scope = false). The permit stayed valid; it was
+    abandoned over a Försvarsmakten objection.
+  - liasjon is out of scope (conservative). There was no municipal vote, and only a
+    secondary source calls it a veto.
+- Kept the consultation-stage vetoes with final = false (bivatrygg, boon-kistiga,
+  fallnaveka, grashult, sjollen): "municipal veto at any stage" is in scope by
+  definition.
+- Many files list human-check items (paywalled press, unpublished court rulings). See
+  each file's [review].notes.
+- INDEX.md is now superseded by the TOMLs as the source of truth.

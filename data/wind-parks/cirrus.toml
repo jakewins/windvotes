@@ -1,0 +1,98 @@
+schema_version = 1
+slug = "cirrus"
+name = "Cirrus"
+kind = "offshore"
+developer = "Freja Offshore AB (joint venture of Mainstream Renewable Power and Hexicon); formal applicant Passad Green Energy AB"
+bidding_zone = "SE4"
+bidding_zone_basis = "Stated grid connection: the developer's consultation document says 'The plan is for connection to the electricity grid to take place in the bidding area SE4-Malmö', and the application press release says 'The connection to the power grid is planned to take place in price zone 4.' No specific Svenska kraftnät station is named. The site is off the Blekinge coast, which is entirely SE4."
+county = "Blekinge"
+municipality = "Karlskrona"
+
+[location]
+lat = 55.61
+lon = 16.35
+precision_km = 10
+basis = "Centroid of the project-area polygon in Figure 2 of the 2023 consultation document (page 10), read off the map by georeferencing it on the Karlskrona and Nexø town markers and checking against the 40 km scale bar. Reviewer re-check: an area-weighted centroid of the 8 polygon vertices digitised from the full-resolution embedded map image (scale bar 8.45 px/km) gives 55.60-55.63 N, 16.35-16.37 E depending on the anchor town; the digitised polygon area is 454 km2, which matches the stated 456 km2, so the scale is right. The reviewer moved the point from the author's 55.60, 16.32 to 55.61, 16.35 (about 2 km). The polygon spans about 37 km east-west and 19 km north-south, centred about 46 km east and 62 km south of Karlskrona. This agrees with the text: 'approximately 50 kilometres southeast of Karlskrona', Utklippan 'approx. 40 km northwest', the southern tip of Öland 'approx. 50 km north', and a footprint of 456 km2. No published corner coordinates were found. INDEX.md gives 55.55, 16.25 and the 2a review gives ~55.75, 16.35; both are within the stated precision."
+
+[capacity]
+turbine_count = 133
+nameplate_mw = 2000
+turbine_mw = 15
+basis = "Developer stated: 'Once fully developed, Cirrus will have a capacity of up to 2 GW' (application press release, 2023-06-22). The consultation document gives a maximum of 133 turbines, which corresponds to the 15 MW turbine case (133 x 15 MW = 1 995 MW). It also gives an alternative of about 85 turbines of 30 MW (about 2.55 GW), with a maximum total height of 370 m and a rotor diameter of 340 m. We use the developer's 2 GW headline figure, which is the figure stated at application (2023-06-22). OX2's Neptunus Espoo notification (2023-06-09) describes Cirrus as 'about 2,550 megawatts', i.e. the 85 x 30 MW case; 2 GW is the lower, conservative reading. Hub height is left out: for the 15 MW case it is not stated, and the 370 m / 340 m figures apply to 30 MW turbines (clearance 20-30 m, which implies a hub height of about 190-200 m)."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet; regeringsbeslut II:5, KN2023/03583 and KN2023/03589, signed by Romina Pourmokhtari"
+decision_date = 2024-11-04
+stage = "application"
+grounds = "defence"
+final = true
+notes = "The government refused Passad Green Energy AB's application under the Economic Zone Act (1992:1140) to build and operate Cirrus and wrote off the related Continental Shelf Act cable application. Reason: Försvarsmakten judged that the park conflicts with the national interest for total defence, and the government found that the park could not be allowed 'med hänsyn till områdets betydelse för försvarets intressen'. The application was filed on 2023-06-22, and on 2024-02-01 Länsstyrelsen i Blekinge län was tasked with preparing it; that task was ended by the decision. Cirrus was one of 13 Baltic Sea parks refused on the same day. 'appealed' is left out: no rättsprövning case at Högsta förvaltningsdomstolen for Cirrus was found by web search (one exists for Triton). Freja Offshore describes Cirrus as paused, and Hexicon said on the decision day that Freja 'will cease work on the Cirrus and Dyning projects'. No re-application was found as of 2026-12. 'final = true' because no court challenge was found and the three-month window for rättsprövning has passed. A human check of HFD's case register would confirm this. The link between Passad Green Energy AB (the applicant named in the decision) and Freja Offshore is not stated in any reachable source. It is inferred because the project name and the KN case match, and Freja's press release says it filed the Cirrus application on the same date. Reviewer corroboration: the government's decision on Freja's other Baltic project, Dyning (II:6, KN2023/04229), names 'Dyning Green Energy AB' as applicant, with the same counsel (Hellström Advokatbyrå, Ingela Sundelin, Arvid Sundelin, Ali Amin) as Passad Green Energy AB. This is strong circumstantial evidence that Passad is a Freja project company. A Bolagsverket check would settle it."
+
+[overlap]
+site_group = "blekinge-eez"
+counted = true
+reason = "Following INDEX.md. Cirrus overlaps Neptunus (OX2/Ingka, 3.1 GW): OX2's Espoo notification says 'Freja Offshore is designing a wind farm called Cirrus, which partially overlaps the Neptune site'. The Cirrus polygon centroid (55.61N, 16.35E) lies about 3 km from Neptunus' corner-point centroid (55.616N, 16.382E, per neptunus.toml; INDEX.md's 55.60, 16.31 is rougher). Baltic Offshore Beta was grouped by INDEX without coordinates; the same Espoo notification says Beta overlaps the southern/western part of Neptunus. Caveat for the lead (also raised in baltic-offshore-beta.toml): the group is a chain. Cirrus lies on the eastern part of Neptunus (roughly 16.0-16.7E) and Beta's estimated area is roughly 15.5-16.1E, so Cirrus and Beta overlap little or not at all. If only directly overlapping parks are grouped, Beta and Cirrus could both be counted with Neptunus excluded. All three were refused by the government on 2024-11-04 at application stage, so under the TASK.md rule the tie goes to the smallest nameplate, which is Cirrus at 2 GW."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/7960e4517dfe43d7aef1e82675325b41/ansokan-om-tillstand-enligt-lagen-19921140-om-sveriges-ekonomiska-zon-m.m.-for-vindkraftsparken-cirrus.pdf"
+title = "Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftsparken Cirrus (regeringsbeslut II:5, KN2023/03583, KN2023/03589)"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-13
+supports = ["rejection", "developer", "county"]
+quote = "Regeringen avslår Passad Green Energy AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon avseende uppförande och drift av vindkraftsparken Cirrus. ... Försvarsmakten bedömer att vindkraftsparken kommer i konflikt med riksintresse för totalförsvaret."
+
+[[sources]]
+url = "https://arkiv.regeringen.se/pressmeddelanden/2024/11/avslag-pa-13-havsbaserade-vindkraftparker-i-ostersjon/"
+title = "Avslag på 13 havsbaserade vindkraftparker i Östersjön"
+publisher = "Regeringen (archived press release)"
+accessed = 2026-12-13
+supports = ["rejection.decision_date", "rejection.decided_by"]
+quote = "De parker som inte beviljas sådant tillstånd är: ... Cirrus"
+
+[[sources]]
+url = "https://www.uvp-portal.de/sites/default/files/2023-06/230517%20Consultation%20document%20OWF%20Cirrus%202023-04-03.pdf"
+title = "Cirrus Wind Farm – Consultation document (2023-04-03)"
+publisher = "Freja Offshore AB"
+accessed = 2026-12-13
+supports = ["bidding_zone", "capacity.turbine_count", "capacity.turbine_mw", "location.lat", "location.lon", "location.precision_km", "developer"]
+quote = "approximately 133 turbines if the capacity is 15 MW ... Number of wind turbines, max. 133 ... Wind farm's footprint 456 km2 ... The plan is for connection to the electricity grid to take place in the bidding area SE4-Malmö."
+
+[[sources]]
+url = "https://www.mynewsdesk.com/se/freja-offshore-ab/pressreleases/freja-offshore-applies-for-offshore-wind-farm-permit-in-the-southern-baltic-sea-3261105?site=se"
+title = "Freja Offshore applies for offshore wind farm permit in the southern Baltic Sea (2023-06-22)"
+publisher = "Freja Offshore AB (Mynewsdesk)"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "bidding_zone", "developer"]
+quote = "Once fully developed, Cirrus will have a capacity of up to 2 GW ... approximately 50 kilometers southeast of Karlskrona, within Sweden's economic zone ... The connection to the power grid is planned to take place in price zone 4."
+
+[[sources]]
+url = "https://www.mainstreamrp.com/news/mainstream-renewable-power-jv-applies-for-offshore-wind-farm-permit-in-the-southern-baltic-sea/"
+title = "Mainstream Renewable Power JV applies for offshore wind farm permit in the southern Baltic Sea"
+publisher = "Mainstream Renewable Power"
+accessed = 2026-12-13
+supports = ["developer", "capacity.nameplate_mw"]
+quote = "Once fully developed, Cirrus will have a capacity of up to 2 GW."
+
+[[sources]]
+url = "https://sgavmst.dk/media/pychlmju/neptunus-esbo-230609-final-version-en.pdf"
+title = "Neptunus offshore wind farm - Espoo notification (2023-06-09)"
+publisher = "OX2 (via Danish Environmental Protection Agency, Miljøstyrelsen)"
+accessed = 2026-12-13
+supports = ["overlap"]
+quote = "Freja Offshore is designing a wind farm called Cirrus, which partially overlaps the Neptune site, see Cirrus marked in light blue in Figure 37. The Cirrus wind farm has a farm size of 456 square kilometres with a total output of about 2,550 megawatts."
+
+[[sources]]
+url = "https://www.windtech-international.com/projects-and-contracts/two-of-hexicons-offshore-wind-power-projects-in-sweden-are-rejected"
+title = "Two of Hexicon's offshore wind power projects in Sweden are rejected (2024-11-04)"
+publisher = "Windtech International"
+accessed = 2026-12-13
+supports = ["rejection.final"]
+quote = "This decision means that Hexicon's joint venture company, Freja Offshore, will cease work on the Cirrus and Dyning projects."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: downloaded and read the government decision II:5 (2024-11-04, KN2023/03583 and KN2023/03589; Passad Green Energy AB; EEZ application refused, continental-shelf cable case written off; Försvarsmakten finds conflict with riksintresse för totalförsvaret; signed Romina Pourmokhtari, Kristersson government). Quote verbatim. The archived press release lists Cirrus among the 13 refused parks on 2024-11-04. Read the consultation document: all quoted figures verbatim (max 133 turbines, ~133 at 15 MW, ~85 at 30 MW, 456 km2, 370 m / 340 m, 'bidding area SE4-Malmö'). Freja/Mainstream press releases (2023-06-22) confirm 'up to 2 GW' and 'price zone 4'. Coordinates re-derived independently by digitising the Figure 2 polygon at full resolution (digitised area 454 km2 vs stated 456 km2); centroid 55.60-55.63 N, 16.35-16.37 E, consistent with the text distances (Utklippan ~40 km NW, Södra Midsjöbanken ~20 km E). Offshore in the Swedish EEZ, no built park there; SE4 basis (stated SE4 connection, Blekinge coast) is sound. Changes: moved location from 55.60, 16.32 to 55.61, 16.35 (about 2 km, within precision); corrected the Neptunus centroid cited in overlap.reason (neptunus.toml has 55.616, 16.382, not 55.61, 16.31) and added the chain caveat (Cirrus is on the eastern part of Neptunus and Beta on the western part, so Cirrus and Beta may not overlap directly); added two new sources: OX2's Neptunus Espoo notification (states the Cirrus/Neptunus overlap; gives Cirrus as ~2,550 MW) and Windtech/Hexicon (Freja 'will cease work on' Cirrus); added to rejection.notes that Freja's Dyning decision names 'Dyning Green Energy AB' with the same law firm and counsel as Passad Green Energy AB, which corroborates the Passad-Freja link; noted the 2,550 MW alternative in capacity.basis. Kept 2,000 MW (application-time developer figure; conservative) and is_estimate = false. Kept the INDEX overlap values (blekinge-eez, counted = true); Cirrus is the smallest of the three in either case (Beta 2.5-3.34 GW, Neptunus 3.1 GW). Remaining uncertainty: no HFD rättsprövning found by web search, but HFD's case register was not checked directly (human check advised for final = true); Passad's ownership is not confirmed via Bolagsverket; the coordinates come from a map, not published corner points; Freja's archived-projects page (freja-offshore.squarespace.com) returned 404 to automated fetch."

@@ -1,0 +1,89 @@
+schema_version = 1
+slug = "arkona"
+name = "Arkona (Eolus)"
+kind = "offshore"
+developer = "Eolus Vind AB, through the project company Arkonahavet Offshore AB (the applicant named in the government decision)"
+bidding_zone = "SE4"
+bidding_zone_basis = "The site is in the Swedish EEZ about 22 km SSE of Smygehuk and 31 km SW of Ystad, off the south coast of Skåne. All of Skåne is SE4, and Eolus pitches the park as supply for Skåne ('an addition ... to an area with very high electricity prices'; 'Arkona could thus more than double the current electricity production in Skåne'). No grid connection point or landfall is named in the sources we found. The scoping report says grid connection alternatives would be studied separately. So the zone rests on the nearest coast, but any realistic landfall on the Skåne south coast is SE4."
+county = "Skåne"
+municipality = "Trelleborg"
+
+[location]
+lat = 55.087
+lon = 13.554
+precision_km = 8
+basis = "Area centroid of the 8-point investigation area in Table 1 of Eolus' scoping report (SWEREF 99 TM, points A-H), converted to WGS84 by us with pyproj (EPSG:3006 to 4326). The polygon area comes out at 223.4 km2, which matches the stated ~223 km2. The area spans about 55.02-55.18 N and 13.41-13.66 E, so precision_km is about half its 16 km length. The Eolus project page gives the marker point 55.0929, 13.5326, about 1.5 km from our centroid. The application (2023) kept the 'up to approx. 223 km2' area; we have not seen the application's own coordinate table. Nearest coastal kommun is Trelleborg (Smygehuk, 22 km NNW); Ystad is 31 km NE."
+
+[capacity]
+turbine_count = 70
+nameplate_mw = 1200
+basis = "Developer-stated figures, two of them. (1) The 2023-10-24 application press release: 'potential capacity of up to approximately 1,400 MW', 50-70 turbines, max height 330 m. (2) Eolus' own comment on the refusal (2024-11-04): 'At the end of the second quarter ... Arkona accounted for 1,200 MW' of its offshore portfolio, which is the same figure as the 2021 scoping report ('upp till ca 1 200 MW'). Reviewer change: nameplate_mw is 1200, not 1400. The schema asks for what would have been built, the 1,400 MW figure is an 'up to approximately' ceiling, and the developer itself booked the project at 1,200 MW after it applied, so we take the lower developer figure (conservative). It is still a developer figure, not our estimate, so is_estimate stays false. turbine_count is the applied maximum (70); the scoping report gave 45-70 turbines with preliminary 15-20+ MW turbines, 145-180 m hub height and 260-330 m total height. turbine_mw and hub_height_m are left out because the application only gives ranges (1400 MW over 50-70 turbines means 20-28 MW each, and the scoping hub height range is 145-180 m)."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet, beslut II:1 KN2023/04163 and KN2023/04175, signed by klimat- och miljöminister Romina Pourmokhtari"
+decision_date = 2024-11-04
+stage = "application"
+grounds = "defence"
+final = true
+notes = "The government refused Arkonahavet Offshore AB's application under the lag (1992:1140) om Sveriges ekonomiska zon to build and operate Arkona. It wrote off the related continental-shelf cable application and dismissed the survey application (which belongs to SGU). Grounds: Försvarsmakten judged that the park conflicts with riksintresse för totalförsvaret (3 kap. 9-10 §§ MB), and the government found the defence interest outweighed the added fossil-free electricity. It was one of 13 Baltic EEZ parks refused the same day. The government was the first and only permitting instance, so there was no earlier refusal to appeal and `appealed` is left out. A government decision cannot be appealed, only judicially reviewed (rättsprövning) by HFD. A web search found no HFD case for Arkona, and the Eolus project page (accessed 2026-12-13) still just says the government rejected it (it still shows 'Phase: Planning', but reports no new application). Eolus' 2024-11-04 comment names no court challenge and says it will focus on Västvind and Najaderna instead. So final = true is an inference. A human could confirm on the HFD case list. Not a municipal veto."
+
+[overlap]
+site_group = "south-skane-eez"
+counted = true
+reason = "Triton (OX2, ~1.9 GW), Skåne Havsvindpark (Ørsted, ~1.5 GW) and Arkona (Eolus, ~1.4 GW) applied for largely the same area: Arkona's corner points A-C (403619/6112594, 407304/6114242, 410152/6115455 SWEREF99TM) also appear in the other applications (research/review-2a-index.md), and Eolus' own press release notes 'Other wind power developers have planned projects in the area'. All three were refused by the government on 2024-11-04 at application stage, so it is a tie on permitting stage. Under the overlap rule the tie goes to the smallest nameplate, and Arkona is the smallest (1,200 MW after review; it was also smallest at the 1,400 MW figure). Matches INDEX.md."
+
+[[sources]]
+url = "https://arkiv.regeringen.se/contentassets/7960e4517dfe43d7aef1e82675325b41/ansokan-om-tillstand-enligt-lagen-19921140-om-sveriges-ekonomiska-zon-m.m.-for-vindkraftsparken-arkona.pdf"
+title = "Regeringsbeslut II:1, 2024-11-04, KN2023/04163, KN2023/04175: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftsparken Arkona"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-13
+supports = ["rejection", "developer", "name"]
+quote = "Regeringen avslår Arkonahavet Offshore AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon avseende uppförande och drift av vindkraftsparken Arkona. ... Försvarsmakten bedömer att vindkraftsparken kommer i konflikt med riksintresse för totalförsvaret."
+
+[[sources]]
+url = "https://arkiv.regeringen.se/pressmeddelanden/2024/11/avslag-pa-13-havsbaserade-vindkraftparker-i-ostersjon/"
+title = "Avslag på 13 havsbaserade vindkraftparker i Östersjön (pressmeddelande, publicerad 2024-11-04)"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds"]
+quote = "Regeringen har den 4 november 2024 beslutat att inte ge tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon ... De parker som inte beviljas sådant tillstånd är: Arkona ... Regeringen bedömer att de ansökta verksamheterna, trots tillskottet av fossilfri elproduktion och föreslagna försiktighetsmått, inte kan tillåtas med hänsyn till den påverkan som etableringarna skulle medföra på försvarets intressen."
+
+[[sources]]
+url = "https://www.eolus.com/en/wp-json/wp/v2/mfn_news/29176"
+title = "Eolus submits application to the government for offshore wind off Sweden's southern coast (press release, 2023-10-24)"
+publisher = "Eolus Vind AB"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.basis", "developer", "bidding_zone", "overlap"]
+quote = "The facility has a potential capacity of up to approximately 1,400 MW ... Skåne consumes approximately 13 TWh of electricity annually ... Arkona could thus more than double the current electricity production in Skåne. ... Number of turbines: 50–70 ... Distance from the coast: 22 km Maximum height: 330 m"
+
+[[sources]]
+url = "https://projects.eolus.com/wp-content/uploads/sites/2/2023/10/211210-Samradsunderlag-Arkona_rev1.pdf"
+title = "Arkona vindkraftpark, avgränsningssamråd inför ansökningar om tillstånd enligt lag om Sveriges ekonomiska zon (2021-12-10)"
+publisher = "Eolus Vind AB / Sweco Sverige AB"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "location.precision_km", "municipality", "bidding_zone", "capacity.basis"]
+quote = "Utredningsområdet ... ligger utanför den skånska sydkusten cirka 22 km sydsydöst om Smygehuk och cirka 31 km sydväst om Ystad. ... Området är cirka 223 km2 stort (14 km brett och 16 km långt) ... Tabell 1: Koordinater för utredningsområdet ... A 403 619 6 112 594 ... H 398 652 6 101 165"
+
+[[sources]]
+url = "https://eolus.com/en/projects/arkona-vindkraftpark"
+title = "Arkona Offshore (project page)"
+publisher = "Eolus Vind AB"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "rejection.final"]
+quote = "Arkona Offshore 55.0928964, 13.5325552. In 2023 Eolus submitted an application for Arkona wind farm just over 22 km south of the south coast of Skåne within Sweden’s exclusive economic zone. In november 2024 the Government rejected 13 offshore projects in the Baltic Sea. Arkona was among those."
+
+[[sources]]
+url = "https://www.eolus.com/en/wp-json/wp/v2/mfn_news/57245"
+title = "Comment on the Swedish government's announcement about offshore wind power (press release, 2024-11-04)"
+publisher = "Eolus Vind AB"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "rejection.decision_date", "rejection.grounds", "rejection.final"]
+quote = "Today, the Swedish government announced the rejection of 13 applications for offshore wind power projects with reference to defense interests. For Eolus, the Arkona and Skidbladner projects are affected, both of which are rejected. ... At the end of the second quarter, Eolus had 11,000 MW of offshore wind power in its portfolio. Of this, Arkona accounted for 1,200 MW"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: fetched all five cited sources and confirmed their quotes. The government decision PDF (II:1, 2024-11-04, KN2023/04163 and KN2023/04175) refuses Arkonahavet Offshore AB's EEZ application on defence grounds (3 kap. 9-10 §§ MB). It writes off the continental-shelf cable application and dismisses the survey application. Romina Pourmokhtari signed it, so this is the Kristersson government. The press release lists Arkona among the 13 refused parks. I recomputed the centroid from scoping Table 1 (points A-H, EPSG:3006) and got 55.0867 N, 13.5541 E and 223.4 km2, which matches the file. The site is not the built German Arkona park (about 54.78 N, 14.12 E, near Rügen). Trelleborg is the nearest coastal kommun: point A is about 22 km from Smygehuk, and the Skurup and Ystad coasts are farther away. SE4 is sound. The overlap group and counted = true match INDEX and research/review-2a-index.md. Changes: (1) nameplate_mw 1400 -> 1200. I found an Eolus source the author did not use: its 2024-11-04 comment on the refusal books Arkona at 1,200 MW in the Q2 2024 portfolio, the same as the scoping figure. The 1,400 MW figure is an 'up to approximately' ceiling, so 1,200 MW is the conservative developer figure. INDEX.md still says 1400, so the lead needs to update the totals. Arkona stays the smallest in south-skane-eez either way. (2) Added that source. (3) Added the grounds sentence to the regeringen press-release quote, because the old quote did not support rejection.grounds. (4) Moved capacity.nameplate_mw support off the 2023 press release, which backs 1,400, not 1,200. (5) Named the signing minister in decision_body and added the finality evidence to the notes. Still uncertain: final = true has not been checked against the HFD case register. Searches found no Arkona rättsprövning, and Eolus announced none. No landfall or grid point is published. A reader could argue for 1,400 MW, the applied maximum, instead of 1,200."

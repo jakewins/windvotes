@@ -1,0 +1,86 @@
+schema_version = 1
+slug = "karnebo"
+name = "Vindpark Kärnebo (SR Energy)"
+kind = "onshore"
+developer = "SR Energy AB (556711-9549; named Stena Renewable AB at the 2021 samråd)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO739). The site is in Mönsterås kommun, Kalmar län, about 8 km west of Mönsterås and about 22 km south of Oskarshamn."
+county = "Kalmar"
+municipality = "Mönsterås"
+
+[location]
+lat = 57.050
+lon = 16.272
+precision_km = 2
+basis = "Area-weighted centroid of the Vindbrukskollen project-area polygon for TIO739 (SWEREF99 TM E 577170, N 6323664; envelope E 575417-578577, N 6322047-6325243, area about 5.5 km2), converted to WGS84 by us. The one VBK turbine record with coordinates (TIO739-TIV1) converts to 57.057, 16.267. This matches SR Energy's 'cirka åtta kilometer väster om Mönsterås'."
+
+[capacity]
+turbine_count = 5
+nameplate_mw = 35.0
+turbine_mw = 7.0
+basis = "estimate: 5 turbines x 7.0 MW. Count and height: the application was for at most 7 turbines of max 270 m total height (filed 2023-03-28). SR Energy then withdrew the 2 turbines nearest Ramshult, so the application the kommun was about to decide on covered 'fyra alternativt fem' turbines of max 270 m (KF 2024-02-26 § 7; SR Energy's page now says 5 turbines, 270 m). We take the upper figure, 5. The rating is not stated in any source found: VBK lists PLAN_EFFEKT_TOT = 0 and FABRIKATID 'Uppgift saknas'. The developer's own 2021 samrådsunderlag says the ~270 m turbines it planned for were expected to have 'en effekt runt 7–9 MW'; the TASK.md range for >250 m total height is 6-7 MW. 7.0 MW per turbine is at the top of the TASK range and the bottom of the developer's range. (Author's draft used 6.5 MW = 32.5 MW; reviewer raised it to 7.0 MW on the samråd evidence.) Hub height not known, so left out. INDEX.md and Westander count 7 turbines (the original application and the number named in the 2023 veto motion); with 7 turbines the estimate would be 49 MW, with 4 turbines 28 MW."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Mönsterås kommun (kommunfullmäktige motion vote 2023-03-27; kommunstyrelsen 2024-02-06)"
+decision_date = 2024-02-06
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Timeline. Samråd 2021 (VBK SAMR_INL 2021-05-17). On 2023-03-27 Mönsterås kommunfullmäktige approved (bifaller) an SD motion asking the kommun to use its veto to stop the seven Kärnebo turbines (KF § 38, dnr 2022/349), the day before the application was filed. Application to the MPD Kalmar 2023-03-28 (dnr 2783-2023): max 7 turbines, max 270 m. SR Energy then withdrew the 2 turbines nearest Ramshult (no reason given on its page). The MPD kungjorde the application in January 2024. On 2024-02-06 kommunstyrelsen proposed that kommunfullmäktige 'säga nej till ansökan'. SR Energy withdrew the whole application (VBK ANS_ATER 2024-02-09) and the MPD wrote off the case on 2024-02-12, so KF on 2024-02-26 only avskrev its item and never voted on the tillstyrkan. SR Energy says it withdrew when it became clear the kommun would not tillstyrka. So this is a withdrawal in the face of a stated municipal no, which TASK.md counts with stage = withdrawn. decision_date is the KS 'say no' proposal, the last municipal step before the withdrawal. final = true: the application is withdrawn and written off, and VBK shows status 'Inte aktuellt eller återkallad'. Caveat: SR Energy says it is waiting for state incentives before a possible new attempt ('eventuellt omtag'), so a re-application is possible."
+
+[[sources]]
+url = "https://www.monsteras.se/app/uploads/2024/02/Protokoll-KF-2024-02-26_2.pdf"
+title = "Mönsterås kommunfullmäktige, sammanträdesprotokoll 2024-02-26, § 7 Tillstånd till uppförande och drift av vindpark Kärnebo (dnr 2023/123)"
+publisher = "Mönsterås kommun"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.decision_date", "capacity.turbine_count", "developer", "municipality", "location"]
+quote = "SR Energy AB har ansökt om att få uppföra och driva fyra alternativt fem vindkraftsverk med en maximal höjd om 270 meter vid Kärnebo ... Den 12 februari beslutade miljöprövningsdelegationen inom Länsstyrelsen i Kalmar län att avskriva ärendet ... Kommunstyrelsen 2024-02-06: ”Kommunstyrelsen föreslår kommunfullmäktige att ta ställning i frågan och säga nej till ansökan.”"
+
+[[sources]]
+url = "https://www.monsteras.se/app/uploads/2023/04/Protokoll-kommunfullmaktige-2023-03-27.pdf"
+title = "Mönsterås kommunfullmäktige, sammanträdesprotokoll 2023-03-27, § 38 Motionssvar - Kommunalt veto mot vindkraft i Kärnebo (dnr 2022/349)"
+publisher = "Mönsterås kommun"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.grounds"]
+quote = "Kommunfullmäktige bifaller motionen. ... Att kommunstyrelsen/kommunfullmäktige fattar beslut om att kommunen ska använda sig av sin rätt till ett kommunalt veto och därmed stoppa projektet om byggnation av sju stycken vindkraftverk i Kärnebo."
+
+[[sources]]
+url = "https://srenergy.se/vindparker/karnebo/"
+title = "Vindpark Kärnebo"
+publisher = "SR Energy"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity", "rejection", "rejection.stage", "rejection.final", "developer", "location"]
+quote = "Ansökan avsåg då maximalt sju vindkraft med en maximal höjd om 270 meter. En tid efter att ansökan lämnades in återkallade SR Energy delar av ansökan som omfattade de två vindkraftverk som var belägna närmast Ramshult. ... När det stod klart att Mönsterås kommun inte var beredda att tillstyrka projekt Kärnebo under rådande omständigheter återkallade SR Energy sin ansökan i sin helhet."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO739 (Kärnebo)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "developer", "rejection.stage"]
+quote = "PROJNAMN: Kärnebo; Status: Inte aktuellt eller återkallad; KOMKOD: Mönsterås; ELID: SE4; ORGNAMN: SR Energy AB; ANS_INL: 2023-03-28; ANS_DNR: 2783-2023; ANS_ATER: 2024-02-09"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO739-TIV1 to -TIV7"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity"]
+quote = "TIV_ID: TIO739-TIV1 ... TIO739-TIV7; STATUS: Ej aktuell; TOTALHOJD: 270; FABRIKATID: Uppgift saknas"
+
+[[sources]]
+url = "https://srenergy.se/app/uploads/2021/05/SU-Karnebo_210902_slutlig.pdf"
+title = "Samrådsunderlag Vindpark Kärnebo, 2021-09-02"
+publisher = "Stena Renewable AB (now SR Energy)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_mw", "capacity.nameplate_mw", "capacity", "developer", "location"]
+quote = "Projektområdet bedöms maximalt kunna rymma 7 vindkraftverk med en totalhöjd om max 270 meter ... De vindkraftverk Stena Renewable nu planerar för och som finns tillgängliga inom 3-5 år bedöms ha en totalhöjd runt 270 meter och rotorer med diametrar i storleksordningen 190–220 meter. Dessa förväntas ha en effekt runt 7–9 MW"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: downloaded both Mönsterås KF protocols and confirmed the quotes (KF 2024-02-26 § 7: 'fyra alternativt fem' turbines, max 270 m, MPD avskrev 2024-02-12, KS 2024-02-06 proposed 'säga nej till ansökan', KF only avskrev; KF 2023-03-27 § 38: KF bifaller the SD veto motion on seven turbines). Small correction to the author's summary: the 35-13 roll-call vote on 2023-03-27 was on återremiss vs deciding the item that day; the motion itself was then carried on the chair's finding, with S stating in a protokollsanteckning that it would not tillstyrka 7 x 270 m. Confirmed the SR Energy page quotes (7 applied, 2 near Ramshult withdrawn, full withdrawal when the kommun would not tillstyrka; 'eventuellt omtag' pending state incentives). Re-read the Vindbrukskollen exports (as of andrad_dat 2026-10-21): TIO739 ELID SE4, status 'Inte aktuellt eller återkallad', ANS_INL 2023-03-28, ANS_DNR 2783-2023, ANS_ATER 2024-02-09, 7 turbine records at 270 m; recomputed the polygon area centroid as 57.0499, 16.2721 (area 5.52 km2), matching the file. Nearest built park is Åby-Alebo (TIO1153), about 8.5 km away, so the location is not a built park. New source: the 2021 samrådsunderlag (Stena Renewable, the former name of SR Energy), which says the planned ~270 m turbines were expected at 7-9 MW. CHANGED: turbine_mw 6.5 -> 7.0 and nameplate_mw 32.5 -> 35.0 (still an estimate), and added the former company name to developer. Kept turbine_count = 5 (the application before the kommun at the time of its 'no'); INDEX says 7, so the lead should decide which count to use in the totals (7 x 7.0 = 49 MW). Kept stage = withdrawn and decision_date = 2024-02-06 (the KS proposal to say no; no formal KF tillstyrkan vote happened). The earlier KF decision of 2023-03-27 could also serve as the decision date; both are municipal and the year in INDEX (2024) matches the withdrawal. Overlap: INDEX gives no site_group, and none is set. Note for the lead: VBK also holds an older 'Kärnebo' record on the same site (TIO279, Statkraft Södra Vindkraft, ANS_INL 2012-10-05, 11 turbines, status 'Inte aktuellt eller återkallad', no decision or withdrawal date). It was probably part of or linked to Statkraft Södra's October 2012 Åby-Alebo application (granted in 2016 for a different area). No evidence was found that it was refused by a veto after 2014-01-01, so it does not create an overlap group here. Remaining uncertainty: MW rating, the 4-vs-5 turbine count, and a possible future re-application."

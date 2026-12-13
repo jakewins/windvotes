@@ -1,0 +1,118 @@
+schema_version = 1
+slug = "mosjoberg"
+name = "Mösjöberg / Målilla (Dackevind)"
+kind = "onshore"
+developer = "Dackevind AB (559073-2698)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO67 'Mösjöberg'). The site is about 5 km south-west of Målilla (towards Mörlunda/Virserum) in Hultsfreds kommun. Hultsfred is split between SE3 and SE4; this project-level VBK field is the deciding evidence, and the neighbouring Hultsfred projects Aspeland (TIO1100), Tönshult (TIO138) and Gällingsbo (TIO1083) are also ELID SE4. No grid-connection statement from the developer was found."
+county = "Kalmar"
+municipality = "Hultsfred"
+
+[location]
+lat = 57.332
+lon = 15.739
+precision_km = 3
+basis = "Mean of the 15 Vindbrukskollen turbine positions for TIO67 (TIO67-TIV1..TIV15, SWEREF99 TM E 541626-546334, N 6352968-6355729), converted to WGS84 by us with pyproj (EPSG:3006 to 4326). The positions span 57.318-57.342 N, 15.691-15.770 E; the VBK project-area envelope midpoint (E 544249, N 6354317) is about 57.329, 15.735. VBK holds 15 positions (the 2019 samråd layout), while the decided application had 11 turbines; which 11 is not known, so precision is set to 3 km."
+
+[capacity]
+turbine_count = 11
+nameplate_mw = 66.0
+turbine_mw = 6.0
+basis = "estimate: 11 turbines x 6.0 MW. The turbine count is the application as decided (Chalmers appendix: 11 applied, 11 not granted due to veto); Dagens Hultsfred reported in May 2020 that the plan had been cut from 20 to eleven turbines (earlier layouts: 15 in the 2019 samråd, max 14 in January 2020). Total height 250 m is from Dagens Hultsfred (2019-05-28 and 2020-01-28), and the November 2020 report on the KF vote confirms the application that was stopped was eleven 250 m turbines. No MW, model or hub height is stated in any source found (VBK turbine records: FABRIKAT 'Uppgift saknas', no TOTALHOJD or PLAN_EFFEKT). 6.0 MW is the midpoint of the 5.5-6.5 MW range used in this project for 220-250 m total height; for a 2020 application a 5.6 MW class turbine (e.g. 162 m rotor, ~166 m hub = ~247 m) is also plausible, which would give 61.6 MW. A cross-check: in January 2020 the owner gave the investment as 700 MSEK (for max 14 turbines, or perhaps 10-12), which fits roughly 4.5-6 MW per turbine at 2020 costs, so 6.0 MW is at the upper end of that range. Hub height is unknown and left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Hultsfreds kommun: kommunstyrelsen voted 7-4 to avstyrka (October 2020, after KSAU a week earlier); the developer withdrew on 2020-11-03, and kommunfullmäktige then voted 27-15 to say no on Monday 2020-11-09 without knowing about the withdrawal"
+decision_date = 2020-11-03
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Timeline. Dackevind AB (consultant Energi och Miljöstrategi AB) started work in 2016-2018 on a park at Kristineberg/Gårdveda about 5 km SW of Målilla; samråd 2019 (VBK SAMR_INL 2019-02-01; public samråd in Målilla May 2019) for 15 turbines of 250 m. In January 2020 the plan was max 14 x 250 m; by May 2020 it was cut to 11. The permit application went to Länsstyrelsen Kalmar (MPD) on 2020-08-12 (VBK ANS_INL, dnr 7502-2020). Kommunstyrelsens arbetsutskott and then kommunstyrelsen said no: KS voted 7-4 (C, M, KD and one SD for avstyrkan; S and V against), reported by Dagens Hultsfred on 2020-10-25, with the matter due to go on to kommunfullmäktige. Dackevind withdrew the application on 2020-11-03 (VBK ANS_ATER; confirmed by owner Ola Forsell, who said they withdrew because 'det var då uppenbart att kommunen avsåg att använda sin vetorätt'), so the MPD never decided. Kommunfullmäktige still debated the item on Monday 2020-11-09 and voted 27-15 to say no (Dagens Hultsfred 2020-11-11/12). That vote came after the withdrawal, so it had no legal effect, and the kommunalråd had been told of the withdrawal but did not say so in KF. decision_date is the withdrawal date from VBK, because the exact KS meeting date (some day in the week before 2020-10-25) was not confirmed. The KS vote is the decisive municipal step before the withdrawal. 2020-11-09 (the KF vote) is an alternative, and all three dates fall in 2020. The Chalmers appendix (Johnsson/Westander 2023) counts this application under 2020 with all 11 turbines 'not granted due to veto', consistent with TASK.md's rule that a withdrawal after a stated veto counts as a municipal refusal. VBK status 'Inte aktuellt eller återkallad', 0 active turbines, and no later project overlaps the TIO67 area (nearest: Gällingsbo TIO1083 ~3 km SE, Aspeland ~7 km NE, Tönshult ~6 km SW), so final = true and no site_group is needed (INDEX: '–', counted). NEEDS A HUMAN BROWSER CHECK: the Hultsfred KS protocol for October 2020 and the KF protocol for 2020-11-09 could not be located on hultsfred.se by URL guessing (the 2023-style 'files/2020/MM/KS2020-MM-DDwebb.pdf' names return 404 for Aug-Dec 2020), so the exact KS date and paragraph number are unverified."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson/Westander, Chalmers 2023), appendix: per-application table"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "rejection.grounds", "rejection.decided_by", "name", "municipality", "county"]
+quote = "Kalmar län  Hultsfred  Målilla/Mösjöberget  2020  11  11  11 (columns: År slutligt beslut; Antal verk i ursprunglig ansökan; Totalt antal verk som ej fick tillstånd; Antal verk som ej fått tillstånd pga veto)"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO67 (Mösjöberg)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "developer", "county", "municipality", "rejection.decision_date", "rejection.stage", "rejection.final", "rejection.appealed", "location"]
+quote = "TIO_ID: TIO67; PROJNAMN: Mösjöberg; Status: Inte aktuellt eller återkallad; KOMKOD: Hultsfred; ELID: SE4; ORGNAMN: Dackevind AB; ORGNR: 559073-2698; SAMR_INL: 2019-02-01; ANS_INL: 2020-08-12; ANS_DNR: 7502-2020; ANS_ATER: 2020-11-03; Akt_verk: 0"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO67-TIV1 to TIO67-TIV15"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon"]
+quote = "TIV_ID: TIO67-TIV1; PROJNAMN: Mösjöberg; STATUS: Ej aktuell; FABRIKATID: Uppgift saknas; X_KOORD: 541626; Y_KOORD: 6355261 (15 records, TIV1-TIV15)"
+
+[[sources]]
+url = "https://www.dagenshultsfred.se/nyheter/e/72991/vindkraftsprojekt-ledde-till-ny-votering-och-debatt-hultsfredsandan-har-tagit-en-paus/"
+title = "Vindkraftsprojekt ledde till ny votering och debatt: \"Hultsfredsandan har tagit en paus\" (2020-10-25)"
+publisher = "Dagens Hultsfred"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.grounds", "developer"]
+quote = "KS avslog Dackevinds ansökan efter votering som slutade 7–4 ... vi bedömer att denna ansökan inte är lämplig"
+
+[[sources]]
+url = "https://www.dagenshultsfred.se/nyheter/politik/e/78721/livlig-vindkraftsdebatt-i-fullmaktige-jag-stors-inte-oron-ar-overdriven/"
+title = "Livlig vindkraftsdebatt i fullmäktige: \"Jag störs inte – oron är överdriven\" (2020-11-11)"
+publisher = "Dagens Hultsfred"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.decision_body", "capacity.turbine_count", "capacity.nameplate_mw", "capacity.turbine_mw"]
+quote = "Kommunfullmäktige stoppade slutgiltigt Dackevinds planer på att bygga elva stycken 250 meter höga vindkraftverk ... Voteringen slutade 27–15"
+
+[[sources]]
+url = "https://www.dagenshultsfred.se/nyheter/e/79855/vindkraftsfragan-var-overspelad-ledamoterna-debatterade-ovetandes/"
+title = "Vindkraftsfrågan var överspelad – ledamöterna debatterade ovetandes (2020-11-12)"
+publisher = "Dagens Hultsfred"
+accessed = 2026-12-13
+supports = ["rejection.decision_date", "rejection.stage", "rejection.grounds", "rejection.final", "rejection.decision_body"]
+quote = "Vi återtog vår ansökan den 3 november ... Det var då uppenbart att kommunen avsåg att använda sin vetorätt och de hänvisade till att de behövde uppdatera sin vindbruksplan."
+
+[[sources]]
+url = "https://www.dagenshultsfred.se/nyheter/e/57902/nytt-vindkraftsbolag-vill-storsatsa-i-malillatrakten/"
+title = "Nytt vindkraftsbolag vill storsatsa i Målillatrakten (2020-05-28)"
+publisher = "Dagens Hultsfred"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count"]
+quote = "När det gäller Dackevind AB:s planerade vindkraftsprojekt har planen halverats genom att gå från 20 till elva vindkraftverk."
+
+[[sources]]
+url = "https://www.dagenshultsfred.se/nyheter/e/52445/agaren-ser-inga-problem-med-vindkraften-annars-kan-vi-ge-upp-klimatfragan/"
+title = "Ägaren ser inga problem med vindkraften: \"Annars kan vi ge upp klimatfrågan\" (2020-01-28)"
+publisher = "Dagens Hultsfred"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "developer"]
+quote = "uppföra maximalt 14 vindkraftverk med en totalhöjd på 250 meter ... Dackevind har för avsikt att lämna in en tillståndsansökan till Länsstyrelsen under 2020."
+
+[[sources]]
+url = "https://m.dagenshultsfred.se/nyheter/e/41392/politikerna-kan-stoppa-vindkraftssatsningen-manga-ar-skeptiska/"
+title = "Politikerna kan stoppa vindkraftssatsningen – många är skeptiska (2019-05-28)"
+publisher = "Dagens Hultsfred"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "location"]
+quote = "Dackevind AB har för avsikt att bygga 15 vindkraftverk som är 250 meter höga utanför Målilla."
+
+[[sources]]
+url = "https://www.dagenshultsfred.se/nyheter/e/33121/15-vindkraftverk-kan-sattas-upp-i-kommunen/"
+title = "15 vindkraftverk kan sättas upp i kommunen (2018-11-23)"
+publisher = "Dagens Hultsfred"
+accessed = 2026-12-13
+supports = ["location", "developer"]
+quote = "Ansökan kommer maximalt att kunna omfatta 15 vindkraftverk."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: fetched all five Dagens Hultsfred articles the author cited and confirmed each quote and date (2018-11-23, 2019-05-28, 2020-01-28, 2020-05-28, 2020-10-25). Re-read the Vindbrukskollen exports. TIO67 'Mösjöberg' has ELID SE4, Dackevind AB 559073-2698, SAMR_INL 2019-02-01, ANS_INL 2020-08-12, dnr 7502-2020, ANS_ATER 2020-11-03, status 'Inte aktuellt eller återkallad' and Akt_verk 0. Recomputed the mean of the 15 TIV positions as 57.3323, 15.7391, which matches the file. The point is about 6 km SW of Målilla and is not a built park. Confirmed the Chalmers appendix row (Hultsfred, Målilla/Mösjöberget, 2020, 11/11/11). ERROR FOUND: the author wrote that no KF vote was found. In fact kommunfullmäktige debated the item and voted 27-15 to say no on Monday 2020-11-09, six days after the withdrawal, without knowing about it (Dagens Hultsfred 2020-11-11, 2020-11-12 and 2020-11-13). CHANGED: decision_body and rejection.notes now describe the KF vote. Added two new sources: the KF-vote article (it confirms 11 x 250 m for the application that was stopped, so the caveat that the applied height was not seen is removed) and the withdrawal article (Forsell confirms the 3 November withdrawal and says it was made because the kommun clearly meant to use its veto, which backs grounds = municipal_veto). Added the 700 MSEK investment cross-check to capacity.basis. Kept decision_date = 2020-11-03 (the VBK withdrawal date). karnebo uses the last municipal step before the withdrawal, which here is the KS vote, but its exact date is unconfirmed. 2020-11-09 (KF) is an alternative, and the year 2020 is the same for all three dates. Kept stage = withdrawn, final = true and appealed = false. No re-application on the TIO67 area was found, so there is no overlap, which matches INDEX's '–'. A separate Njordr plan east of Målilla (2020) is a different site. Remaining uncertainty: the MW rating is an estimate (11 x 6.0 MW; 5.6 MW-class turbines would give 61.6 MW). The exact KS date and the KS and KF protocol paragraphs are unverified, because hultsfred.se returns 403 to automated fetches and needs a human browser check."

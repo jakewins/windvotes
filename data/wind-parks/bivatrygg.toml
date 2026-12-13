@@ -1,0 +1,126 @@
+schema_version = 1
+slug = "bivatrygg"
+name = "BivaTrygg (Tryggaröd & Bivaröd)"
+kind = "onshore"
+developer = "BivaTrygg Vindkraft AB (559418-3229), a subsidiary of Vattenfall Vindkraft AB; the earlier 2021 samråd on the same site was run by Wanås Gods AB"
+bidding_zone = "SE4"
+bidding_zone_basis = "Both sub-areas are in Östra Göinge kommun, Skåne, which lies wholly in SE4. Vindbrukskollen records ELID = SE4 for the project area (TIO20) and for the earlier Wanås registration of the same site (TIO343)."
+county = "Skåne"
+municipality = "Östra Göinge"
+
+[location]
+lat = 56.197
+lon = 14.066
+precision_km = 7
+basis = "The park has two separate sub-areas about 12 km apart: Tryggaröd (about 1000 ha, west of Knislinge, next to Wanås) and Bivaröd (about 560 ha, east of Knislinge). We converted the Vindbrukskollen positions from SWEREF99 TM with pyproj. The western cluster of the earlier Wanås layout (TIO343) is near 56.206, 13.989, and the eastern cluster is near 56.183, 14.185. The single VBK position for TIO20 (TIO20-TIV1) converts to 56.211, 13.993. The midpoint of the TIO20 project-area envelope (E 436450-451125, N 6224085-6232620) converts to 56.197, 14.094. Review (2b-review): the figure used is the centroid of the TIO20 project-area multipolygon from the VBK projektomrade GeoPackage (1556 ha in total: a 999 ha western part centred near 56.207, 13.997 and a 557 ha eastern part centred near 56.180, 14.190), which converts to 56.197, 14.066. This is within about 0.4 km of the author's area-weighted turbine-cluster mean (56.198, 14.059). The point itself falls between the two sub-areas, near Knislinge, where no turbines are planned. Each half of the park is up to about 8 km from this point."
+
+[capacity]
+turbine_count = 19
+nameplate_mw = 133.0
+turbine_mw = 7.0
+basis = "Estimate: 19 turbines x 7.0 MW = 133 MW. The samrådsunderlag (2025-05-12) gives a maximum of 19 turbines with a total height of at most 270 m and an expected production of up to 515 GWh/yr. It gives no MW: turbines built today are 'runt 6 MW', the procured machines could be 7-10 MW, and Vattenfall would apply with no cap on power. For a total height above 250 m the project rule gives about 6-7 MW per turbine. We use the top of that range because the stated 515 GWh/yr would imply about 3900 full-load hours at 133 MW (about 4200 at 6 MW per turbine), which is already high for Skåne. A GlobalData/power-technology profile lists the project at 145 MW with 16 turbines (about 9 MW per turbine). Its 16-turbine count matches the earlier Wanås layout (TIO343), not Vattenfall's 19, and it gives an outdated commissioning year (2025), so it is not used for the estimate. 19 x 6.0-7.0 MW gives a range of 114-133 MW. Hub height is not stated anywhere reachable, so it is left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Östra Göinge kommun: the kommunstyrelse majority (chair Patric Åberg, M) said in the samråd phase that the kommun will use its veto. We found no formal KS/KF decision on tillstyrkan."
+decision_date = 2025-09-12
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "Timeline. Wanås Gods AB opened a samråd for 'Tryggaröd och Bivaröd' in 2021 (VBK TIO343: samråd received 2021-11-03, Länsstyrelsen BMP decision 2022-01-24, 16 positions at 290 m, now 'Inte aktuellt eller återkallad'). Vattenfall took the project over (a search snippet of Vattenfall's project page says it was acquired in 2023). As BivaTrygg Vindkraft AB, Vattenfall filed a new samråd with Länsstyrelsen Skåne on 2025-02-21 (dnr 6543-2025, VBK TIO20) and published the samrådsunderlag on 2025-05-12 (19 turbines x 270 m). Kommunstyrelsens ordförande Patric Åberg (M) publicly opposed the 270 m turbines in April 2025 (Kristianstadsbladet, 2025-04-13). Local papers then reported that the politicians said no and that the kommun will use its veto: NSk/Kristianstadsbladet 'Tydligt nej från politiken – vill inte ha vindkraft' and 'Kommunen säger nej till jättevindkraft: Ett experiment'. They also reported that the KS was split: the majority said no, while S, V and C wanted to wait for more information. Afterwards Vattenfall paused the project 'tillsvidare' because the conditions were not sufficient, and Åberg called this a first-round win (Kristianstadsbladet 'Vattenfall backar: 19 vindkraftverk pausas i Östra Göinge'; a search engine dates it about 275 days before 2026-12-13, so about March 2026). Westander's 2021-2025 report lists one 2025 veto in Östra Göinge at the samråd stage. This row was the only Östra Göinge entry, and it makes the Skåne 2025 subtotal of 29 turbines (Liasjön 10 + BivaTrygg 19) match. DATE IS APPROXIMATE (changed in review from 2025-07-11 to 2025-09-12): the date now follows the Kristianstadsbladet article 'Kommunen säger nej till jättevindkraft: Ett experiment', which INDEX.md cites as this row's refusal source. That article reports the kommun itself (the split kommunstyrelse) saying it will use its veto, and a search engine dated it about 457 days before 2026-12-13, which gives about 2025-09-12. It fits with the NSk/KB article 'Splittring om vindkraften – S, V och C vägrar säga nej' (also September 2025). The first, party-political no was earlier: about 2025-07-11 is inferred from the search engine's relative date ('520 days ago' as of 2026-12-13) for the NSk article 'Tydligt nej från politiken'. Its URL has no date, and the article is paywalled. The year 2025 is solid; the exact day is not. final = false: no formal tillstyrkan decision was taken because no permit application was ever filed. Vattenfall paused the project but did not withdraw it, and VBK still shows TIO20 as 'Samråd inför tillståndsansökan' (last changed 2026-10-21). A vetoed samråd-stage project cannot be appealed. No overlap: TIO343 is the same site at an earlier stage, but it was not refused and is not in INDEX.md, so INDEX's '–' (counted) stands. NEEDS A HUMAN BROWSER CHECK: kristianstadsbladet.se, nsk.se and projekt.vattenfall.se / group.vattenfall.com all returned HTTP 403 to automated fetches. The quotes from those sources below are search-engine snippets, not text read from the pages. A human should confirm the exact date and body of the kommun's 'nej' and the date of Vattenfall's pause. Östra Göinge publishes protocols from 2023 onwards only in its diarium search app at https://sok-og.unikom.se/#!/search/ (linked from ostragoinge.se/kommun-och-politik/politik-och-demokrati/protokoll). The app needs JavaScript and could not be searched automatically, so a human should search it for 'BivaTrygg' or 'Vattenfall' in the 2025 KS minutes."
+
+[[sources]]
+url = "https://projekt.vattenfall.se/siteassets/vindkraft/landbaserad/bivatrygg/250512-samradsunderlag-bivatrygg.pdf"
+title = "BivaTrygg vindkraftpark – Samrådsunderlag för avgränsningssamråd enligt 6 kapitlet miljöbalken (2025-05-12)"
+publisher = "BivaTrygg Vindkraft AB / Vattenfall Vindkraft AB (prepared by WSP Sverige AB)"
+accessed = 2026-12-13
+supports = ["developer", "municipality", "county", "name", "capacity.turbine_count", "capacity.basis", "location.basis"]
+quote = "Samrådet avser som mest 19 vindkraftverk som inklusive rotorblad är maximalt 270 meter höga ... Den planerade vindkraftparken förväntas kunna producera upp till 515 GWh el/år. ... De kommersiella vindkraftverk som uppförs idag har i regel en effekt runt 6 MW. När det är dags att upphandla ... kan effekten komma att vara 7-10 MW eller ännu större."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO20 (BivaTrygg) and TIO343 (Tryggaröd och Bivaröd)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.stage"]
+quote = "TIO20: PROJNAMN: BivaTrygg; Status: Samråd inför tillståndsansökan; KOMKOD: Östra Göinge; ELID: SE4; ORGNAMN: Vattenfall Vindkraft AB; SAMR_INL: 2025-02-21; SAMR_DNR: 6543-2025. TIO343: PROJNAMN: Tryggaröd och Bivaröd; Status: Inte aktuellt eller återkallad; ORGNAMN: Wanås Gods Aktiebolag; SAMR_INL: 2021-11-03"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO20-TIV1 and TIO343-TIV1..16"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "location.basis"]
+quote = "TIO20-TIV1: Y_KOORD 6230021, X_KOORD 437559, STATUS Aktuell; TIO343-TIV1: TOTALHOJD 290, Y_KOORD 6231263, X_KOORD 437355, STATUS Ej aktuell"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025, section 8 'Kommunala beslut 2025' (Westander & Kaufmann, 2026-02-23)"
+publisher = "Westander Klimat och Energi for Svensk Vindenergi / Green Power Sweden"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.stage", "rejection.grounds", "rejection.decision_date"]
+quote = "Skåne   Östra Göinge   Samråd   Veto"
+
+[[sources]]
+url = "https://www.nsk.se/ostra-goinge/tydligt-nej-fran-politiken-vill-inte-ha-vindkraft/"
+title = "Tydligt nej från politiken – vill inte ha vindkraft (NSk; same article on kristianstadsbladet.se)"
+publisher = "Norra Skåne / Kristianstadsbladet"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.decision_body"]
+quote = "(search-engine snippet, page returned HTTP 403) the BivaTrygg wind park with turbines up to 270 meters will not be built, at least not as long as the municipal veto remains"
+
+[[sources]]
+url = "https://www.kristianstadsbladet.se/ostra-goinge/kommunen-sager-nej-till-jattevindkraft-ett-experiment"
+title = "Kommunen säger nej till jättevindkraft: ”Ett experiment”"
+publisher = "Kristianstadsbladet"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.grounds", "rejection.decision_date"]
+quote = "(search-engine snippet, page returned HTTP 403) Östra Göinge kommun kommer använda sitt veto mot vindkraftsprojektet BivaTrygg."
+
+[[sources]]
+url = "https://projekt.vattenfall.se/vindprojekt/projekt/land/bivatrygg"
+title = "Vindkraftsprojekt BivaTrygg"
+publisher = "Vattenfall"
+accessed = 2026-12-13
+supports = ["rejection.final", "developer"]
+quote = "(search-engine snippet, page returned HTTP 403) Vattenfall har beslutat att tillsvidare pausa utvecklingen av vindkraftspark BivaTrygg i Östra Göinge, som omfattar områdena Tryggaröd och Bivaröd. Vattenfall bedömer att förutsättningarna för närvarande inte är tillräckliga för att gå vidare med projektet."
+
+[[sources]]
+url = "https://www.power-technology.com/data-insights/power-plant-profile-bivatrygg-wind-farm-sweden/"
+title = "Power plant profile: BivaTrygg Wind Farm, Sweden"
+publisher = "Power Technology (GlobalData)"
+accessed = 2026-12-13
+supports = ["capacity.basis"]
+quote = "145MW onshore wind power project ... consists of 16 turbines ... currently at the permitting stage ... expected to get commissioned in 2025"
+
+[[sources]]
+url = "https://www.nsk.se/ostra-goinge/splittring-om-vindkraften-s-v-och-c-vagrar-saga-nej"
+title = "Splittring om vindkraften – S, V och C vägrar säga nej (NSk; also on kristianstadsbladet.se)"
+publisher = "Norra Skåne / Kristianstadsbladet"
+accessed = 2026-12-13
+supports = ["rejection.decision_body", "rejection.decision_date"]
+quote = "(search-engine snippet, page returned HTTP 403) Majoriteten i kommunstyrelsen är tydlig – man accepterar inte Vattenfalls vindkraftsplaner i Östra Göinge. Men de andra partierna vill vänta tills man fått mer kött på benen."
+
+[[sources]]
+url = "https://www.kristianstadsbladet.se/ostra-goinge/vattenfall-backar-19-vindkraftverk-pausas-i-ostra-goinge"
+title = "Vattenfall backar: 19 vindkraftverk pausas i Östra Göinge"
+publisher = "Kristianstadsbladet"
+accessed = 2026-12-13
+supports = ["rejection.final", "rejection.notes"]
+quote = "(search-engine snippet, page returned HTTP 403) Vattenfall pausar sitt jätteprojekt med 19 vindkraftverk i Östra Göinge."
+
+[[sources]]
+url = "https://www.nsk.se/2025-04-13/aberg-rasar-mot-270-meter-hoga-vindkraftverk-galet/"
+title = "Åberg rasar mot 270 meter höga vindkraftverk: ”Galet”"
+publisher = "Norra Skåne"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "(headline only; the date 2025-04-13 is in the URL, and the page was not fetched) Åberg rasar mot 270 meter höga vindkraftverk: ”Galet”"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "What I checked. (1) Samrådsunderlag PDF: downloaded and converted to text. It confirms 19 turbines, at most 270 m total height, up to 515 GWh/yr, 'runt 6 MW' today and 7-10 MW at procurement, BivaTrygg Vindkraft AB (559418-3229) as a wholly owned subsidiary of Vattenfall Vindkraft AB, sub-areas of about 1000 ha and 560 ha, and Tryggaröd and Bivaröd 3 and 4 km west and east of Knislinge. The quote is verbatim apart from the ellipses. (2) VBK exports: downloaded and queried. TIO20 and TIO343 match every field the author quoted (ELID SE4, SAMR_INL 2025-02-21, dnr 6543-2025, status, Wanås 16 x 290 m 'Ej aktuell', TIO20 last changed 2026-10-21). The TIO343 clusters convert to 56.207, 13.991 (11 turbines) and 56.182, 14.185 (5 turbines). (3) Westander PDF section 8 lists 'Skåne Östra Göinge Samråd Veto' under 2025 decisions and positions ('beslut och ställningstaganden'). This is the only Östra Göinge row, which supports a stated KS-majority position counting as the veto. (4) Power-technology page fetched: 145 MW but 16 turbines, so the author's '7.6 MW per turbine' was wrong (it is about 9 MW) and the figure clearly reflects the older Wanås layout. (5) kristianstadsbladet.se, nsk.se and projekt.vattenfall.se still return HTTP 403. (6) The Chalmers 2026 report (research.chalmers.se 553097) does not mention Östra Göinge. What I changed: the location now uses the VBK TIO20 multipolygon centroid (56.197, 14.066; previously 56.198, 14.06); the GlobalData interpretation in capacity.basis is corrected; decision_date moved from 2025-07-11 to about 2025-09-12 to match INDEX's source article ('Kommunen säger nej ... Ett experiment'), in which the kommun rather than individual parties states the veto (both dates are approximate and derived from search-engine relative dates); the power-technology quote now uses fetched page text; I added three sources the author did not use (NSk 'Splittring om vindkraften', KB 'Vattenfall backar' dating the pause to about March 2026, and the dated NSk 'Åberg rasar' URL); and I added a pointer to the kommun's diarium app for the human check. I kept the capacity estimate of 19 x 7.0 = 133 MW: the project rule allows 6-7 MW above 250 m, and the 7-10 MW procurement statement and 515 GWh/yr point to the top of that range. 6.0-6.5 MW would give 114-124 MW. What remains uncertain: there is no formal KS/KF protocol, so the exact decision date and body are unconfirmed; the veto is a stated position at the samråd stage (Westander counts it as such); the project is paused, not withdrawn (final = false); hub height is unknown; and SE4 membership and the no-overlap call (TIO343 was not refused) are solid."

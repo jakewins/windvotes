@@ -1,0 +1,100 @@
+schema_version = 1
+slug = "aurora"
+name = "Aurora (Vindpark Aurora)"
+kind = "offshore"
+developer = "OX2 AB and Ingka Investments, via applicant AUR Energipark AB (grid company AUR Nät AB)"
+bidding_zone = "SE4"
+bidding_zone_basis = "The stated grid connection is in SE4, though the choice was never final. In the 2021 Espoo notification the primary options were Svenska kraftnät station Nybro (Nybro kommun, SE4) or station Ekhyddan (Oskarshamn, SE3), or a partial connection via Gotland (SE3). The 2023 SEZ application says the connection point is 'ännu inte fastställt'. AUR Nät AB's grid-connection consultation (2023-11-01, with a supplement 2024-03-26) names one connection point on the transmission grid 'strax söder om Vackamo', 'mellan Emmaboda och Nybro' in Kalmar län. Both Emmaboda and Nybro kommuner are in SE4. That is the latest and most specific statement, so SE4. Länsstyrelsen Gotland's May 2024 recommendation (OX2 press release) also says a first phase would 'deliver over 6 TWh annually to South Sweden'. Note that county/municipality below are Gotland (SE3) under the schema's nearest-coast rule; that is a location label only and does not mean a Gotland grid connection. Confidence is medium (INDEX.md), not high: a 5.5 GW park was to be built in stages, and some stages could still have connected to Ekhyddan or Gotland (SE3)."
+county = "Gotland"
+municipality = "Gotland"
+
+[location]
+lat = 56.644
+lon = 17.543
+precision_km = 20
+basis = "Area-weighted centroid of the seven corner points (A-G, SWEREF99 TM) in Figure 2 of the 2021 Espoo notification, converted to WGS84 with pyproj (EPSG:3006 to EPSG:4326). The polygon's computed area is 1 047 km2, which matches the stated 'cirka 1 045 km2' and the area in the 2023 SEZ application (para 47), so the applied area is taken to be unchanged. The corners run from 56.45N to 56.81N and from 17.17E to 17.96E, so the park reaches about 20-25 km from the centroid; precision_km is set to that. INDEX.md gives 56.67, 17.64, about 7 km NE of this centroid; the corner-point figure here is more exact. The site is 'drygt 30 km öster om Öland och drygt 20 km sydväst om Gotlands södra spets'. County and municipality (changed in review from INDEX.md's Kalmar/Mörbylånga): the schema defines county/municipality for offshore parks as the nearest coastal län/kommun. The developer gives 'drygt 20 km sydväst om Gotlands södra spets' (OX2 2024: 'about 22 kilometers south of the island of Gotland') against 'drygt 30 km öster om Öland', and Länsstyrelsen i Gotlands län was the county board for the case (Natura 2000 permit, SEZ recommendation; copied on the government decision), so Gotland län / Gotland kommun (Region Gotland). The cable landfall (preferred stråk 1: between Kolboda and Sandvik, Kalmar kommun) and grid connection (south of Vackamo, Emmaboda/Nybro) are in Kalmar län; if the lead prefers to label by connection rather than nearest coast, revert to Kalmar (municipality then Kalmar, the landfall kommun, rather than Mörbylånga, which the cable route does not touch)."
+
+[capacity]
+turbine_count = 370
+nameplate_mw = 5500
+basis = "Developer stated. The SEZ application (para 47) says 'som mest ... 370 vindkraftverk med en totalhöjd om maximalt 370 meter' and 'Den totala installerade effekten beräknas uppgå till cirka 5 500 MW'. The Espoo notification gives 220-370 turbines 'beroende av storleken på vindkraftverken' at about 5 500 MW. turbine_count is the applied maximum. No per-turbine rating is given, because 5 500 MW / 370 = 14.9 MW is a derived figure and the turbine count was not fixed (220 turbines would mean about 25 MW each). Hub height is not stated, so it is left out. The park was to be built in stages; the developer expected the first stage to run from about 2030."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet, regeringsbeslut II:2, KN2023/00942 (SEZ permit) and KN2023/00514 (KSL cable permit)"
+decision_date = 2024-11-04
+stage = "application"
+grounds = "defence"
+final = true
+notes = "The government refused AUR Energipark AB's application under lagen (1992:1140) om Sveriges ekonomiska zon to build and run Aurora. It wrote off the parallel continental-shelf (KSL) application for the cables. The reason given: Försvarsmakten judged that the park conflicts with riksintresse för totalförsvaret, and the government found that the project 'inte kan tillåtas med hänsyn till områdets betydelse för försvarets intressen'. Aurora was one of 13 Baltic EEZ parks refused the same day. Earlier, Länsstyrelsen Gotland granted a Natura 2000 permit (2024-04-03) and recommended that the government grant the SEZ permit (2024-05-31), but the Nacka mark- och miljödomstol revoked that permit on 2025-05-21 after appeals by environmental groups (Brussels Signal). That does not change the government refusal, which is the decisive one. 'appealed' is left out: a government decision cannot be appealed, only rättsprövning in HFD, and we found no rättsprövning case for Aurora (Triton's HFD 576-25 is a separate case). 'final = true' is therefore an inference; a human could check the HFD case register for AUR Energipark AB to confirm. No other refused project shares this site. The SEZ application (para 46) notes that Ørsted's 'Gotland havsvindpark' partly overlaps the Aurora area, but that project was at an early stage and is not in INDEX.md as refused, so no site_group is set."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/7960e4517dfe43d7aef1e82675325b41/ansokan-om-tillstand-enligt-lagen-19921140-om-sveriges-ekonomiska-zon-m.m.-for-vindkraftsparken-aurora.pdf"
+title = "Regeringsbeslut II:2, 2024-11-04, KN2023/00514, KN2023/00942: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftsparken Aurora"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-13
+supports = ["rejection", "developer"]
+quote = "Regeringen avslår AUR Energipark AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon avseende uppförande och drift av vindkraftsparken Aurora. ... Försvarsmakten bedömer att vindkraftsparken kommer i konflikt med riksintresse för totalförsvaret."
+
+[[sources]]
+url = "https://arkiv.regeringen.se/pressmeddelanden/2024/11/avslag-pa-13-havsbaserade-vindkraftparker-i-ostersjon/"
+title = "Avslag på 13 havsbaserade vindkraftparker i Östersjön (pressmeddelande 2024-11-04)"
+publisher = "Regeringen (Försvarsdepartementet, Klimat- och näringslivsdepartementet)"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.decision_body"]
+quote = "Regeringen har den 4 november 2024 beslutat att inte ge tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon för att bygga och driva 13 projekterade vindkraftparker ... De parker som inte beviljas sådant tillstånd är: Arkona Aurora ..."
+
+[[sources]]
+url = "https://www.ox2.com/files/Project_documentation/Aurora/Aurora_ansokan_sez.pdf"
+title = "Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon (Vindpark Aurora), AUR Energipark AB"
+publisher = "OX2 / AUR Energipark AB (Mannheimer Swartling)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.nameplate_mw", "capacity", "developer", "rejection.stage", "location"]
+quote = "Vindparken kommer som mest att bestå av 370 vindkraftverk med en totalhöjd om maximalt 370 meter över medelvattennivån. Den totala installerade effekten beräknas uppgå till cirka 5 500 MW. Verksamhetsområdets totala yta är cirka 1 045 km2"
+
+[[sources]]
+url = "https://sgavmst.dk/media/sfihuyqf/underraettelse-enl-esbo-konventionen-aurora-211102-svenska.pdf"
+title = "Vindpark Aurora: Underlag till underrättelse enligt artikel 3 Esbokonventionen (November 2021), section 3.1 Figur 2 and section 3.3"
+publisher = "OX2 AB and AFRY (hosted by Søfartsstyrelsen, Denmark)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "location", "bidding_zone", "capacity.nameplate_mw", "municipality", "county"]
+quote = "drygt 30 km öster om Öland och drygt 20 km sydväst om Gotlands södra spets ... anslutningspunkt i station Nybro i Nybro kommun eller station Ekhyddan i Oskarshamns kommun är tänkbara alternativ. [Table in Figur 2, p. 4, rendered as an image] Corner points (SWEREF99 TM N/E): A 6258619/633668, B 6292456/643796, C 6300096/671025, D 6295346/674678, E 6291158/680581, F 6287621/681421, G 6260806/648982"
+
+[[sources]]
+url = "https://www.ox2.com/files/samradsunderlag_bilagor.pdf"
+title = "Nätanslutning av vindpark Aurora: Samrådsunderlag (avgränsningssamråd), AUR Nät AB, 2023-11-01"
+publisher = "OX2 / AUR Nät AB"
+accessed = 2026-12-13
+supports = ["bidding_zone", "bidding_zone_basis", "county"]
+quote = "Anslutningen till transmissionsnätet planeras ske vid en anslutningspunkt belägen strax söder om Vackamo i Kalmar län. ... Anslutningen till transmissionsnätet planeras ske på en plats mellan Emmaboda och Nybro."
+
+[[sources]]
+url = "https://www.ox2.com/files/20240326_kompletterande_samradsunderlag_arngisslahyltan.pdf"
+title = "Inbjudan till kompletterande avgränsningssamråd avseende justering av stråk vid Ärngisslahyltan, Nybro kommun, för anslutning av vindpark Aurora (2024-03-26)"
+publisher = "OX2"
+accessed = 2026-12-13
+supports = ["developer", "bidding_zone"]
+quote = "anslutningsledningar från den planerade havsbaserade vindparken Aurora till anslutningspunkten söder om Vackamo. ... Ansökan sker av AUR Nät AB, som ägs av OX2 AB och Ingka Investments. Ingka är en del av IKEA-sfären."
+
+[[sources]]
+url = "https://www.ox2.com/newsroom/press-releases-news/2024/the-county-administrative-board-gives-green-light-to-offshore-wind-farm-aurora-off-the-coast-of-sweden"
+title = "The County Administrative Board gives green light to offshore wind farm Aurora off the coast of Sweden (press release 2024-05-31)"
+publisher = "OX2"
+accessed = 2026-12-13
+supports = ["county", "municipality", "bidding_zone", "rejection.notes"]
+quote = "The County Administrative Board of Gotland has decided to recommend the Government to grant permit according to the Act on Sweden's exclusive economic zone for the offshore wind farm Aurora ... a first phase of the project could be operational by 2030 and deliver over 6 TWh annually to South Sweden. ... Aurora is located about 22 kilometers south of the island of Gotland and more than 30 kilometers east of the island of Öland"
+
+[[sources]]
+url = "https://brusselssignal.eu/2025/05/swedish-court-revokes-permit-for-mega-wind-farm-project-in-baltic-sea"
+title = "Swedish court revokes permit for mega wind farm project in Baltic Sea (2025-05-23)"
+publisher = "Brussels Signal"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "A Swedish court on May 21 revoked a permit for a large offshore wind farm project, citing environmental reasons. The Land and Environment Court at Nacka District Court revoked a Natura 2000 permit which would have allowed the construction of the Aurora offshore wind farm"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: downloaded and read the government decision PDF (II:2, 2024-11-04, KN2023/00514 + KN2023/00942; SEZ permit refused on defence grounds, KSL cable case written off; signed by Romina Pourmokhtari for the Kristersson government) and the archived press release listing Aurora among the 13 refused parks; quotes match verbatim. SEZ application para 47 (370 turbines max, 370 m, ~5 500 MW, ~1 045 km2), para 46 (Ørsted Gotland havsvindpark partial overlap) and para 55/171 (connection point not fixed) match verbatim. Espoo notification: text quotes match; the corner-point table is in Figur 2 (image) and the seven N/E values were checked visually against the rendered page; recomputed polygon area 1 047 km2 and centroid 56.644, 17.543 (pyproj), agreeing with the author. INDEX's 56.67, 17.64 is ~7 km off; the corner-point centroid is kept. AUR Nät consultation (2023-11-01) quotes verified; it covers the whole park (up to 370 turbines, ~24 TWh) going to one point south of Vackamo between Emmaboda and Nybro (SE4), with the preferred landfall between Kolboda and Sandvik (Kalmar kommun). Brussels Signal quote verified verbatim by direct fetch (the author's version was a truncation; replaced with a longer exact quote). Changed: (1) county/municipality from Kalmar/Mörbylånga to Gotland/Gotland, per the schema's nearest-coastal-län rule, developer distances (~20-22 km to Gotland vs >30 km to Öland) and Länsstyrelsen Gotland being the case county board; this deviates from INDEX.md and the lead may revert (see location.basis). Mörbylånga was weakly supported either way: the cable route avoids Öland and the Mörbylånga/Borgholm boundary is roughly equidistant. (2) Added a source not used by the author (OX2 press release 2024-05-31: Länsstyrelsen Gotland recommendation, 'deliver ... to South Sweden'), which also backs SE4. (3) Fixed the 2024-03-26 supplement quote so it actually backs bidding_zone (adds the Vackamo sentence). (4) Corrected rejection.notes chronology (Natura permit 2024-04-03, recommendation 2024-05-31). Not changed: capacity 5 500 MW developer-stated, is_estimate = false is right; turbine_count 370 is the applied maximum (220 if 25 MW units). Overlap: none in INDEX; Ørsted's Gotland havsvindpark is not a refused project, so no site_group. Remaining uncertainty: SE4 is medium confidence (connection never fixed by Svenska kraftnät; 2021 options included SE3 stations and Gotland), so the headline should be shown with and without Aurora; no HFD rättsprövning for Aurora was found by web search but the HFD register was not checked directly, so final = true is an inference and appealed is omitted."

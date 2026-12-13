@@ -1,0 +1,69 @@
+schema_version = 1
+slug = "mortelek"
+name = "Mörtelek 1:4 m.fl. (Billyvind)"
+kind = "onshore"
+developer = "Billyvind AB (556705-6931)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for both Mörtelek project areas (TIO538 and TIO1073). Uppvidinge kommun is in Kronobergs län, which is entirely SE4 in VBK."
+county = "Kronoberg"
+municipality = "Uppvidinge"
+
+[location]
+lat = 57.141
+lon = 15.421
+precision_km = 1
+basis = "Midpoint of the two VBK turbine positions, converted from SWEREF99 TM (EPSG:3006) to WGS84 with pyproj: TIO1073-TIV1 (E 525391, N 6333272 -> 57.1420, 15.4196) and TIO538-TIV1 (E 525595, N 6333067 -> 57.1402, 15.4229); midpoint 57.1411, 15.4212. The two VBK project-area polygons have identical shape and area (254,495 m2) but are offset by roughly 200-250 m from each other; together they span about 57.137-57.145 N, 15.415-15.428 E. The nearest built turbines (Tvinnesheda-Badeboda, VBK TIO3) are about 3 km to the south, so the point is not on a built park."
+
+[capacity]
+turbine_count = 2
+nameplate_mw = 5.0
+basis = "Count: 2 turbines (Darpö case list: 'Billyvind söker tillstånd till 2 vindkraftverk om 150/200m'; Chalmers appendix: 2 applied, 2 not granted because of the veto). Rating: VBK has two Mörtelek records for Billyvind with one turbine each, at different positions about 290 m apart: TIO538-TIV1, total height 149 m, hub 108 m, rotor 82 m, planned 2.0 MW; and TIO1073-TIV1, total height 200 m, planned 3.0 MW. We read these as the two applied turbines (one ~150 m, one ~200 m), so 2.0 + 3.0 = 5.0 MW, which matches INDEX.md's '5 (VBK)'. This pairing is our interpretation and is weak: the two VBK project records have identical polygons (same area to the square metre, shifted about 200 m), one carries only the samråd dnr and a truncated ANS_DNR, and each holds one turbine although the application was for two, so they look like duplicate or alternative-layout records rather than one record per turbine. Darpö's '150/200m' more likely means alternative heights for both turbines (2 x ~2 MW at 150 m, or 2 x ~3 MW at 200 m, using VBK's planned ratings), i.e. 4.0-6.0 MW. 5.0 MW is the midpoint of that range and is kept as the central estimate. Hub height is left out because the two turbines differ (108 m for the 149 m turbine; not stated for the 200 m one)."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Uppvidinge kommun (avstyrkan); Miljöprövningsdelegationen Länsstyrelsen Kalmar län refused the permit because of it (dnr 2342-13); Mark- och miljödomstolen Växjö tingsrätt upheld (M 2236-16)"
+decision_date = 2016-04-05
+stage = "appeal"
+grounds = "municipal_veto"
+appealed = true
+final = true
+notes = "Timeline per Jan Darpö's case list (Naturvårdsverket): application received 2013-03-26 (Billyvind, 2 turbines 150/200 m), the kommun avstyrkte; MPD Kalmar 2016-04-05 (2342-13) refused 'mht kommunens veto'; Billyvind appealed (claimed it met all the kommun's demands, had asked for laglighetsprövning of the kommun's decision and alleged jäv); MMD Växjö (M 2236-16) upheld the MPD. decision_date is the MPD refusal date. The kommun's own avstyrkan date was not found (Uppvidinge minutes from that time are not online). Darpö gives the MMD date as '2016-02-07', which cannot be right because it is before the MPD decision and the case number is a 2016 case; the MMD ruling was probably 2016-12 or 2017-02-07. Chalmers' appendix gives the year as 2017, which fits an MMD ruling in 2017. INDEX.md uses 2016 (the MPD date). Stage: the refusal was made at the application stage and upheld on appeal; we set 'appeal' because the court decision was the final step (INDEX.md says 'application'; the lead can choose). Data conflicts: VBK shows the two Mörtelek records as 'Tillståndsansökan avslagen' with ANS_DNR 551-2298-14, ANS_BESLUT 2015-02-21 (TIO1073) and 2015-05-21 (TIO538), and LAGAKRAFT 2015-03-14 / 2015-06-11. These dates and the dnr do not match Darpö's (2342-13, 2016-04-05). Both say refused. TIO1073 also carries samråd dnr 551-4901-11 (samråd 2011-12-30), which VBK shares with Billyvind's larger 'Lillahult' project (TIO696, 'Inte aktuellt eller återkallad', no application recorded in VBK, at least 3 turbine positions of 200 m within about 3 km of Mörtelek), so Mörtelek looks like the cut-down remainder of that samråd. Chalmers dates the final decision ('År slutligt beslut') to 2017, which supports an MMD ruling in 2017. The MMD judgment and the MPD decision should be checked by a human (domstol.se / Länsstyrelsen diarium). Separate project: Green Extreme's 2 turbines of max 200 m at Mörtelek 9:1 got a permit from MPD Kalmar 2017-11-21 (8074-17), not appealed (Darpö). That is a different applicant and property and is not part of this refusal; it is not in the VBK export at all, so it was probably never built (not confirmed). The second 'Uppvidinge Mörtelek 2017 2 2' row in Chalmers' appendix (2 applied, 2 granted) is this Green Extreme permit; INDEX.md's name 'Mörtelek 1:4 / 9:1' mixes the two projects, but only the 1:4 m.fl. refusal belongs in this file."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Hur många fick lov? Ärendelista vindkraft (Jan Darpö), entry '2016 Tillstånd till vindkraftverk på Mörtelek 1:4 mfl, Uppvidinge'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-13
+supports = ["rejection", "capacity.turbine_count", "developer", "municipality", "name"]
+quote = "Ink 2013-03-26: Billyvind söker tillstånd till 2 vindkraftverk om 150/200m, kommunen avstyrker. MPD/Kalmar 2016-04-05; 2342-13: MPD avslår ansökan mht kommunens veto. MMD/Växjö 2016-02-07; M 2236-16: ... MMD fastställer MPDs beslut."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson/Westander, 2023), appendix of applications 2014-2022"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "rejection.grounds", "rejection.final"]
+quote = "Län | Kommun | Projektnamn | År slutligt beslut | Antal verk i ursprunglig ansökan | Antal godkända verk | Totalt antal verk som ej fick tillstånd | Antal verk som ej fått tillstånd pga veto ... Kronoberg   Uppvidinge   Mörtelek   2017   2   2   2"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO538 and TIO1073 (Mörtelek)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "county", "municipality", "developer", "rejection.final"]
+quote = "TIO538: PROJNAMN Mörtelek; Status Tillståndsansökan avslagen; KOMKOD Uppvidinge; ELID SE4; ORGNAMN Billyvind AB; ANS_DNR 551-2298-14; ANS_BESLUT 2015-05-21; ANS_UTFALL Avslag; LAGAKRAFT 2015-06-11. TIO1073: PROJNAMN Mörtelek; Status Tillståndsansökan avslagen; ELID SE4; ORGNAMN Billyvind AB; SAMR_INL 2011-12-30; SAMR_DNR 551-4901-11; ANS_DNR 551-2298-; ANS_BESLUT 2015-02-21; ANS_UTFALL Avslag; LAGAKRAFT 2015-03-14."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO538-TIV1 and TIO1073-TIV1"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "capacity.nameplate_mw", "capacity"]
+quote = "TIO1073-TIV1: TOTALHOJD 200, PLAN_EFFEKT_TOT 3.0, X_KOORD 525391, Y_KOORD 6333272. TIO538-TIV1: TOTALHOJD 149, NAVHOJD 108, ROTDIAMETER 82, PLAN_EFFEKT_TOT 2.0, X_KOORD 525595, Y_KOORD 6333067."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: downloaded Darpö's list (Naturvårdsverket PDF) and confirmed the Mörtelek 1:4 entry verbatim (Ink 2013-03-26, 2 vk 150/200 m, kommunen avstyrker; MPD Kalmar 2016-04-05 2342-13 avslag mht kommunens veto; MMD Växjö M 2236-16 fastställer) and the separate Mörtelek 9:1 Green Extreme permit (8074-17). Downloaded the Chalmers report and confirmed both Mörtelek rows (refused row 2017/2/2/2 under 'År slutligt beslut'; second row 2017/2/2 granted = Green Extreme). Downloaded both VBK exports and re-read TIO538/TIO1073 and their turbines. Changed: (1) lat 57.142 -> 57.141; the author's SWEREF99->WGS84 conversions were off by ~50 m in latitude (TIO1073-TIV1 is 57.1420, TIO538-TIV1 57.1402, pyproj EPSG:3006). (2) Location basis: the two VBK polygons are identical in area but offset, not the same polygon; added that the nearest built park (Tvinnesheda-Badeboda) is ~3 km south. (3) Chalmers quote was paraphrased with bracketed annotations; replaced with verbatim header and row, and added rejection.final to its supports (final-decision year 2017). (4) VBK project quote wrongly said TIO1073 was 'same' as TIO538; its ANS_DNR is truncated ('551-2298-') and it carries samråd dnr 551-4901-11, shared with Billyvind's withdrawn Lillahult project (TIO696); added to the quote and notes. (5) Capacity basis: the one-turbine-per-VBK-record pairing is weak (records look like duplicates/alternatives); reframed 5.0 MW as the midpoint of a 4-6 MW range from 2 turbines x VBK planned ratings (2.0 MW at 150 m, 3.0 MW at 200 m). Kept is_estimate = true. (6) Clarified that INDEX's name 'Mörtelek 1:4 / 9:1' conflates the granted Green Extreme 9:1 project. Agreed with: SE4 (Kronoberg, VBK ELID SE4), decided_by municipality and stage 'appeal' (same convention as herrakra-vraneke and bostorp-2017), grounds municipal_veto, final = true (no later re-application by Billyvind found), no overlap group (INDEX '–', counted yes). Extra sources tried: web searches for M 2236-16, Billyvind/Uppvidinge protocols and Sveriges Radio found nothing specific; Energimyndigheten's rättsfallslista URL returned HTML, not the PDF. Uncertain: the exact MMD date (Darpö's '2016-02-07' is impossible; probably 2017-02-07 given Chalmers' 2017), the date of the kommun's avstyrkan, and the VBK dnr/dates (551-2298-14, 2015) that conflict with Darpö's 2342-13/2016-04-05. A human should check the MPD decision and the MMD judgment."

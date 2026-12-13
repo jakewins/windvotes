@@ -1,0 +1,103 @@
+schema_version = 1
+slug = "ebbegarde"
+name = "Ebbegärde (SR Energy)"
+kind = "onshore"
+developer = "SR Energy AB (556711-9549)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO942). The site is on the Kalmar coast north of Kalmar town (near Rockneby/Läckeby), south of the SE3/SE4 boundary, which in Kalmar län runs north of Kalmar kommun."
+county = "Kalmar"
+municipality = "Kalmar"
+
+[location]
+lat = 56.852
+lon = 16.231
+precision_km = 4
+basis = "Mean of the 32 Vindbrukskollen turbine positions TIO942-TIV1..TIV32 (SWEREF99 TM), converted to WGS84 by us with pyproj (EPSG:3006 -> 4326). The positions span about 56.819-56.896 N, 16.186-16.295 E (roughly 7 x 9 km), so the 4 km radius covers the whole layout. VBK puts the whole project area (OMRID 0880-V-033) and every turbine in Kalmar kommun; INDEX lists 'Kalmar (+Nybro)', but no source found here puts any position in Nybro."
+
+[capacity]
+turbine_count = 32
+nameplate_mw = 208
+turbine_mw = 6.5
+hub_height_m = 145
+basis = "estimate: 32 turbines x 6.5 MW. The application (filed 2024-05) was for at most 32 turbines with total heights of 240 and 260 m (SR Energy). VBK lists 16 positions at 240 m (hub 135 m) and 16 at 260 m (hub 155 m), all with a 210 m rotor and no planned MW. 6.5 MW sits at the top of the TASK.md 220-250 m band (5.5-6.5 MW) and within the >250 m band (6-7 MW), for a 2024 application; a 210 m rotor would suggest a larger machine, so this is not generous. hub_height_m = 145 is the mean of the two VBK hub heights (135 and 155 m)."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Kalmar kommun, kommunstyrelsen (2025-12-02, § 251, dnr KS 2024/0856: avstyrkan of all applied turbines under 16 kap. 4 § MB, vote 13-2); then Miljöprövningsdelegationen, Länsstyrelsen Kalmar län (2026-01-13, dnr 4865-2024)"
+decision_date = 2025-12-02
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "SR Energy filed the permit application and EIA with the MPD in Kalmar län in May 2024 (VBK ANS_INL 2024-05-13, dnr 4865-2024), after samråd in 2021 and 2023. The case was announced in October 2025. On 2025-12-02 Kalmar kommunstyrelsen (§ 251, dnr KS 2024/0856) decided under 16 kap. 4 § MB to avstyrka all applied turbines (maximum 32, 240-260 m), by 13 votes to 2 (C and L reserved). The stated reasons were the ÖP: some turbines are closer than 1,500 m to dwellings, the turbines lie on both sides of Bölevägen, and the project takes much more land than other projects under review. The same meeting (§ 250) at first tillstyrkt 9 turbines at the adjacent Nycklemossen; that decision was replaced by avstyrkan on 2025-12-15. KS took the final decision itself; it did not go to KF. The MPD then refused the application on 2026-01-13 because municipal tillstyrkan was missing (VBK ANS_BESLUT 2026-01-13, ANS_UTFALL Avslag; SR Energy). VBK records it as laga kraft 2026-02-17 with no överklagande, so appealed = false and final = true. VBK now marks all 32 positions Ej aktuell. decided_by = municipality because the MPD refusal is a direct consequence of the veto. Concurrent defence objection: in December 2025, after the KS decisions, Försvarsmakten objected to both Nycklemossen and Ebbegärde (påtaglig skada på riksintresse för totalförsvarets militära del, reasons secret), having raised no objection in January 2025 (Bulletin; Dagens Kalmar debate piece of 2025-12-14). The MPD decision text was not reachable (the Länsstyrelsen kungörelse of 2026-01-17 now returns 404), so we could not check whether it also cites the defence objection. SR Energy gives only the missing tillstyrkan as the reason, so grounds = municipal_veto. INDEX lists 33 turbines; the KS protocol, the developer and VBK all give 32, used here. VBK also has an older Ebbegärde area in Nybro kommun (TIO1349, Arise Windpower, samråd 2011, Inte aktuellt). It overlaps this area by about 3 km2 and probably explains INDEX's Kalmar (+Nybro). It was never refused and is a different project. The 2021 Kalmar north / Läckeby Stena/SR Energy plan (60-75 turbines) in INDEX's uncertain list may be an earlier, larger form of this project. It is not counted separately."
+
+[[sources]]
+url = "https://srenergy.se/vindparker/ebbegarde/"
+title = "Vindpark Ebbegärde"
+publisher = "SR Energy AB"
+accessed = 2026-12-13
+supports = ["developer", "municipality", "capacity.turbine_count", "rejection", "rejection.decision_date", "rejection.decided_by", "rejection.decision_body", "rejection.stage", "capacity"]
+quote = "Ansökan gäller maximalt 32 vindkraftverk med en totalhöjd om 240 och 260 meter. ... I december beslutade Kalmar kommun att inte tillstyrka projektet. ... MPD i Kalmar län avslog ansökan i januari 2026, då kommunal tillstyrkan är en förutsättning för att bevilja tillstånd."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO942 (Ebbegärde)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "county", "municipality", "developer", "rejection.final", "rejection.appealed", "rejection.stage"]
+quote = "PROJNAMN: Ebbegärde; Status: Tillståndsansökan avslagen; KOMKOD: Kalmar; ELID: SE4; ORGNAMN: SR Energy AB; ANS_INL: 2024-05-13; ANS_DNR: 4865-2024; ANS_BESLUT: 2026-01-13; ANS_UTFALL: Avslag; OVERKL_INL: (none); LAGAKRAFT: 2026-02-17"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO942-TIV1 to TIO942-TIV32"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "capacity.turbine_count", "capacity.hub_height_m", "capacity.nameplate_mw", "capacity.turbine_mw"]
+quote = "TIO942-TIV1: STATUS Ej aktuell; TOTALHOJD 240; NAVHOJD 135; ROTDIAMETER 210; PLAN_EFFEKT_TOT (none) ... TIO942-TIV23: TOTALHOJD 260; NAVHOJD 155; ROTDIAMETER 210 (32 records: 16 at 240 m, 16 at 260 m)"
+
+[[sources]]
+url = "https://www.barometern.se/kalmar/s-sager-nej-till-vindkraftpark-i-ebbegarde-men-ja-i-nycklemossen/"
+title = "S säger nej till vindkraftpark i Ebbegärde – men ja i Nycklemossen"
+publisher = "Barometern"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.grounds"]
+quote = "S säger nej till vindkraftpark i Ebbegärde (headline only; article body returned HTTP 403 to automated fetch, needs a human browser check)"
+
+[[sources]]
+url = "https://www.barometern.se/kalmar/beskedet-kommunen-ska-lagga-veto-pa-vindkraftpark-i-nycklemossen"
+title = "Beskedet: Kommunen ska lägga veto på vindkraftpark i Nycklemossen"
+publisher = "Barometern"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.grounds"]
+quote = "För knappt två veckor sedan lade kommunen in det kommunala vetot mot vindkraftparken i Ebbegärde. (search-result snippet; paywalled, needs a human browser check)"
+
+[[sources]]
+url = "https://opengov.360online.com/Meetings/kalmarkommun/File/Details/872906.PDF?fileName=Protokoll%20%20%20Kommunstyrelsen%20%202025-12-02&fileSize=1366466"
+title = "Protokoll Kommunstyrelsen 2025-12-02, § 251 Beslut angående kommunal tillstyrkan enligt miljöbalken 16 kap. 4 § för vindpark Ebbegärde (dnr KS 2024/0856)"
+publisher = "Kalmar kommun"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.decision_date", "rejection.decided_by", "rejection.decision_body", "rejection.grounds", "rejection.stage", "capacity.turbine_count", "municipality", "developer"]
+quote = "SR Energy AB ansöker hos miljöprövningsdelegationen vid Länsstyrelsen i Kalmar län om tillstånd enligt 9 kap. miljöbalken för uppförande och drift av maximalt 32 vindkraftverk med totalhöjd mellan 240 och 260 meter. ... Kommunstyrelsen beslutar enligt 16 kap. 4 § miljöbalken att avstyrka att tillstånd ges för uppförande och drift av samtliga sökta vindkraftverk i projektet Ebbegärde."
+
+[[sources]]
+url = "https://bulletin.nu/forsvaret-stoppar-tva-vindkraftsparker-i-kalmar"
+title = "Försvaret stoppar två vindkraftsparker i Kalmar"
+publisher = "Bulletin"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "Försvarsmakten säger nej till etableringen av två vindkraftsparker utanför Kalmar ... Det rör sig om vindkraftsparkerna Nycklemossen och Ebbegärde. ... Så sent som i januari i år hade Försvarsmakten inga invändningar mot projekten"
+
+[[sources]]
+url = "https://www.dagenskalmar.nu/debatt/e/312724/debatt-tydligt-nej-till-vindkraftsparkerna-i-ebbegarde-och-nycklemossen/"
+title = "DEBATT: Tydligt nej till vindkraftsparkerna i Ebbegärde och Nycklemossen"
+publisher = "Dagens Kalmar"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "Det är positivt för närboende att försvarsmakten säger nej till dessa parker (published 2025-12-14)"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok"
+notes = "Re-fetched the SR Energy page (quotes confirmed: max 32 turbines at 240/260 m; Kalmar did not tillstyrka in December; MPD refused in January 2026 because tillstyrkan was missing). Re-downloaded both VBK exports: TIO942 confirmed (Kalmar, ELID SE4, ANS_DNR 4865-2024, ANS_BESLUT 2026-01-13 Avslag, no överklagande, LAGAKRAFT 2026-02-17). 32 turbine records (16 at 240/135 m, 16 at 260/155 m, rotor 210 m, all in Kalmar kommun). Turbine mean 56.852/16.231 matches the area-polygon centroid 56.852/16.226. Area is 21 km2, bounds 56.816-56.899 N, 16.173-16.298 E. Nothing is built there. Change: found the primary source the author lacked, the Kalmar KS protocol 2025-12-02 § 251 on 360online opengov. It confirms decision_date 2025-12-02 (no longer approximate), the deciding body (KS itself, not KF), the vote of 13-2, the reasons, and 32 turbines. Rewrote decision_body and notes. Removed decision_date from the Barometern snippet's supports, and fixed its URL to the form that exists (lagga-veto-pa, not lagga-in-veto-pa). Added Bulletin and Dagens Kalmar as sources for a concurrent Försvarsmakten objection (December 2025, after the KS vote), which the author had not mentioned. It does not change decided_by or grounds, because the veto came first and the developer names only the missing tillstyrkan, but the MPD decision text could not be read (the kungörelse is 404). Explained the 'Kalmar (+Nybro)' in INDEX: VBK has an old Arise 'Ebbegärde' area in Nybro (TIO1349, samråd 2011, never applied). No overlap group: Nycklemossen (TIO230) only touches this area (0.001 km2 shared) and is a separate, separately refused project, consistent with INDEX '–'. Capacity 32 x 6.5 = 208 MW (estimate) is reasonable for 240-260 m with a 210 m rotor in a 2024 application. It could be somewhat low. Remaining: Barometern articles are paywalled/403. INDEX turbine count should be 32, not 33."

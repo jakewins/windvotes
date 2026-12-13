@@ -1,0 +1,86 @@
+schema_version = 1
+slug = "holm-tonshult-1-5"
+name = "Holm / Tönshult 1:5 (Billyvind)"
+kind = "onshore"
+developer = "Billyvind AB (556705-6931)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO1332, 'Holm'). The site is in Hultsfred kommun, Kalmar län, between Virserum and Triabo. Hultsfred is split SE3/SE4. This site in the south-west of the kommun is on the SE4 side per VBK, and so is the neighbouring SR Energy Tönshult area (TIO138) about 1.5 km to the east."
+county = "Kalmar"
+municipality = "Hultsfred"
+
+[location]
+lat = 57.253
+lon = 15.532
+precision_km = 1
+basis = "Area-weighted centroid of the Vindbrukskollen project-area polygon for TIO1332 (SWEREF99 TM E 532099, N 6345566; envelope E 531625-532574, N 6344796-6346333, area about 0.85 km2), converted to WGS84 by us with the inverse Gauss-Krüger function in tools/compute-production. The two VBK turbine positions convert to 57.257, 15.535 (TIV1) and 57.248, 15.529 (TIV2)."
+
+[capacity]
+turbine_count = 2
+nameplate_mw = 9.0
+turbine_mw = 4.5
+basis = "estimate: 2 turbines x 4.5 MW. Count: VBK has two turbine positions (TIO1332-TIV1, -TIV2), the Chalmers 'Kommunala vetot' report (research.chalmers.se 537949, appendix) lists 'Tönshult 1:5' with 2 turbines applied and 2 refused because of the veto, and Vimmerby Tidning (2019-10-17) and Timbro/Smedjan both say two turbines. Dagens Hultsfred (2019-11-13) says 'ett vindkraftverk', and the Billyvind CEO in Vimmerby Tidning says 'vi kanske kan flytta verket' (singular, perhaps only the turbine nearest the 685 m dwelling); we keep 2 because VBK, Chalmers and both news texts that give a number say two. Height: Dagens Hultsfred says the application was for a total height of 230 m. No MW, model, hub height or rotor is stated anywhere (VBK: PLAN_EFFEKT_TOT 0, FABRIKATID 'Uppgift saknas', TOTALHOJD empty). Per-turbine rating: the project's rule of thumb gives 5.5-6.5 MW for 220-250 m, but that range reflects 2020s machines and the rule says to take the application year into account. This application was filed 2014-11 (VBK) and completed by 2019. 230 m turbines of that period were 3.45-4.5 MW machines on about 155-165 m towers (for example V136-3.45 at 166 m hub, V150-4.2 at 155 m hub, N149-4.5 at 155 m hub; these are reviewer examples, not from a source about this project). 4.5 MW is the upper end of that period range. Hub height not known, so left out. Sensitivity: 2 x 3.5 = 7 MW (2014 machine) to 2 x 5.5 = 11 MW (project rule low end); with 1 turbine (Dagens Hultsfred) 4.5 MW."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Hultsfreds kommunfullmäktige (veto under 16 kap. 4 § MB, autumn 2019, after a no from kommunstyrelsens arbetsutskott and kommunstyrelsen); formal refusal by Miljöprövningsdelegationen, Länsstyrelsen Kalmar län (VBK ANS_DNR 551-6168-10)"
+decision_date = 2019-12-05
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Billyvind AB applied to the MPD in Kalmar län for two turbines at Holm/Tönshult (VBK ANS_INL 2014-11-13). The application as reported in 2019 was for a total height of 230 m, while the översiktsplan discusses at most 150 m. In October 2019 kommunstyrelsens arbetsutskott said no and proposed that KS and KF do the same, because the nearest dwelling was 685 m away and the kommun's new rules require at least 1000 m (Vimmerby Tidning 2019-10-17). Kommunfullmäktige then used the veto (Dagens Hultsfred 2019-11-13). The MPD refused the application on 2019-12-05 (VBK ANS_UTFALL 'Avslag'), and the refusal became final (laga kraft) on 2019-12-30. VBK records no appeal. decision_date is the MPD avslag date from VBK. The exact KF veto date was not found: it was between 2019-10-17 and 2019-11-13. Hultsfred's 2019 KF protocols are not on hultsfred.se (the online archive starts in 2021), so a human should check the kommun's archive or diarium for the KF date and paragraph. The MPD decision text was not retrieved either. Note: VBK's ANS_DNR '551-6168-10' has a 2010 year suffix while ANS_INL is 2014-11-13 and SAMR_DNR is '551-9010-15' (a 2015 suffix, after the application date). The samråd and application diarienummer look swapped or mis-entered in VBK (the 2010 number may be the samråd case and the 2015 number the application); Billyvind's other VBK records have similar inconsistencies. We did not resolve this; it does not affect the refusal, which VBK, Dagens Hultsfred, Vimmerby Tidning, Chalmers and Timbro all agree on. Timbro/Smedjan says the kommun vetoed the project once the application was complete, so the MPD never reviewed it on its merits."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1332 (Holm)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "developer", "rejection.decision_date", "rejection.appealed", "rejection.final", "rejection.stage"]
+quote = "TIO_ID: TIO1332; PROJNAMN: Holm; Status: Tillståndsansökan avslagen; KOMKOD: Hultsfred; ELID: SE4; ORGNAMN: Billyvind AB; ORGNR: 556705-6931; ANS_INL: 2014-11-13; ANS_DNR: 551-6168-10; ANS_BESLUT: 2019-12-05; ANS_UTFALL: Avslag; LAGAKRAFT: 2019-12-30"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1332-TIV1 and -TIV2"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "location"]
+quote = "TIO1332-TIV1: STATUS Ej aktuell, X_KOORD 532275, Y_KOORD 6346038, TOTALHOJD (tom), FABRIKATID Uppgift saknas; TIO1332-TIV2: STATUS Ej aktuell, X_KOORD 531924, Y_KOORD 6345095"
+
+[[sources]]
+url = "https://www.dagenshultsfred.se/nyheter/politik/e/49843/kommunen-utnyttjar-vetoratten-sager-nej-till-vindkraft/"
+title = "Kommunen utnyttjar vetorätten – säger nej till vindkraft (2019-11-13)"
+publisher = "Dagens Hultsfred"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.decided_by", "rejection.grounds", "capacity", "municipality"]
+quote = "utnyttjade den kommunala vetorätten och sa nej till ett vindkraftverk i Tönshult. ... ansökan om vindkraftverk i Tönshult omfattar en totalhöjd på 230 meter."
+
+[[sources]]
+url = "https://www.vimmerbytidning.se/nyheter/virserum/artikel/-kommunen-sager-nej-till-vindkraft/er96e5zr"
+title = "Kommunen säger nej till vindkraft (2019-10-17)"
+publisher = "Vimmerby Tidning"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.decided_by", "capacity.turbine_count", "developer"]
+quote = "Den föreslagna placeringen ligger för nära närmsta bostad, motiverar kommunalrådet Lars Rosander (C) avslaget på förtagets ansökan om att få bygga två vindkraftverk vid Tönshult mellan Virserum och Triabo. ... Här är det bara 685 meter. ... Agneta Paulsson, vd på Lundaförtaget Billyvind är besviken över Hultsfreds beslut."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot (appendix table of vetoed projects per kommun)"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "rejection.decided_by", "rejection.grounds", "name"]
+quote = "Kalmar län  Hultsfred  Tönshult 1:5  2019  2  2  2"
+
+[[sources]]
+url = "https://timbro.se/smedjan/1-318-vindkraftverk-stoppade-av-veto-politiken-har-varit-naiv/"
+title = "1 318 vindkraftverk stoppade av veto – politiken har varit naiv"
+publisher = "Timbro / Smedjan"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "developer", "rejection.grounds"]
+quote = "I småländska Tönshult utanför Hultsfred ville Billyvind placera två vindkraftverk."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: downloaded both VBK exports and parsed TIO1332 myself. ELID SE4, Billyvind AB 556705-6931, ANS_INL 2014-11-13, ANS_DNR 551-6168-10, SAMR_DNR 551-9010-15, ANS_BESLUT 2019-12-05, ANS_UTFALL Avslag, LAGAKRAFT 2019-12-30, status 'Tillståndsansökan avslagen'. Two turbine points, no height or model. Polygon centroid converts to 57.253, 15.532 and the turbines to 57.257, 15.535 and 57.248, 15.529, which matches the file. The site is between Virserum and Triabo in SW Hultsfred and is not a built park. No other Billyvind record in Hultsfred and no later application on this polygon. SR Energy's Tönshult areas TIO138 (2021, vetoed, own file) and TIO958 (2024 samråd) start at E 533130 and E 533828, east of this area's E 532574 edge, so no overlap. INDEX '–' (no overlap table, counted) is kept. Dagens Hultsfred 2019-11-13, Vimmerby Tidning 2019-10-17, Timbro/Smedjan and the Chalmers appendix ('Hultsfred Tönshult 1:5 2019 2 2 2') were all fetched, and the quotes are verbatim. decided_by = municipality, grounds = municipal_veto, stage = application and final = true are supported (KF veto, MPD avslag, laga kraft, Timbro: 'När den väl var komplett blev det ingen prövning'). Changes: (1) nameplate 11.0 -> 9.0 MW (turbine_mw 5.5 -> 4.5). The author's own basis said 230 m turbines of 2014-2019 were about 4-5.6 MW but then took 5.5. For a 2014 application completed by 2019, 230 m total height meant about 3.45-4.5 MW machines, so 4.5 MW is already generous. The sensitivity range is 7-11 MW. (2) Vimmerby Tidning quote extended so it actually shows 'två vindkraftverk' and Billyvind, which the source is cited for. (3) Added the CEO's singular 'flytta verket' to the count discussion. (4) Expanded the VBK diarienummer note: SAMR_DNR has a 2015 suffix after the 2014 application date, so the fields look swapped. Extra sources tried: the Naturvårdsverket/Darpö MPD case list (no Hultsfred entry) and web searches for Billyvind/Tönshult/KF 2019 (nothing new). hultsfred.se returns HTTP 403 to automated fetch. Open: the exact KF date and paragraph (between 2019-10-17 and the article of 2019-11-13 06:00, probably early-to-mid November 2019) and the MPD decision text need a human check in the Hultsfred archive or the Länsstyrelsen Kalmar diarium. decision_date is the MPD avslag date, not the KF date."

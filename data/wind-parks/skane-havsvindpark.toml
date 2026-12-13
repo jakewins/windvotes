@@ -1,0 +1,106 @@
+schema_version = 1
+slug = "skane-havsvindpark"
+name = "Skåne Havsvindpark (Ørsted)"
+kind = "offshore"
+developer = "Ørsted (applicant: Skåne Havsvindpark AB, earlier named Skåne Offshore Windfarm AB)"
+bidding_zone = "SE4"
+bidding_zone_basis = "The site is in the Swedish EEZ about 22 km south of the Skåne coast (Trelleborg/Skurup/Ystad). The scoping document says Svenska kraftnät had not yet assigned a grid connection point, so no station is named; but Ørsted's siting study looked for sites where power is needed 'i elområde SE4 eller SE3', and every plausible landfall on the south Skåne coast is in SE4 (all of Skåne is SE4). Länsstyrelsen Skåne (2024-08-14) counts the park's ~6 TWh as supply for Skåne, which it says would cut Skåne's import share from 78 % to 19 % together with Triton."
+county = "Skåne"
+municipality = "Ystad"
+
+[location]
+lat = 55.095
+lon = 13.712
+precision_km = 15
+basis = "Area-weighted centroid of the 25 corner points of the park area in Table 3-1 of Ørsted's scoping document (ETRS89 UTM33N, EPSG:25833), converted to WGS84 with pyproj: E 417833, N 6106082 -> 55.0947 N, 13.7124 E. The polygon spans about 13.40-14.12 E and 55.01-55.15 N (about 45 x 18 km), hence the large precision radius. The polygon as computed encloses about 532 km2, while the document states about 451 km2; the corner order may not be the exact boundary order, so the centroid could shift by a few km. Nearest coastal kommun to the centroid is Ystad; the western end of the area lies off Trelleborg/Skurup (INDEX.md lists 'Trelleborg/Ystad')."
+
+[capacity]
+turbine_count = 125
+nameplate_mw = 1500
+turbine_mw = 12.0
+basis = "Developer stated: 'Vid installation av ca 55 - 125 vindkraftverk blir installerad effekt i parken upp till ca 1 500 MW' (scoping document, April 2021). turbine_count is the maximum (125 x 12 MW turbines); the alternative is 55 x 27 MW. Later press reporting on the application (2022-2024) and Ørsted's own pause announcement still give 1.5 GW. Hub height is not stated; the scoping table gives rotor diameter 220 m and maximum tip height 295 m for the 12 MW case (implying a hub of at most about 185 m), so it is left out."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet, regeringsbeslut II:12, KN2023/01063 and KN2023/00517 (signed Romina Pourmokhtari)"
+decision_date = 2024-11-04
+stage = "application"
+grounds = "defence"
+final = true
+notes = "The government refused Skåne Havsvindpark AB's application under lagen (1992:1140) om Sveriges ekonomiska zon to build and operate the park, and wrote off the parallel application under lagen om kontinentalsockeln for the export cables. Grounds: Försvarsmakten judged the park to conflict with riksintresse för totalförsvaret (3 kap. 9-10 §§ miljöbalken), and the government found that it 'inte kan tillåtas med hänsyn till områdets betydelse för försvarets intressen'. It was one of 13 Baltic Sea refusals that day. Länsstyrelsen Skåne had prepared the EEZ case (dnr 500-677-2022) and proposed permit conditions. Separately, in early 2023 Länsstyrelsen Skåne granted a Natura 2000 permit (miljöbalken 7 kap. 28 a §) for building and operating the park next to a Natura 2000 area (Enerdata, 2023-03-07). That was a real but secondary permit. It did not authorise the park, because the permit under lagen om Sveriges ekonomiska zon can only come from the government, and the government refused it. A government decision cannot be appealed, only judicially reviewed (rättsprövning) by HFD; no rättsprövning case for Skåne Havsvindpark was found (unlike Triton, HFD 576-25), so `appealed` is left out as unknown. Ørsted announced in early December 2024 that it was pausing the project. final = true is an inference: the rättsprövning deadline has long passed and regeringen.se (updated 2026-10-13) lists the decision as 'Avslag'. A human may want to confirm in domstol.se's case search that no HFD case exists."
+
+[overlap]
+site_group = "south-skane-eez"
+counted = false
+reason = "Kept as in INDEX.md. Triton (OX2), Skåne Havsvindpark (Ørsted) and Arkona (Eolus) overlap: Skåne HVP's north-west corner points (e.g. A 403698/6112598, F 407307/6114325, K 409974/6115441 in UTM33N) are essentially the same as the shared corners cited in research/review-2a-index.md (403619/6112590, 407304/6114240, 410152/6115460). All three were refused by the government on 2024-11-04 at the application stage, so the tie goes to the smallest nameplate: Arkona (1.4 GW) is counted, Skåne HVP (1.5 GW) is not. No evidence found that contradicts this."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/7960e4517dfe43d7aef1e82675325b41/ansokan-om-tillstand-enligt-lagen-19921140-om-sveriges-ekonomiska-zon-m.m.-for-vindkraftsparken-skane-havsvindpark.pdf"
+title = "Regeringsbeslut II:12, 2024-11-04, KN2023/00517, KN2023/01063: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftsparken Skåne Havsvindpark"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-13
+supports = ["rejection", "developer", "name"]
+quote = "Regeringen avslår Skåne Havsvindpark AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon avseende uppförande och drift av vindkraftsparken Skåne Havsvindpark. ... Försvarsmakten bedömer att vindkraftsparken kommer i konflikt med riksintresse för totalförsvaret."
+
+[[sources]]
+url = "https://arkiv.regeringen.se/pressmeddelanden/2024/11/avslag-pa-13-havsbaserade-vindkraftparker-i-ostersjon/"
+title = "Avslag på 13 havsbaserade vindkraftparker i Östersjön (press release, 2024-11-04)"
+publisher = "Regeringen (Försvarsdepartementet, Klimat- och näringslivsdepartementet)"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds"]
+quote = "inte kan tillåtas med hänsyn till den påverkan som etableringarna skulle medföra på försvarets intressen"
+
+[[sources]]
+url = "https://sgavmst.dk/media/zm1lygra/samraadsunderlag-avgraensningssamraad-skaane-havsvindpark-06887338_a.pdf"
+title = "Underlag för avgränsningssamråd inför ansökan om tillstånd att uppföra och driva vindkraftparken Skåne Havsvindpark (rev. 5, 2021-04-14, dok. 06887338_A)"
+publisher = "Ørsted A/S (via Miljøstyrelsen/sgavmst.dk, Espoo consultation)"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "capacity.turbine_mw", "location.lat", "location.lon", "bidding_zone", "developer"]
+quote = "Skåne Havsvindpark planeras i Sveriges ekonomiska zon (EEZ) cirka 22 km söder om Skånes kust ... Affärsverket svenska kraftnät dels inte tilldelat någon anslutningspunkt ... Vid installation av ca 55 - 125 vindkraftverk blir installerad effekt i parken upp till ca 1 500 MW."
+
+[[sources]]
+url = "https://www.lansstyrelsen.se/download/18.1b11f763191975cbe5634167/1725629462123/Skrivelse%20om%20vindkraft.pdf"
+title = "Mer vindkraft behöver realiseras i Skåne (meddelande till Regeringen, 2024-08-14, dnr 16587-2024)"
+publisher = "Länsstyrelsen Skåne"
+accessed = 2026-12-13
+supports = ["bidding_zone", "county"]
+quote = "Skåne väntar på besked om regeringen ska ge tillstånd till havsvindparker (Triton ca 7 TWh, Skånes havsvindpark ca 6 TWh) utanför Skånes södra kust. Om tillstånd ges kan Skåne gå från att importera 78 % av elbehovet till ett importbehov av 19 %."
+
+[[sources]]
+url = "https://www.smhi.se/download/18.6ae791dc18fc9e7539e21576/1717706184965/Yttrande%20%C3%B6ver%20beredning%20av%20ans%C3%B6kan%20om%20tillst%C3%A5nd%20f%C3%B6r%20Sk%C3%A5ne%20Havsvindpark%20enligt%20lagen%20om%20Sveriges%20ekonomiska%20zon.pdf"
+title = "Yttrande över beredning av ansökan om tillstånd för Skåne Havsvindpark enligt lagen (1992:1140) om Sveriges ekonomiska zon (SMHI dnr 2022/136/10.1, to Länsstyrelsen Skåne ref 500-677-2022, 2022-02-16)"
+publisher = "SMHI"
+accessed = 2026-12-13
+supports = ["rejection.stage"]
+quote = "Yttrande över beredning av ansökan om tillstånd för Skåne Havsvindpark enligt lagen (1992:1140) om Sveriges ekonomiska zon; nu fråga om behov av komplettering av handlingar"
+
+[[sources]]
+url = "https://www.regeringen.se/regeringens-politik/miljo-och-klimat/havsbaserad-vindkraft/"
+title = "Havsbaserad vindkraft: Status för beslutade ansökningar (updated 2026-10-13)"
+publisher = "Regeringen"
+accessed = 2026-12-13
+supports = ["rejection.final", "rejection.decision_date"]
+quote = "Skåne Havsvindpark 2024-11-04 Avslag ... Regeringens beslut kan inte överklagas, men kan efter ansökan rättsprövas av Högsta förvaltningsdomstolen."
+
+[[sources]]
+url = "https://ocean-energyresources.com/2024/12/06/orsted-pauses-development-of-1-5-gw-swedish-owf"
+title = "Ørsted pauses development of 1.5 GW Swedish OWF (2024-12-06)"
+publisher = "Ocean Energy Resources"
+accessed = 2026-12-13
+supports = ["rejection.final", "capacity.nameplate_mw"]
+quote = "the Danish developer revealed it will pause the development of this specific project ... the 1.5 GW Skåne Offshore Wind Park, located 22 kilometres south of the Skåne coast."
+
+[[sources]]
+url = "https://www.enerdata.net/publications/daily-energy-news/orsted-secures-permit-its-15-gw-skane-offshore-wind-project-sweden.html"
+title = "Ørsted secures permit for its 1.5 GW Skåne offshore wind project in Sweden (2023-03-07)"
+publisher = "Enerdata"
+accessed = 2026-12-13
+supports = ["rejection.notes", "capacity.nameplate_mw"]
+quote = "The board approved the environmental impact assessment of the wind park and granted the company a permit for the construction and operation of the project adjacent to a Natura 2000 area"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "I downloaded every cited URL and checked the quotes. The regeringsbeslut PDF (II:12, 2024-11-04, KN2023/00517 and KN2023/01063, signed Pourmokhtari) confirms: EEZ application refused, continental-shelf cable application written off, and defence grounds (3 kap. 9-10 §§ MB). The 2024-11-04 press release lists Skåne Havsvindpark among the 13 refused parks. The regeringen.se status page (updated 13 Oct 2026) shows '2024-11-04 Avslag'. The scoping document confirms 22 km south of the coast, 'ca 451 km2', '55 - 125 vindkraftverk ... upp till ca 1 500 MW', no SvK connection point, and siting in 'elområde SE4 eller SE3'. Länsstyrelsen's 2024-08-14 letter (16587-2024) and SMHI's 2022-02-16 yttrande (ref 500-677-2022) match their quotes. Ocean Energy Resources (2024-12-06) confirms the pause and the 1.5 GW figure. I recomputed the centroid from the 25 corners of Table 3-1 with pyproj and got 55.0947 N, 13.7124 E, with a polygon area of 532 km2. The list of corner points has no I or O, so the letters look complete, and I could not resolve the gap to the stated 451 km2. precision_km = 15 covers it. Ystad is a reasonable nearest kommun. The north-west corners match the shared Triton/Arkona corners in review-2a to within about 100 m, so I kept site_group south-skane-eez with counted = false (Arkona counted, smallest on the tie). Change: the author called Enerdata's 2023 'permit' report a mischaracterisation. That was wrong. Enerdata and offshorewind.biz (2023-03-06, which returned HTTP 429 and was not read) both describe a Länsstyrelsen Skåne Natura 2000 permit, which is a separate permit and not the EEZ permit. I rewrote that sentence in rejection.notes and added Enerdata as a source. The refusal itself is unaffected. Still uncertain: no HFD rättsprövning case was found by web search, so `appealed` stays unknown and final = true is an inference. A human should check domstol.se. The Natura 2000 decision itself was not retrieved (balticwind.eu has a TLS certificate mismatch)."

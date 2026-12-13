@@ -1,0 +1,110 @@
+schema_version = 1
+slug = "fallnaveka"
+name = "Fallnaveka Vindpark"
+kind = "onshore"
+developer = "EnBW Sverige AB (now part of Eurowind Energy)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen project area TIO872 (Fallnaveka, EnBW Sverige AB) has ELID = SE4. Ljungby kommun is in Kronoberg, and the site is about 3 km northeast of Ljungby town, well south of the SE3/SE4 border. No grid connection point was found in the reachable sources."
+county = "Kronoberg"
+municipality = "Ljungby"
+
+[location]
+lat = 56.872
+lon = 14.010
+precision_km = 2
+basis = "Centre of the bounding box of the Vindbrukskollen project area polygon for TIO872 / OMRID 0781-V-046 (SWEREF99 TM E 438040-441217, N 6302396-6304595; area about 5.4 km2), converted to WGS84. VBK publishes the 6 turbine positions with zero coordinates, so a turbine-position centroid is not possible. The developer describes the study area as about 3 km northeast of Ljungby town centre."
+
+[capacity]
+turbine_count = 6
+nameplate_mw = 39.0
+turbine_mw = 6.5
+basis = "Estimate: 6 turbines x 6.5 MW = 39 MW. The developer states up to 6 turbines with a maximum total height of 260 m (Eurowind project page). Vindbrukskollen lists 6 positions (TIO872-TIV1..TIV6) with TOTALHOJD 290 and PLAN_EFFEKT_TOT 0 (not stated). No source states MW. 6.5 MW is the midpoint of the 6-7 MW range used in this project for >250 m onshore turbines in 2025. Cross-check: VBK's CALPROD of 108 GWh/yr implies a capacity factor of about 32% at 39 MW, which is plausible. Hub height is unknown and left out. The 260 m vs 290 m height difference could not be resolved because EnBW's samrådshandling (2025-04-25) now redirects to an EnBW landing page."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Ljungby kommun, kommunstyrelsen (chair Magnus Gunnarsson, M)"
+decision_date = 2025-08-12
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "EnBW filed a samråd with Länsstyrelsen Kronoberg on 2025-02-28 (dnr 1516-2025). Länsstyrelsen decided on 2025-07-01 that the project is likely to have a significant environmental impact (BMP). The consultation document is dated 2025-04-25, with comments due 2025-06-27, and an open house was held 2025-06-03. No permit application was filed. Ljungby kommunstyrelsen then used its veto in the samråd phase. DATE IS APPROXIMATE (month solid, day not): Johnsson & Westander (Chalmers, 2026) list 'EnbW / Fallnaveka / Ljungby / 2025-08 / Nej' in Appendix 3 of a dataset of decisions from '1 januari 2024 till 12 augusti 2025', so the decision was on or before 2025-08-12 if that cut-off is exact. Smålänningen's report of the stop is dated about 2025-08-22 (search-engine date; the article returns HTTP 403). Both contradict Vindkraftsupplysningen's 'Den 25 augusti 2025 avstyrkte kommunen', which is a secondary site and also a Monday, while Ljungby KS usually meets on Tuesdays. The reviewer therefore changed decision_date from 2025-08-25 to 2025-08-12 (the latest date consistent with Chalmers; it matches grashult.toml, which was decided at the same time). It is possible that 2025-08-12 was only a KS arbetsutskott proposal and the formal decision came later; the KS protocol was not found online, so a human should check Ljungby's KS minutes for August 2025. Westander's 2025 list has two Ljungby 'Samråd Veto' rows, which fits Fallnaveka plus Gräshult. final = false: the veto was given before any application, and the developer's page (Eurowind, which acquired EnBW Sverige AB) still lists the project as 'Under utveckling'. It says the company continues to study the site, and it notes that Energimyndigheten's proposed riksintresse area for wind includes Fallnaveka. Paywalled smalanningen.se articles (403) need a human browser check. Gräshult (Lidhult), which was vetoed at the same time, is a separate site about 40 km west, and Ljunga (Scanergy South, vetoed 2015) is about 7 km east, so no overlap applies. Context: Ljungby's 2018 vindkraftsplan names 'Trotteslöv, Össlöv och Fallnaveka' as a riksintresse for kulturmiljövården; whether the study area touches it was not checked, and the veto gives no stated reasons in the sources we could reach (grounds = municipal_veto)."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen: miljötillstånd projektområden (shape/gpkg export), TIO872 Fallnaveka"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "county", "municipality", "developer", "capacity.turbine_count", "capacity.basis", "location.lat", "location.lon", "location.precision_km", "rejection.stage", "rejection.notes"]
+quote = "TIO872; OMRID 0781-V-046; PROJNAMN Fallnaveka; Status Samråd inför tillståndsansökan; KOMKOD Ljungby; Akt_verk 6; PLAN_EFFEKT_TOT 0.0; CALPROD 108.0; ELID SE4; ORGNAMN EnBW Sverige AB; SAMR_INL 2025-02-28; SAMR_DNR 1516-2025; SAMR_BESLUT_BMP 2025-07-01; andrad_datum 2026-10-21"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen: miljötillstånd vindkraftverk (shape/gpkg export), positions 0781-V-046-001..006"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.basis"]
+quote = "PROJNAMN Fallnaveka; VERKID 0781-V-046-001 ... -006; STATUS Aktuell; TOTALHOJD 290; FABRIKATID Uppgift saknas"
+
+[[sources]]
+url = "https://www.eurowindenergyprojekt.se/vaara-parker/vindpark-fallnaveka/"
+title = "Vindpark Fallnaveka (project page)"
+publisher = "Eurowind Energy"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.basis", "location.basis", "rejection.decided_by", "rejection.decision_body", "rejection.final", "developer"]
+quote = "belägen cirka tre km nordost om Ljungby centralort i Ljungby kommun, Kronobergs län ... upp till sex vindkraftverk med en maximal totalhöjd på 260 meter samt ett tillhörande energilager. Kommunstyrelsen i Ljungby kommun har tidigare använt sitt veto för att stoppa vindparken."
+
+[[sources]]
+url = "https://www.enbw.com/landingpages/enbw-sale-swedish-renewables/"
+title = "EnBW sale of Swedish renewables (landing page that enbw.se project URLs now redirect to)"
+publisher = "EnBW Energie Baden-Württemberg AG"
+accessed = 2026-12-13
+supports = ["developer"]
+quote = "EnBW Sverige AB has been acquired by Eurowind Energy."
+
+[[sources]]
+url = "https://vindkraftsupplysningen.se/landsbygd-kommun-nej"
+title = "Kommunernas Nej"
+publisher = "Vindkraftsupplysningen"
+accessed = 2026-12-13
+supports = ["rejection.decision_date", "rejection.decided_by", "rejection.grounds"]
+quote = "Den 25 augusti 2025 avstyrkte kommunen den planerade vindkraftsanläggningen Fallnaveka."
+
+[[sources]]
+url = "https://www.smalanningen.se/artikel/massiva-protester-hjalpte-vindkraftsparkerna-stoppas-nojda-med-beslutet"
+title = "Massiva protester hjälpte – vindkraftsparkerna stoppas (paywalled, HTTP 403; quote from search snippet, needs a human browser check)"
+publisher = "Smålänningen"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_body"]
+quote = "Det blir därmed inga vindkraftparken vare sig i Fallnaveka eller vid Gräshult i Lidhult."
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025 (Westander & Kaufmann, 2026-02-23), section 8 'Kommunala beslut 2025'"
+publisher = "Westander Klimat och Energi / Green Power Sweden"
+accessed = 2026-12-13
+supports = ["rejection.stage", "rejection.grounds"]
+quote = "Kronoberg Ljungby Samråd Veto / Kronoberg Ljungby Samråd Veto"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Hur 19 olika faktorer samvarierat med kommunala beslut om landbaserad vindkraft, Appendix 3 'De 48 besluten' (Johnsson & Westander)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi"
+accessed = 2026-12-13
+supports = ["rejection.decision_date", "rejection.decided_by", "rejection.grounds", "developer"]
+quote = "Ljungby EnbW Fallnaveka 2025-08 Nej ... beslut (i alla faser) som kommunerna har tagit beslut om 2024–12 augusti 2025"
+
+[[sources]]
+url = "https://www.ljungby.se/download/18.18665bfc19ae7e0ffc63170/1764940684471/Vindkraftsplan.pdf"
+title = "Tillägg till översiktsplanen: Vindkraft i Ljungby kommun (antagen av KF 2018-04-23)"
+publisher = "Ljungby kommun"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "I Ljungby kommun finns 8 kulturmiljöer som klassas som riksintressen. ... - Trotteslöv, Össlöv och Fallnaveka"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: Eurowind project page (6 turbines, max 260 m, 3 km NE of Ljungby, KS veto, 'Under utveckling', riksintresse proposal): quotes confirmed. EnBW landing page: 'EnBW Sverige AB has been acquired by Eurowind Energy' confirmed. Vindkraftsupplysningen quote confirmed verbatim. Westander 2021-2025 report: two 'Kronoberg Ljungby Samråd Veto' rows confirmed in section 8. VBK export re-queried: TIO872 / 0781-V-046, EnBW Sverige AB (559132-8884), Samråd inför tillståndsansökan, Akt_verk 6, CALPROD 108, ELID SE4, SAMR_INL 2025-02-28, BMP 2025-07-01; six positions TOTALHOJD 290 with no X/Y. Recomputed polygon: bbox centre 56.8713 N 14.0096 E, area-weighted centroid 56.8714 N 14.0107 E, area 5.38 km2, so the coordinates are right; it is not a built park. SE4 is certain (Ljungby, VBK ELID SE4). Nameplate 6 x 6.5 MW = 39 MW is a reasonable >250 m estimate (CALPROD implies about 2770 full-load hours); grashult.toml used 7 MW for 300 m, which is consistent. Overlap: none (Ljunga, vetoed 2015, is about 7 km east; Gräshult is 40 km west). Changes: (1) decision_date 2025-08-25 -> 2025-08-12, because the Chalmers study (new source) lists Fallnaveka among decisions taken up to 12 August 2025 and Smålänningen reported the stop around 22 August, both before Vindkraftsupplysningen's 25 August; this also aligns with grashult.toml for the same KS decision. (2) Added the Chalmers and Ljungby vindkraftsplan 2018 sources; added rejection.decision_body to the Eurowind source's supports; noted Ljunga in the overlap check and the kulturmiljö riksintresse context. Remaining uncertainty: exact decision day (needs the Ljungby KS protocol for August 2025); 260 m vs 290 m total height (samrådshandling redirects, Wayback not reachable); smalanningen.se articles return 403 and need a human browser check; final = false is right because the veto came before any application and the developer says it continues to study the site."

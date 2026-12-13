@@ -1,0 +1,79 @@
+schema_version = 1
+slug = "ljunga"
+name = "Ljunga (gruppstation Ljunga, Borsna 2:2 m.fl., Scanergy South)"
+kind = "onshore"
+developer = "Scanergy South AB (556758-6614)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO986). The site is in Ljungby kommun, Kronobergs län, about 12 km east-north-east of Ljungby town; all of Kronoberg is in SE4."
+county = "Kronoberg"
+municipality = "Ljungby"
+
+[location]
+lat = 56.878
+lon = 14.120
+precision_km = 1
+basis = "Mean of the ten Vindbrukskollen turbine positions TIO986-TIV1..TIV10 (SWEREF99 TM mean E 446372, N 6304158; positions span E 445828-447112, N 6302707-6305468), converted to WGS84 by us. INDEX.md gives 56.88, 14.12."
+
+[capacity]
+turbine_count = 10
+nameplate_mw = 35.0
+turbine_mw = 3.5
+hub_height_m = 135
+basis = "Vindbrukskollen turbine records TIO986-TIV1..TIV10 each give PLAN_EFFEKT_TOT 3.5 MW, NAVHOJD 135 m, TOTALHOJD 190 m, rotor 120 m: 10 x 3.5 MW = 35 MW as applied. The KS protocol of 2015-08-18 confirms 'tio vindkraftverk' of 'högst 190 meter' and about 80 GWh/yr (consistent with 35 MW at a ~26% capacity factor). The count of 10 matches the Naturvårdsverket case list ('10 verk (gruppstation Ljunga)') and the Chalmers appendix (10 applied, 10 refused because of the veto). The 3.5 MW rating is the planned figure in VBK for an application filed 2011-12-30; we use it unchanged (a 2015+ build at 190 m might have used ~4 MW turbines, so 35 MW is conservative)."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Ljungby kommunstyrelsen (Ks § 109, 2015-08-18, Ks2011/0550): avstyrkan, i.e. veto under MB 16:4; avslag then formally issued by Miljöprövningsdelegationen, Länsstyrelsen Kalmar län (which handled Kronoberg cases), 2015-12-03"
+decision_date = 2015-08-18
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Application filed 2011-12-30 by Scanergy South for 10 turbines (gruppstation Ljunga, on Borsna 2:2 m.fl. per Darpö; the KS protocol says Borsna 5:1 m.fl. and gives the filing date as 2012-01-11); samråd started 2010-08-02 (VBK). Miljö- och byggnämnden proposed avstyrkan on 2015-06-17, and Ljungby kommunstyrelsen decided to avstyrka on 2015-08-18 (Ks § 109, Ks2011/0550; vote, with C reserving itself in favour of tillstyrkan). In Ljungby it is KS, not KF, that decides tillstyrkan. The protocol notes the area was 'grönt område' (suitable) in the 2009 vindkraftsplan and that noise/shadow met praxis; the only concern named is eagles (örn) with confidential survey data. decision_date is the KS veto date (as for byholma); the MPD then refused on 2015-12-03 'mht kommunens veto'; not appealed, laga kraft 2015-12-28 (VBK). VBK gives the application dnr as 551-4911-11 (Länsstyrelsen Kronoberg numbering); the Naturvårdsverket list gives the MPD/Kalmar dnr as 4739-12. The MPD decision itself was not found online (it could be requested from Länsstyrelsen Kalmar, dnr 4739-12). The Naturvårdsverket list spells the developer 'Scanenergy South'; VBK and the Chalmers appendix name the project Ljunga."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO986 (Ljunga)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "county", "municipality", "developer", "rejection.final", "rejection.appealed", "rejection.stage"]
+quote = "PROJNAMN: Ljunga; Status: Tillståndsansökan avslagen; KOMKOD: Ljungby; ELID: SE4; ORGNAMN: Scanergy South AB; ORGNR: 556758-6614; SAMR_INL: 2010-08-02; ANS_INL: 2011-12-30; ANS_DNR: 551-4911-11; ANS_BESLUT: 2015-12-03; ANS_UTFALL: Avslag; LAGAKRAFT: 2015-12-28"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO986-TIV1 to -TIV10"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location", "location.lat", "location.lon", "capacity", "capacity.turbine_count", "capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m"]
+quote = "TIO986-TIV1: STATUS Ej aktuell; TOTALHOJD 190; NAVHOJD 135; ROTDIAMETER 120; PLAN_EFFEKT_TOT 3.5; X_KOORD 446405; Y_KOORD 6305468 ... TIO986-TIV10: X_KOORD 445936; Y_KOORD 6302707"
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (2015 Tillstånd till vindkraftverk på Borsna 2:2 mfl, Ljungby)"
+publisher = "Naturvårdsverket (compiled by Jan Darpö)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "rejection", "rejection.decided_by", "rejection.decision_body", "rejection.grounds", "rejection.appealed", "rejection.final", "developer"]
+quote = "Ink 2011-12-30; Scanenergy South ansöker om tillstånd för 10 verk (gruppstation Ljunga), kommunen avstyrker. MPD/Kalmar 2015-12-03; 4739-12: Avslag mht kommunens veto. PP 2020-02-12: Överklagades inte."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (appendix: applications per kommun)"
+publisher = "Chalmers tekniska högskola (Johnsson, Westander)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "name", "rejection.grounds", "rejection.decided_by"]
+quote = "Kronoberg        Ljungby      Ljunga                                  2015           10                         10             10"
+
+[[sources]]
+url = "https://insynsverige.se/documentHandler.ashx?did=1806006"
+title = "Ljungby kommun, Kommunstyrelsen, sammanträdesprotokoll 2015-08-18, Ks § 109: Tillstyrkande eller avstyrkande av ansökan om tillstånd för etablering av vindkraftspark i Ljunga"
+publisher = "Ljungby kommun (via InsynSverige)"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "capacity.turbine_count", "capacity", "developer", "name"]
+quote = "Kommunsstyrelsen beslutar att avstyrka ansökan om tillstånd för etablering av vindkraftpark i Ljunga (Borsna 5:1 med flera). ... Scanergy South AB ansöker om tillstånd enligt miljöbalken 9 kap för att uppföra och driva en gruppstation för vindkraft bestående av tio vindkraftverk med en totalhöjd, inklusive rotorblad, som uppgår till högst 190 meter."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked against the local VBK export (data/raw/vindbrukskollen): TIO986 Ljunga, Status 'Tillståndsansökan avslagen', ELID SE4, Scanergy South AB 556758-6614, ANS_INL 2011-12-30, ANS_DNR 551-4911-11, ANS_BESLUT 2015-12-03 Avslag, LAGAKRAFT 2015-12-28, no OVERKL dates; ten turbine records 190 m / 135 m hub / 120 m rotor / PLAN_EFFEKT_TOT 3.5, status 'Ej aktuell'. Project-area polygon centroid converts to 56.8787, 14.1197, matching the file's coordinates; the area is unbuilt (Akt_verk 0). Darpö list and Chalmers appendix quotes confirmed verbatim. Within 10 km only Åby (Scanergy, inactive, 6.2 km) and Fallnaveka (EnBW, samråd, 6.6 km) exist in VBK; no re-application on this site, so no overlap table (matches INDEX). New source found: Ljungby KS protocol 2015-08-18 § 109 (avstyrkan by vote). Changes: decision_date changed from the MPD date 2015-12-03 to the KS veto date 2015-08-18 (decided_by is municipality; same convention as byholma; the year 2015 in INDEX is unchanged); decision_body and notes updated with the KS paragraph, the MBN proposal of 2015-06-17 and the Borsna 2:2 vs 5:1 property discrepancy; removed the non-verbatim 'OVERKL_INL: (tom)' from the VBK quote; moved rejection.decision_date support from VBK/Darpö to the KS protocol; corrected the distance to Ljungby town (~12 km, not 15). Caveats: 35 MW rests on VBK's planned 3.5 MW per turbine; the application documents were not read (the samrådsredogörelse is mirrored on docplayer.se, which was not reachable from the sandbox), so the per-turbine rating is VBK's figure, not a quoted application figure. The MPD decision text was not seen."

@@ -1,0 +1,111 @@
+schema_version = 1
+slug = "grasgarde"
+name = "Gräsgärde/Halltorp (Eurowind)"
+kind = "onshore"
+developer = "Eurowind Energy AB (556753-6049)"
+bidding_zone = "SE4"
+bidding_zone_basis = "The site is in Kalmar kommun, about 5 km north-west of Halltorp, south of Kalmar city. That part of Kalmar län is south of the SE3/SE4 border. Vindbrukskollen records ELID = SE4 for the project area (TIO182)."
+county = "Kalmar"
+municipality = "Kalmar"
+
+[location]
+lat = 56.526
+lon = 16.023
+precision_km = 2
+basis = "Area centroid of the Vindbrukskollen project-area polygon TIO182 (about 3.3 km2; SWEREF99 TM envelope E 561069-564534, N 6263715-6266283), converted from EPSG:3006 to WGS84 by us with pyproj. The 12 VBK turbine records (TIO182-TIV1 to -TIV12) have zero coordinates, so turbine positions could not be used (see INDEX.md known gap 6)."
+
+[capacity]
+turbine_count = 9
+nameplate_mw = 54.0
+turbine_mw = 6.0
+hub_height_m = 175
+basis = "estimate: 9 turbines x 6.0 MW. The developer's project site says the application filed on 2019-12-10 covered nine turbines of 250 m total height (vindparkgrasgarde.se, archived 2022-10-02), and Eurowind's own project page (archived 2022-08-18 and 2023-06-10) also says 9 turbines, 250 m. The earlier figure of twelve turbines comes from the 2017 early-consultation stage (Vindkraftsnyheter, page dated 1 Nov 2017), and VBK still holds 12 turbine records (TIO182-TIV1 to -TIV12, all with no coordinates), probably left over from that layout. No source gives MW (VBK PLAN_EFFEKT_TOT = 0). 6.0 MW is the middle of the 5.5-6.5 MW band for 220-250 m turbines applied for around 2019, and it fits the 150 m rotor class given at the 2017 stage (for example V150 at 5.6-6.0 MW). The hub height is derived: 250 m total minus a 75 m blade gives 175 m. The rotor diameter for the 9-turbine application is not confirmed. If the 12-turbine layout were used instead, the total would be 72 MW."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Mark- och miljödomstolen (Växjö tingsrätt), upholding Länsstyrelsen Kalmar läns refusal of 2021-07-06 (dnr 10078-2019)"
+decision_date = 2022-06-20
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Eurowind Energy began consultation on 2019-03-04 and applied on 2019-12-10 (Länsstyrelsen Kalmar dnr 10078-2019). The county board's miljöprövningsdelegation refused the permit on 2021-07-06. VBK gives the appeal date as 2021-07-13. The developer's own timeline gives 2021-09-28 ('Eurowind överklagar till mark- och miljödomstolen'); the date may differ because of a supplementary filing. The mark- och miljödomstol rejected the appeal. The developer's news list (archived 2023-03-23) then shows a further item, 'Överklagan 2022-08-25'. That is most likely an appeal to the MÖD. VBK LAGAKRAFT 2023-01-27 fits a MÖD refusal of leave to appeal (prövningstillstånd), which would leave the MMD ruling as the decisive refusal. The text of that item and any MÖD decision were not reached. The grounds were noise (about 20 homes above 40 dB(A)) and the threatened barbastelle bat. grounds = 'nature' covers the bat ground; the noise ground would be 'other'. final = true rests on VBK LAGAKRAFT 2023-01-27 and VBK status 'Tillståndsansökan avslagen'. No re-application on the site was found in VBK. Decision date: VBK gives OVERKL_BESL 2022-06-19, which is a Sunday. Dagens Kalmar (published Thursday 2022-06-23) says the ruling came 'under måndagen', which is 2022-06-20. We use 2022-06-20 and treat VBK as probably a timezone shift of one day. Not a municipal veto: per Barometern headlines (seen only as search snippets, as barometern.se returns 403), Kalmar kommun's samhällsbyggnadsnämnd was positive in March 2021. Neighbouring Torsås kommun opposed the project and wanted half the park removed. A human browser check is needed for the Barometern articles, the MMD ruling (case number unknown), any MÖD decision on leave to appeal (about Jan 2023), and the Länsstyrelsen decision text. vindparkgrasgarde.se is now down (502), but its pages are archived on web.archive.org."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO182 (Gräsgärde)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decided_by", "rejection.stage", "rejection.appealed", "rejection.final", "rejection.decision_date"]
+quote = "PROJNAMN: Gräsgärde; Status: Tillståndsansökan avslagen; KOMKOD: Kalmar; ELID: SE4; ORGNAMN: Eurowind Energy; ORGNR: 556753-6049; ANS_DNR: 10078-2019; ANS_BESLUT: 2021-07-06; ANS_UTFALL: Avslag; OVERKL_INL: 2021-07-13; OVERKL_BESL: 2022-06-19; OVERKL_UTF: Avslag; LAGAKRAFT: 2023-01-27"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO182-TIV1 to TIO182-TIV12 (12 records; conflicts with the 9 turbines applied for, see capacity.basis)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity"]
+quote = "TIV_ID: TIO182-TIV1 ... TIO182-TIV12; PROJNAMN: Gräsgärde; STATUS: Ej aktuell; FABRIKATID: Uppgift saknas"
+
+[[sources]]
+url = "https://www.vindkraftsnyheter.se/20191217/5372/eurowind-tar-sikte-pa-halltorp-kalmar"
+title = "Eurowind tar sikte på Halltorp, Kalmar (page dated 1 Nov 2017; URL path says 20191217)"
+publisher = "Vindkraftsnyheter"
+accessed = 2026-12-13
+supports = ["capacity.hub_height_m", "capacity.turbine_mw", "location", "developer"]
+quote = "Projektet Vindkraftspark Gräsgärde omfattar tolv vindkraftverk på ett område cirka fem kilometer nordväst om Halltorp. ... Verken har en totalhöjd på 250 meter och en rotordiameter på 150 meter."
+
+[[sources]]
+url = "https://www.dagenskalmar.nu/nyheter/e/122351/vindkraftspark-stoppas-i-grasgarde/"
+title = "Vindkraftspark stoppas i Gräsgärde"
+publisher = "Dagens Kalmar"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "rejection.appealed"]
+quote = "Under måndagen meddelade Mark- och Miljödomstolen att de avslår Eurowind Energys överklagan av Länsstyrelsens beslut att inte tillåta vindkraft i området ... den hotade fladdermusarten barbastell ... över 40 decibel"
+
+[[sources]]
+url = "https://web.archive.org/web/20221002062420/http://vindparkgrasgarde.se/DK/NYHETER/Ans%C3%B6kan%202019(x30x)02(x30x)10.aspx"
+title = "Ansökan om tillstånd (project website news item, archived 2022-10-02)"
+publisher = "Eurowind Energy AB (vindparkgrasgarde.se)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.nameplate_mw", "capacity.hub_height_m"]
+quote = "Den 10:e december 2019 lämnades tillståndsansökan in till Kalmar länsstyrelse. Ansökan omfattar nio vindkraftverk med en totalhöjd på 250m."
+
+[[sources]]
+url = "https://web.archive.org/web/20220818224610/https://eurowindenergy.com/se/vara-vindparker/vindpark-grasgarde"
+title = "Vindpark Gräsgärde (Eurowind project page, archived 2022-08-18; live page now 404)"
+publisher = "Eurowind Energy"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.nameplate_mw", "municipality", "developer"]
+quote = "Lokaliserat i Kalmar kommun Storlek: 9 vindkraftverk Totalhöjd: 250 meter Status: Tillståndsansökan handläggs"
+
+[[sources]]
+url = "https://web.archive.org/web/20221002061540/http://vindparkgrasgarde.se/DK/TIDPLAN.aspx"
+title = "Tidplan för projektet (project website, archived 2022-10-02)"
+publisher = "Eurowind Energy AB (vindparkgrasgarde.se)"
+accessed = 2026-12-13
+supports = ["rejection.appealed", "rejection.stage", "rejection.notes"]
+quote = "10:e december 2019 - Tillståndsansökan lämnas in ... 6:e juli 2021 - Länsstyrelsen avslår ansökan ... 28:e september 2021 - Eurowind överklagar till mark- och miljödomstolen"
+
+[[sources]]
+url = "https://web.archive.org/web/20230323225152/http://vindparkgrasgarde.se/DK/NYHETER.aspx"
+title = "Nyheter (project website news list, archived 2023-03-23)"
+publisher = "Eurowind Energy AB (vindparkgrasgarde.se)"
+accessed = 2026-12-13
+supports = ["rejection.final", "rejection.notes"]
+quote = "Överklagan 2022-08-25 Överklagan 2021-09-28 Ansökan 2019-12-10 Samråd 2019-03-27 Infomöte 2018-06-11"
+
+[[sources]]
+url = "https://web.archive.org/web/20221002060457/http://vindparkgrasgarde.se/DK/PROJEKTET.aspx"
+title = "Projektbeskrivning (project website, archived 2022-10-02)"
+publisher = "Eurowind Energy AB (vindparkgrasgarde.se)"
+accessed = 2026-12-13
+supports = ["location", "bidding_zone"]
+quote = "Området som undersöks är lokaliserat mellan Halltorp och Påryd ca 3 km väster om väg E22. ... Vindpark Gräsgärde utreds för närvarande för att omfatta 9 vindkraftverk med en totalhöjd på 250 m."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked the following. (1) I re-queried the local VBK export: TIO182 is Gräsgärde, Kalmar, ELID SE4, Eurowind 556753-6049, dnr 10078-2019, MPD refusal 2021-07-06, appeal refused (OVERKL_BES 2022-06-19), LAGAKRAFT 2023-01-27. The area polygon is 3.32 km2 with its centroid at 56.5263, 16.0231, which matches the file. That point lies between Halltorp and Påryd, west of the E22, as the developer describes, and it is not a built park. (2) Dagens Kalmar (23 June 2022) confirms the MMD ruling 'under måndagen' (2022-06-20), noise above 40 dB(A) and the barbastelle bat. It gives no turbine count. (3) The Vindkraftsnyheter page is dated 1 Nov 2017 on the page itself (the URL path says 20191217) and describes the early 12-turbine plan. The author called it the 2019 project description, which is wrong. CHANGED: turbine_count 12 -> 9 and nameplate 72 -> 54 MW (still an estimate at 6.0 MW each). The developer's own project site says the 2019-12-10 application covered nine 250 m turbines, and Eurowind's project page (archived 2022 and 2023) says 9 as well. VBK's 12 turbine records are probably from the samråd layout. INDEX.md row 16 still says 12 turbines; the lead should update it. (4) New sources, archived on web.archive.org, which the author did not reach: the developer timeline gives the MMD appeal as 2021-09-28 (VBK says 2021-07-13), and the news list shows 'Överklagan 2022-08-25', most likely an appeal to the MÖD that appears to have been refused leave, given LAGAKRAFT 2023-01-27. I added this to the rejection notes. decided_by = court, stage = appeal and final = true stay. The decision date stays at the MMD ruling, because a refusal of leave would leave that ruling as the decisive one. That date needs confirming against the MÖD record. (5) Overlap: INDEX has '-' and counted = yes. There is no other refused project on this site in VBK, so there is no overlap table. Not a municipal veto. SE4 is certain. Remaining uncertainty: the MW rating (no source gives MW; a 5.5-6.5 MW range gives 49.5-58.5 MW), the rotor diameter for the 9-turbine application, the MÖD step (case number and date), and the Barometern items on the Kalmar and Torsås positions (403, browser check needed)."

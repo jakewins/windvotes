@@ -1,0 +1,99 @@
+schema_version = 1
+slug = "stora-moshult"
+name = "Stora Moshult 1:12 (2019 application, Åkesson & Bjerknaes)"
+kind = "onshore"
+developer = "Åkesson & Bjerknaes AB (556798-1310)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vetlanda kommun is split between SE3 and SE4. Vindbrukskollen records ELID = SE4 for the Stora Moshult project area (TIO707, dnr 551-7949-19), which is this application. The site is about 57.21 N, 15.03 E, near Ramkvilla in the south of Vetlanda kommun, about 24 km south of Vetlanda town."
+county = "Jönköping"
+municipality = "Vetlanda"
+
+[location]
+lat = 57.208
+lon = 15.03
+precision_km = 1
+basis = "Vindbrukskollen TIO707. The mean of the four VBK turbine positions (SWEREF99 TM E 501058-502565, N 6340150-6340752) converts to 57.208, 15.029, and the midpoint of the project-area envelope (E 500868-503020, N 6339909-6341204) converts to 57.208, 15.032 (EPSG:3006 to 4326 with pyproj, by us). The project area is about 1.5 km2. Same point as `stora-moshult-2015`, which is the earlier application on the same property."
+
+[capacity]
+turbine_count = 2
+nameplate_mw = 11.0
+turbine_mw = 5.5
+basis = "estimate: 2 turbines x 5.5 MW. Count and height: the company applied for 4 turbines. The kommun tillstyrkte only 2 (KS 2020-04-01 § 34). The MPD permit of 2020-09-17 covered at most 2 turbines of at most 220 m total height (the company's 'alternativ B') and refused the rest (MMD Växjö M 4966-20, quoted in MÖD M 3092-22). We use 2 turbines because that is the permit that the 2024 veto and court refusal took away. The rating is not stated in any source we found, and VBK gives PLAN_EFFEKT_TOT = 0 and FABRIKATID 'Uppgift saknas'. For a 220 m total height in a 2019 application the TASK range is about 5.5-6.5 MW (for example Vestas V150 or V162 class on a 140-145 m hub). We use the low end, 5.5 MW, because the application is from 2019. Reviewer note: turbines that reached about 220 m in 2019 were often 4.2-4.5 MW (for example V136-4.2 on a 152 m hub, N149-4.5 on a 145 m hub), so 5.5 MW may be slightly high for the turbine applied for, but it fits what would have been bought for a 2024+ build; the TASK range is kept. With 6.5 MW it would be 13 MW; with all 4 applied turbines it would be 22-26 MW. Hub height not stated, so left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Vetlanda kommunstyrelse (2024-04-10 § 37: revoked its 2020 tillstyrkan and avstyrkte, 'använder kommunstyrelsen sin vetorätt'); the permit then fell on appeal at Växjö tingsrätt, mark- och miljödomstolen (M 2331-23; VBK: OVERKL_UTF 'Avslag', 2024-07-30; judgment not seen)"
+decision_date = 2024-07-30
+stage = "appeal"
+grounds = "municipal_veto"
+appealed = true
+final = true
+notes = "Timeline. Samråd 2018 (VBK SAMR_INL 2018-05-21). The company applied to the MPD Östergötland (which handled Jönköping cases) for 4 turbines (dnr 551-7949-19). Vetlanda kommunstyrelse tillstyrkte 2 turbines on 2020-04-01 (§ 34). The MPD granted 2 turbines of max 220 m on 2020-09-17. Neighbours, a road association and the company appealed. Växjö MMD set the permit aside on 2022-02-24 (M 4966-20) because the bird survey was not enough. On the company's appeal, MÖD on 2023-04-28 (M 3092-22) quashed that judgment and sent the case back to the MMD (new case M 2331-23), because the species-protection rules had changed. While it was back at the MMD, the kommun reopened the question and the MMD gave it time until 2024-04-12. On 2024-04-10 kommunstyrelsen voted 7-6 (M, VF, SD for; S, KD, C against) to revoke the 2020 tillstyrkan and avstyrka, citing MÖD M 5427-22 that a kommun may withdraw its tillstyrkan during the process. Without a tillstyrkan a permit cannot be given (16 kap. 4 § MB). VBK records the appeal outcome as 'Avslag' on 2024-07-30 and status 'Tillståndsansökan avslagen'. decided_by is the municipality because the veto was the reason the granted permit fell; the court only applied 16 kap. 4 § MB. decision_date is the formal court refusal (as for `stora-moshult-2015` and `bostorp-2017`); the veto itself was 2024-04-10. Chalmers/Westander (2026) list this as a kommun 'Nej' in 2024-04. final = true: VBK gives LAGAKRAFT 2024-07-30 and all four turbine positions 'Ej aktuell'. Not checked: the MMD judgment of 2024-07-30 itself (not found on domstol.se) and the Vetlandaposten article on it (vetlandaposten.se returns 403 to automated fetches; needs a human browser check). Search snippets of that article say that after kommunstyrelsen changed its position a new court ruling came and the plant no longer has a permit. Caveat on finality: VBK gives LAGAKRAFT equal to the judgment date (2024-07-30), which cannot be literally true for a court judgment (the appeal period is three weeks), so VBK's date is a placeholder; we found no MÖD case on Stora Moshult after 2024-07-30 (web search of domstol.se, 2026-12-13), and VBK marks all positions 'Ej aktuell'. The legal mechanism (a withdrawn tillstyrkan during the appeal means the permit must be refused) is the one MÖD set out in M 5427-22 (2023-08-11)."
+
+[overlap]
+site_group = "vetlanda-stora-moshult"
+counted = true
+reason = "Kept as in INDEX.md. Same developer and same property (Stora Moshult 1:12) as `stora-moshult-2015`; the kommun's own 2024 papers (KLF 2015/262) treat both as one case. This application got furthest in permitting (MPD permit 2020, then refused at the court after the kommun withdrew its tillstyrkan), so it is the counted row. Both rows have 2 turbines."
+
+[[sources]]
+url = "https://vetlanda.se/download/18.41e0780218fecf0fcc034db/1/x.pdf"
+title = "Vetlanda kommun, kommunstyrelsen, sammanträdesprotokoll 2024-04-10, § 37 (KLF 2015/262), Yttrande över ansökan om gruppstation för vindkraft på Stora Moshult 1:12"
+publisher = "Vetlanda kommun"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.grounds", "rejection.notes", "municipality", "overlap"]
+quote = "Tidigare beslut av kommunstyrelsen 2020-04-01 § 34 att tillstyrka uppförande av vindkraftverk på Stora Moshult upphävs. Kommunstyrelsen avstyrker därmed uppförande av vindkraftverk på Stora Moshult ... Därför använder kommunstyrelsen sin vetorätt och avstyrker den föreslagna vindkraftsanläggningen på fastigheten Stora Moshult. ... Med 7 ja-röster mot 6 nej-röster"
+
+[[sources]]
+url = "https://vetlanda.se/download/18.7150ddee18e85ff00c56daf/1712670267956/Kommunstyrelsens%20arbetsutskott,%20protokoll,%202024-03-11.pdf"
+title = "Vetlanda kommun, kommunstyrelsens arbetsutskott, protokoll 2024-03-11, § 54 (KLF 2015/262), Yttrande över ansökan om gruppstation för vindkraft på Stora Moshult"
+publisher = "Vetlanda kommun"
+accessed = 2026-12-13
+supports = ["rejection.notes", "rejection.stage", "rejection.appealed"]
+quote = "I och med att ärendet har återupptagits i Vetlanda kommun och att beslutet därmed kan komma att ändras, har anstånd beviljats av Mark- och miljödomstolen vid Växjö tingsrätt till den 12 april 2024. ... Beslut ska direktjusteras för expediering till Mark och miljödomstolen vid Växjö tingsrätt mål nr M 2331-23."
+
+[[sources]]
+url = "https://domstol.se/globalassets/filer/domstol/markochmiljooverdomstolen/avgoranden/2023/m-3092-22-dom-2023-04-28.pdf"
+title = "Mark- och miljööverdomstolen, dom 2023-04-28, mål M 3092-22 (with bilaga A: Växjö tingsrätt, mark- och miljödomstolen, dom 2022-02-24, mål M 4966-20)"
+publisher = "Svea hovrätt, Mark- och miljööverdomstolen"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.basis", "developer", "rejection.stage", "rejection.appealed", "rejection.notes"]
+quote = "I beslut den 17 september 2020 lämnade Miljöprövningsdelegationen inom Länsstyrelsen i Östergötlands län tillstånd ... till Åkesson & Bjerknaes AB ... Tillståndet omfattade maximalt två vindkraftverk med en totalhöjd om maximalt 220 meter enligt det yrkande som bolaget i sin ansökan angett som alternativ B. ... Bolaget har yrkat att tillstånd ska ges för två valfria verk av de fyra som bolaget ansökt om"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO707 (Stora Moshult)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date", "rejection.final", "capacity"]
+quote = "PROJNAMN: Stora Moshult; Status: Tillståndsansökan avslagen; KOMKOD: Vetlanda; ELID: SE4; ORGNAMN: Åkesson & Bjerknaes AB; ANS_DNR: 551-7949-19; ANS_BESLUT: 2020-09-17; ANS_UTFALL: Bifall; OVERKL_INL: 2020-10-18; OVERKL_BESL: 2024-07-30; OVERKL_UTF: Avslag; LAGAKRAFT: 2024-07-30; PLAN_EFFEKT_TOT: 0"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO707-TIV1 to -TIV4"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location", "location.lat", "location.lon", "capacity"]
+quote = "TIO707-TIV1 X_KOORD 501413 Y_KOORD 6340752; TIO707-TIV2 502020 6340752; TIO707-TIV3 502565 6340573; TIO707-TIV4 501058 6340150; STATUS: Ej aktuell; FABRIKATID: Uppgift saknas"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Hur 19 olika faktorer samvarierat med kommunala beslut om landbaserad vindkraft (Johnsson, Westander, 2026-07-07), Appendix 3: De 48 besluten"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-13
+supports = ["rejection.grounds", "rejection.decided_by", "developer"]
+quote = "Vetlanda   Åkesson & Bjerknaes AB   Stora Moshult   2024-04   Nej"
+
+[[sources]]
+url = "https://www.domstol.se/globalassets/filer/domstol/markochmiljooverdomstolen/avgoranden/2023/m-5427-22-dom-2023-08-11.pdf"
+title = "Mark- och miljööverdomstolen, dom 2023-08-11, mål M 5427-22 (Västervik; precedent cited by Vetlanda KS 2024-04-10 § 37)"
+publisher = "Svea hovrätt, Mark- och miljööverdomstolen"
+accessed = 2026-12-13
+supports = ["rejection.grounds", "rejection.decided_by", "rejection.notes"]
+quote = "Eftersom det inte längre föreligger något kommunalt tillstyrkande saknas det förutsättningar för att bevilja det sökta tillståndet."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: (1) KS 2024-04-10 § 37 PDF (fetched via WebFetch; direct curl gets 403 from vetlanda.se): beslut text, 'använder kommunstyrelsen sin vetorätt', 7-6 vote, M/VF/SD ja and S/KD/C nej, reference to M 5427-22 and M 2331-23 all confirmed; quote matches. (2) KSAU 2024-03-11 § 54: anstånd to 2024-04-12, M 2331-23 and the 2015-09-02 § 122 avstyrkan confirmed; quote matches. (3) MÖD M 3092-22 with bilaga MMD M 4966-20: MPD permit 2020-09-17 dnr 551-7949-19 for max 2 turbines of max 220 m (alternativ B), rest refused, company asked for 'två valfria verk av de fyra', MMD set the permit aside 2022-02-24, MÖD quashed and sent back 2023-04-28; all confirmed. (4) VBK shapefile exports re-downloaded and parsed: TIO707 ELID SE4, ANS_DNR 551-7949-19, ANS_BESLUT 2020-09-17 Bifall, OVERKL_BES 2024-07-30 Avslag, LAGAKRAFT 2024-07-30, PLAN_EFFEK 0, four TIV positions 'Ej aktuell', 'Uppgift saknas'; coordinates as stated (E 501058-502565, N 6340150-6340752), consistent with 57.21 N, 15.03 E. (5) Chalmers 2026 App. 3 line 'Vetlanda Åkesson & Bjerknaes AB Stora Moshult 2024-04 Nej' confirmed. New source added: MÖD M 5427-22 (the precedent the kommun relied on), which confirms the mechanism that a withdrawn tillstyrkan forces refusal. Changes: location wording 'south-east' -> 'south' of Vetlanda kommun (15.03 E is due south of Vetlanda town, not south-east); decision_body softened to say the permit fell at the MMD per VBK and the judgment was not seen; capacity basis gained a note that 2019-era 220 m turbines were often 4.2-4.5 MW, so 5.5 MW may be slightly high (11 MW kept; plausible range about 8.4-13 MW for 2 turbines); notes gained a caveat that VBK's LAGAKRAFT equals the judgment date and so is a placeholder. Uncertain: the MMD M 2331-23 judgment itself was not found online, so the 2024-07-30 date, its exact form (avslag vs upphävande) and finality rest on VBK plus Vetlandaposten search snippets (403 to automated fetches; needs a human browser check). The KS 2020-04-01 § 34 protocol (search snippet: 'Att tillstyrka uppförande av 2 vindkraftverk, med en högsta höjd om 220 meter, enligt ansökan') now returns 404 and could not be verified, so it is not cited as a source. SE4 relies on VBK ELID only (Vetlanda is split). decision_date convention (court 2024-07-30 vs veto 2024-04-10) is for the lead to settle across files. Overlap group and counted = true agree with INDEX.md."

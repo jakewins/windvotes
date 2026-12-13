@@ -1,0 +1,84 @@
+schema_version = 1
+lead_decision = "2026-12-14 lead: reviewer evidence (separate dnr, separate MMD case, 'igen', two Chalmers rows, non-overlapping layout) outweighs INDEX's duplicate premise; own site_group, counted."
+slug = "herrakra-vraneke"
+name = "Vraneke 1:9 (Herråkra), Uppvidinge"
+kind = "onshore"
+developer = "Uppvidinge Energi AB per Darpö's case list. Vindbrukskollen gives other names: Kraftö AB for the 'Herråkra Hult' area, which has the same MPD dnr (5197-2014), and Väktaren Vind AB for the 'Vraneke & Bihult' area. INDEX.md uses Väktaren Vind."
+bidding_zone = "SE4"
+bidding_zone_basis = "Uppvidinge kommun, Kronobergs län, which lies entirely in SE4. Every Vindbrukskollen area for this site has ELID = SE4: TIO821 Herråkra Hult, TIO241 Vraneke & Bihult, TIO885 Bostorp and TIO1181 Herråkra."
+county = "Kronoberg"
+municipality = "Uppvidinge"
+
+[location]
+lat = 56.94
+lon = 15.228
+precision_km = 3
+basis = "Mean of the 17 Vindbrukskollen turbine positions for area 0760-V-020 'Herråkra Hult' (TIO821). This is the area carrying MPD dnr 5197-2014, the same dnr Darpö gives for 'Vraneke 1:9 (Herråkra)'. The mean is SWEREF99 TM N 6310880, E 513862; we converted it to WGS84. The positions span N 6308737-6313048 and E 512110-515208. For comparison, the 7 positions of TIO241 'Vraneke & Bihult' (the area INDEX.md cites) average 56.920 N, 15.229 E, about 2.3 km further south and inside the same footprint. INDEX.md has 56.92, 15.23."
+
+[capacity]
+turbine_count = 8
+nameplate_mw = 32.0
+turbine_mw = 4.0
+basis = "Estimate: 8 turbines x 4.0 MW (reviewer changed this from 8 x 3.0 MW). The sources disagree on the turbine count. (1) The Chalmers/Westander veto appendix gives 8 applied, 8 refused and 8 refused because of the veto. INDEX.md uses this figure, and we keep it here as the most conservative. (2) Darpö gives '20 verk om max 200m (identiskt med beslutet ovan)', the same as the Bostorp 1:10 application. (3) Vindbrukskollen has 17 positions under dnr 5197-2014 (TIO821, 167 m total height, 2.0 MW each, 34 MW) and 7 positions under TIO241 (191 m, 3.0 MW each, 21 MW). No source gives MW for the application itself. The author first used 3.0 MW per turbine, the VBK planned rating for the Vraneke & Bihult positions. The reviewer changed it to 4.0 MW for three reasons: Darpö gives max 200 m total height for this application; the task's height guide gives about 4-5 MW at 180-200 m; and the sibling file bostorp-2017 (same applicant, same 20 x 200 m spec, applied one year earlier) uses 4.0 MW. The dnr-matched VBK area (TIO821) plans 2.0 MW at 167 m, and TIO241 plans 3.0 MW at 191 m. Both are older layouts, not the 200 m application. Hub height is left out because VBK gives 117 m and 141 m for the two areas. This row is not counted (see [overlap]), so the estimate does not change any total."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Uppvidinge kommun avstyrkte (municipal veto). Miljöprövningsdelegationen, Länsstyrelsen Kalmar län, refused on 2017-03-10 (dnr 5197-14) 'pga kommunalt veto'. Mark- och miljödomstolen vid Växjö tingsrätt upheld the refusal (M 1832-17)."
+decision_date = 2017-03-10
+stage = "appeal"
+grounds = "municipal_veto"
+appealed = true
+final = true
+notes = "decision_date is the MPD refusal that applied the veto (Darpö; VBK ANS_BESLUT for TIO821 and TIO241). The reviewer changed it from the MMD judgment date (2017-06-09) to match the convention in bostorp-2017 and mortelek, the other decided_by = municipality cases that reached appeal. Darpö gives M 1832-17 'MMD fastställde med identisk dom', and the same day, 2017-06-09, for the parallel Bostorp case M 1824-17. Vindbrukskollen records 2017-06-09 as the appeal date for Bostorp. Darpö: 'PP 2020-02-12: Ej PT', so no leave to appeal to MÖD and the refusal is final. VBK records no appeal for TIO821 or TIO241 and gives LAGAKRAFT 2017-03-31 for both, which would mean the refusal stood unappealed. Darpö names a specific court case number, so this file follows Darpö. For Bostorp, VBK does record the appeal (OVERKL_BESL 2017-06-09, LAGAKRAFT 2017-06-30). Stage differs from INDEX.md: INDEX says 'application', but Darpö shows the company appealed to the MMD, so this file says 'appeal'. Identity: Darpö's dnr 5197-14 matches VBK TIO821 'Herråkra Hult' (Kraftö AB, dnr 5197-2014, 17 positions, avslag 2017-03-10). INDEX.md lists that area under 'Excluded / uncertain' as 'probably the same application as herrakra-vraneke'. The shared dnr makes this close to certain. Kraftö AB also ran an earlier 2009 samråd for TIO1181 'Herråkra' (29 positions, which include all of TIO821's positions but one). The MPD decision and the MMD judgment were not reached online. A human should check them for the applied turbine count, because the sources give 8, 17 and 20."
+
+[overlap]
+site_group = "uppvidinge-herrakra"
+counted = true
+reason = "counted = false is kept as in INDEX.md, but the reviewer disputes it (see [review]) and the lead should decide. INDEX's premise is that this is the same 20-turbine project as bostorp-2017, filed in parallel. The evidence for that is Darpö's '20 verk om max 200m (identiskt med beslutet ovan)'. Evidence against: (1) It is a separate application: dnr 5197-14, received 2014-07-04, against Bostorp's 4442-13, received 2013-06-17. (2) It is a separate court case, M 1832-17 against M 1824-17. (3) Darpö's MPD line says 'Avslag pga kommunalt veto (igen)', a second refusal. (4) Chalmers/Westander list both rows (Bostorp 20, Herråkra/Vraneke 8), so they count two projects. (5) The VBK area that carries this dnr (TIO821 Herråkra Hult, 17 positions) does not overlap Bostorp TIO885: its nearest position is 893 m from any Bostorp position, and its centroid is about 4 km south-west of Bostorp's. 'Identiskt med beslutet ovan' can also be read as 'same handling as the case above', not 'same layout'. If the lead agrees this is an adjacent separate site, it should get its own site_group with counted = true. If the group is kept: both rows are now at stage 'appeal' (INDEX says 'application' for this one), so the literal tie-break, smallest nameplate, would pick this row (32 MW estimate) over bostorp-2017 (80 MW). That only holds if the two really are the same site. The reviewer keeps INDEX's value because no primary decision text was reachable to settle it."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft: Bilaga till forskningsrapporten Hur många fick lov? (Jan Darpö, 2021), entry '2017 Tillstånd till vindkraftverk på Vraneke 1:9 (Herråkra), Uppvidinge' (p. 26)"
+publisher = "Naturvårdsverket (author Jan Darpö, Uppsala universitet)"
+accessed = 2026-12-13
+supports = ["rejection", "developer", "capacity.basis", "capacity.turbine_mw", "overlap", "municipality"]
+quote = "2017 Tillstånd till vindkraftverk på Vraneke 1:9 (Herråkra), Uppvidinge / Ink 2014-07-04: Uppvidinge Energi, 20 verk om max 200m (identiskt med beslutet ovan), kommunen avstyrker. / MPD/Kalmar 2017-03-10; 5197-14: Avslag pga kommunalt veto (igen). / MMD/Växjö 2017-06-09; M 1832-17: Bolaget klagade även här, MMD fastställde med identisk dom… / PP 2020-02-12: Ej PT."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson, Henryson, Westander, Magnusson, 2023-10-11), Bilaga: Veto per kommun"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "rejection.decided_by", "rejection.grounds", "county"]
+quote = "Kronoberg   Uppvidinge   Herråkra/Vraneke   2017   8   8   8 (columns: år slutligt beslut; antal verk i ursprunglig ansökan; totalt antal verk som ej fick tillstånd; antal verk som ej fått tillstånd pga veto)"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO821 (Herråkra Hult) and TIO241 (Vraneke & Bihult)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "rejection.decision_body", "rejection.decision_date", "developer", "overlap"]
+quote = "TIO821 0760-V-020 Herråkra Hult; Status: Tillståndsansökan avslagen; ORGNAMN: Kraftö AB; ELID: SE4; ANS_DNR: 5197-2014; ANS_BESLUT: 2017-03-10; ANS_UTFALL: Avslag; LAGAKRAFT: 2017-03-31 ... TIO241 0760-V-010 Vraneke & Bihult; ORGNAMN: Väktaren Vind AB; ELID: SE4; ANS_BESLUT: 2017-03-10; ANS_UTFALL: Avslag"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, positions 0760-V-020-001..017 and 0760-V-010-001..007"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "capacity.turbine_mw", "capacity.basis"]
+quote = "0760-V-020 Herråkra Hult: TOTALHOJD 167, NAVHOJD 117, ROTDIAMETER 100, PLAN_EFFEKT_TOT 2.0 (17 positions, e.g. N 6309378 E 513859) ... 0760-V-010 Vraneke & Bihult: TOTALHOJD 191, NAVHOJD 141, ROTDIAMETER 100, PLAN_EFFEKT_TOT 3.0 (7 positions)"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO885 Bostorp (for comparison with the sibling application)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["overlap", "rejection.notes"]
+quote = "TIO885 0760-V-005 Bostorp; ORGNAMN: Väktaren Vind AB; ANS_DNR: 4442-2013; ANS_BESLUT: 20170310; OVERKL_BES: 20170609; OVERKL_UTF: Avslag; LAGAKRAFT: 20170630"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "disputed"
+notes = "Checked: I downloaded the Darpö list and the quote matches p. 26 word for word. The Chalmers appendix gives 'Kronoberg Uppvidinge Herråkra/Vraneke 2017 8 8 8', and Bostorp is listed separately under Kalmar län with 20. I parsed both VBK shapefile exports. TIO821 has ANS_DNR 5197-2014, avslag 2017-03-10 and LAGAKRAFT 2017-03-31. TIO241 has no dnr and LAGAKRAFT 2017-03-31. Every area is ELID SE4. I recomputed the TIO821 17-position mean (N 6310880, E 513862, which converts to 56.9413 N, 15.2278 E): the location is right. It is not a built park, because every position has STATUS 'Ej aktuell'. Changes: (1) Capacity went from 8 x 3.0 = 24 MW to 8 x 4.0 = 32 MW. Darpö gives max 200 m for this application, the task's guide gives 4-5 MW at that height, and sibling bostorp-2017 uses 4.0 MW for the same spec. The author took 3.0 MW from a VBK layout of 191 m and did not use the dnr-matched layout (167 m, 2.0 MW), so the basis was not consistent. (2) decision_date went from 2017-06-09 (MMD) to 2017-03-10 (the MPD veto refusal), to match bostorp-2017 and mortelek. The MMD date stays in the notes. (3) Added the VBK LAGAKRAFT 2017-03-31 conflict to the notes and to the source quote. VBK implies no appeal, while Darpö names MMD case M 1832-17. Stage 'appeal' follows Darpö. (4) Rewrote overlap.reason. Why disputed: the duplicate premise in INDEX looks weak. The two cases have separate dnrs and filing years, separate MMD case numbers, Darpö says '(igen)', and Chalmers has two rows. The dnr-matched VBK layout does not overlap Bostorp: the nearest turbines are 893 m apart. counted = false is kept per the rules, and the lead should decide whether this is its own site_group with counted = true. Still uncertain: the applied turbine count (8 per Chalmers, 17 per VBK TIO821, 20 per Darpö) and the developer (Uppvidinge Energi, Kraftö AB or Väktaren Vind). Neither the MPD Kalmar decision 5197-14 nor the MMD Växjö judgment M 1832-17 was found online, and a web search for both found nothing. A human should request them from Länsstyrelsen Kalmar and Växjö tingsrätt."

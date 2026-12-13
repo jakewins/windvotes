@@ -397,11 +397,12 @@ def park_from_toml(t: dict) -> dict:
         "refused_by": rej.get("decided_by"), "decision_body": rej.get("decision_body"),
         "year": date.year if isinstance(date, (dt.date, dt.datetime)) else None,
         "grounds": rej.get("grounds"), "stage": rej.get("stage"),
-        "counted": bool(ov.get("counted", True)) if ov else True,
+        "counted": (bool(ov.get("counted", True)) if ov else True) and t.get("in_scope", True),
         "site_group": ov.get("site_group") if ov else None,
         "bidding_zone": t.get("bidding_zone"),
         "source_url": src.get("url"), "source_title": src.get("title"),
         "data_source": "toml", "review_verdict": t.get("review", {}).get("verdict"),
+        "lead_decision": t.get("lead_decision"), "in_scope": t.get("in_scope", True),
     }
 
 
@@ -445,7 +446,7 @@ def build_parks(sim: dict, repo_url: str) -> tuple[dict, list[Path]]:
         p["in_sim"] = bool(p["counted"] and pr is not None and p["bidding_zone"] == "SE4")
         p["refuser_group"] = REFUSER_GROUP.get(p["refused_by"], "unknown")
         p["provisional"] = (p["data_source"] == "index" or p["review_verdict"] is None
-                            or p["review_verdict"] == "disputed")
+                            or (p["review_verdict"] == "disputed" and not p.get("lead_decision")))
         p["toml_url"] = (f"{repo_url}/blob/main/data/wind-parks/{slug}.toml"
                          if p["data_source"] == "toml"
                          else f"{repo_url}/blob/main/data/wind-parks/INDEX.md")

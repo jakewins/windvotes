@@ -1,0 +1,95 @@
+schema_version = 1
+slug = "skackarp"
+name = "Vindpark Skäckarp (SR Energy)"
+kind = "onshore"
+developer = "SR Energy AB (556711-9549)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO782). The site is in Ljungby kommun, Kronobergs län, about 20 km south-west of Ljungby town; all of Kronoberg is in SE4."
+county = "Kronoberg"
+municipality = "Ljungby"
+
+[location]
+lat = 56.714
+lon = 13.673
+precision_km = 2
+basis = "Area-weighted centroid of the Vindbrukskollen project-area polygon for TIO782 (SWEREF99 TM E 418768, N 6286322; envelope E 415511-421572, N 6284671-6288015, area about 6.7 km2), converted to WGS84 by us. The VBK turbine records (TIO782-TIV1..TIV20) have no coordinates. Matches SR Energy's 'två mil sydväst om Ljungby och ca tre kilometer söder om riksväg 25'."
+
+[capacity]
+turbine_count = 20
+nameplate_mw = 112
+turbine_mw = 5.6
+hub_height_m = 175
+basis = "estimate: 20 turbines x 5.6 MW = 112 MW, from the applicant's own example turbine. The application (VBK ANS_INL 2020-06-05; Teknisk beskrivning Tabell 1) asks for max 20 turbines of max 270 m total height and about 500 GWh/yr (about 23 GWh per turbine). It fixes no turbine model or MW. The application's noise calculation for Layout A (Akustikkonsulten 2020-02-21, appendix 9b) models 20 x Vestas V162-5.6 MW with 175 m hub height and 256 m total height. Layout B models 14 x V162-5.6 MW at 165 m hub height. We use Layout A (20 turbines, the applied maximum) and its example turbine, so the MW and hub height are the applicant's example, not a chosen model. The final choice could have gone up to 270 m total height, and then about 6 MW per turbine (120 MW) would be possible. VBK's turbine records give TOTALHOJD 290 m, but they were created 2019-10-21 (samråd stage) and conflict with the application's 270 m maximum, so we do not use them. VBK records no MW (FABRIKATID 'Uppgift saknas')."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Ljungby kommun (kommunstyrelsen) declined to tillstyrka; Miljöprövningsdelegationen, Länsstyrelsen i Kronobergs län then refused the application (VBK: avslag 2021-05-12)"
+decision_date = 2021-05-12
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Timeline. Samråd 2019 (VBK SAMR_INL 2019-08-26). Application to the MPD Kronoberg 2020-06-05 (dnr 5478-2020): max 20 turbines, max 270 m. Försvarsmakten objected to wind power in the area, and Ljungby kommun (kommunstyrelsen) then chose not to tillstyrka (SR Energy page; SVT lists 'Skäckarp ... NEJ' among the kommunstyrelsen's 2021 decisions; Chalmers appendix: 20 of 20 turbines not granted because of the veto). The exact KS date was not found; it must precede the MPD decision. decision_date is the VBK ANS_BESLUT (2021-05-12, ANS_UTFALL 'Avslag', LAGAKRAFT 2021-06-17), i.e. the refusal that followed the missing tillstyrkan. SR Energy's own page instead says the application was withdrawn ('drogs ansökan tillbaka') after the kommun's no; VBK records an avslag, not an ANS_ATER. Either way the kommun's no was decisive, and the refusal took legal force without appeal, so appealed = false and final = true. grounds = municipal_veto because the kommun's no is what legally blocked the permit, although the kommun's stated reason appears to be the defence objection (secondary grounds: defence). SR Energy says the area 'kan aktualiseras längre fram om Försvarsmaktens inställning ändras', so a re-application is possible. Not checked (paywalled / refused automated fetch, needs a human browser check): Smålänningen 'Ännu ett nej till vindkraft i Skäckarp' (https://www.smalanningen.se/ljungby/annu-ett-nej-till-vindkraft-i-skackarp/) and 'Ja till vindkraftspark i Ljungby: Samhällsnyttan är större' (2021-04-12), which per search snippets say the miljö- och byggnämnd was positive but kommunstyrelsen said no, and that the applicant was Stena Renewable (SR Energy's predecessor name). The Ljungby KS protocol itself was not found online. Site note: an older Statkraft Södra project also named Skäckarp (VBK TIO490, 12 x 180 m) overlaps about 2.7 km2 of this area, but it was granted (bifall 2013) and never built, so it is not a refused project and creates no site_group. Byholma (TIO875, refused 2014) is about 2.0 km north-west (polygon edge to edge) and does not overlap. SR Energy's Staverhult (TIO675, 4 turbines, granted 2022-03-09) is about 1.8 km away and does not overlap, so these coordinates do not mark a built or granted park."
+
+[[sources]]
+url = "https://srenergy.se/vindparker/skackarp/"
+title = "Vindpark Skäckarp"
+publisher = "SR Energy"
+accessed = 2026-12-13
+supports = ["developer", "capacity.turbine_count", "capacity", "rejection", "rejection.grounds", "location", "municipality"]
+quote = "SR Energy lämnade in tillståndsansökan för en vindpark med max 20 vindkraftverk sommaren 2020. ... Då Försvarsmakten motsatte sig en etablering av vindkraft i området och Ljungby kommun därefter valde att inte tillstyrka projektet drogs ansökan tillbaka. ... Antal verk: 20 ... Totalhöjd: 270 meter"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/smaland/ljungby-sager-ja-till-vindkraft-i-tatorten-for-att-gynna-lokala-arbetstillfallen"
+title = "Ljungby säger ja till vindkraft i tätorten för att gynna lokala arbetstillfällen (published 2022-05-05)"
+publisher = "SVT Nyheter Småland"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.decided_by", "capacity.turbine_count"]
+quote = "2021: Vindkraftspark Skäckarp: 20 verk med totalhöjd på 270 meter sydväst om Ljungby – NEJ"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Johnsson & Westander, Kommunala vetot – landbaserad vindkraft (Chalmers, 2023), appendix table"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "rejection", "rejection.grounds"]
+quote = "Kronoberg   Ljungby   Skäckarp   2021   20   20   20 (År slutligt beslut; antal verk i ursprunglig ansökan; totalt antal verk som ej fick tillstånd; antal verk som ej fått tillstånd pga veto)"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO782 (Skäckarp)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "developer", "rejection.decision_date", "rejection.final", "rejection.appealed"]
+quote = "PROJNAMN: Skäckarp; Status: Tillståndsansökan avslagen; KOMKOD: Ljungby; ELID: SE4; ORGNAMN: SR Energy AB; SAMR_INL: 2019-08-26; ANS_INL: 2020-06-05; ANS_DNR: 5478-2020; ANS_BESLUT: 2021-05-12; ANS_UTFALL: Avslag; LAGAKRAFT: 2021-06-17"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO782-TIV1 to -TIV20"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity", "capacity.turbine_count"]
+quote = "TIV_ID: TIO782-TIV1 ... TIO782-TIV20; STATUS: Ej aktuell; TOTALHOJD: 290; FABRIKATID: Uppgift saknas"
+
+[[sources]]
+url = "https://srenergy.se/app/uploads/2019/09/Bilaga-9b-Ljudimmissionsberakning-Layout-A.pdf"
+title = "Ljudimmissionsberäkning av ljud från vindkraft, Vindpark Skäckarp - 20 vindkraftverk Vestas V162-5.6 MW med navhöjd 175 m (application appendix 9b, Layout A, dated 2020-02-21)"
+publisher = "Akustikkonsulten i Sverige AB for Stena Renewable AB (published by SR Energy)"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count"]
+quote = "Beräkning av A-vägd ekvivalent ljudnivå utomhus utförs för vindpark Skäckarp, 20 vindkraftverk av verkstyp Vestas V162-5.6 MW med navhöjd 175 m och totalhöjd 256 m"
+
+[[sources]]
+url = "https://srenergy.se/app/uploads/2019/09/Bilaga-C.-TB.pdf"
+title = "Vindpark Skäckarp, Bilaga C: Teknisk beskrivning (application appendix)"
+publisher = "Stena Renewable AB / SR Energy"
+accessed = 2026-12-13
+supports = ["capacity", "capacity.turbine_count", "location"]
+quote = "Totalhöjd maximalt 270 m; Antal ansökta verk maximalt 20 st.; Årlig elproduktion ca 500 GWh ... Området är beläget ca 2 mil sydväst om Ljungby och ca 3 kilometer söder om riksväg 25"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked again: SR Energy page (quote, 20 turbines, 270 m, withdrawal wording, Försvarsmakten then kommun no). SVT 2022 list ('Skäckarp ... NEJ', 2021, kommunstyrelsen). Chalmers appendix row (2021, 20/20/20 by veto). VBK TIO782 from a fresh download (SE4, SR Energy, ANS_INL 2020-06-05, dnr 5478-2020, ANS_BESLUT 2021-05-12 Avslag, LAGAKRAFT 2021-06-17). Recomputed the polygon centroid with pyproj (56.7139, 13.6729; 6.68 km2), so the coordinates are confirmed. Overlap: TIO490 (Statkraft, bifall 2013, never built) shares 2.71 km2 and is not a refused project. Byholma is 1.98 km away. Staverhult (granted 2022) is 1.8 km away. Neither overlaps, so no site_group is set and counted = true matches INDEX. No newer VBK project covers the site, so there is no sign of a later re-application or grant. CHANGED: capacity. The author said no MW figure was published, but the application's own appendices on the SR Energy page do give one. The Layout A noise calculation models 20 x Vestas V162-5.6 MW at 175 m hub height (256 m total). Capacity is now 112 MW (was 120 MW at a generic 6.0 MW), turbine_mw = 5.6, and hub_height_m = 175 was added. It is still is_estimate = true because the model was only an example. Added two new sources (noise calculation, Teknisk beskrivning). Explained the VBK 290 m turbine records: they were created at the samråd stage (2019-10-21) and conflict with the application's 270 m maximum. Added Staverhult to the site note and corrected the Byholma direction. STILL UNCERTAIN: (1) SR Energy says the application was withdrawn, while VBK records an MPD avslag. Either way the refusal is final and follows the kommun's no. (2) The exact Ljungby KS decision date and protocol were not found online, so decision_date is the MPD date. (3) The kommun's motive appears to be the Försvarsmakten objection, so defence is a co-cause. municipal_veto is kept because the missing tillstyrkan is what legally blocked the permit. (4) The Smålänningen articles need a human browser check."

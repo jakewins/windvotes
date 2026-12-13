@@ -95,6 +95,10 @@ def check(path: Path, require_review: bool) -> list[str]:
         if not any(key == sup or key.startswith(sup + ".") for sup in supported):
             errs.append(f"{key} not listed in any source's `supports`")
 
+    if "in_scope" in park and not isinstance(park["in_scope"], bool):
+        errs.append("in_scope must be a bool")
+    if park.get("in_scope") is False and not park.get("lead_decision"):
+        errs.append("in_scope = false needs a lead_decision explaining why")
     ov = park.get("overlap")
     if ov is not None and not {"site_group", "counted", "reason"} <= ov.keys():
         errs.append("[overlap] needs site_group, counted, reason")
@@ -118,8 +122,9 @@ def main() -> None:
             for e in errs:
                 print(f"  - {e}")
         try:
-            ov = tomllib.loads(p.read_text()).get("overlap")
-            if ov:
+            park = tomllib.loads(p.read_text())
+            ov = park.get("overlap")
+            if ov and park.get("in_scope", True):
                 groups[ov.get("site_group")].append((p.stem, ov.get("counted")))
         except tomllib.TOMLDecodeError:
             pass

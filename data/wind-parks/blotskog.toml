@@ -1,0 +1,79 @@
+schema_version = 1
+slug = "blotskog"
+name = "Blötskog 1:7 (Billyvind)"
+kind = "onshore"
+developer = "Billyvind AB (556705-6931)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Site is in Uppvidinge kommun, Kronobergs län, which lies wholly in SE4; Vindbrukskollen records ELID = SE4 for the project area (TIO830)."
+county = "Kronoberg"
+municipality = "Uppvidinge"
+
+[location]
+lat = 57.042
+lon = 15.495
+precision_km = 1
+basis = "Mean of the three Vindbrukskollen turbine positions for TIO830 (SWEREF99 TM E/N 529903/6322350, 530218/6322194, 529940/6321907), converted to WGS84 by us with pyproj (EPSG:3006 to 4326): 57.0436, 15.4928; 57.0422, 15.4980; 57.0396, 15.4934. The project area (VBK OMRID 0760-V-014) is about 0.68 km2. Reviewer cross-check: the centroid of the VBK project-area polygon converts to 57.0418, 15.4945, within 0.3 km of this point. The site lies in eastern Uppvidinge, and VBK has no built turbines within 7 km."
+
+[capacity]
+turbine_count = 3
+nameplate_mw = 6.0
+turbine_mw = 2.0
+hub_height_m = 108
+basis = "Vindbrukskollen turbine records TIO830-TIV1..TIV3: planned effect 2.0 MW each, total height 149 m, hub height 108 m, rotor diameter 82 m (3 x 2.0 MW = 6.0 MW). Darpö's case list gives the application as 3 turbines of max 150 m, and the Chalmers appendix gives 3 turbines applied. No MW is stated in those two sources; the 2.0 MW figure is the VBK registered planned effect, consistent with an 82 m rotor machine of the 2012 application period (e.g. Enercon E-82 2.0-2.3 MW)."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Miljöprövningsdelegationen, Länsstyrelsen Kalmar län (dnr 551-4756-2012): avslag because Uppvidinge kommun did not tillstyrka (kommunalt veto)"
+decision_date = 2017-06-13
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Application for a voluntary permit (frivilligt tillstånd) filed 2012-04-12 by Billyvind for 3 turbines of max 150 m; Uppvidinge kommun avstyrkte. The MPD refused it 'pga kommunalt veto' and it was not appealed (Darpö list, checked 2020-02-12); VBK gives laga kraft 2017-07-07. Date discrepancy: VBK ANS_BESLUT is 2017-06-13, Darpö's list says MPD/Kalmar 2017-06-14. decision_date uses the VBK register date; the MPD decision itself was not found online (needs a human check with Länsstyrelsen Kalmar/Kronoberg, dnr 551-4756-2012). The date and body of Uppvidinge kommun's own avstyrkan were not found online. The Chalmers/Westander 2023 appendix lists Uppvidinge / Blötskog, 2017, 3 applied, 3 not permitted, 3 not permitted because of the veto. The application was filed before 2014 but the refusal is from 2017, so it is in scope. No other refused project in the index shares this site, so no [overlap] table is set, as in INDEX.md. Reviewer correction: Berg/Flöxhult is much closer than the 6 km that the INDEX centroids suggest. Its VBK project area (TIO300) is about 1.2 km from the Blötskog area edge to edge, and its nearest turbine position (TIO300-TIV29) is about 2.3 km from the Blötskog centroid. The two polygons do not intersect, and Berg/Flöxhult was a separate application (SR Energy, about 40-45 positions of 200 m, refused by the court in 2018), so it is not the same site. Other nearby VBK areas: Hökanäs-Hovgård (TIO1287, SR Energy, samråd 2020, now inactive; on the INDEX uncertain list) is about 2.3 km away, and Kråkemåla (TIO1237, LandInfra Energy 1 AB, 13 positions, samråd from 2023-10-30, BMP 2024-03-08) is about 0.35 km away. Neither is a refusal, and neither overlaps the Blötskog polygon. If Kråkemåla is later refused, the lead should consider whether it shares a site with Blötskog. The application was for a frivilligt tillstånd: 3 turbines of up to 150 m were below the then mandatory permit threshold, but the municipal veto in 16 kap. 4 § MB applied to it all the same. VBK shows the three positions as Ej aktuell and no re-application by Billyvind, so the refusal stands."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft: Bilaga till forskningsrapporten Hur många fick lov? (Jan Darpö), entry '2017 Tillstånd till vindkraftverk på Blötskog 1:7, Uppvidinge'"
+publisher = "Naturvårdsverket (author Jan Darpö, Uppsala universitet)"
+accessed = 2026-12-13
+supports = ["name", "rejection", "developer", "capacity.turbine_count", "municipality"]
+quote = "2017 Tillstånd till vindkraftverk på Blötskog 1:7, Uppvidinge / Ink 2012-04-12: Billyvind, frivilligt tillstånd till 3 vk om max 150m, kommunen avstyrker / MPD/Kalmar 2017-06-14; 4756-12: Avslag pga kommunalt veto. / PP 2020-02-12: Överklagades inte."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO830 (Blötskog)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "developer", "county", "municipality", "rejection.decision_date", "rejection.final", "location"]
+quote = "TIO_ID: TIO830; OMRID: 0760-V-014; PROJNAMN: Blötskog; Status: Tillståndsansökan avslagen; KOMKOD: Uppvidinge; ELID: SE4; ORGNAMN: Billyvind AB; ORGNR: 556705-6931; ANS_INL: 2012-04-12; ANS_DNR: 551-4756-2012; ANS_BESLUT: 2017-06-13; ANS_UTFALL: Avslag; LAGAKRAFT: 2017-07-07"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO830-TIV1, -TIV2, -TIV3"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIV_ID: TIO830-TIV1; TOTALHOJD: 149; NAVHOJD: 108; ROTDIAMETER: 82; PLAN_EFFEKT_TOT: 2.0; Y_KOORD: 6322350; X_KOORD: 529903 (TIV2: 6322194/530218; TIV3: 6321907/529940; same height, rotor and effect)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson, Henryson, Westander, Magnusson, 2023-10-11), Bilaga: Veto per kommun"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.grounds", "capacity.turbine_count"]
+quote = "Kronoberg  Uppvidinge  Blötskog  2017  3  3  3 (columns: år slutligt beslut; antal verk i ursprunglig ansökan; totalt antal verk som ej fick tillstånd; antal verk som ej fått tillstånd pga veto)"
+
+[[sources]]
+url = "https://sverigesradio.se/artikel/5827733"
+title = "Osäkert kring vindkraften (P4 Kronoberg, 2014-04-03)"
+publisher = "Sveriges Radio"
+accessed = 2026-12-13
+supports = ["rejection.grounds"]
+quote = "troligen säger nej till fler vindkraftverk i Uppvidinge"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: the Darpö case list (local copy of the Naturvårdsverket PDF, p. 26-27) matches the quote word for word: Ink 2012-04-12, Billyvind, frivilligt tillstånd, 3 vk max 150 m, kommunen avstyrker; MPD/Kalmar 2017-06-14, 4756-12, Avslag pga kommunalt veto; not appealed (checked 2020-02-12). The Chalmers appendix row 'Kronoberg / Uppvidinge / Blötskog / 2017 / 3 / (none granted) / 3 / 3' matches. I read the VBK records in data/raw/vindbrukskollen: TIO830 has ELID SE4, Billyvind AB 556705-6931, ANS_INL 2012-04-12, ANS_DNR 551-4756-2012, ANS_BESLUT 2017-06-13, Avslag, LAGAKRAFT 2017-07-07. TIV1-3 have 149 m total height, 108 m hub, 82 m rotor and 2.0 MW each, with status Ej aktuell. The VBK dnr and filing date agree with Darpö, which confirms Darpö's 2012-04-12 for this case (unlike the Mortorp line below it). I re-ran the pyproj conversion and got the same three points. The polygon centroid is 57.0418, 15.4945, so the coordinates are correct. decided_by = municipality, stage = application, grounds = municipal_veto, appealed = false and final = true all agree with the sources and with the INDEX conventions (mortorp, mortelek). The MPD for Kronoberg sat at Länsstyrelsen Kalmar in this period, so 'MPD/Kalmar' is consistent. The 6 MW figure is the VBK planned effect, and an 82 m rotor at 149 m (an E-82 class machine) fits 2.0-2.3 MW. I kept is_estimate = false as in hyllstorp, but treat it as soft (6-6.9 MW). Changes: (1) Corrected the overlap reasoning in rejection.notes. Berg/Flöxhult is about 1.2 km away edge to edge (polygon distance in VBK), not about 6 km. Its nearest position is about 2.3 km away, but the polygons do not intersect and it is a separate application, so the INDEX values (site_group '-', counted = yes) stand. (2) Recorded the nearby non-refused VBK areas: Kråkemåla (LandInfra, 13 positions, samråd 2023, about 0.35 km away) and Hökanäs-Hovgård (about 2.3 km away). (3) Added the polygon centroid cross-check to location.basis, and 'location' to the supports of the VBK project-area source. (4) Added a note on the frivilligt tillstånd. (5) Added a Sveriges Radio 2014 article as weak context for the political shift in Uppvidinge, the only extra source I found. Web searches found no Uppvidinge kommun protocol and no MPD decision text. Uncertain: the decision date is 2017-06-13 (VBK) against 2017-06-14 (Darpö), a one-day difference, and the MPD decision (dnr 551-4756-2012) needs a human check. The date and body of the Uppvidinge avstyrkan are not online."

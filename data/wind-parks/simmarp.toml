@@ -1,0 +1,78 @@
+schema_version = 1
+slug = "simmarp"
+name = "Simmarp 1:18 (Eolus)"
+kind = "onshore"
+developer = "Eolus Vind AB"
+bidding_zone = "SE4"
+bidding_zone_basis = "The site is in Ljungby kommun, Kronobergs län. Every Ljungby kommun project area in the Vindbrukskollen export (e.g. Kånna TIO1346, Ljunga TIO986, Byholma TIO875, Skäckarp TIO782, Staverhult TIO675, Deranäs TIO160) has ELID = SE4, and all of Kronobergs län lies in SE4. The project itself is not in Vindbrukskollen, so there is no project-level ELID."
+county = "Kronoberg"
+municipality = "Ljungby"
+
+[location]
+lat = 56.99
+lon = 13.93
+precision_km = 5
+basis = "The application covered 16 turbines on (among others) the property Simmarp 1:18. The project area could not be located: it is not in the Vindbrukskollen project or turbine exports, and Lantmäteriet's property register needs a login. The point is the OpenStreetMap hamlet node 'Simmarp' (56.9913 N, 13.9292 E), about 18 km north of Ljungby town. Properties named 'Simmarp N:M' belong to the Simmarp village (trakt), so a 16-turbine area would most likely be within a few km of this point. No turbine of any status in Vindbrukskollen lies within 10 km of it. Reviewer check: the nearest VBK project area is Hånger (TIO758, ENO Energy, Värnamo kommun, refused 2016), whose bounding-box centre (57.041, 13.923) is about 5.6 km north of this point, across the kommun border. In the Hånger case Eolus Vind warned of cumulative noise (Darpö), which suggests that the Simmarp area lay close to Hånger, possibly north of the hamlet towards the Värnamo border. The 5 km precision covers this."
+
+[capacity]
+turbine_count = 16
+nameplate_mw = 64.0
+turbine_mw = 4.0
+basis = "Estimate: 16 turbines x 4.0 MW. Darpö's case list gives the application as '16vk/190m' (16 turbines, total height 190 m); the Chalmers appendix also gives 16 applied. No MW was stated in any source we found. For 180-200 m total height the TASK guidance is about 4-5 MW. The application dates from about 2015 (dnr 2083-15) and the refusal from 2016; turbines at about 190 m tip height then were typically 3.3-3.6 MW (e.g. Vestas V126-3.45 MW on a ~125 m hub), so the low end of the guidance range, 4.0 MW, was used (a modern repower at the same height would be about 4-4.5 MW). Hub height unknown and left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Miljöprövningsdelegationen, Länsstyrelsen Kalmar län (dnr 2083-15): avslag because Ljungby kommun did not tillstyrka (kommunalt veto)"
+decision_date = 2016-11-28
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Darpö's case list (appendix to 'Hur många fick lov?', Naturvårdsverket, 2021) says: Eolus Vind AB applied for 16 turbines of 190 m; 'kommunen avstyrker'; MPD Kalmar (which also handles Kronobergs län; cf. Vindbrukskollen's ANS_MYNDIGHETID = Kalmar Län for the Ljungby project Sällebråten) refused it on 2016-11-28 (2083-15) 'pga kommunalt veto'; not appealed (checked 2021-05-10). The Chalmers/Westander 2023 veto appendix lists Kronoberg / Ljungby / Simmarp, 2016, 16 applied, 16 not permitted, 16 not permitted because of the veto. decision_date is the MPD decision date. The date and body of Ljungby kommun's own avstyrkan were not found (needs a human check of Ljungby KS/KF protocols for 2015-2016). Caveat on the application date: Darpö gives 'Ink 2012-04-12'. The list gives the same date for two Billyvind entries, Blötskog 1:7 (dnr 4756-12, which fits a 2012 filing) and Mortorp 6:1 (dnr 5677-2014, which does not). The Simmarp dnr 2083-15 points to a 2015 filing, so the Simmarp date is probably a copy error. Eolus also commented on the neighbouring Hånger application (filed 2015-06-11), which fits an Eolus project at Simmarp being active in 2015. No Eolus project page or news item about Simmarp was found (eolus.com is outside the sandbox allowlist; web search found nothing). No other refused project in the index shares this site. The nearest Ljungby rows, Kånna (56.77, 13.94) and Ljunga (56.88, 14.12), are 12-25 km away. The nearest refused project of any kommun is Hånger (slug hanger, Värnamo, ENO Energy, 11 turbines, refused by MPD Östergötland 2016-08-19 on bat grounds), about 5-6 km north. Eolus's cumulative-noise remark in the Hånger case shows that the two were separate neighbouring parks that could both have been built, not rival projects for one site. So no [overlap] table is set, as in INDEX.md (site_group '–', counted yes)."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft: Bilaga till forskningsrapporten Hur många fick lov? (Jan Darpö, 2021), entry '2016 Tillstånd till vindkraftverk på Simmarp 1:18, Ljungby'"
+publisher = "Naturvårdsverket (author Jan Darpö, Uppsala universitet)"
+accessed = 2026-12-13
+supports = ["rejection", "developer", "name", "capacity.turbine_count", "capacity.basis", "municipality", "county"]
+quote = "2016 Tillstånd till vindkraftverk på Simmarp 1:18, Ljungby / Ink 2012-04-12: Eolus Vind AB, 16vk/190m, kommunen avstyrker / MPD/Kalmar 2016-11-28; 2083-15: Avslag pga kommunalt veto. / PP 2021-05-10: Överklagades inte."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson, Henryson, Westander, Magnusson, 2023-10-11), Bilaga: Veto per kommun"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.grounds", "capacity.turbine_count"]
+quote = "Kronoberg   Ljungby      Simmarp                             2016            16                        16             16"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, Ljungby kommun records"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "rejection.decision_body"]
+quote = "TIO1346 Kånna; KOMKOD: Ljungby; ELID: SE4 ... TIO187 Sällebråten; KOMKOD: Ljungby; ELID: SE4; ANS_MYNDIGHETID: Kalmar Län (all Ljungby kommun project areas have ELID SE4; no Simmarp record)"
+
+[[sources]]
+url = "https://nominatim.openstreetmap.org/search?q=Simmarp&countrycodes=se&format=json&limit=5"
+title = "OpenStreetMap Nominatim search: Simmarp"
+publisher = "OpenStreetMap contributors"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon"]
+quote = "\"lat\":\"56.9912875\",\"lon\":\"13.9291591\",\"type\":\"hamlet\",\"name\":\"Simmarp\",\"display_name\":\"Simmarp, Ljungby kommun, Kronobergs län, 341 55, Sverige\""
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö, 2021), entry '2016 Tillstånd till vindkraftverk på Hånger 1:18 mfl, Värnamo' (neighbouring project)"
+publisher = "Naturvårdsverket (author Jan Darpö, Uppsala universitet)"
+accessed = 2026-12-13
+supports = ["location", "rejection.notes"]
+quote = "Ink 2015-06-11: eno Energy Sweden, 11vk/200m, ... Lst/Kronoberg tillstyrker medan Lst/Jönköping avstyrker ... Eolus Vind påpekar att kumulativ bullerpåverkan kan uppkomma."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: downloaded the Darpö case list and the Chalmers/Westander appendix and confirmed both quotes word for word (Darpö p. 26: 'Ink 2012-04-12: Eolus Vind AB, 16vk/190m, kommunen avstyrker / MPD/Kalmar 2016-11-28; 2083-15: Avslag pga kommunalt veto. / PP 2021-05-10: Överklagades inte.'; Chalmers: Kronoberg / Ljungby / Simmarp / 2016 / 16 / 16 / 16, columns 'ansökta verk', 'ej fick tillstånd', 'ej tillstånd pga veto'). decided_by municipality, stage application, grounds municipal_veto, appealed false and final true all match. Re-downloaded the VBK project-area export: it has no Simmarp record, every Ljungby record has ELID SE4, and no later Eolus re-application near Simmarp is listed. So there is no sign that the refusal was reversed or that a new permit was granted. Nominatim returns one Simmarp in Sweden, a hamlet in Ljungby kommun at 56.9913, 13.9292, so the coordinates are right for the place name. Web searches (Eolus, Ljungby, dnr 2083-15) found no further primary source. Capacity: 16 x 4.0 MW for 190 m turbines applied for about 2015 is reasonable, the basis is stated honestly, and it matches the hanger and mortorp files. Changes: (1) I found that the refused Hånger project area (TIO758, Värnamo) is only about 5.6 km north of the point, and that Eolus warned of cumulative noise in that case (a source the author did not use). I added this source and explained in location.basis and rejection.notes why Hånger is a neighbour, not an overlap. (2) I corrected the application-date caveat: Blötskog's dnr 4756-12 fits a 2012 filing, so only Mortorp and Simmarp's own dnr support the copy-error reading. Still uncertain: the exact project area (precision 5 km, possibly closer to Hånger); the date and body of Ljungby kommun's avstyrkan (a human should check Ljungby KS/KF protocols for 2015-2016); the MW rating, which is an estimate; and the MPD decision itself, which was not read because it is not online."

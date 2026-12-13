@@ -1,0 +1,92 @@
+schema_version = 1
+slug = "stora-middelgrund"
+name = "Stora Middelgrund (Vattenfall)"
+kind = "offshore"
+developer = "Vattenfall Stora Middelgrund Vind AB (Vattenfall Vindkraft AB; grid connection by Vattenfall Vindnät Sverige AB). Formerly Universal Wind Offshore AB; Vattenfall acquired the project in 2019."
+bidding_zone = "SE4"
+bidding_zone_basis = "Stated grid connection: Vattenfall Vindnät's export-cable consultation (2023-05-23) says Svenska kraftnät gave the project a connection point ('besked om att ansluta vid Kårarp 2023-04-05') at SvK's planned transmission station Kårarp, just north of Skogaby in Laholms kommun, Halland. Laholm kommun is in SE4 (boio.se, which follows SvK's area split). This supersedes the 2020 MKB wording, which said only that the connection point was under discussion with SvK and mentioned the Ringhals (SE3) grid in a general havsplan context. The park itself lies about 33-42 km off the Halmstad/Båstad coast, also SE4. Note: INDEX.md (after review 2a) says 'No source for Kårarp'; the Vattenfall 2023 consultation is that source, so SE4 confidence can arguably go back to high. Caveat: the Kårarp station was 'planned' in 2023 and we found no SvK document naming it; the decision was refused before any cable permit was applied for."
+county = "Halland"
+municipality = "Halmstad"
+
+[location]
+lat = 56.597
+lon = 12.115
+precision_km = 6
+basis = "Area-weighted centroid of the applied project area (corner points 1-17 in SWEREF 99 TM, listed in the government decision KN2023/01037, p. 3-4), converted to WGS84 with pyproj (EPSG:3006 -> 4326). The polygon area computes to 59.8 km2, matching the stated 'maximala yta (projektområdet) är 59,8 kvadratkilometer'. The area spans about 56.52-56.66 N, 12.03-12.18 E. INDEX.md had 56.65, 12.05, which is the north-west corner. Nearest coast per the 2020 consultation: Hallands Väderö 25 km and Torekov 31 km (both Båstads kommun, Skåne), Haverdal 33 km (Halmstad), Halmstad 42 km. County/municipality follow INDEX.md and the government press release ('utanför Halmstad'); Länsstyrelsen i Hallands län prepared the case."
+
+[capacity]
+turbine_count = 50
+nameplate_mw = 850
+basis = "Developer-stated: Vattenfall's May 2023 consultation (two months before the refusal) says max 50 turbines of max 290 m total height, 'vilket innebär en installerad effekt om cirka 850 MW'. The application as summarised in the government decision gave 12-18 MW per turbine and, from the MKB, 600-750 MW installed (example layouts with 14, 16 and 18 MW turbines). So the stated range across documents is 600-850 MW; INDEX.md's 900 MW is 50 x 18 MW, an upper bound no source states. We use the latest developer figure, 850 MW. The implied average of 17 MW per turbine (850/50) is not a stated rating, so turbine_mw is left out. Expected yield 2.5-3.0 TWh/yr (government decision and press release). Hub height not stated (only 290 m total height), so it is left out. The original 2008 permit was for up to 108 turbines of 200 m (864 MW per INDEX.md); that permit lapsed with this refusal."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet, beslut KN2023/01037 (minister Romina Pourmokhtari)"
+decision_date = 2023-07-27
+stage = "application"
+grounds = "nature"
+final = true
+notes = "The government refused Vattenfall's application to amend the 2008 permit under lagen (1992:1140) om Sveriges ekonomiska zon (M2006/02007, extended 2014 to 2020-09-01): up to 290 m total height, max 50 turbines, a 7-year construction window and 40-year life. Grounds: the applicant had not shown that the site met the suitable-location requirement in 2 kap. 6 § miljöbalken (Natura 2000 site Stora Middelgrund och Röde bank, sensitive nature values), plus weight on riksintressen for shipping and commercial fishing. Not a defence refusal: the decision records that Försvarsmakten had tillstyrkt the project. Länsstyrelsen i Hallands län avstyrkte, and on 2023-03-13 refused the separate Natura 2000 permit (dnr 3406-2021); that refusal was appealed to Mark- och miljödomstolen vid Vänersborgs tingsrätt (outcome not found; MÖD M 7648-23 of 2025-02-18 is about Kattegatt Syd, not this project). With the refusal the government noted the 2008 permit had lapsed ('nu har förfallit'). A government decision cannot be appealed; only rättsprövning in HFD is possible. We found no HFD case about Stora Middelgrund (checked HFD rulings 4718-23, 4193-23, 4170-23, 2941-23 and 7962-23, none mention it), and regeringen.se's status page for decided offshore applications (fetched 2026-12-13) still lists Stora Middelgrund 2023-07-27 as 'Avslag', with no new Stora Middelgrund application under beredning. final = true is therefore well supported but still an inference about HFD; 'appealed' is left out. Vattenfall's project page (group.vattenfall.com/se/var-verksamhet/vindprojekt/stora-middelgrund) returned HTTP 403 to automated fetches; a human should check it for the current project status. Stage 'application' follows INDEX.md (a full permit application with MKB was decided)."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/1ed8794497ee4822b67f5719eadbb6cc/ansokan-om-andring-av-tillstand-enligt-lagen-om-sveriges-ekonomiska-zon-for-vindkraftsparken-stora-middelgrund.pdf"
+title = "Regeringsbeslut II 2, 2023-07-27, KN2023/01037: Ansökan om ändring av tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon för vindkraftsparken Stora Middelgrund"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-13
+supports = ["rejection", "developer", "location", "location.lat", "location.lon", "capacity.turbine_count", "capacity.basis"]
+quote = "Regeringen avslår Vattenfall Stora Middelgrund Vind AB:s ansökan om ändring av tillstånd meddelat den 22 maj 2008 i ärende M2006/02007 ... Vindkraftsparken kommer som mest att bestå av 50 vindkraftverk med en individuell höjd om upp till 290 meter över medelvattennivån ... beräknas ha en totalt installerad effekt om 600–750 megawatt ... Vid denna utgång konstaterar regeringen att tidigare meddelat tillstånd den 22 maj 2008 i ärende med diarienummer M2006/02007 nu har förfallit."
+
+[[sources]]
+url = "https://arkiv.regeringen.se/pressmeddelanden/2023/07/den-havsbaserade-vindkraftparken-stora-middelgrund-far-inte-tillstand/"
+title = "Den havsbaserade vindkraftsparken Stora Middelgrund får inte tillstånd på grund av dess negativa effekter för miljö och riksintressen (pressmeddelande 2023-07-27; www.regeringen.se URL redirects here)"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds", "municipality", "county"]
+quote = "Regeringen har beslutat om att inte ge tillstånd till att bygga och driva en vindkraftspark vid Stora Middelgrund utanför Sveriges territorialvatten utanför Halmstad på västkusten. Enligt regeringen har sökanden inte visat att den valda platsen uppfyller kravet på lämplig lokalisering enligt 2 kap. 6 § miljöbalken."
+
+[[sources]]
+url = "https://www.regeringen.se/regeringens-politik/miljo-och-klimat/havsbaserad-vindkraft/"
+title = "Havsbaserad vindkraft: status för beslutade ansökningar"
+publisher = "Regeringen"
+accessed = 2026-12-13
+supports = ["rejection.final", "rejection.decision_date", "rejection.decided_by"]
+quote = "Regeringens beslut kan inte överklagas, men kan efter ansökan rättsprövas av Högsta förvaltningsdomstolen. ... Status för beslutade ansökningar Ansökning Beslutet togs Status ... Stora Middelgrund 2023-07-27 Avslag"
+
+[[sources]]
+url = "https://group.vattenfall.com/se/siteassets/sverige/var-verksamhet/vindprojekt/stora-middelgrund/samradsunderlag-stora-middelgrund-2023-05.pdf"
+title = "Samrådsunderlag för anslutning av Stora Middelgrund vindkraftpark: avgränsningssamråd, exportkabel till transmissionsnätet vid Kårarp, Laholms kommun (2023-05-23)"
+publisher = "Vattenfall Vindnät Sverige AB"
+accessed = 2026-12-13
+supports = ["bidding_zone", "bidding_zone_basis", "capacity.nameplate_mw", "capacity.turbine_count", "developer"]
+quote = "Vindkraftparken kommer att utgöras av maximalt 50 vindkraftverk med en totalhöjd om högst 290 m, vilket innebär en installerad effekt om cirka 850 MW. ... till en anslutningspunkt mot transmissionsnätet vid Svenska kraftnäts planerade station Kårarp. Vattenfall Vindnät meddelades besked om att ansluta vid Kårarp 2023-04-05."
+
+[[sources]]
+url = "https://sgavmst.dk/media/wjwpqij3/havvindmoelleprojekt-miljoekonsekvensbeskrivning.pdf"
+title = "Stora Middelgrund: miljökonsekvensbeskrivning (Espoo consultation file, Danish Environmental Protection Agency)"
+publisher = "Vattenfall / Miljøstyrelsen (sgavmst.dk)"
+accessed = 2026-12-13
+supports = ["location", "bidding_zone_basis"]
+quote = "Parken ligger ca 42 km från Halmstad och ca 35 km från Haverdal, Steninge och Falkenberg. ... Det pågår dialog med Affärsverket svenska kraftnät (SvK) om anslutningspunkt för exportkablar varför lokalisering av kablar inte är bestämd i nuläget."
+
+[[sources]]
+url = "https://sgavmst.dk/media/rfmhz1kj/samraadsunderlag-smg-060320.pdf"
+title = "Samrådsunderlag Stora Middelgrund (SMG-VAT-GEN-CON-REP-00001, 2020)"
+publisher = "Vattenfall / Miljøstyrelsen (sgavmst.dk)"
+accessed = 2026-12-13
+supports = ["location"]
+quote = "Parken ligger ca 42 km från Halmstad, 33 km från Haverdal, 34 km från Steninge, 35 km till Falkenberg, 25 km till Hallands Väderö och 31 km till Torekov."
+
+[[sources]]
+url = "https://boio.se/el/elguiden/elpris-halland"
+title = "Elpris i Halland (elområden per kommun)"
+publisher = "Boio"
+accessed = 2026-12-13
+supports = ["bidding_zone"]
+quote = "Laholm och Halmstad ligger i elområde 4 (SE4)."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Re-fetched every source and confirmed each quote verbatim: government decision KN2023/01037 (2023-07-27, signed by Romina Pourmokhtari, Kristersson government; refuses the amendment application and states the 2008 permit 'nu har förfallit'; grounds are the 2 kap. 6 § MB location requirement in the Natura 2000 site plus shipping and fishing riksintressen; Försvarsmakten had tillstyrkt, so 'nature' is right and not defence), the 2023-07-27 press release, the Vattenfall Vindnät 2023-05-23 cable consultation (Kårarp connection given 2023-04-05, 'cirka 850 MW', 50 turbines, 290 m), the 2020 samråd and MKB on sgavmst.dk, and boio.se (Laholm and Halmstad in SE4). Recomputed the centroid independently from the 2008 permit's lat/long corner points A-P (not the author's SWEREF TM points): 56.5965 N, 12.1151 E, area 59.7 km2, which matches the file. Added a source the author did not use: regeringen.se's offshore status page, which still lists Stora Middelgrund 2023-07-27 'Avslag' and shows no new application, backing final = true. Changes: removed turbine_mw = 17.0 (derived, not a stated rating); added Försvarsmakten's tillstyrkan and the Natura 2000 refusal date and its appeal to the rejection notes; added the status-page source. Caveats: (1) capacity is 850 MW from the developer's later document; the application as summarised in the decision said 600-750 MW, and INDEX.md says 900 MW (50 x 18 MW upper bound, no source). The lead should pick one; 850 MW is the best-sourced figure for what Vattenfall intended to build. (2) The Kårarp source supports moving SE4 confidence in INDEX.md back from medium to high, but Kårarp was a planned SvK station and no SvK document naming it was found (searched). (3) Municipality 'Halmstad' follows INDEX.md and the press release; the park is in the EEZ and the nearest land is Hallands Väderö/Torekov in Båstads kommun (Skåne). (4) The outcome of the Natura 2000 appeal in Vänersborg was not found; it does not change the EEZ refusal. (5) Vattenfall's project page still returns HTTP 403 to automated fetches and needs a human browser check."

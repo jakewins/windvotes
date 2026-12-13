@@ -1,0 +1,95 @@
+schema_version = 1
+slug = "ulatofta"
+name = "Ulatofta (single turbine, Ulatofta 5:21)"
+kind = "onshore"
+developer = "Falkenberg Ventus AB (per a 2012 Hörby miljönämnd protocol seen only as a search snippet; VBK lists the operator as 'Hörby', org.nr 212000-1108, which is Hörby kommun itself, so VBK does not name the developer)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Site is in Hörby kommun, Skåne, which lies wholly in SE4; Vindbrukskollen records ELID = SE4 for the project area (TIO80)."
+county = "Skåne"
+municipality = "Hörby"
+
+[location]
+lat = 55.803
+lon = 13.707
+precision_km = 0.5
+basis = "Vindbrukskollen turbine record TIO80-TIV1 (SWEREF99 TM N 6184904, E 418965), converted to WGS84 by us (55.8029, 13.7072). The midpoint of the TIO80 project-area envelope (N 6184661-6185199, E 418700-419244) converts to 55.8032, 13.7073. About 5 km south of Hörby town."
+
+[capacity]
+turbine_count = 1
+nameplate_mw = 2.3
+turbine_mw = 2.3
+hub_height_m = 113
+basis = "Vindbrukskollen turbine record TIO80-TIV1: planned effect 2.3 MW, total height 146 m, hub height 113 m, rotor diameter 82 m (an 82 m rotor at 2.3 MW matches e.g. an Enercon E-82 class machine). No decision text stating MW was reachable; the figure is the VBK registered planned effect."
+is_estimate = false
+
+[rejection]
+decided_by = "court"
+decision_body = "Växjö tingsrätt, mark- och miljödomstolen (the MMD for Skåne; SkD 2017-02-22 says the MMD said no to the Sallerup and Ulatofta turbines). Case number and ruling text not found; VBK records only 'Information saknas' for the deciding authority."
+decision_date = 2017-01-05
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Weakly documented case; the refuser is inferred, not read from a decision. What is solid: VBK TIO80 records ANS_BESLUT 2015-12-01 'Avslag', OVERKL_BESL 2017-01-05 'Avslag', LAGAKRAFT 2017-01-26, status 'Tillståndsansökan avslagen', one turbine, 'Ej aktuell'. A single 146 m turbine is below the länsstyrelse permit threshold (2+ turbines over 150 m or 7+ over 120 m), so this was a municipal anmälan (C-verksamhet) plus bygglov case, which explains why it is not in the Darpö/Naturvårdsverket permit case list or the Chalmers veto appendix (checked local copies: no Hörby/Ulatofta entry). What the web search snippets say (primary pages not reachable by us): (1) Hörby miljönämnd in 2012 accepted ('godkände') the anmälan for one turbine on Ulatofta 5:21 by Falkenberg Ventus AB, with precautionary conditions, and debated a bat survey; the same protocol accepted a parallel GiroVind Energi AB turbine on Sallerup 5:10. (2) Skånska Dagbladet 2015-01-19: two turbines might be built at Östra Sallerup and Ulatofta, which 'en oenig miljönämnd redan sagt ja till'. (3) SkD 2017-02-22 'Fladdermöss stoppar vindkraft' and 2017-03-27 'Vindkraft överklagas': residents 'fick rätt i mark- och miljödomstolen'; GiroVind appealed the Sallerup case to the MÖD. Reading: the kommun approved; neighbours appealed; the 2015-12-01 'avslag' is probably the Länsstyrelsen (or the kommun's byggnadsnämnd on bygglov) and the 2017-01-05 appeal 'avslag' is probably the Växjö MMD, which became final on 2017-01-26 (21 days later, the normal appeal window), i.e. Falkenberg Ventus did not take Ulatofta to the MÖD. A fuller search snippet of SkD 2017-02-22 (found in review) names both turbines: 'striden om vindkraftverken i Sallerup och Ulatofta ... Mark- och miljödomstolen säger nej till verken eftersom det är så mycket fladdermöss i området', so decided_by = court and grounds = nature (bats) are supported by press, though not yet by the ruling itself. Which body issued the 2015-12-01 'avslag' (Länsstyrelsen on appeal, or the byggnadsnämnd on bygglov) is still unknown. It is not a municipal veto in any reading where the miljönämnd said yes. NEEDS HUMAN CHECK in a browser: the skd.se articles (HTTP 403 to automated fetches), the 2012 protocol on docplayer.se (not reachable from our sandbox), and Hörby kommun / Växjö tingsrätt records for the 2015-12-01 and 2017-01-05 decisions. The Sallerup 5:10 (GiroVind) turbine is a separate site not in VBK and not in INDEX; a reviewer may want to consider whether it is a missing row."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO80 (Ulatofta)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "rejection.decision_date", "rejection.final", "rejection.stage", "rejection.appealed"]
+quote = "TIO_ID: TIO80; OMRID: 1266-V-044; PROJNAMN: Ulatofta; Status: Tillståndsansökan avslagen; KOMKOD: Hörby; ELID: SE4; ORGNAMN: Hörby; ORGNR: 212000-1108; ANS_MYNDIGHETID: Information saknas; ANS_BESLUT: 2015-12-01; ANS_UTFALL: Avslag; OVERKL_BESL: 2017-01-05; OVERKL_UTF: Avslag; LAGAKRAFT: 2017-01-26"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, record TIO80-TIV1"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIV_ID: TIO80-TIV1; STATUS: Ej aktuell; TOTALHOJD: 146; NAVHOJD: 113; ROTDIAMETER: 82; PLAN_EFFEKT_TOT: 2.3; Y_KOORD: 6184904.0; X_KOORD: 418965.0"
+
+[[sources]]
+url = "https://docplayer.se/4701199-Sammantradesprotokoll-miljonamnden-2012-09-18-1-38.html"
+title = "Sammanträdesprotokoll Miljönämnden 2012-09-18 (Hörby kommun), mirrored on docplayer.se"
+publisher = "Hörby kommun, Miljönämnden (via docplayer.se mirror)"
+accessed = 2026-12-13
+supports = ["developer", "rejection.notes"]
+quote = "godkände i beslut 2012/ 30 inlämnad anmälan gällande ett vindkraftverk och förelade samtidigt Falkenberg Ventus AB att iaktta ett antal försiktighetsmått vid driften av vindkraftverket på fastigheten Ulatofta 5:21. (Text seen only in a web search snippet; the page was not reachable from our sandbox. Needs a human browser check.)"
+
+[[sources]]
+url = "https://www.skd.se/2015-01-19/fortsatt-strid-om-vindkraftsplanerna"
+title = "Fortsatt strid om vindkraftsplanerna"
+publisher = "Skånska Dagbladet"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "det kan bli två verk ... de sistnämnda har en oenig miljönämnd redan sagt ja till. (From a web search snippet; skd.se returns HTTP 403 to automated fetches. Needs a human browser check.)"
+
+[[sources]]
+url = "https://www.skd.se/2017-02-22/fladdermoss-stoppar-vindkraft"
+title = "Fladdermöss stoppar vindkraft"
+publisher = "Skånska Dagbladet"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.grounds"]
+quote = "Efter nästan sju års kamp är de boende på väg att vinna striden om vindkraftverken i Sallerup och Ulatofta. ... Mark- och miljödomstolen säger nej till verken eftersom det är så mycket fladdermöss i området. (From a web search snippet of the article; skd.se returns HTTP 403 to automated fetches. Needs a human browser check.)"
+
+[[sources]]
+url = "https://www.skd.se/2017-03-27/vindkraft-overklagas"
+title = "Vindkraft överklagas"
+publisher = "Skånska Dagbladet"
+accessed = 2026-12-13
+supports = ["rejection.decided_by"]
+quote = "De boende i området är emot projekten, och fick rätt i mark- och miljödomstolen. ... Giro Vind Energi AB har nu kommit in med sitt överklagade till mark- och miljööverdomstolen. (From a web search snippet; skd.se returns HTTP 403 to automated fetches. Needs a human browser check.)"
+
+[[sources]]
+url = "https://www.horby.se/bygga-bo-och-miljo/energi-och-uppvarmning/vindkraft/"
+title = "Vindkraft (Hörby kommun)"
+publisher = "Hörby kommun"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "Ska du bygga två eller flera verk som är högre än 150 meter, eller sju eller flera verk som är högre än 120 meter, söker du i stället tillstånd hos länsstyrelsen. (From a web search snippet.)"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: VBK TIO80 and TIO80-TIV1 re-read from the local export (data/raw/vindbrukskollen); every field in the two VBK quotes matches (ANS_BESLUT 20151201 Avslag, OVERKL_BES 20170105 Avslag, LAGAKRAFT 20170126, ELID SE4, ORGNR 212000-1108, 1 turbine, 146/113/82 m, PLAN_EFFEK 2.3, N 6184904 E 418965). Coordinates 55.803, 13.707 are about 5 km SSE of Hörby town, consistent with the SWEREF99 TM point; the turbine was never built (STATUS 'Ej aktuell'). No later re-application at Ulatofta among the 13 Hörby projects in VBK. Hörby/Ulatofta absent from the local Chalmers and Darpö (arendelista) PDFs, confirmed. horby.se threshold quote confirmed by fetch. 2.3 MW is the VBK registered planned effect, so is_estimate = false is acceptable. INDEX: no site_group (counted), matching the file. Changed: found a fuller search snippet of SkD 2017-02-22 naming both the Sallerup and Ulatofta turbines and stating the MMD refused them because of bats; replaced the headline-only quote, added rejection.decision_body to its supports, made decision_body name Växjö MMD (Skåne's MMD) instead of 'probably', and rewrote the notes sentence that said the bat article might concern only Sallerup. Other sources tried without useful result: Hörby vindbruksplan dok 2 (antagandehandling 2016-03-21) mentions bygglov for 4 turbines in two groups (July 2015) under appeal but does not name Ulatofta; SVT 'Fladdermöss kan stoppa vindkraft' (2014) is about Tollaskogen/Hässleholm, not this case. Remaining uncertainty: the court ruling and case number were not found; the 2015-12-01 deciding body is unknown; docplayer.se (DNS fails in sandbox) and skd.se (HTTP 403) need a human browser check; the developer name rests on a search snippet. The GiroVind Sallerup 5:10 single turbine (MMD refused, appealed to MÖD 2017, outcome unknown, not in VBK) remains a possible missing INDEX row for the lead to decide."

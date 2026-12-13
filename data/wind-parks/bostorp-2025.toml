@@ -1,0 +1,98 @@
+schema_version = 1
+slug = "bostorp-2025"
+name = "Bostorp vindkraftpark (2025)"
+kind = "onshore"
+developer = "Uppvidinge Energi AB"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen project area TIO135 (Bostorp, OMRID 0760-V-047, Uppvidinge energi AB) has ELID = SE4. The site is in Uppvidinge kommun, Kronobergs län, about 25 km north-east of Växjö; all of Kronoberg is in SE4, and the neighbouring 2017 Bostorp area (TIO885) and the built Uppvidinge parks (Älmedal, Horshaga, Rosenholm) are also ELID SE4. No grid connection point is stated in the sources we could read."
+county = "Kronoberg"
+municipality = "Uppvidinge"
+
+[location]
+lat = 56.961
+lon = 15.276
+precision_km = 2
+basis = "Area-weighted centroid of the Vindbrukskollen project-area polygon TIO135 (OMRID 0760-V-047, 9.3 km², extent about 4.0 x 3.3 km), SWEREF99 TM (N 6313124, E 516754) converted to WGS84. Only one of the 12 'Aktuell' turbine positions (0760-V-047-001, 56.9628, 15.2762) has valid coordinates in the VBK export; the other 11 have empty geometry. The kommun describes the area as 'söder om Lenhovda, cirka 25 kilometer nordöst om Växjö'. The 2017 Bostorp area (TIO885) centroid is 56.963, 15.277, i.e. the same site."
+
+[capacity]
+turbine_count = 12
+nameplate_mw = 78.0
+turbine_mw = 6.5
+basis = "estimate: 12 turbines x 6.5 MW. The consultation documents (as summarised in the Uppvidinge KS and KF protocols) give 'maximalt 12 verk, med en maximal totalhöjd av 250 meter' and an expected annual production of about 275 GWh; MW is not stated. VBK TIO135 has Akt_verk 12, TOTALHOJD 250 on the positions, CALPROD 271.92 GWh and PLAN_EFFEK empty (0). 6.5 MW is the top of the TASK.md range for 220-250 m total height (5.5-6.5 MW) and is chosen because the developer's 275 GWh/yr would imply an implausibly high capacity factor at lower ratings (12 x 6.0 MW = 72 MW gives about 44 %; 78 MW gives about 40 %, still high for inland Kronoberg, so 275 GWh is probably gross). Hub height not stated; left out. Reviewer note: 250 m tip-height models offered in 2025 (e.g. Vestas V172-7.2, Nordex N163-7.X, SG 6.6-170) are mostly 6.6-7.2 MW, so 6.5 MW is, if anything, slightly conservative; a 7.2 MW choice would give 86 MW and a CF of about 36 %, which fits 275 GWh/yr better. 6.5 MW is kept because it is within the TASK.md guidance."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Uppvidinge kommunfullmäktige (§ 139, Dnr 2025-000362), on the proposal of kommunstyrelsen 2025-10-20 § 197 and KSAU 2025-09-30 § 64"
+decision_date = 2025-10-30
+stage = "consultation"
+grounds = "municipal_veto"
+final = false
+notes = "Uppvidinge Energi AB submitted an avgränsningssamråd document (Länsstyrelsen Kronoberg dnr 4388-2025, submitted 2025-07-04 per VBK) for up to 12 turbines of at most 250 m. On 2025-10-30 kommunfullmäktige sent its consultation opinion and decided 'att avstyrka Bostorp Vindkraftpark i enlighet med Miljöbalken (1998:808) 16 kap. 4§'. C moved to reject the avstyrkan point in both KS and KF and lost (no roll-call vote recorded). The opinion cites the directly adjacent Storasjö area (riksintresse naturvård, Natura 2000, naturreservat, a 'tyst område' with < 25 dB), an active golden eagle territory within 1 km of turbine 10, and the 2011 översiktsplan; grounds are coded municipal_veto because that is the mechanism, but the stated reasons are nature/quiet-area. Westander's 2025 list records 'Kronoberg Uppvidinge Samråd Veto', which matches this decision. final = false: a veto at the consultation stage is a stated position, not a permit refusal, and the developer kept going. Länsstyrelsen Kronoberg issued its scoping opinion ('Miljökonsekvensbeskrivningens innehåll för planerad vindpark i Bostorp', 2025-12-18, reported to KF 2026-01-27; VBK SAMR_BESLU 2025-12-18, SAMR_UTFAL BMP), and VBK (area record changed 2026-10-21) still shows status 'Samråd inför tillståndsansökan' with no application filed. A KF could in principle change its position before a permit application. 'appealed' is left out: we found no record of a laglighetsprövning of the KF decision. No developer web page for the 2025 project was found."
+
+[overlap]
+site_group = "uppvidinge-bostorp"
+counted = false
+reason = "Re-application on the same site as bostorp-2017 (INDEX.md / research/review-2a-index.md: 'same VBK area ... a re-application ... also not counted'). Confirmed from VBK: the 2025 area TIO135 (centroid 56.961, 15.276, 9.3 km²) covers the 2017 Bostorp area TIO885 (centroid 56.963, 15.277, 4.4 km²), and the applicant is the same company (Uppvidinge Energi AB; Darpö names it as the 2017 applicant, VBK lists Väktaren Vind AB for 2017). bostorp-2017 reached the appeal stage (MPD avslag 2017-03-10, appeal avslag 2017-06-09) and is the counted representative; 2025 only reached consultation. Note that the 2025 layout (12 x up to 250 m, est. 78 MW) is probably larger in MW than the 2017 one (20 x max 200 m); the overlap rule picks by permitting stage first, so 2017 stays counted."
+
+[[sources]]
+url = "https://www.uppvidinge.se/download/18.28b8560c19a0513737d2835b/1762330687648/Protokoll%20KF%202025-10-30.pdf"
+title = "Sammanträdesprotokoll kommunfullmäktige 2025-10-30, § 139 Bostorp Vindkraftpark (Dnr 2025-000362)"
+publisher = "Uppvidinge kommun"
+accessed = 2026-12-13
+supports = ["rejection", "developer", "municipality", "capacity.turbine_count", "capacity.basis", "location.basis"]
+quote = "Kommunfullmäktige beslutar att avstyrka Bostorp Vindkraftpark i enlighet med Miljöbalken (1998:808) 16 kap. 4§. ... Uppvidinge Energi AB har inkommit med samrådsunderlag gällande avgränsningssamråd ... Inom Bostorp Vindkraftpark planeras maximalt 12 verk, med en maximal totalhöjd av 250 meter. Den beräknade årsproduktionen förväntas bli cirka 275 GWh."
+
+[[sources]]
+url = "https://www.uppvidinge.se/download/18.28b8560c19a0513737d7455/1761227196885/Protokoll%20KS%202025-10-20.pdf"
+title = "Sammanträdesprotokoll kommunstyrelsen 2025-10-20, § 197 Bostorp Vindkraftpark"
+publisher = "Uppvidinge kommun"
+accessed = 2026-12-13
+supports = ["rejection.decision_body", "rejection.notes", "capacity.turbine_count", "county"]
+quote = "Kommunstyrelsen föreslår kommunfullmäktige besluta att avstyrka Bostorp Vindkraftpark i enlighet med Miljöbalken (1998:808) 16 kap. 4 §. ... Utredningsområdet är belägen söder om Lenhovda, cirka 25 kilometer nordöst om Växjö i Kronobergs län."
+
+[[sources]]
+url = "https://www.uppvidinge.se/download/18.19a36ac019c21fa6e78522c/1770387350194/Protokoll%20KF%202026-01-27.pdf"
+title = "Sammanträdesprotokoll kommunfullmäktige 2026-01-27 (meddelanden)"
+publisher = "Uppvidinge kommun"
+accessed = 2026-12-13
+supports = ["rejection.final"]
+quote = "Miljökonsekvensbeskrivningens innehåll för planerad vindpark i Bostorp, Uppvidinge kommun, Länsstyrelsen Kronoberg, 2025-12-18"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen: miljötillstånd projektområden (shape export), TIO135 Bostorp and TIO885 Bostorp"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "location.lat", "location.lon", "location.precision_km", "developer", "county", "municipality", "capacity.turbine_count", "rejection.final", "overlap"]
+quote = "TIO135; OMRID 0760-V-047; PROJNAMN Bostorp; Status Samråd inför tillståndsansökan; KOMKOD Uppvidinge; Akt_verk 12; CALPROD 271.92; ELID SE4; ORGNAMN Uppvidinge energi AB; SAMR_INL 2025-07-04; SAMR_DNR 4388-2025; SAMR_BESLU 2025-12-18; SAMR_UTFAL BMP; andrad_dat 20261021 | TIO885; OMRID 0760-V-005; PROJNAMN Bostorp; Status Tillståndsansökan avslagen; ANS_BESLUT 2017-03-10; OVERKL_UTF Avslag"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen: miljötillstånd vindkraftverk (shape export), positions 0760-V-047-001..012"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "location.basis"]
+quote = "0760-V-047-001 .. -012: STATUS Aktuell, TOTALHOJD 250, NAVHOJD (empty); only -001 has coordinates (56.96283, 15.27616)"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025 (Westander & Kaufmann, 2026-02-23), section 8 'Kommunala beslut 2025'"
+publisher = "Westander Klimat och Energi / Green Power Sweden"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.stage", "rejection.grounds"]
+quote = "Kronoberg Uppvidinge Samråd Veto"
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft: Bilaga till Hur många fick lov? (Jan Darpö, 2021), entry '2017 Tillstånd till vindkraftverk på Bostorp 1:10, Uppvidinge' (p. 26)"
+publisher = "Naturvårdsverket (author Jan Darpö, Uppsala universitet)"
+accessed = 2026-12-13
+supports = ["overlap"]
+quote = "Ink 2013-06-17: Uppvidinge Energi ansöker om tillstånd till 20 vindkraftverk om maxhöjd 200m, kommunen tillstyrker inte. MPD/Kalmar 2017-03-1; 4442-13: Avslag pga kommunalt veto."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Re-fetched and read all source PDFs. KF 2025-10-30 § 139: the quote is verbatim. The decision ('beslutar att avstyrka ... 16 kap. 4§') is confirmed, and so are the Storasjö, tyst område and golden eagle (nr 10) grounds and C's lost avslag motion. KS 2025-10-20 § 197: the quote is verbatim, and C's partial avslag motion lost there too. The Beslutsunderlag confirms KSAU 2025-09-30 § 64. KF 2026-01-27: the meddelande line for the Länsstyrelsen Kronoberg scoping opinion (2025-12-18) is verbatim. Westander 2026: the section 8 table has the row 'Kronoberg Uppvidinge Samråd Veto'. Re-parsed both VBK shape exports independently. TIO135 has Akt_verk 12, CALPROD 271.92, ELID SE4, Uppvidinge energi AB, SAMR_INL 2025-07-04, SAMR_BESLU 2025-12-18 (BMP) and status 'Samråd inför tillståndsansökan', changed 2026-10-21. Twelve positions, each with TOTALHOJD 250; only -001 has coordinates. The polygon centroid I computed (56.9614, 15.2755, 9.29 km²) matches the file. 97.5 % of the 2017 area TIO885 lies inside TIO135, so the site_group is confirmed. The built Uppvidinge parks Älmedal, Rosenholm and Horshaga are ELID SE4, as the file says. stage, grounds, decided_by and decision_date are correct, and final = false is justified. The 2017 project went to appeal and stays the counted one under the overlap rule. Changes: (1) added Darpö's case list as an independent source for the overlap (same applicant, Uppvidinge Energi, on the 2013 Bostorp application); (2) added a note to capacity.basis that current 250 m models are 6.6-7.2 MW, so 78 MW is, if anything, low. Caveats: MW is an estimate. No laglighetsprövning record and no 2026 KF/KS reconsideration could be checked, because the Uppvidinge protocol archive pages load their file lists client-side and could not be listed. A human should check the 2026 KF/KS protocols and Länsstyrelsen Kronoberg dnr 4388-2025 for any later change of position or a permit application. Web searches found no news coverage or developer page for the 2025 project."

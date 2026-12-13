@@ -1,0 +1,79 @@
+schema_version = 1
+slug = "trolleholm"
+name = "Vindkraft Trolleholm (EnBW)"
+kind = "onshore"
+developer = "EnBW Sverige AB (559132-8884), with landowner Trolleholms gods"
+bidding_zone = "SE4"
+bidding_zone_basis = "Site straddles the Eslöv/Svalöv kommun border in Skåne, which lies wholly in SE4. Vindbrukskollen records ELID = SE4 for the project area (TIO1035), and the developer's samrådsunderlag states 'Projektet är beläget i elprisområde SE4'. The samrådsunderlag says the park would connect to E.ON's grid, the network concession holder in the area."
+county = "Skåne"
+municipality = "Eslöv"
+
+[location]
+lat = 55.935
+lon = 13.286
+precision_km = 3
+basis = "Mean of the 10 Vindbrukskollen turbine positions for TIO1035 (OMRID 1285-V-064), SWEREF99 TM mean N 6200148, E 392921, converted to WGS84 with pyproj (EPSG:3006 -> 4326): 55.9348, 13.2859. Positions span about 5.5 km east-west (13.236-13.324 E) and 2.3 km north-south (55.922-55.943 N). Five positions are registered in Svalöv kommun (western half) and five in Eslöv kommun (eastern half). About 2 km north of Trolleholm castle."
+
+[capacity]
+turbine_count = 10
+nameplate_mw = 62.0
+turbine_mw = 6.2
+hub_height_m = 169
+basis = "Estimate: 10 turbines x 6.2 MW = 62 MW. The 2022 samrådsunderlag covers 'maximalt 10 turbiner med en totalhöjd på max 250 meter' and uses the example turbine Vestas V162, 6.2 MW, hub height 169 m, rotor 162 m, for its noise and production calculations (about 300 000 MWh/yr for 10 turbines). The 10 Vindbrukskollen positions all register TOTALHOJD 250 m and no planned effect (PLAN_EFFEKT_TOT 0). 6.2 MW is within the 5.5-6.5 MW range typical for 220-250 m onshore turbines around 2022. Marked as an estimate because the developer only gave an example turbine; no application with a stated MW was ever filed. Note: the earlier proposal that Eslöv KF voted on in January 2021 described 10 turbines of 'cirka 200 meter'; the 250 m / V162 design is from the later 2022 samråd. Using the 2021 design (~200 m, roughly 4-5 MW) would give about 40-50 MW instead."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Eslövs kommunfullmäktige (§6, KS.2020.0512)"
+decision_date = 2021-01-25
+stage = "early_dialogue"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Before any samråd, EnBW asked Eslöv kommun for an early position (förfrågan om tillstyrkande). On 2021-01-25 Eslöv KF decided that 'Den föreslagna vindkraftsetableringen avstyrks' because the site lies in an area the översiktsplan designates as a quiet area (tyst område) and turbine noise would exceed the limit for such areas. Caveats (refusal confidence medium, as in INDEX.md): (1) Only 5 of the 10 turbines were in Eslöv; the other 5 were in Svalöv. No formal Svalöv KS/KF decision on the project was found. The developer's samrådsunderlag says Svalöv's 2021 översiktsplan states that no new areas in the kommun should be built with wind turbines, and that 'de båda kommunerna i dagsläget har en kritisk hållning till projektet'. (2) EnBW did not stop after the Eslöv no: it filed for samråd with Länsstyrelsen Skåne on 2022-06-16 (dnr 15517-2022) and published a samrådsunderlag dated 2022-09-26, hoping the kommuner's position would change. (3) Vindbrukskollen now lists the project as 'Inte aktuellt eller återkallad' (turbine records changed to 'Ej aktuell' on 2024-02-23). No source found states why it was dropped; EnBW withdrew its Nävlinge application in the same month (VBK TIO806, ANS_ATER 2024-02-15), and EnBW Sverige AB has since been acquired by Eurowind Energy, so a portfolio decision may also have played a part. No permit application was ever filed, so there was no MPD decision. appealed = false: a kommun's avstyrkan cannot be appealed on its merits and no challenge was found. final = true in the sense that the project is no longer active per VBK. Needs a human check: Svalöv kommun's position (KS/KF protocols 2021-2023), and whether EnBW or a local paper (Skånska Dagbladet, Eslövs/Svalövs lokaltidning) gave a reason for dropping it in 2024. The original EnBW samrådsunderlag URL now redirects to an EnBW sale landing page; the copy cited below is the Internet Archive snapshot of 2026-08-15."
+
+[[sources]]
+url = "https://eslov.se/wp-content/uploads/protokoll-kf-2021-01-25-2.pdf"
+title = "Eslövs kommun, Kommunfullmäktige sammanträdesprotokoll 2021-01-25, §6 Yttrande över förfrågan om tillstyrkande för Projekt vindkraft Trolleholm"
+publisher = "Eslövs kommun"
+accessed = 2026-12-13
+supports = ["rejection", "developer", "municipality", "capacity.turbine_count"]
+quote = "Förslaget innefattar 10 vindkraftverk med vardera en höjd på cirka 200 meter. Det aktuella området ligger på gränsen mellan Eslövs och Svalövs kommuner vilket medför att fem vindkraftverk ligger inom Eslövs kommun och de andra fem i Svalövs kommun. ... Beslut - Den föreslagna vindkraftsetableringen avstyrks då den skulle lokaliseras inom ett av översiktsplanen utpekat tyst område"
+
+[[sources]]
+url = "https://web.archive.org/web/20260815185616/https://www.enbw.se/media/konzern/docs/energieerzeugung/vindkraftspark-trolleholm/samradsunderlag.pdf"
+title = "Samrådsunderlag: avgränsningssamråd för uppförande och drift av 10 vindkraftverk vid Trolleholm i Eslövs och Svalövs kommuner (2022-09-26), Internet Archive copy"
+publisher = "EnBW Sverige AB"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count", "bidding_zone", "developer", "rejection.notes"]
+quote = "Samrådet avser en vindkraftpark med maximalt 10 turbiner med en totalhöjd på max 250 meter. ... Ljudberäkningar har gjorts för exempelturbinen Vestas V162, 6,2 MW, med en navhöjd på 169 meter och en totalhöjd på 250 meter ... Projektet är beläget i elprisområde SE4. ... Trots att de båda kommunerna i dagsläget har en kritisk hållning till projektet"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1035 (Trolleholm)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "developer", "county", "municipality", "rejection.notes"]
+quote = "TIO_ID: TIO1035; PROJNAMN: Trolleholm; Status: Inte aktuellt eller återkallad; KOMKOD: Eslöv; ELID: SE4; ORGNAMN: EnBW Sverige AB; SAMR_INL: 2022-06-16; SAMR_DNR: 15517-2022"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1035-TIV1 to TIO1035-TIV10"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "capacity.turbine_count"]
+quote = "TIO1035-TIV1: STATUS Ej aktuell; TOTALHOJD 250; KOMKOD Svalöv; Y_KOORD 6200346; X_KOORD 389818; andrad_datum 2024-02-23 (10 positions, 5 in Svalöv and 5 in Eslöv, all TOTALHOJD 250)"
+
+[[sources]]
+url = "https://www.enbw.com/landingpages/enbw-sale-swedish-renewables/"
+title = "EnBW: sale of Swedish renewables (landing page that enbw.se and the old Trolleholm document URLs now redirect to)"
+publisher = "EnBW Energie Baden-Württemberg AG"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "EnBW Sverige AB has been acquired by Eurowind Energy and is now part of the Eurowind Energy group."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: (1) Eslöv KF protocol 2021-01-25 §6 (KS.2020.0512), downloaded and read. The quote is verbatim, the decision is 'avstyrks' on tyst-område grounds, 10 turbines of about 200 m, 5 in Eslöv and 5 in Svalöv. Decision body, date (exact, not approximate as INDEX Known gaps #4 suggests), stage early_dialogue and grounds municipal_veto are correct. (2) Samrådsunderlag 2022-09-26 (Internet Archive copy) read: the quotes on max 10 turbines / 250 m, V162 6.2 MW hub 169 m, SE4, EnBW org.nr 559132-8884 and 'kritisk hållning' are verbatim. It also confirms that Svalöv's 2021 ÖP allows no new wind areas. The original enbw.se URL now redirects to the EnBW sale landing page (confirmed). (3) Vindbrukskollen exports downloaded: TIO1035 is 'Inte aktuellt eller återkallad', ELID SE4, SAMR_INL 2022-06-16, dnr 15517-2022, PLAN_EFFEK 0, no application filed. All 10 TIV records are TOTALHOJD 250, 'Ej aktuell', changed 2024-02-23, 5 in Svalöv and 5 in Eslöv. Recomputed the centroid with pyproj: 55.9348, 13.2859. It matches and is not a built park. (4) The Nävlinge claim was checked in VBK (TIO806 withdrawn 2024-02-15). Changes: made the E.ON grid wording match the source (it did not say 'regional network'), and replaced 'sold its Swedish renewables business' with the documented acquisition of EnBW Sverige AB by Eurowind Energy. Added that landing page as a new source. Searched for Svalöv KS/KF decisions, local press and the Länsstyrelsen samråd outcome and found nothing. A 2024 RAÄ riksintresse decision for Trolleholm (M31) does not mention wind power, so it was not cited. Remaining caveats: the refusal covers only Eslöv's half. Svalöv's position is known only through EnBW's description of its ÖP. The project was dropped in 2024 for an undocumented reason, possibly a portfolio decision. The 62 MW estimate uses the 2022 design (250 m, V162). The 2021 design that Eslöv actually voted on (about 200 m) would give about 40-50 MW, so the lead may prefer the conservative figure. Human check still needed: Svalöv protocols 2021-2023 and local press from 2024."

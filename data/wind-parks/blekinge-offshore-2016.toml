@@ -1,0 +1,91 @@
+schema_version = 1
+slug = "blekinge-offshore-2016"
+name = "Blekinge Offshore, Hanöbukten (1st application, 2010-2016)"
+kind = "offshore"
+developer = "Blekinge Offshore AB (owned by VindIn AB, Eolus Vind AB and Vingkraft AB)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Grid connection stated at Sternö, Karlshamn: the government decision quotes the company that the site was chosen 'främst på grund av att Sternö utanför Karlshamn har en av södra Sveriges bästa möjligheter till elanslutning', with cable landfall in Karlshamn. All of Blekinge, including Sternö/Karlshamn, is in SE4. The company itself framed the project as covering 'elområde 4' deficit (2015 remissvar)."
+county = "Blekinge"
+municipality = "Sölvesborg"
+
+[location]
+lat = 55.93
+lon = 15.00
+precision_km = 8
+basis = "Estimate; no published coordinates or map of the 2010 application area were found. The government decision gives a 200 km2 water area 'cirka fem kilometer sydost om Hanö' (Sölvesborg) and 'cirka tio kilometer söder om Tärnö' (Karlshamn), with the eastern and southern parts 'på ett par mils avstånd från Hanö'. Nominatim: Hanö 56.010, 14.847; Tärnö 56.118, 14.970. So the NW edge is near 56.00-56.03 N, 14.92-14.97 E and the area extends ~15-20 km S/SE. The 2024 application (150 km2) says the 2016 area (~250 km2) was cut mainly in its south-east part, which puts the 2016 centroid south-east of the 2024 area. Reviewer check: Figure 1 of the 2024 application (MMD Växjö M 1133-24, aktbilaga 1, p. 17) maps the 2024 area. Georeferenced roughly against Kristianstad and Ystad, it runs from about 56.00 N (just east of Hanö) to about 55.85 N (touching the 12 nm territorial line), lon about 14.83-14.99 E, centroid about 55.93, 14.94. The removed ~100 km2 must lie east/south-east of it and inside territorial water (the line has a corner near 55.89 N, 15.09 E), roughly 55.88-55.98 N, 15.00-15.12 E. The area-weighted 2016 centroid is then about 55.93, 14.99. The reviewer moved lat from 55.95 to 55.93; this is consistent with INDEX.md (55.94, 14.99). Municipality: the area straddles Sölvesborg and Karlshamn territorial water; Sölvesborg is listed first in the decision title. A human could request the 2010 application's area map from Mark- och miljödomstolen i Växjö (case number not found online) for exact corner coordinates."
+
+[capacity]
+turbine_count = 700
+nameplate_mw = 2500
+turbine_mw = 3.57
+basis = "Applicant's first-choice claim in the government decision: 700 turbines, max total height 180 m above sea, combined 2 500 MW (plus up to 10 prototype turbines, not counted here). turbine_mw is derived (2500/700). Second-choice claim was 350 turbines / 1 000 MW; the MMD found both permissible and the government refused both. Hub height not stated, so left out."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Löfven I), Miljö- och energidepartementet, beslut M2013/00540/Me"
+decision_date = 2016-12-20
+stage = "application"
+grounds = "defence"
+appealed = false
+final = true
+notes = "Blekinge Offshore AB applied in 2010 to Mark- och miljödomstolen i Växjö. The court recommended a permit (both 700- and 350-turbine alternatives judged permissible) and referred the case to the government under 21 kap. 7 § MB because of Försvarsmakten's interest; the case was handled at the ministry from 2013-02-14. Försvarsmakten, Naturvårdsverket, HaV and Länsstyrelsen Blekinge opposed; Karlshamn and Sölvesborg kommuner supported or had no objection (so this is not a municipal veto). The government found that both claims 'skulle påtagligt motverka totalförsvarets intressen' (3 kap. 9 § MB: Hanö sea-exercise areas, Ravlunda firing range, Ronneby/F17, radar and underwater surveillance) and refused. A government permit decision cannot be appealed; only rättsprövning in HFD is possible. One rättsprövning was brought: HFD mål 755-17 (HFD 2018 ref. 47, 2018-06-08), by three Hanö property owners. It struck out only the part of the decision that refused their claims for legal costs at the MMD (the MMD, not the government, should rule on costs). The permit refusal was not challenged and stands, and the MMD wrote the case off after the government decision. So final = true. The site was re-applied for in 2024 by Eolus via the same company (70 turbines / 1 GW, withdrawn 2025-03-05): see blekinge-offshore-2024."
+
+[overlap]
+site_group = "hanobukten-blekinge-offshore"
+counted = true
+reason = "Same site and same applicant company as blekinge-offshore-2024 (the 2024 application area is the 2016 area reduced from ~250 to ~150 km2). Per the overlap rule the 2016 application got furthest in permitting (MMD recommended a permit; final government refusal) versus a withdrawal in 2025, so 2016 is counted. Caveat for the lead: the counted 2 500 MW is the applicant's maximum first-choice claim; the second choice was 1 000 MW and the later re-application also 1 000 MW, so 1 000 MW would be a defensible conservative sensitivity."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/5a5304ce813441b4b4bafe37d48300a4/beslut---ansokan-om-tillstand-enligt-miljobalken-till-uppforande-och-drift-av-gruppstation-for-vindkraft-i-hanobukten-i-slovesborgs-och-karlshamns-kommuner.pdf"
+title = "Regeringsbeslut 2016-12-20, M2013/00540/Me: Ansökan om tillstånd enligt miljöbalken till uppförande och drift av gruppstation för vindkraft i Hanöbukten i Sölvesborgs och Karlshamns kommuner"
+publisher = "Regeringen, Miljö- och energidepartementet"
+accessed = 2026-12-13
+supports = ["name", "developer", "municipality", "county", "bidding_zone_basis", "location", "capacity.turbine_count", "capacity.nameplate_mw", "capacity.turbine_mw", "rejection"]
+quote = "Regeringen avslår Blekinge Offshore AB:s ansökan ... om 700 verk med en totalhöjd om maximalt 180 meter över havet och med en sammanlagd effekt på 2 500 MW ... Området ligger cirka fem kilometer sydost om Hanö i Sölvesborgs kommun och cirka tio kilometer söder om Tärnö i Karlshamns kommun. ... Sternö utanför Karlshamn har en av södra Sveriges bästa möjligheter till elanslutning."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/a42b31e7dc0640d0838bc813a43b1096/blekinge-offshore.pdf"
+title = "Blekinge Offshore AB, remissvar på Energimyndighetens ER 2015:12 Havsbaserad vindkraft (2015-08-10)"
+publisher = "Blekinge Offshore AB (published by Regeringen)"
+accessed = 2026-12-13
+supports = ["developer", "bidding_zone", "rejection.notes"]
+quote = "Produktionen halverar elproduktionsunderskottet i elområde 4 ... Blekinge Offshore AB ägs av VindIn AB, Eolus Vind AB samt Vingkraft AB. ... Projektet handläggs sedan 2013-02-14 på Miljödepartementet."
+
+[[sources]]
+url = "https://sgavmst.dk/media/py2h20nu/vaexjoe-tr-m-1133-24-aktbil-1-ansoekan-fraan-blekinge-offshore.pdf"
+title = "Ansökan från Blekinge Offshore AB, Växjö tingsrätt (MMD) M 1133-24, aktbilaga 1 (2024 application, Danish Espoo copy)"
+publisher = "Blekinge Offshore AB (published by Sikkerhedsstyrelsen / sgavmst.dk)"
+accessed = 2026-12-13
+supports = ["location", "overlap"]
+quote = "I förhållande till den tillståndsansökan som regeringen avslog år 2016 har anpassningar skett dels genom att parkområdets yta minskats med 40 procent från cirka 250 km2 till cirka 150 km2, dels genom att antalet vindkraftverk har reducerats med 90 procent från cirka 700 till maximalt 70 verk. ... Valet att reducera specifikt den sydöstra delen av det tidigare projekteringsområdet"
+
+[[sources]]
+url = "https://nominatim.openstreetmap.org/search?q=Han%C3%B6%2C%20S%C3%B6lvesborg&format=json"
+title = "OpenStreetMap Nominatim geocode: Hanö (Sölvesborg) and Tärnö (Karlshamn)"
+publisher = "OpenStreetMap contributors"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon"]
+quote = "Hanö, Sölvesborgs kommun, Blekinge län: lat 56.0095329, lon 14.8465013; Tärnö, Karlshamns kommun: lat 56.1175457, lon 14.9703953"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/blekinge/regeringen-sager-nej-till-vindkraftspark"
+title = "Regeringen säger nej till vindkraftspark"
+publisher = "SVT Nyheter Blekinge (published 2016-12-20)"
+accessed = 2026-12-13
+supports = ["rejection.decision_date", "rejection.decision_body", "rejection.grounds", "capacity.turbine_count", "location"]
+quote = "Regeringen säger nej till vindkraftsparken i Hanöbukten. Det beslutet togs under tisdagsförmiddagen. ... i detta fall går det inte att kombinera vindkraftsverken med försvarsverksamheten ... säger miljöminister Karolina Skog (MP). ... Ansökan gällde i första hand 700 vindkraftverk och i andra hand 350 verk."
+
+[[sources]]
+url = "https://domstol.se/globalassets/filer/domstol/hogstaforvaltningsdomstolen/2018/mal-nr-755-17.pdf"
+title = "Högsta förvaltningsdomstolens dom 2018-06-08, mål nr 755-17 (HFD 2018 ref. 47), rättsprövning av regeringsbeslut M2013/00540/Me"
+publisher = "Högsta förvaltningsdomstolen"
+accessed = 2026-12-13
+supports = ["rejection.final", "rejection.appealed", "rejection.notes"]
+quote = "Högsta förvaltningsdomstolen upphäver regeringens beslut att avslå AAs, BBs och CCs yrkanden om ersättning för rättegångskostnader vid Mark- och miljödomstolen vid Växjö tingsrätt. ... Sedan regeringen fattat sitt beslut avskrev mark- och miljödomstolen målet."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: downloaded and read the full government decision (regeringen.se PDF, 20 pp.). Date 2016-12-20, M2013/00540/Me, Miljö- och energidepartementet, signed by Karolina Skog (so Löfven I). Claims 700 turbines / max 180 m / 2 500 MW and 350 / 1 000 MW (each plus 10 prototypes), the 200 km2 area 5 km SE of Hanö and 10 km S of Tärnö, the Sternö grid reason, the MMD recommendation and 21:7 referral, the opponents and supporters, and the refusal of both claims under 3 kap. 9 § MB are all in the text. The first quote is a splice across two paragraphs, marked with an ellipsis. Also read the 2015 remissvar (quote verbatim, 2013-02-14 date confirmed) and the 2024 application (the quote about 250 to 150 km2 and the south-east cut is verbatim; SE4 is stated). Added SVT 2016-12-20, an independent source for the date, the minister and the defence grounds. Errors found and fixed: (1) The author wrote that no rättsprövning was found. There was one: HFD mål 755-17 (HFD 2018 ref. 47, 2018-06-08), brought by three Hanö property owners. It struck out only the part on legal costs. The permit refusal stands, so final = true and appealed = false (the refusal itself was not challenged) are kept. I added the HFD judgment as a source and rewrote rejection.notes. (2) Location: I georeferenced Figure 1 of the 2024 application and moved lat from 55.95 to 55.93, keeping lon 15.00 and precision 8 km. The basis now explains how. (3) Removed 'overlap' from the decision's supports, because the decision says nothing about the 2024 re-application. Kept: SE4 (Sternö/Karlshamn landfall, all of Blekinge is SE4), the overlap group hanobukten-blekinge-offshore with 2016 counted (a final government refusal got further than the 2025 withdrawal), stage = application, grounds = defence, decided_by = government. Caveats: nameplate 2 500 MW is the applicant's maximum first-choice claim, not a likely build-out. The second choice and the 2024 re-application were both 1 000 MW, so 1 000 MW is a sensible conservative sensitivity. The decision says 200 km2 and the 2024 application says ~250 km2. Exact 2010 area coordinates are not published; MMD Växjö would need to be asked by a human."

@@ -1,0 +1,78 @@
+schema_version = 1
+slug = "hogehult"
+name = "Vindpark Högehult (Eurowind Energy)"
+kind = "onshore"
+developer = "Eurowind Energy AB (556753-6049)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO1063). The site is in the north-east of Nybro kommun, Kalmar län, on the border with Högsby (one turbine position, TIV9, is in Högsby kommun), about 3-4 km from the built Brotorp park (VBK TIO291, Mönsterås). SVT/Svensk Vindenergi also list Högehult among the projects 'i elområde 4'."
+county = "Kalmar"
+municipality = "Nybro"
+
+[location]
+lat = 56.968
+lon = 16.137
+precision_km = 2
+basis = "Area-weighted centroid of the Vindbrukskollen project-area polygon for TIO1063 (SWEREF99 TM E 569152, N 6314394; envelope E 568459-569970, N 6312863-6315982, area about 2.1 km2), converted to WGS84 by us. The nine VBK turbine positions with coordinates (TIO1063-TIV1..TIV9) span 56.960-56.981 N, 16.131-16.146 E, so the park is a roughly 2.3 km north-south line. Matches INDEX.md (56.97, 16.14)."
+
+[capacity]
+turbine_count = 9
+nameplate_mw = 54
+turbine_mw = 6.0
+basis = "estimate: 9 turbines x 6 MW. Count: Vindbrukskollen lists 9 turbine positions with coordinates for TIO1063 (TIV1-TIV9; TIV8 and TIV9 at the north end, TIV9 in Högsby) plus a tenth record (TIV10) with no coordinates and no kommun, edited in VBK on 2026-10-21; INDEX.md counts 9 and so do we. Rating is not stated anywhere we could reach: VBK has PLAN_EFFEK = 0, no TOTALHOJD and FABRIKATID 'Uppgift saknas'. A Barometern debate article on Eurowind's samråd material for Gräsgärde and Högehult reportedly gives a hub height of about 166 m (seen only in a search-engine summary; the page returns HTTP 403 to automated fetches, so this is unverified and hub_height_m is left out). A ~166 m hub implies a total height of roughly 240-250 m, and for an application filed in May 2020 that points to the TASK range for 220-250 m total height (5.5-6.5 MW); we take the middle, 6 MW. With 10 turbines the estimate would be 60 MW."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Mark- och miljödomstolen (Växjö tingsrätt), upholding the refusal by Miljöprövningsdelegationen, Länsstyrelsen Kalmar län (dnr 5272-2020, 2021-12-10); the refusal gained legal force 2023-04-18, which suggests Mark- och miljööverdomstolen did not grant leave to appeal"
+decision_date = 2022-12-01
+stage = "appeal"
+grounds = "other"
+appealed = true
+final = true
+notes = "Not a municipal veto: Nybro kommun said yes (SVT/Svensk Vindenergi list Högehult, Nybro among the six projects in SE4 where the kommun said yes in 2020-2024). Whether Högsby kommun, which hosts one position (TIV9), took a position was not found. Timeline from Vindbrukskollen (TIO1063): samråd 2019-03-04; application to the MPD Kalmar 2020-05-28 (dnr 5272-2020); MPD avslag 2021-12-10; appeal filed 2021-12-13; appeal decided 2022-12-01 with outcome 'Avslag'; laga kraft 2023-04-18. The appeal body and the MÖD step are inferred from the dates (an MMD judgment in Dec 2022 and legal force four months later fits a refused leave to appeal); the MMD and MÖD case numbers were not found. Date caveat: for the sister record Gräsgärde (TIO182) VBK's OVERKL_BESL is a Sunday, one day before the ruling reported by Dagens Kalmar, so VBK dates can be one day early; 2022-12-01 (a Thursday) is used as given, but the true judgment date may be 2022-12-02. GROUNDS UNKNOWN: we could not find the MPD decision, the court judgment or any news report giving the reasons, so grounds = 'other' is a placeholder, not a finding. For comparison, Eurowind's sister project Gräsgärde (same developer, same MPD, same period) was refused for noise above 40 dB(A) at about twenty homes and for the threatened barbastelle bat, and the MMD upheld that in June 2022 (Dagens Kalmar); a Barometern debate piece criticised the noise assessments in Eurowind's samråd material for both Gräsgärde and Högehult. Needs a human check: the MPD Kalmar decision 2021-12-10 (dnr 5272-2020, request from Länsstyrelsen Kalmar) or the MMD Växjö judgment of 2022-12-01. final = true: VBK status 'Tillståndsansökan avslagen' with a laga kraft date, and no newer VBK project overlaps the site (the nearest other VBK turbine positions are Brotorp TIO291, built, about 4 km from the centroid, and an older Arise Ebbegärde record TIO1349 in Nybro, status 'Inte aktuellt eller återkallad', samråd 2011, about 6 km away; the SR Energy Ebbegärde project in INDEX (TIO942) is about 9-14 km away, so there is no overlap). The Sveriges Radio report of March 2025 on a 300 m park 'mellan Nybro och Högsby' does not name Högehult and is most likely another project (search results tie it to an Eolus 8-turbine application between Nybro and Högsby)."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1063 (Högehult)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "developer", "rejection", "rejection.decided_by", "rejection.decision_date", "rejection.stage", "rejection.appealed", "rejection.final"]
+quote = "TIO_ID: TIO1063; PROJNAMN: Högehult; Status: Tillståndsansökan avslagen; KOMKOD: Nybro; ELID: SE4; ORGNAMN: Eurowind Energy; SAMR_INL: 2019-03-04; ANS_INL: 2020-05-28; ANS_DNR: 5272-2020; ANS_BESLUT: 2021-12-10; ANS_UTFALL: Avslag; OVERKL_INL: 2021-12-13; OVERKL_BESL: 2022-12-01; OVERKL_UTF: Avslag; LAGAKRAFT: 2023-04-18; PLAN_EFFEKT_TOT: 0.0"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1063-TIV1 to -TIV10"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity", "location"]
+quote = "TIV_ID: TIO1063-TIV1 ... TIO1063-TIV9 (KOMKOD Nybro, TIV9 Högsby; STATUS: Ej aktuell; FABRIKATID: Uppgift saknas); TIO1063-TIV10: no coordinates"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/smaland/vindkraftsbolaget-om-alla-veton-politikerna-ar-inte-tillrackligt-modiga"
+title = "Vindkraftsbolaget om alla veton: Politikerna är inte tillräckligt modiga (fact box: Projekten i elområde 4 där kommunen sagt ja)"
+publisher = "SVT Nyheter Småland (2025-06-10; list sourced from Svensk Vindenergi/Green Power Sweden)"
+accessed = 2026-12-13
+supports = ["rejection.notes", "bidding_zone", "municipality"]
+quote = "År 2020-2024 sa kommunerna i elområde 4 ja till sex projekt – i Växjö, Nybro, Kalmar, Ljungby och i Halmstad ... Högehult, Nybro"
+
+[[sources]]
+url = "https://www.dagenskalmar.nu/nyheter/e/122351/vindkraftspark-stoppas-i-grasgarde/"
+title = "Vindkraftspark stoppas i Gräsgärde (2022-06-23)"
+publisher = "Dagens Kalmar"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "Höga bullernivåer och en hotat fladdesmusart gör att vindkraftsparken i Gräsgärde stoppas. [...] Mark- och Miljödomstolen att de avslår Eurowind Energys överklagan"
+
+[[sources]]
+url = "https://www.barometern.se/debatt/vindkraftverken-later-som-mest-nar-vinden-ar-svag"
+title = "Vindkraftverken låter som mest när vinden är svag (debate article)"
+publisher = "Barometern"
+accessed = 2026-12-13
+supports = ["capacity.basis"]
+quote = "För de båda planerade parkerna i Kalmar och Nybro kommuner med 166 m i navhöjd blir det en markvind på 5 m/s (search-engine snippet only; the page returns HTTP 403 to automated fetches, so a human browser check is needed)"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Re-downloaded both VBK exports and re-read TIO1063: name, Eurowind (556753-6049), Nybro, ELID SE4, samråd 2019-03-04, ANS_INL 2020-05-28, dnr 5272-2020, ANS_BESLUT 2021-12-10 Avslag, OVERKL_INL 2021-12-13, OVERKL_BESL 2022-12-01 Avslag, LAGAKRAFT 2023-04-18, PLAN_EFFEKT_TOT 0.0 all confirmed. Turbine records confirmed: TIV1-TIV8 in Nybro, TIV9 in Högsby, TIV10 with X/Y = 0 and no kommun (edited 2026-10-21), all 'Ej aktuell'. Converted the centroid (E 569152, N 6314394) and the end turbines to WGS84 myself: 56.968, 16.137 and 56.960-56.981 N, matching the file. No VBK turbine of any other project lies within 4 km (Brotorp, built, 4.1 km; old Arise Ebbegärde TIO1349 5.9 km), so no overlap and not a built site; INDEX has no site_group for this row, which is right. SVT fact box re-fetched: the quoted sentence and 'Högehult, Nybro' are verbatim, so not a municipal veto. Changes: (1) the Dagens Kalmar quote was not verbatim (the article says 'Mark- och Miljödomstolen att de avslår Eurowind Energys överklagan'); replaced with verbatim text. (2) VBK quote field names corrected to the export's OVERKL_BESL and PLAN_EFFEKT_TOT. (3) Barometern quote replaced with the search-snippet sentence that actually carries the 166 m hub height (page still 403). (4) Corrected the neighbour distances in notes (Brotorp about 4 km, Ebbegärde record identified as TIO1349, not the INDEX Ebbegärde). (5) Added a one-day date caveat, since VBK's Gräsgärde appeal date is a Sunday a day before the reported ruling. Extra searches (Högehult + avslag/MMD/buller, Nybro and Högsby kommun protocols, domstol.se) found no decision text, court case number or news report on Högehult's refusal. Remaining uncertainties: grounds = 'other' is a placeholder (likely noise and/or bats as at Gräsgärde, unverified); the MMD as appeal body and a refused MÖD leave are inferred from VBK dates; turbine count 9 vs 10 (54 vs 60 MW); 6 MW per turbine is a band-midpoint estimate resting on an unverified 166 m hub height. Human check needed: Länsstyrelsen Kalmar decision dnr 5272-2020 and the Växjö MMD judgment of about 2022-12-01."

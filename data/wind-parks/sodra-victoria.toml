@@ -1,0 +1,125 @@
+schema_version = 1
+slug = "sodra-victoria"
+name = "Södra Victoria (RWE)"
+kind = "offshore"
+developer = "RWE Offshore Södra Victoria AB (RWE Renewables Sweden AB)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Stated grid connection: RWE's 2023 connection consultation covers a sea cable to a landfall just south of Bergkvara (Torsås) and a land cable to a connection point on Svenska kraftnät's 400 kV line between Nybro and Hemsjö (Kalmar/Kronoberg/Blekinge, all SE4). Svenska kraftnät's Nov 2023 report lists the offshore connection point 'Vackamo' as reserved for Södra Victoria. OX2/AUR Nät's 2023-11-01 grid consultation for Aurora places 'anslutningspunkten vid Vackamo, belägen mellan Emmaboda och Nybro' in Kalmar län; Emmaboda and Nybro kommuner are SE4. Both the RWE route (Nybro-Hemsjö) and the SvK point (Vackamo) are in SE4, so SE4 is high confidence."
+county = "Kalmar"
+municipality = "Mörbylånga"
+
+[location]
+lat = 55.75
+lon = 17.20
+precision_km = 15
+basis = "No published centroid coordinates were reachable (RWE's project site sodra-midsjobanken.rwe.com / sodra-victoria.rwe.com no longer resolves). Estimated from stated distances: 'cirka 70 km sydost om Ölands södra udde' (Emmaboda KS, quoting RWE), and the Naturvårdsverket Espoo notification (2022): about 70 km SE of the southern tip of Öland, about 90 km NW of the northernmost Polish coast, about 130 km east of Bornholm, area 174 km2, depth 25-36 m, sited west of the Södra Midsjöbanken shallows (moved off the bank after the 2012 application). 70 km SE of Ölands södra udde (56.20 N, 16.40 E) gives about 55.75 N, 17.20 E, matching INDEX.md (reviewer-corrected). The Poland/Bornholm distances fit a point slightly further south/west less well (they come out ~120-145 km from this point), probably because they are measured to the nearest edge of the 174 km2 area; hence the 15 km radius. Emmaboda KS also says the park lies 'mot gränsen till Polens ekonomiska zon', which, with the Poland/Bornholm distances, suggests the true centroid may be somewhat south of this point; it stays within the 15 km radius. municipality changed in review from INDEX.md's Torsås to Mörbylånga: the schema defines the offshore municipality as the nearest coastal kommun, and the nearest coast is Ölands södra udde (Mörbylånga, ~70 km; Gotland's south tip is ~140 km). Torsås is the cable landfall kommun (sea cable to 'strax söder om Bergkvara'); if the lead prefers labelling by landfall, revert to Torsås. County is Kalmar either way (Länsstyrelsen i Kalmar län also handled the Natura 2000 permit and is copied on the government decision)."
+
+[capacity]
+turbine_count = 100
+nameplate_mw = 2000
+turbine_mw = 20.0
+basis = "Developer stated 'upp till 100 vindkraftverk' and 'planerade installerade effekten är totalt 1,5-2 GW' (RWE connection consultation 2023-02-17 as summarised in Emmaboda KS protocols). We take the upper end, 2000 MW, as in INDEX.md (as-applied maximum, the convention used for the other offshore rows). turbine_mw = 2000/100 = 20 MW is derived, not a stated turbine model; 20 MW units for a 2029 start are at the edge of what was available, and GlobalData (secondary) profiles the project as 100 x 15 MW = 1500 MW, the lower end of RWE's range. A conservative alternative is therefore 1500 MW. The RWE MKB (Bilaga B, June 2022) gives the total height but was not reachable; hub height left out."
+is_estimate = true
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet, regeringsbeslut II:13, KN2023/00614 and KN2023/00990 (signed by Romina Pourmokhtari)"
+decision_date = 2024-11-04
+stage = "application"
+grounds = "defence"
+final = true
+notes = "The government refused RWE Offshore Södra Victoria AB's application under lagen (1992:1140) om Sveriges ekonomiska zon to build and operate the park, and wrote off the continental-shelf (cable) application. Ground: Försvarsmakten judged the park conflicts with riksintresse för totalförsvaret (3 kap. 9-10 §§ MB). One of 13 Baltic parks refused on 2024-11-04. Separately, Länsstyrelsen i Kalmar refused the Natura 2000 permit (7 kap. 28 a § MB; the park lies mainly in Natura 2000 area Hoburgs bank och Midsjöbankarna) in October 2023, and RWE appealed that to the mark- och miljödomstolen (RWE press releases 2023-11-08 and 2024-02-01; SVT). We count the government refusal as decisive. The 2012 application had been supplemented after a 2019 government letter requiring a Natura 2000 permit; the 2022 re-siting led to the new SEZ application decided here (KN2023/00990). History: E.ON/RWE first applied in 2012 for a park on Södra Midsjöbanken itself; after objections it was redesigned and re-sited west of the bank as Södra Victoria (new EEZ application consultation 2022). 'appealed' is left out: HFD's 2026-10-29 news on mål 576-25 says that of the 13 refused applicants 'En av de aktörer som ansökt om tillstånd överklagade' (INDEX.md identifies that case as Triton), so Södra Victoria most likely did not seek rättsprövning, but the HFD register was not searched by party name. Naturvårdsverket's Espoo letter of 2024-11-12 calls the decisions 'final'. The outcome of the MMD appeal on the Natura 2000 refusal was not found (moot after the SEZ refusal). 'final = true' is an inference (rättsprövning window of three months long passed; no re-application found). Human browser check: RWE press release PDFs on se.rwe.com redirect automated fetches to rwe.com and were not read; the RWE MKB (turbine height) is offline."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/7960e4517dfe43d7aef1e82675325b41/ansokan-om-tillstand-enligt-lagen-19921140-om-sveriges-ekonomiska-zon-m.m.-for-vindkraftsparken-sodra-victoria.pdf"
+title = "Regeringsbeslut II:13, 2024-11-04, KN2023/00614, KN2023/00990: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftsparken Södra Victoria"
+publisher = "Regeringskansliet, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-13
+supports = ["rejection", "developer", "name", "county"]
+quote = "Regeringen avslår RWE Offshore Södra Victoria AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon ... Försvarsmakten bedömer att vindkraftsparken kommer i konflikt med riksintresse för totalförsvaret. ... Kopia till ... Länsstyrelsen i Kalmar län"
+
+[[sources]]
+url = "https://arkiv.regeringen.se/pressmeddelanden/2024/11/avslag-pa-13-havsbaserade-vindkraftparker-i-ostersjon/"
+title = "Avslag på 13 havsbaserade vindkraftparker i Östersjön (pressmeddelande 2024-11-04)"
+publisher = "Regeringskansliet"
+accessed = 2026-12-13
+supports = ["rejection.decision_date", "rejection.decided_by"]
+quote = "Regeringen har den 4 november 2024 beslutat att inte ge tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon för att bygga och driva 13 projekterade vindkraftparker i Östersjön ... Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftsparken Södra Victoria"
+
+[[sources]]
+url = "https://www.emmaboda.se/download/18.66c56fa9187057d32fb1084a/1681480582974/Kommunstyrelsen%20protokoll%202023-04-04%20-%20Omedelbar%20justering.pdf"
+title = "Emmaboda kommun, Kommunstyrelsen protokoll 2023-04-04, § 90 Yttrande - Anslutning av vindkraftspark - Södra Victoria - RWE"
+publisher = "Emmaboda kommun"
+accessed = 2026-12-13
+supports = ["bidding_zone", "bidding_zone_basis", "municipality", "location.lat", "location.lon", "capacity.turbine_count", "capacity.nameplate_mw"]
+quote = "en landkabel från landtaget till en anslutningspunkt till stamnätet mellan Nybro och Hemsjö ... Södra Victoria ligger cirka 70 km sydost om Ölands södra udde ... Vindparken omfattar upp till 100 vindkraftverk ... Den planerade installerade effekten är totalt 1,5–2 GW."
+
+[[sources]]
+url = "https://emmaboda.se/download/18.6348800c188255dda3410061/1686914800741/Kommunstyrelsen%20protokoll%202023-06-13%20%C2%A7%20127.pdf"
+title = "Emmaboda kommun, Kommunstyrelsen protokoll 2023-06-13, § 127 Yttrande - Kompletterande samråd gällande anslutning till vindkraftpark Södra Victoria"
+publisher = "Emmaboda kommun"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.nameplate_mw"]
+quote = "Vindparken omfattar upp till 100 vindkraftverk som totalt beräknas producera 6–8 TWh el årligen ... Den planerade installerade effekten är totalt 1,5–2 GW. Förväntad driftstart är år 2029."
+
+[[sources]]
+url = "https://svk.se/contentassets/8e62179614654145b7a621d62d787060/231108-delrapport-anslutningsprocess-havsvind.pdf"
+title = "Delrapport om ny anslutningsprocess för havsbaserad vindkraft (2023-11-08), map 'Reserverade specifika projekt'"
+publisher = "Svenska kraftnät"
+accessed = 2026-12-13
+supports = ["bidding_zone"]
+quote = "Reserverade specifika projekt ... Punkt Vindpark ... Vackamo Södra Victoria"
+
+[[sources]]
+url = "https://www.gov.pl/attachment/19c55e31-fffe-40f3-bf9e-e0b5bb9320f9"
+title = "Espoo notification (Polish translation): planned offshore wind farm 'Sodra Victoria' in the Swedish economic zone, Naturvårdsverket case NV-08204-22 (2022)"
+publisher = "Naturvårdsverket, via gov.pl (Generalna Dyrekcja Ochrony Środowiska)"
+accessed = 2026-12-13
+supports = ["location", "developer", "rejection.notes"]
+quote = "Planowana obecnie farma wiatrowa Sodra Victoria znajduje się na południowo-wschodnim Bałtyku, około 70 km na południowy wschód od południowego krańca wyspy Oland, około 90 km na północny zachód od najbardziej wysuniętego na północ wybrzeża Polski i około 130 km na wschód od Bornholm. Powierzchnia planowanej farmy wiatrowej wynosi 174 km2."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/smaland/energibolaget-overklagar-beslut-om-vindkraftpark-i-ostersjon-vill-bygga-soder-om-oland"
+title = "Energibolaget överklagar beslut om vindkraftpark i Östersjön - vill bygga söder om Öland"
+publisher = "SVT Nyheter Småland"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "I oktober 2023 sade länsstyrelsen i Kalmar nej till bygget av den stora havsbaserade vindkraftparken Södra Victoria."
+
+[[sources]]
+url = "https://www.ox2.com/files/samradsunderlag_bilagor.pdf"
+title = "Nätanslutning av vindpark Aurora: Samrådsunderlag (avgränsningssamråd), AUR Nät AB, 2023-11-01 (locates the Vackamo connection point)"
+publisher = "OX2 / AUR Nät AB"
+accessed = 2026-12-14
+supports = ["bidding_zone", "bidding_zone_basis"]
+quote = "nätanslutningen från landtagningspunkten fram till anslutningspunkten vid Vackamo, belägen mellan Emmaboda och Nybro."
+
+[[sources]]
+url = "https://www.domstol.se/nyheter/2026/10/dom-i-mal-om-rattsprovning/"
+title = "Dom i mål om rättsprövning (mål 576-25), 2026-10-29"
+publisher = "Högsta förvaltningsdomstolen (Sveriges Domstolar)"
+accessed = 2026-12-14
+supports = ["rejection.final", "rejection.notes"]
+quote = "Regeringen meddelade den 4 november 2024 beslut gällande 14 ansökningar om havsbaserade vindkraftsparker, varav 13 ansökningar avslogs. ... En av de aktörer som ansökt om tillstånd överklagade regeringens avslagsbeslut"
+
+[[sources]]
+url = "https://uvp-portal.de/sites/default/files/2024-11/241113_Distribution%20of%20final%20decision%20regarding%20multiple%20OWF%20in%20Swedish%20EEZ_5.pdf"
+title = "Distribution of final decisions regarding 13 planned offshore windfarms in Swedish EEZ in the Baltic Sea (Espoo letter, 2024-11-12)"
+publisher = "Naturvårdsverket (Swedish EPA), via UVP-Portal"
+accessed = 2026-12-14
+supports = ["rejection.decision_date", "rejection.final"]
+quote = "On the 4th of November 2024, the Swedish government announced their decission for the planned offhore windfarms: \u201cSkåne havsvindpark\u201d, \u201cSödra Victoria\u201d ... The Swedish government has rejected the above mentioned applications"
+
+[[sources]]
+url = "https://www.power-technology.com/marketdata/power-plant-profile-south-victoria-sweden/"
+title = "Power plant profile: South Victoria, Sweden (GlobalData)"
+publisher = "Power Technology / GlobalData"
+accessed = 2026-12-14
+supports = ["capacity.turbine_count", "capacity.basis"]
+quote = "The wind power project consists of 100 turbines, each with 15MW nameplate capacity."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: downloaded and read the government decision PDF (II:13, 2024-11-04, KN2023/00614 + KN2023/00990; SEZ permit refused because Försvarsmakten judged a conflict with riksintresse för totalförsvaret; KSL cable case written off; signed Romina Pourmokhtari, Kristersson government; copy to Länsstyrelsen i Kalmar län). Quotes match. decided_by, date, stage = application and grounds = defence are correct. The regeringen.se press release now redirects to arkiv.regeringen.se; I changed the URL and replaced the placeholder quote with verbatim text that names Södra Victoria. Emmaboda KS 2023-04-04 § 90 and 2023-06-13 § 127 read in full: '70 km sydost om Ölands södra udde, mot gränsen till Polens ekonomiska zon', 'upp till 100 vindkraftverk', '1,5–2 GW', and the land cable 'mellan Nybro och Hemsjö' are verbatim. SvK 2023-11-08 report: the map label 'Vackamo Södra Victoria' is confirmed. Espoo notification (gov.pl, NV-08204-22) read: the 70/90/130 km distances, 174 km2, 25-36 m and the siting west of Södra Midsjöbanken are verbatim. SVT 2024-01-31: the Länsstyrelsen Natura 2000 refusal of Oct 2023 (porpoise, long-tailed duck) and the MMD appeal are confirmed. Changes: (1) municipality changed from Torsås (landfall, as in INDEX.md) to Mörbylånga, under the schema's nearest-coastal-kommun rule and to match how the Aurora file was reviewed; the lead may revert. (2) Removed the unsourced 'grid link RWE Wind Transmission AB' from developer. (3) Added the AUR Nät/OX2 consultation, which places Vackamo 'mellan Emmaboda och Nybro' in Kalmar län; this replaces the author's unverified snippet claim and confirms SE4. (4) Added HFD's 2026-10-29 news on mål 576-25 ('En av de aktörer ... överklagade', i.e. one of 13, Triton per INDEX) and Naturvårdsverket's 2024-11-12 Espoo letter ('final decision') as support for final = true. (5) Added the GlobalData profile (100 x 15 MW = 1500 MW) and noted 1500 MW as the conservative alternative in capacity.basis. Kept 2000 MW as in INDEX.md (upper bound of the developer range, the same convention as the other offshore rows), with is_estimate = true. Not changed: coordinates 55.75, 17.20 reproduce '70 km SE of Ölands södra udde', but the Poland (90 km) and Bornholm (130 km) distances and 'mot gränsen till Polens ekonomiska zon' point somewhat further south, so precision_km = 15 is appropriate and corner coordinates are still wanted. The RWE project site and its MKB (height) are offline, with no Wayback copy; the eva.gov.lv Espoo copies timed out. Overlap: none, consistent with INDEX and review-2a; the 2012 Södra Midsjöbanken application is the same project's predecessor and was not separately refused, so it creates no double count. Remaining uncertainty: nameplate (1.5-2 GW); appealed is omitted because the HFD register was not searched by party; the outcome of the MMD Natura appeal is unknown. The RWE press releases on se.rwe.com need a check in a normal browser."

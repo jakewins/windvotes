@@ -1,0 +1,94 @@
+schema_version = 1
+slug = "mortorp"
+name = "Mortorp 6:1 (Billyvind)"
+kind = "onshore"
+developer = "Billyvind Vind AB (per Darpö's case list; Vindbrukskollen lists the company's other projects as Billyvind AB)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Mortorp lies in Kalmar kommun, about 20 km south-west of Kalmar. Every Kalmar kommun project area in the Vindbrukskollen export (e.g. Gräsgärde TIO182, Bottorp TIO91, Ebbegärde TIO942, Nycklemossen TIO230, Värnanäs TIO341) has ELID = SE4 (all 7 Kalmar kommun records in the export). The SE3/SE4 border in Kalmar län runs well north of Kalmar kommun: in the export, Västervik and Vimmerby are SE3 and Hultsfred and Oskarshamn are split SE3/SE4, while every project in Kalmar, Nybro, Torsås, Mönsterås, Högsby, Borgholm and Mörbylånga is SE4. The project itself is not in Vindbrukskollen, so there is no project-level ELID."
+county = "Kalmar"
+municipality = "Kalmar"
+
+[location]
+lat = 56.595
+lon = 16.07
+precision_km = 4
+basis = "The application covered one turbine on the property Mortorp 6:1. The parcel itself could not be located (Lantmäteriet's property register needs a login and the project is not in Vindbrukskollen). The point is between Mortorp kyrkby / Mortorps kyrka (sv.wikipedia: 56.589 N, 16.085 E) and the OpenStreetMap hamlet node 'Mortorp' (56.605 N, 16.047 E), which are about 3 km apart. Properties named 'Mortorp N:M' belong to the Mortorp village (trakt), so the turbine was most likely within a few km of these points."
+
+[capacity]
+turbine_count = 1
+nameplate_mw = 4.0
+turbine_mw = 4.0
+basis = "Estimate: 1 turbine x 4.0 MW. Darpö's case list gives the application as '1vk/200m' (one turbine, total height 200 m). No MW was stated. For a 200 m total height, the task's guidance range is about 4-5 MW. The application dates from about 2014 (dnr 5677-2014) and the refusal from 2017, when 200 m machines were mostly 3.3-4.2 MW (e.g. Vestas V126-3.45 or V136-3.6/4.2 MW at about 200 m tip height). So the low end, 4.0 MW, was used. Hub height is unknown and left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Miljöprövningsdelegationen, Länsstyrelsen Kalmar län (dnr 5677-2014): avslag because Kalmar kommun did not tillstyrka (kommunalt veto)"
+decision_date = 2017-05-16
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Darpö's case list (appendix to the research report 'Hur många fick lov?', Naturvårdsverket, 2021) says: application by Billyvind Vind AB for 1 turbine of 200 m; 'kommunen avstyrker'; MPD Kalmar refused it on 2017-05-16 (5677-2014) 'pga kommunalt veto'; not appealed (checked 2021-05-10). The Chalmers/Westander 2023 veto appendix also lists Kalmar / Mortorp, 2017, 1 turbine applied, 1 not permitted, 1 not permitted because of the veto. decision_date is the MPD decision date. The date and body of Kalmar kommun's own avstyrkan were not found (it would be a KS/KF or samhällsbyggnadsnämnd decision about 2014-2017; needs a human check of Kalmar kommun's protocols). Caveat on the application date: Darpö gives 'Ink 2012-04-12', which is the same as the line just above for Blötskog 1:7 (also Billyvind, dnr 4756-12). The Mortorp dnr 5677-2014 suggests the application came in 2014, so the 2012 date may be a copy error in the list. The project is not in the Vindbrukskollen project or turbine exports, so the decision could not be confirmed there. Context: per thewindpower.net, an existing 'Mortorp' group of turbines (2 x Sinovel 3 MW, 4 x Fuhrländer 2.5 MW, 16 MW) operates in the area, but that site marks its positions 'Precise localization: No' (parts 1-2 are put at 56.590 N, 16.085 E, which is just the church-village point; parts 3-4 at 56.633 N, 16.000 E). Those are 2.5-3 MW machines of an earlier generation, so the 200 m Mortorp 6:1 turbine was not later built as part of that group. This application may have been one more turbine near them, but no source confirms that. The Vindbrukskollen turbine export has no positions (any status) within 7.5 km of the village; the nearest are the dropped Bottorp positions (TIO91) about 7.6-8.5 km to the east. No other refused project in the index shares this site (the nearest, Gräsgärde/Halltorp, is about 8 km to the south-west), so no [overlap] table is set, as in INDEX.md."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft: Bilaga till forskningsrapporten Hur många fick lov? (Jan Darpö, 2021-06-18), entry '2017 Tillstånd till vindkraftverk på Mortorp 6:1, Kalmar'"
+publisher = "Naturvårdsverket (author Jan Darpö, Uppsala universitet)"
+accessed = 2026-12-13
+supports = ["rejection", "developer", "capacity.turbine_count", "capacity.basis", "municipality", "county"]
+quote = "2017 Tillstånd till vindkraftverk på Mortorp 6:1, Kalmar / Ink 2012-04-12: Billyvind Vind AB, 1vk/200m, kommunen avstyrker / MPD/Kalmar 2017-05-16; 5677-2014: Avslag pga kommunalt veto. / PP 2021-05-10: Överklagades inte."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson, Henryson, Westander, Magnusson, 2023-10-11), Bilaga: Veto per kommun"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.grounds", "capacity.turbine_count"]
+quote = "Kalmar län  Kalmar  Mortorp  2017  1  1  1 (columns: år slutligt beslut; antal verk i ursprunglig ansökan; totalt antal verk som ej fick tillstånd; antal verk som ej fått tillstånd pga veto)"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, Kalmar kommun records"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone"]
+quote = "TIO_ID=TIO182, PROJNAMN=Gräsgärde, KOMKOD=Kalmar, ELID=SE4; TIO_ID=TIO91, PROJNAMN=Bottorp, KOMKOD=Kalmar, ELID=SE4 (field values; all 7 Kalmar kommun project areas have ELID SE4; no Mortorp record)"
+
+[[sources]]
+url = "https://sv.wikipedia.org/wiki/Mortorp"
+title = "Mortorp"
+publisher = "Wikipedia (svenska)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon"]
+quote = "Mortorp är kyrkby i Mortorps socken i Kalmar kommun i Kalmar län belägen vid Hagbyån kring 20 kilometer sydväst om Kalmar. (coordinates 56.589 N, 16.085 E)"
+
+[[sources]]
+url = "https://nominatim.openstreetmap.org/search?q=Mortorp,+Kalmar&format=json&limit=5"
+title = "OpenStreetMap Nominatim search: Mortorp, Kalmar"
+publisher = "OpenStreetMap contributors"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon"]
+quote = "\"lat\":\"56.6047830\",\"lon\":\"16.0470678\",\"type\":\"hamlet\",\"name\":\"Mortorp\",\"display_name\":\"Mortorp, Kalmar kommun, Kalmar län, 388 93, Sverige\""
+
+[[sources]]
+url = "https://www.thewindpower.net/windfarm_en_5135_mortorp.php"
+title = "Mortorp wind farm (Sweden)"
+publisher = "The Wind Power"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "Mortorp (Sweden) Operational (16 MW) ... Sinovel SL 3000/113 ... Fuhrländer FL 2500/104 ... Precise localization: No"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk (turbine positions), positions within 10 km of Mortorp"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "TIV_ID=TIO91-TIV4, PROJNAMN=Bottorp, STATUS=Ej aktuell, TOTALHOJD=150, KOMKOD=Kalmar (nearest position to Mortorp village, about 7.6 km; no Mortorp or Billyvind position in Kalmar kommun)"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: the Darpö case list (local copy of the Naturvårdsverket PDF, p. 27) matches the quote word for word: 'Ink 2012-04-12: Billyvind Vind AB, 1vk/200m, kommunen avstyrker / MPD/Kalmar 2017-05-16; 5677-2014: Avslag pga kommunalt veto. / PP 2021-05-10: Överklagades inte.' The Chalmers appendix row 'Kalmar / Mortorp / 2017 / 1 / 1 / 1' matches (local copy; the live URL answers HEAD with 405, so a human may need a browser for it). decided_by = municipality, stage = application, grounds = municipal_veto, appealed = false and final = true agree with both sources and with the INDEX conventions. No re-application or later grant was found: Mortorp is not in the Vindbrukskollen project or turbine exports, and a web search found no other mention of Mortorp 6:1. SE4: confirmed, all 7 Kalmar kommun VBK project areas have ELID SE4. The Wikipedia (56.589 N, 16.085 E) and Nominatim (56.6048 N, 16.0471 E) coordinates were re-fetched and match. The chosen point lies between them, and Gräsgärde is about 8 km away, so no [overlap] table, as in INDEX. Capacity: 1 x 200 m. The 4.0 MW estimate is within the task's 4-5 MW band and its basis is honest; a 2014-era 200 m machine would more likely have been 3.3-3.6 MW, so 4.0 is, if anything, slightly high. Changed: (1) bidding_zone_basis said only Västervik and Vimmerby are SE3. That is wrong: VBK has Hultsfred and Oskarshamn split SE3/SE4. Corrected (the conclusion for Kalmar is unchanged). (2) Rewrote the VBK project-area quote as field values. (3) Added that thewindpower's Mortorp positions are marked imprecise (parts 1-2 sit on the church-village point) and that its 2.5-3 MW turbines cannot be the refused 200 m turbine. (4) Added the VBK turbine-position export as a source: no positions within 7.5 km of the village. Uncertain: the exact parcel (Mortorp 6:1 needs a Lantmäteriet lookup, so the position is +-4 km at best; the trakt could cover more than the village). Also uncertain: the date and body of Kalmar kommun's avstyrkan (not found on kalmar.se), and the application date (Darpö's 2012-04-12 conflicts with dnr 5677-2014)."

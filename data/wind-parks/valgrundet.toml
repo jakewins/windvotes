@@ -1,0 +1,110 @@
+schema_version = 1
+slug = "valgrundet"
+name = "Valgrundet (Valgrundet Offshore)"
+kind = "offshore"
+developer = "Valgrundet Offshore AB (consultation run by AFRY; contact address info@windco.se, i.e. linked to Windco)"
+bidding_zone = "SE4"
+bidding_zone_basis = "The site is in Swedish territorial water in Öresund about 4 km off Landskrona (Skåne). All of Skåne is in SE4, and a park this close to the Landskrona coast would connect to the Skåne grid. No grid connection point was published."
+county = "Skåne"
+municipality = "Landskrona"
+
+[location]
+lat = 55.84
+lon = 12.78
+precision_km = 5
+basis = "Approximate. TGS 4C gives 55.841213 N with a map link at lon 12.777; thewindpower.net gives 55°50'24\" N, 12°47'24\" E (55.840, 12.790) and marks it 'Precise localization: No'. Both agree with the press description 'about four km off Landskrona, just outside Gråen'. The revised samrådsunderlag (late 2022) moved the area because the Lundåkrabukten Natura 2000 area was enlarged; no corner coordinates of the revised area were found. INDEX.md has 55.83, 12.82."
+
+[capacity]
+turbine_count = 15
+nameplate_mw = 225
+turbine_mw = 15
+basis = "estimate: 15 turbines x 15 MW. The KS protocol 2023-02-09 § 38 gives 'maximalt 15 vindkraftverk som ska vara 300 meter höga' (SVT 2023-02-27 says the same); no source gives a per-turbine rating. A ~300 m tip height offshore turbine of the 2022-23 generation is in the 15 MW class (e.g. Vestas V236-15.0 MW, about 280 m tip), so 15 MW each is a conservative, physically plausible figure. Alternative figure: TGS 4C and thewindpower.net (secondary databases, no source given) list 375 MW, which would be 25 MW per turbine; the developer's stated 'upp till 1 500 GWh per år' (KS protocol 2023-02-09 and SVT) also fits ~375 MW at a ~46% capacity factor better than 225 MW (which would need ~76%). So the developer may have assumed very large future turbines. We use the lower 225 MW (conservative); the lead may prefer 375 MW. Hub height not known, left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Landskrona kommunstyrelse, 2023-02-09 § 38 (KS 2022/4047); vote 8-3: L, M, MP, SD and an independent for, the three S members against, with a written reservation"
+decision_date = 2023-02-09
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Decision date and body come from the primary source, the signed KS protocol of 2023-02-09 § 38 (KS 2022/4047, 'Remiss från AFRY - Etablering av havsbaserad vindkraftpark utanför Landskrona'). KSAU passed it on without a position on 2023-01-23 § 4. KS adopted the stadsledningsförvaltning's tjänsteskrivelse (2023-01-26) as its yttrande to AFRY, 8-3. The protocol does not reproduce the tjänsteskrivelse text. That the yttrande is a no comes from the S reservation in the same protocol ('beslut att avslå byggnationen av vindparken') and from SVT and Landskrona Direkt. The no was given in the developer's avgränsningssamråd (Dec 2022, revised samrådsunderlag early 2023), before any permit application. KS chair Torkild Strandberg (L) cited the location, the height and the planned Europaspåret rail link to Copenhagen, and pointed to the ÖP 2015 area south of Gråen and north of Lundåkrabukten as better. SVT says the decision is taken in the mark- och miljödomstolen. MMD may well be the permit authority for an offshore park with vattenverksamhet. But the park is in territorial water, so 16 kap. 4 § MB requires the kommun to tillstyrka, and a maintained no blocks a permit. 'final = true' rests on several checks. The reviewer read all 48 KS protocols from 2023-01 to 2026-12 in Landskrona's Netpublicator archive, and none after 2023-02-09 mentions Valgrundet or KS 2022/4047. No source shows a permit application or relocation by the developer (Skånes vindkraftsakademi said an MKB was planned for 2024; TGS 4C still lists the project as concept/early planning and says no move has been announced). Westander counts it as a 2023 SE4 veto (15 turbines), per research/review-2a-index.md."
+
+[[sources]]
+url = "https://docs.netpublicator.com/api/public/r63542030/document/2cba6e31ccd36e6d5cd4-1192-42ec-9d01-6f9a0aa8f044?hash=4bb5722ae98f142-71f3aa963f874213666-3df913ad60305210954-c2fb458b10275394203"
+title = "Protokoll kommunstyrelsen 2023-02-09, § 38 Remiss från AFRY - Etablering av havsbaserad vindkraftpark utanför Landskrona (KS 2022/4047)"
+publisher = "Landskrona stad, kommunstyrelsen (via Netpublicator, linked from landskrona.se 'Möten och protokoll')"
+accessed = 2026-12-13
+supports = ["rejection.decision_date", "rejection.decision_body", "rejection.decided_by", "rejection.stage", "rejection.final", "capacity.turbine_count", "capacity.basis", "location.basis", "municipality"]
+quote = "Vindparken planeras bestå av maximalt 15 vindkraftverk som ska vara 300 meter höga. ... Ordföranden konstaterar att kommunstyrelsen bifallit Daniel Engströms (SD) m.fl. förlag med röstsiffrorna 8-3. ... reserverar oss mot kommunstyrelsens beslut att avslå byggnationen av vindparken."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/helsingborg/styret-i-landskrona-sager-nej-till-vindkraftspark"
+title = "Styret i Landskrona säger nej till vindkraftspark till havs (2023-02-27)"
+publisher = "SVT Nyheter Helsingborg"
+accessed = 2026-12-13
+supports = ["rejection", "capacity.turbine_count", "developer", "location.lat", "location.lon", "municipality", "county", "bidding_zone"]
+quote = "att placera femton jättelika vindkraft precis här är ur flera perspektiv en dålig idé"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/helsingborg/landskroniter-positiva-till-vindkraftspark-vi-behover-elen"
+title = "Landskronaborna positiva till vindkraftspark: ”Vi behöver elen” (2023-02-27)"
+publisher = "SVT Nyheter Helsingborg"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.basis", "rejection.decided_by"]
+quote = "handlar det om 15 vindkraftverk som var och ett är 300 meter höga. ... Vindkraftsparken beräknas generera generera upp till 1 500 GWh per år"
+
+[[sources]]
+url = "https://www.landskronadirekt.com/2023/02/16/delade-meningar-om-vindkraftspark-utanfor-landskrona/"
+title = "Delade meningar om vindkraftspark utanför Landskrona (2023-02-16)"
+publisher = "Landskrona Direkt"
+accessed = 2026-12-13
+supports = ["rejection.decision_body", "rejection.grounds", "location.lat", "location.lon"]
+quote = "Vid det senaste mötet i kommunstyrelsen diskuterades ett förslag på vindkraftpark i Öresund strax utanför Gråen."
+
+[[sources]]
+url = "https://www.smhi.se/download/18.6ae791dc18fc9e7539e20031/1717705620137/Yttrande%20%C3%B6ver%20avgr%C3%A4nsningssamr%C3%A5d%20inf%C3%B6r%20ans%C3%B6kan%20om%20tillst%C3%A5nd%20f%C3%B6r%20vindpark%20Valgrundet.pdf"
+title = "Yttrande över avgränsningssamråd inför ansökan om tillstånd för vindpark Valgrundet (SMHI Dnr 2022/2467/14.1, 2022-12-15)"
+publisher = "SMHI"
+accessed = 2026-12-13
+supports = ["rejection.stage", "developer"]
+quote = "Yttrande över avgränsningssamråd inför ansökan om tillstånd för vindpark Valgrundet ... AFRY ... info@windco.se"
+
+[[sources]]
+url = "https://pelagic.se/aktuellt/remissvar-yttranden/swedish-pelagic-federations-synpunkter-med-anledning-av-det-reviderade-samradsunderlaget-for-vindkraftsparken-valgrundet/"
+title = "Swedish Pelagic Federations synpunkter med anledning av det reviderade samrådsunderlaget för vindkraftsparken Valgrundet (2023-01-02)"
+publisher = "Swedish Pelagic Federation"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "developer", "location.basis"]
+quote = "Valgrundet Offshore AB planerar för att uppföra en vindkraftpark med 15 verk i Öresund utanför Landskrona."
+
+[[sources]]
+url = "https://skanesvindkraftsakademi.se/offshore-vindkraftsprojekt-kring-skane-just-nu/"
+title = "Offshore vindkraftsprojekt kring Skåne just nu"
+publisher = "Skånes vindkraftsakademi"
+accessed = 2026-12-13
+supports = ["bidding_zone", "municipality", "rejection.final"]
+quote = "Projektet av Valgrundet Offshore AB avses placeras i territorialvattnet utanför Landskrona kommun"
+
+[[sources]]
+url = "https://www.tgs4c.com/windfarms/sweden/valgrundet-sweden-se2n.html"
+title = "Valgrundet Offshore Wind Farm - Concept/Early Planning - Sweden"
+publisher = "TGS 4C Offshore"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "capacity.basis", "rejection.final"]
+quote = "The location is the main issue"
+
+[[sources]]
+url = "https://www.thewindpower.net/windfarm_en_16371_valgrundet.php"
+title = "Valgrundet (Sweden) - Wind farms"
+publisher = "The Wind Power"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "capacity.basis"]
+quote = "Total nominal power: 375,000 kW"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked every source. The SVT quotes (both articles) match the page HTML. The SMHI PDF (2022-12-15, to AFRY, info@windco.se) and the SPF page (15 verk, location moved for the Lundåkrabukten Natura 2000 area) were read in full. Only the free lead of Landskrona Direkt is visible, and it matches. The TGS 4C and thewindpower figures (375 MW, 55.841213 N / map lon 12.777; 55°50'24\" N 12°47'24\" E, 'Precise localization: No') match. New primary source: the signed KS protocol 2023-02-09 § 38 (KS 2022/4047), from Landskrona's public Netpublicator archive. Changes: (1) decision_date 2023-02-16 (upper bound) -> 2023-02-09 (exact KS meeting); (2) decision_body now gives the protocol paragraph and the recorded 8-3 vote. The author's 'Treklövern (M, L, KD) plus SD' is replaced because KD did not vote and MP and an independent voted for; (3) rejection.notes rewritten. The author called SVT's 'MMD decides' line wrong. It is softened: MMD may be the permit court, but the 16:4 veto still applies; (4) a reviewer scan of all 48 KS protocols 2023-01 to 2026-12 found no later Valgrundet item, which supports final = true; (5) the capacity basis now cites the KS protocol for 15 x 300 m and 1 500 GWh. 'SFPO' was a misattribution and is corrected. Not changed: the 225 MW estimate, turbine count, coordinates, SE4, no overlap. Open: (a) the capacity choice. 225 MW (15 x 15 MW) is physically plausible for a 300 m tip, but it cannot deliver the developer's 1 500 GWh/yr (that needs about a 76% capacity factor). 375 MW (TGS 4C, thewindpower, no source given) fits that figure at about 46%. The lead should decide. (b) The tjänsteskrivelse (2023-01-26) itself was not found online. The protocol only says KS adopted it, so its wording as a 'no' rests on the S reservation and the press. (c) Coordinates are about ±5 km. No corner points of the revised area were found."

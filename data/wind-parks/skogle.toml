@@ -1,0 +1,116 @@
+schema_version = 1
+slug = "skogle"
+name = "Skögle/Björkåkra/Åseda/Sjömåla"
+kind = "onshore"
+bidding_zone = "SE4"
+bidding_zone_basis = "The named places (Skögle, about 4.5 km north of Åseda, and Björkåkra in Åseda town) are in Uppvidinge kommun, Kronobergs län, which is entirely in SE4. Every Uppvidinge project area in the Vindbrukskollen export has ELID = SE4, including the built Tvinnesheda-Badeboda park (TIO3) just south of Åseda."
+county = "Kronoberg"
+municipality = "Uppvidinge"
+
+[location]
+lat = 57.19
+lon = 15.35
+precision_km = 6
+basis = "Estimate from the place names in the project name only. No project area or turbine positions were found: the project is not in the Vindbrukskollen export and not in the Darpö case list. Skögle (Uppvidinge) is at about 57.211, 15.367 per OpenStreetMap/Nominatim. Björkåkra (Björkåkrabadet) is in central Åseda at about 57.172, 15.334 per Naturkartan. We used the midpoint of the two. 'Sjömåla' could not be placed: OSM's Sjömåla in Uppvidinge (57.03, 15.73, near Vrånghult) is about 25 km away and is probably a different place with the same name. A 2014 neighbour submission in MÖD M 1064-15 mentions a planned 'vindpark Sjömåla med 6 verk' about 6 km east of the Rosenholm site, 'på andra sidan centralorten Åseda'. That fits an Åseda-area site, but we cannot confirm it is this application. Review note: the same MMD judgment (Växjö M 3185-14, 2015-01-12, reproduced as bilaga B in MÖD M 1064-15) lists Sjömåla with Horshaga, Rosenholm and Älmedal as applications that Länsstyrelsen Kalmar was deciding at about the same time, and Darpö's Naturvårdsverket list repeats the name in its Horshaga entry. Seen from the Rosenholm neighbours (Rosenholm VBK TIO939 is about 7 km west of Åseda), '6 km east, on the far side of Åseda' points east or north-east of Åseda town. That is consistent with the Skögle side within the 6 km precision. No VBK turbine position (built or not built) lies within 6 km of Skögle, so the point is not on a built park. The nearest built turbines are Älmedal (TIO1139), about 4-5 km to the west."
+
+[capacity]
+turbine_count = 9
+nameplate_mw = 27.0
+turbine_mw = 3.0
+basis = "Estimate: 9 turbines x 3.0 MW. The count of 9 (as applied, all 9 not granted) is from the Chalmers/Westander 2023 appendix, the only source found. No source gives the total height or turbine rating. The final decision was in 2015, so the application probably dates from about 2011-2014. Uppvidinge applications of that period were for about 150-200 m total height (Darpö list: Mörtelek 150/200 m, Bostorp 200 m, Rosenholm 180 m). For that application year we use 3.0 MW. Review note: this matches VBK's planned rating for contemporaneous unbuilt 200 m Uppvidinge applications (Billyvind's Lillahult TIO696 and Rosendal TIO1081 turbines: TOTALHOJD 200, PLAN_EFFEKT_TOT 3.0). It is also the same choice as the other unknown-height applications from about 2013 in this set (e.g. kronoback). If the application was for 200 m turbines, 4 MW each (36 MW) would also be plausible. The count is also uncertain. The 2014 MMD neighbour submission calls 'vindpark Sjömåla' 6 turbines, not 9. If that is this project, the application may have been cut to 6 before the decision. Chalmers' 9 is the original application ('ursprunglig ansökan'), so it is kept. Hub height is unknown and left out."
+is_estimate = true
+
+[rejection]
+decided_by = "county_board"
+decision_body = "Unknown. Probably Miljöprövningsdelegationen, Länsstyrelsen Kalmar län (it handled Kronoberg wind permits then), which closes an application by refusal, dismissal (avvisning) or striking out after withdrawal (avskrivning)"
+decision_date = 2015-07-01
+stage = "application"
+grounds = "other"
+final = true
+notes = "LOW CONFIDENCE: this may not be a refusal on the merits. The only evidence is one row in the Chalmers/Westander 2023 appendix: Kronoberg / Uppvidinge / 'Skögle/Björkåkra/Åseda/Sjömåla' / final decision 2015 / 9 turbines applied / none granted / 9 not granted / blank in the 'not granted because of the veto' column. The report's 'not granted' total includes withdrawn applications (11 % of all turbines, 'återkallats') and dismissals as well as refusals. Its reasons table has 'Avvisad' as a separate cause. So this row could be a withdrawal or an avvisning. A municipal veto is ruled out by the blank veto column. Compare Lenhovda 4:2, the row just above it in the appendix (Uppvidinge, 2014, 4 of 4 not granted, also not a veto), which the 2a reviewer removed from the index as an MPD avvisning for an inadequate MKB. Skögle may follow the same pattern. Context: in 2014, Uppvidinge politicians would not support the roughly 175 turbines that developers wanted, and Sveriges Radio (2014-09-11) reported that the wind companies then pulled back. A withdrawal in 2015 would fit that. decided_by = county_board is a placeholder: whatever the outcome, the MPD is the body that closes an application. decision_date = 2015-07-01 is a placeholder for 'some time in 2015' (the source gives only the year). grounds = other because the reason is unknown. The developer, dnr and refusal grounds are unknown. The project is not in the Vindbrukskollen export (no Skögle, Björkåkra or Sjömåla record), and Darpö's Naturvårdsverket case list has no entry of its own for it. Review note: the list does name 'Sjömåla' once, in the neighbours' argument quoted in its Horshaga entry. Court evidence (MMD Växjö M 3185-14, 2015-01-12, in MÖD M 1064-15) shows that a 6-turbine 'vindpark Sjömåla' east of Åseda was planned and pending before Länsstyrelsen Kalmar in 2014. This supports the MPD (Kalmar) as the deciding body and a 2015 closure, but it says nothing about how the application ended. One more lead for the human check: VBK records a 2015 Billyvind 'Tillståndsansökan avslagen' in Uppvidinge under the Mörtelek polygons (ANS_DNR 551-2298-14, ANS_BESLUT 2015-02-21 and 2015-05-21). That 2014 dnr does not match Darpö's Mörtelek application (2342-13, refused 2016), so another 2014 application was closed in 2015. It is not known whether that is this project. The only 2015 Åseda-area entry there is Stena's Tvinnesheda-Badeboda height change ('Åseda-Fröseke 2:2 mfl'), which concerns a different, built 47-turbine park. Web searches for the project name found nothing. Needs a human check: ask Länsstyrelsen Kalmar/Kronoberg for the 2015 MPD decision (search diarium for Skögle/Björkåkra/Sjömåla, Uppvidinge), or ask Westander for the source behind the appendix row. If it was a withdrawal or an avvisning, the row should probably leave the main table, like Lenhovda. No [overlap] table is set, as in INDEX.md ('–'). The nearest index projects (Mörtelek, about 5 km SE of Åseda; Blötskog and Berg further east) are separate sites."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson/Westander, Chalmers, 2023-10-11), appendix table of decided applications 2014-2022, printed p. 57 (PDF p. 63)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi"
+accessed = 2026-12-13
+supports = ["name", "rejection", "capacity.turbine_count", "county", "municipality"]
+quote = "Kronoberg   Uppvidinge   Skögle/Björkåkra/Åseda/Sjömåla      2015            9                         9"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft, section 2.1 (what 'inte beviljats' covers)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "Av de 6 566 verken har 53 procent (3 450 verk) beviljats och 47 procent (3 116 verk) inte beviljats, varav 31 procent (2 067 verk) avslagits, 11 procent (685 verk) återkallats och 6 procent (364 verk) reducerats efter ansökan lämnades in."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, Uppvidinge records (e.g. TIO3 Tvinnesheda-Badeboda)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone"]
+quote = "TIO_ID: TIO3; PROJNAMN: Tvinnesheda-Badeboda; Status: Uppförd; KOMKOD: Uppvidinge; ELID: SE4"
+
+[[sources]]
+url = "https://nominatim.openstreetmap.org/search?format=json&countrycodes=se&q=Sk%C3%B6gle"
+title = "OpenStreetMap Nominatim search for 'Skögle'"
+publisher = "OpenStreetMap contributors"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon"]
+quote = "Skögle, Uppvidinge kommun, Kronobergs län, 360 70, Sverige 57.2105807 15.3673588"
+
+[[sources]]
+url = "https://www.naturkartan.se/de/kronobergs-lan/bjorkaakrabadets-camping"
+title = "Björkåkrabadets ställplats"
+publisher = "Naturkartan"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon"]
+quote = "Die Lage von Björkåkrabadet ist zentral in Åseda gelegen"
+
+[[sources]]
+url = "https://www.domstol.se/globalassets/filer/domstol/markochmiljooverdomstolen/avgoranden/2016/m-1064-15.pdf"
+title = "Mark- och miljööverdomstolen, dom 2016-03-02, mål M 1064-15 (Rosenholm); neighbours' submission as recorded in bilaga B, Växjö tingsrätt MMD dom 2015-01-12, M 3185-14"
+publisher = "Svea hovrätt, Mark- och miljööverdomstolen"
+accessed = 2026-12-13
+supports = ["location.basis"]
+quote = "Cirka 6 km ost, på andra sidan centralorten om Åseda, planeras vindpark Sjömåla med 6 verk."
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/5961992"
+title = "Bolagen har inte velat lyssna på den lösning som finns (P4 Kronoberg, 2014-09-11)"
+publisher = "Sveriges Radio"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "de 175 vindkraftverk man anser behöva bygga."
+
+[[sources]]
+url = "https://www.domstol.se/globalassets/filer/domstol/markochmiljooverdomstolen/avgoranden/2016/m-1064-15.pdf"
+title = "Mark- och miljööverdomstolen, M 1064-15, bilaga B (Växjö tingsrätt MMD dom 2015-01-12, M 3185-14): neighbours on Sjömåla pending at Länsstyrelsen Kalmar"
+publisher = "Svea hovrätt, Mark- och miljööverdomstolen"
+accessed = 2026-12-13
+supports = ["rejection.decision_body", "rejection.notes"]
+quote = "Länsstyrelsen i Kalmar län meddelar alla tillstånden i stort sett samtidigt och har alla praktiska och faktiska möjligheter att göra en samlad prövning av Horshaga, Rosenholm, Älmedal och Sjömåla"
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Jan Darpö), entry '2014 Tillstånd till gruppstation i Horshaga (Boestad 1:1 mfl), Uppvidinge', MMD Växjö M 3188-14"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-13
+supports = ["location.basis", "rejection.notes"]
+quote = "Grannarna argumenterade i bullerfrågan o pekade på att Horshaga omges av ytterligare sex andra parker med tillhopa 131 verk (Millestorp, Petersborg, Nottebäcken, Lemnhult, Tvinnesheda, Sjömåla)"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, unbuilt Billyvind turbines in Uppvidinge (Lillahult TIO696, Rosendal TIO1081)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_mw", "capacity.basis"]
+quote = "TIO696-TIV2; Lillahult; Ej aktuell; TOTALHOJD 200; PLAN_EFFEKT_TOT 3.0 | TIO1081-TIV1; Rosendal; Ej aktuell; TOTALHOJD 200; PLAN_EFFEKT_TOT 3.0"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: downloaded the Chalmers report and confirmed the appendix row verbatim (Kronoberg / Uppvidinge / Skögle/Björkåkra/Åseda/Sjömåla / 2015 / 9 / blank / 9 / blank veto). It is on printed p. 57 (PDF p. 63), directly below Lenhovda (2014, 4, 4). The title page reference is now corrected. Confirmed the section 2.1 quote and that the reasons table lists 'Avvisad' separately. Re-read MÖD M 1064-15 (2016-03-02): the 'Sjömåla med 6 verk' sentence is in the neighbours' submission recorded in bilaga B, the Växjö MMD judgment of 2015-01-12 (M 3185-14). The title now says so. Verified the SR article (published 2014-09-11, quote present), Nominatim (the Uppvidinge Skögle at 57.2106, 15.3674; three other Sjömåla hits are all far away) and Naturkartan (quote present). Re-queried the local VBK exports: no Skögle, Björkåkra or Sjömåla record, all Uppvidinge records are ELID SE4, and no VBK turbine lies within 6 km of Skögle. New sources: (1) the same MMD judgment says Länsstyrelsen Kalmar was deciding Horshaga, Rosenholm, Älmedal and Sjömåla together, which supports the MPD Kalmar as the body. (2) Darpö's NV list does mention Sjömåla, in its Horshaga entry; the author's claim that it is absent was corrected. (3) VBK planned ratings for unbuilt 200 m Uppvidinge turbines of that era (3.0 MW) support the 3.0 MW per-turbine estimate. Changed: these notes, the source titles, and the capacity basis (6 vs 9 turbine discrepancy). Not changed: coordinates (57.19, 15.35, 6 km). The court text puts Sjömåla east or north-east of Åseda, which is within the precision. Values kept: count 9, nameplate 27 MW (estimate), decided_by county_board, date 2015-07-01 placeholder, grounds other, stage application, final true, no overlap group (INDEX '–'). Main caveat, unresolved: nothing shows this was a refusal on the merits. Chalmers' 'not granted' also covers withdrawals and dismissals. The neighbouring Lenhovda row in the same table was an avvisning and was removed. Under TASK.md, a withdrawal belongs in the set only if a source ties it to an expected veto, and the blank veto column argues against that. If the human check (Länsstyrelsen Kalmar/Kronoberg diarium for Sjömåla/Skögle, Uppvidinge 2014-2015; also VBK's unexplained Billyvind dnr 551-2298-14 closed 2015) shows a withdrawal or an avvisning, the lead should drop this park from the counted set. The SE4 membership itself is not in doubt."

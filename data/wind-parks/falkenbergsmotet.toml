@@ -1,0 +1,102 @@
+schema_version = 1
+slug = "falkenbergsmotet"
+name = "Falkenbergsmotet (Tekniska verken)"
+kind = "onshore"
+developer = "Tekniska verken i Linköping Vind AB (556853-7038)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Site is about 4.5 km north of central Falkenberg, Hallands län; Falkenbergs kommun lies wholly in SE4. Vindbrukskollen records ELID = SE4 for the project area (TIO215)."
+county = "Halland"
+municipality = "Falkenberg"
+
+[location]
+lat = 56.949
+lon = 12.480
+precision_km = 1.5
+basis = "Mean of the four Vindbrukskollen turbine positions TIO215-TIV1..TIV4 (SWEREF99 TM, e.g. TIV1 N 6315281 E 345979, TIV4 N 6313838 E 347432), converted to WGS84 by us with pyproj (EPSG:3006 -> 4326): 56.9494, 12.4795. The turbines lie in a ~2 km NW-SE line east of the E6/E20 at the Falkenberg interchange; VBK project area is 1.59 km2 (developer: about 168 ha)."
+
+[capacity]
+turbine_count = 4
+nameplate_mw = 26.0
+turbine_mw = 6.5
+basis = "estimate: 4 turbines x 6.5 MW. Turbine count and 260 m maximum total height are from the Vindbrukskollen turbine records (TIO215-TIV1..4, TOTALHOJD 260, no MW, hub height or rotor given) and the developer's 2023 press release (three or four turbines, max 260 m; the 2024 application was for four). 6.5 MW is the midpoint of the 6-7 MW range we use for >250 m total height in a 2024 application. Cross-check: the developer's consultant states the four-turbine design would give about 97 GWh/year, i.e. ~3,700 full-load hours at 26 MW, plausible for a coastal Halland site. IMPORTANT: this is a repowering project. The application would have replaced the 15 existing turbines east of the E6 at Falkenbergsmotet (about 19 GWh/year in total, in operation since 1998) with the four new ones, so the net addition if approved would have been about 97 - 19 = 78 GWh/year, not 97. The nameplate of the 15 existing turbines is not stated in any source we reached, and they are not in the VBK export (within 5 km VBK lists only other parks: TIO50 Vindil Kraft AB, 4 x 1.8 MW, 2009, and TIO184/TIO735 Hässlås Morups-Lunnagård, 2 x 2 x 2 MW, 2007). Falkenberg kommun's 2022 planbeskrivning gives their size: 60 m towers and 47 m rotors, i.e. the late-1990s ~600-660 kW class (Vestas V47 is 660 kW). That is about 15 x 0.66 = ~10 MW (our inference, unconfirmed), which fits ~19 GWh/yr (~1,900 full-load hours). So the net addition would have been about 26 - 10 = ~16 MW, about 60% of gross. nameplate_mw stays gross (26) because the schema has no net field; the lead must decide whether the simulation nets out the existing turbines, which keep running in the actual world."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Länsstyrelsen i Hallands län, Miljöprövningsdelegationen (dnr 4378-2024), after Falkenbergs kommun withheld tillstyrkan (Kommunstyrelsen 2025-04-08 § 78, KS 2025/89)"
+decision_date = 2025-07-03
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd 2022-09-12 (dnr 6433-2022, BMP decision 2022-12-08); application for up to four turbines (max 260 m) filed with the MPD Halland on 2024-05-22 (dnr 4378-2024). Falkenbergs kommun's Kommunstyrelsen (2025-04-08 § 78, vote 8-1 with 4 abstaining) decided not to take a position on tillstyrkan/avstyrkan, citing the KF decision of 2022-04-26 § 66 that the kommun will not tillstyrka any wind applications until a new vindbruksutredning is adopted; an MP motion to propose tillstyrkan was voted down. Without tillstyrkan the MPD cannot grant a permit (16 kap. 4 § MB). Vindbrukskollen records ANS_BESLUT 2025-07-03 = Avslag and LAGAKRAFT 2025-07-25, i.e. the refusal was not appealed and is final. Johnsson/Westander (Chalmers, 2026-07-07, App. 3) and Westander/Kaufmann (2026-02-23, section 8) both classify the kommun's April 2025 position as a veto ('Nej' / 'Veto', phase Ansökan). The MPD decision text itself was not retrieved (no public copy found; a human check of Länsstyrelsen Halland's diarium for dnr 4378-2024 would confirm the stated grounds). Repowering caveat: the existing 15 turbines remain; see capacity.basis."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO215 (Falkenbergsmotet)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "developer", "county", "municipality", "rejection.decision_date", "rejection.final", "rejection.appealed", "rejection.stage", "rejection.decision_body"]
+quote = "PROJNAMN: Falkenbergsmotet; Status: Tillståndsansökan avslagen; KOMKOD: Falkenberg; ELID: SE4; ORGNAMN: Tekniska verken i Linköping Vind; ORGNR: 556853-7038; ANS_INL: 2024-05-22; ANS_DNR: 4378-2024; ANS_BESLUT: 2025-07-03; ANS_UTFALL: Avslag; OVERKL_INL: (none); LAGAKRAFT: 2025-07-25"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO215-TIV1..TIV4"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "capacity.turbine_count"]
+quote = "TIO215-TIV1: TOTALHOJD 260, Y_KOORD 6315281, X_KOORD 345979; TIO215-TIV2: 260, 6314837, 346472; TIO215-TIV3: 260, 6314360, 346916; TIO215-TIV4: 260, 6313838, 347432; PLAN_EFFEKT_TOT: (empty)"
+
+[[sources]]
+url = "https://kommun.falkenberg.se/media/evolution/822b1116-fe85-4bb3-b9ee-a0a83df4d44d/d4390a18-d750-4d57-a62a-2e32f4009126.pdf"
+title = "Falkenbergs kommun, Kommunstyrelsen protokoll 2025-04-08, § 78 Svar på remiss - Ansökan om tillstånd till vindkraftverk, Falkenbergsmotet (KS 2025/89)"
+publisher = "Falkenbergs kommun"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.grounds", "rejection.stage", "municipality"]
+quote = "Kommunstyrelsen beslutar ... 2. Ta ställning till tillstyrkan/avstyrkan av projektet enligt 16 Kap, 4§ Miljöbalken vid ett senare tillfälle i processen. ... Kommunfullmäktige beslutade 2022-04-26, § 66, att kommunen inte ska tillstyrka några tillståndsansökningar för vindkraftsanläggningar enligt miljöbalken under tiden fram till att en ny vindbruksutredning utarbetas och integrerats i kommunens översiktsplan. Då ingen ny vindbruksutredning är beslutad saknas förutsättningar att tillstyrka projektet."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Johnsson & Westander, Hur 19 olika faktorer samvarierat med kommunala beslut om landbaserad vindkraft (2026-07-07), Appendix 3, Tabell A3:1"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.grounds"]
+quote = "Falkenberg   Tekniska verken   Falkenbergsmotet   2025-04   Nej"
+
+[[sources]]
+url = "https://via.tt.se/pressmeddelande/3344815/modernisering-av-vindkraften-vid-falkenbergsmotet-mojliggor-okad-elproduktion?publisherId=2746664"
+title = "Modernisering av vindkraften vid Falkenbergsmotet möjliggör ökad elproduktion (pressmeddelande 2023-04-13)"
+publisher = "Tekniska verken i Linköping"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.basis", "location.basis", "developer", "bidding_zone"]
+quote = "de nuvarande 15 verken på östra sidan om E6/E20 föreslås bytas ut till tre eller fyra moderna verk, med en totalhöjd om maximalt 260 meter ... från dagens sammanlagda 19 000 MWh/år till ca: 92 000 MWh/år ... Beläget ca 4,5 km norr om centrala Falkenberg ... Projektområdet ligger i elprisområde SE4"
+
+[[sources]]
+url = "https://www.renewablesweden.com/en/blog/ansokan-for-repowering-av-falkenbergsmotet-inlamnad"
+title = "Application for repowering Falkenbergsmotet submitted (2025-05-12)"
+publisher = "Renewable Sweden"
+accessed = 2026-12-13
+supports = ["capacity.basis", "capacity.turbine_count"]
+quote = "The design of 4 wind turbines presented in the application is estimated to provide an annual electricity production of approximately 97 GWh/year. This is more than five times more than what the existing 15 wind turbines produce in total; roughly 19 GWh/year."
+
+[[sources]]
+url = "http://web.archive.org/web/20240719081630/https://www.tekniskaverken.se/om-oss/vindkraft/vindkraftsprojekt/falkenberg/"
+title = "Falkenbergsmotet project page (archived 2024-07-19; live page now 404)"
+publisher = "Tekniska verken (via Internet Archive)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "rejection.notes"]
+quote = "Preliminärt kommer de 15 befintliga verken bytas ut mot fyra moderna vindkraftverk. ... Den 22 maj 2024 skickade vi in en ansökan om miljötillstånd till Länsstyrelsen i Halland"
+
+[[sources]]
+url = "https://kommun.falkenberg.se/document/bygga-bo-och-miljo/falkenberg-vaexer/detaljplaner-ochoversiktsplaner/detaljplaner-som-fatt-laga-kraft-2022/del-av-haesslas-2-1/2368-haesslas-2-1-m-fl-planbeskrivning/file"
+title = "Upphävande av Detaljplan för del av Hässlås 2:1 m fl (Vindkraft), planbeskrivning (antagandehandling, KS2020/301, laga kraft 2022-11-25)"
+publisher = "Falkenbergs kommun"
+accessed = 2026-12-13
+supports = ["capacity.basis"]
+quote = "Inom planområdet finns femton trebladiga vindkraftverk uppförda. Dessa har en tornhöjd om 60 m och en diameter på 47 m. ... Upphävandet möjliggör en sådan prövning, men innebär inget ställningstagande om en ny vindkraftspark."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: downloaded the KS 2025-04-08 protocol; § 78 (KS 2025/89) matches the quote and notes (vote 8-1-4, MP motion to tillstyrka lost, decision point 2 defers tillstyrkan/avstyrkan 'vid ett senare tillfälle' citing KF 2022-04-26 § 66). Re-read VBK TIO215 from the local export: ELID SE4, Tekniska verken i Linköping Vind 556853-7038, ANS_INL 2024-05-22, dnr 4378-2024, ANS_BESLUT 2025-07-03 Avslag, no OVERKL fields, LAGAKRAFT 2025-07-25, record changed 2026-10-21 with no newer project on the site; the four TIV records are 260 m with no MW; recomputed turbine centroid 56.9494, 12.4795 (area centroid 56.9490, 12.4816), so the coordinates are correct and not on a built park record (the existing 15 old turbines are on the same land but are not in VBK). Chalmers 2026 (both tables: 'Falkenbergsmotet Falkenberg 2025-04 Nej'), the TT press release, the Renewable Sweden post and the archived Tekniska verken page all match their quotes. Within 5 km VBK has only built parks (TIO50, TIO184, TIO735) and Ramsjö (refused 2012, before the study window), so no overlap group; INDEX '-' / counted kept. Changes: (1) added a new source, Falkenberg's 2022 planbeskrivning for repealing the Hässlås 2:1 wind detaljplan, which gives the existing 15 turbines as 60 m tower / 47 m rotor (~660 kW class), and used it in capacity.basis for a ~10 MW existing / ~16 MW net estimate, replacing the author's statement that the old turbines' size was unknown and correcting the VBK neighbour description; (2) extended the press-release quote to its explicit 'Projektområdet ligger i elprisområde SE4' and added bidding_zone to its supports; (3) added the KS decision point 2 to the KS quote so the source shows the kommun formally deferred rather than avstyrkte. Caveats: (a) strictly the kommun never avstyrkte; it withheld tillstyrkan under a blanket moratorium, which under 16 kap. 4 § MB blocks a permit, and Chalmers counts it as 'Nej', so municipal_veto is reasonable but the MPD decision text (dnr 4378-2024) was not found online and its stated grounds need a browser/diarium check; (b) this is a repowering, so gross 26 MW overstates the counterfactual addition by ~10 MW (lead decision); (c) 26 MW = 4 x 6.5 MW is an estimate (97 GWh/yr implies ~3,700 h at 26 MW, high but plausible for 260 m turbines on the Halland coast; 4 x 7 MW would give ~3,460 h)."

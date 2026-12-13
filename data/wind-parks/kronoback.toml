@@ -1,0 +1,92 @@
+schema_version = 1
+lead_decision = "2026-12-14 lead: same application as skarvesjo (dnr 9179-13); grouped, skarvesjo counted, this one not."
+slug = "kronoback"
+name = "Kronobäck / Rävemåla mfl (Solid Vind)"
+kind = "onshore"
+developer = "Solid Vind AB (556780-7572)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO1330). The site is in Mönsterås kommun, Kalmar län, about 4 km south-west of Mönsterås town centre (about 3 km west of the farm Kronobäck); all of Kalmar län except Västervik and Vimmerby is SE4."
+county = "Kalmar"
+municipality = "Mönsterås"
+
+[location]
+lat = 57.023
+lon = 16.389
+precision_km = 1
+basis = "Mean of the four Vindbrukskollen turbine positions TIO1330-TIV1..TIV4 (SWEREF99 TM mean E 584336, N 6320752), converted to WGS84 by us. The VBK project-area polygon (area about 1.9 km2) has envelope E 583281-585283, N 6319615-6321478, whose centre converts to about 57.021, 16.388. INDEX.md gives 57.02, 16.39. Reviewer note: the hamlet Rävemåla named in the Naturvårdsverket case title is not at this site; OSM places it at 56.926, 16.368, about 11 km south, next to the Skarvesjö area (VBK TIO414). See [overlap]."
+
+[capacity]
+turbine_count = 4
+nameplate_mw = 12.0
+turbine_mw = 3.0
+basis = "estimate: 4 turbines x 3.0 MW. The turbine count (4) is in the Naturvårdsverket case list ('Solid Vind, 4vk'), the Chalmers appendix (4 applied, 4 not granted) and VBK (four turbine positions). No source we could reach states the applied total height or rating: VBK has no TOTALHOJD for the four positions, PLAN_EFFEKT_TOT = 0 and FABRIKATID 'Uppgift saknas'. The application was filed 2013-12-20; Swedish onshore applications of that year were typically for about 150-200 m total height with 2-3.5 MW turbines, so we use 3.0 MW (low-to-mid of the TASK range for that height band, reflecting the 2013 application year). Hub height unknown, left out. If the application was for ~200 m turbines, 4 MW each (16 MW) would also be plausible."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Miljöprövningsdelegationen, Länsstyrelsen Kalmar län (avslag 2016-11-01, dnr 9179-2013); upheld by Mark- och miljödomstolen vid Växjö tingsrätt (M 5154-16, 2016-12-19)"
+decision_date = 2016-12-19
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Application filed 2013-12-20 by Solid Vind for 4 turbines (Naturvårdsverket list). Länsstyrelsen recommended refusal because 11 bat species were present. The MPD Kalmar refused on 2016-11-01: rich bat occurrence, and the company had not shown the location was compatible with MB 2:3 and 3:1. Solid Vind appealed, citing a bat survey and assessment by Rydell and that BAT-mode curtailment works; the MMD Växjö (2016-12-19, M 5154-16) found the investigation insufficient to show the location acceptable under MB 2:6 and refused. VBK records LAGAKRAFT 2017-01-10, which implies no further appeal to MÖD (Naturvårdsverket also notes laga kraft) and status 'Inte aktuellt eller återkallad'. VBK's ANS_BESLUT 2016-01-01 looks like a placeholder; we use the Naturvårdsverket date 2016-11-01 for the MPD. Not a municipal veto: the Chalmers appendix lists the kommun row with 4 not granted but none attributed to the veto. INDEX.md 'refused by' = county_board→court; we encode decided_by = court because the court decision is the final instance (INDEX column note: year of the decisive refusal = final instance). The court ruling itself (M 5154-16) was not found online (the Naturvårdsverket list notes it as 'opublicerad'); a human could request it from Växjö tingsrätt. REVIEWER: possible duplicate of `skarvesjo`. VBK has a second Solid Vind area, Skarvesjö (TIO414), with the same MPD dnr (551-9179-13 vs 9179-13 here), the same filing date (ANS_INL 2013-12-20), the same applicant, 4 positions and Avslag/Avslag. The Naturvårdsverket list has only one Solid Vind case ('Rävemåla mfl', 4vk, dnr 9179-2013), and the Chalmers appendix has only one row ('Kronobäck/Rävemåla mfl fastigheter', 4 applied) and no Skarvesjö row. One MPD dnr normally means one application, and Rävemåla is at the Skarvesjö site. The two VBK records may be one 4-turbine application recorded twice (or two alternative layouts), not two applications. The VBK court dates differ (2016-12-19 here vs 2017-01-02 for TIO414), so two separate judgments cannot be ruled out. Only the application file or the M 5154-16 judgment can settle this."
+
+[overlap]
+site_group = "monsteras-solid-vind-9179-13"
+counted = false
+reason = "INDEX.md gives no site_group ('–', counted), and this file keeps that value as a one-member group. The reviewer disputes it: Kronobäck (VBK TIO1330) and Skarvesjö (VBK TIO414, slug `skarvesjo`) are very probably the same refused application. Both are Solid Vind, MPD Kalmar dnr 9179-13, filed 2013-12-20, 4 turbines each. The Naturvårdsverket list and the Chalmers appendix each have only one 4-turbine case. If both stay counted, 4 turbines (about 12 MW) are counted twice. Proposal for the lead: one site_group (for example 'monsteras-solid-vind-9179-13') with exactly one member counted. The two members tie on stage (appeal) and nameplate (12 MW). Skarvesjö is the better candidate for counted = true, because the case title 'Rävemåla mfl' names a place at its site and VBK gives it the full dnr, the filing date and status 'Tillståndsansökan avslagen'. Kronobäck has status 'Inte aktuellt eller återkallad' and a placeholder decision date."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (MPD/Kalmar: 2016 Tillstånd till vindkraftverk på Rävemåla mfl, Mönserås)"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "rejection", "rejection.decision_date", "rejection.decided_by", "rejection.decision_body", "rejection.grounds", "rejection.appealed", "rejection.final", "rejection.stage", "developer"]
+quote = "Ink 2013-12-20: Solid Vind, 4vk. ... Lst: avslag pga 11 st fladdermössarter. MPD/Kalmar 2016-11-01; 9179-2013: Avslag, rik förekomst av fladdermöss ... MMD/Växjö 2016-12-19; M 5154-16: Bolaget överklagade ... MMD: Utredningen duger inte (opublicerad) för att visa att lokaliseringen är godtagbar enl 2:6 MB, avslag. HW 2020-10-28: Laga kraft."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1330 (Kronobäck)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "county", "municipality", "developer", "location", "rejection.final", "rejection.decision_date"]
+quote = "PROJNAMN: Kronobäck; Status: Inte aktuellt eller återkallad; KOMKOD: Mönsterås; ELID: SE4; ORGNAMN: Solid Vind AB; ANS_DNR: 9179-13; ANS_UTFALL: Avslag; OVERKL_BESL: 2016-12-19; OVERKL_UTF: Avslag; LAGAKRAFT: 2017-01-10"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1330-TIV1 to -TIV4"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "capacity.turbine_count", "capacity"]
+quote = "TIO1330-TIV1: X_KOORD 584473, Y_KOORD 6320496; TIV2: 583675, 6320526; TIV3: 584776, 6321090; TIV4: 584420, 6320898; STATUS: Ej aktuell; FABRIKATID: Uppgift saknas"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (appendix: applications per kommun)"
+publisher = "Chalmers tekniska högskola (Johnsson, Westander)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "name", "rejection.grounds"]
+quote = "Kalmar län   Mönsterås   Kronobäck/Rävemåla mfl fastigheter   2016   4      4"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO414 (Skarvesjö), compared with TIO1330"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["overlap"]
+quote = "TIO414: PROJNAMN: Skarvesjö; Status: Tillståndsansökan avslagen; KOMKOD: Mönsterås; ORGNAMN: Solid Vind AB; ANS_INL: 2013-12-20; ANS_DNR: 551-9179-13; ANS_UTFALL: Avslag; OVERKL_BESL: 2017-01-02; OVERKL_UTF: Avslag; LAGAKRAFT: 2017-01-23"
+
+[[sources]]
+url = "https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=se&q=R%C3%A4vem%C3%A5la"
+title = "OpenStreetMap Nominatim search: Rävemåla (and Kronobäck), Sweden"
+publisher = "OpenStreetMap contributors (Nominatim)"
+accessed = 2026-12-13
+supports = ["overlap"]
+quote = "Rävemåla, Mönsterås kommun, Kalmar län, 384 40, Sverige 56.9262805 16.3681129 hamlet; Kronobäck, Sjömålen, Mönsterås, Mönsterås kommun, Kalmar län, 383 22, Sverige 57.0171621 16.4360319 farm"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "disputed"
+notes = "Checked: (1) The Naturvårdsverket case list PDF was downloaded and the quote is verbatim (p. 26 entry '2016 Tillstånd till vindkraftverk på Rävemåla mfl, Mönserås': filed 2013-12-20, Solid Vind, 4vk; MPD Kalmar 2016-11-01 dnr 9179-2013 avslag (bats); MMD Växjö 2016-12-19 M 5154-16 avslag; 'HW 2020-10-28: Laga kraft'). (2) The Chalmers appendix row 'Kronobäck/Rävemåla mfl fastigheter 2016 4 _ 4' is verbatim: the veto column is empty, so this is not a municipal veto. (3) The local VBK export: TIO1330 fields match the quotes exactly (ELID SE4, ANS_DNR 9179-13, ANS_BESLUT 2016-01-01, OVERKL_BESL 2016-12-19, LAGAKRAFT 2017-01-10, four positions TIV1-4 'Ej aktuell', FABRIKATID 'Uppgift saknas'). (4) Coordinates: the mean of the four positions was converted again with a GRS80 TM inverse, giving 57.0225, 16.3892, which matches. There is no built park on the site. The only VBK positions within a 9 x 9 km box are these four, and no later re-application was found in VBK. (5) decided_by = court, stage = appeal, grounds = nature and final = true are consistent with the sources and with the sibling `skarvesjo` encoding. (6) The capacity estimate of 4 x 3.0 MW is honest and reasonable for an unknown height in a 2013 application. I left it unchanged. Changes: corrected the distance from Mönsterås town from about 6 km to about 4 km. Added an [overlap] table that keeps the INDEX value (no group, counted) as a one-member group and records the disagreement. Added two sources (VBK TIO414 record and an OSM gazetteer lookup) and reviewer notes in location.basis and rejection.notes. Why disputed: this project is very probably the same application as `skarvesjo` (same applicant, same MPD dnr 9179-13, same filing date, 4 turbines). The two official case lists have only one such case, and the place Rävemåla in the case title is at the Skarvesjö site, 11 km south of this site. Counting both would double-count 4 turbines / about 12 MW. The refusal itself is real and in SE4, so it is still SE4. The lead should group the two rows and count one of them (proposed: skarvesjo). Still uncertain: whether VBK's two court dates (2016-12-19 / 2017-01-02) mean two judgments; the applied height and MW; the actual text of M 5154-16 (unpublished, request from Växjö tingsrätt). Web searches for M 5154-16, 'Rävemåla vindkraft' and Solid Vind found nothing more. The Mönsterås vindbruksplan 2010 does not name the site."

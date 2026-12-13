@@ -1,0 +1,114 @@
+schema_version = 1
+slug = "baltic-offshore-beta"
+name = "Baltic Offshore Beta"
+kind = "offshore"
+developer = "Beta Njordr Offshore Wind AB (the applicant named in the government decision). Njordr Offshore Wind, a joint venture of Vindkraft Värmland/Vindkraft Sweden and Njordr AS, ran the 2021 consultation. Statkraft bought Njordr Offshore Wind AB in October 2023 and owned the project when it was refused."
+bidding_zone = "SE4"
+bidding_zone_basis = "The 2021 consultation says the project will meet 'the need for renewable energy in electricity price area 4'. The power was meant for Statkraft's planned hydrogen plant at Stilleryd, Karlshamn (Karlshamns kommun press release, 2024-03-07). The nearest coast is Blekinge (Karlskrona/Torhamns udde, about 48-50 km north), and all of Blekinge is SE4. No Svenska kraftnät connection point is published: the consultation says only that a grid application was filed and Svk was running a preliminary study."
+county = "Blekinge"
+municipality = "Karlskrona"
+
+[location]
+lat = 55.61
+lon = 15.97
+precision_km = 12
+basis = "Reviewer's estimate of the centroid of the 570 km2 area, from two independent maps that agree. (1) Figure 2 of the 2021 consultation, georeferenced on Karlshamn, Karlskrona and Bornholm: the polygon spans about 15.55-16.23 E and 55.51-55.72 N, with a narrow western tongue and most of the area in its eastern half. (2) Figure 37 of OX2's Neptunus Espoo notification, scaled from Neptunus's published SWEREF99 TM corners (west corner E 6167437/559086, about 55.65 N 15.94 E; east corners A/B at about 16.61 E): the Beta outline runs from about 15.64 E to about 16.33 E, over the southern and central part of Neptunus. Both give a centroid near 55.61 N, 15.97 E. The text distances to the nearest edge fit: about 48-50 km south of Torhamns udde, 85-90 km east of Simrishamn, about 60 km to Bornholm. No corner coordinates for Beta were found. The author's first estimate (55.63, 15.85) put too much weight on the western tongue; INDEX.md has 55.60, 16.20."
+
+[capacity]
+turbine_count = 127
+nameplate_mw = 2500
+turbine_mw = 20.0
+basis = "Estimate: 127 turbines x about 20 MW, rounded down to 2.5 GW. Karlshamns kommun's 2024-03-07 press release, issued with Statkraft, gives 'upp till 127 vindkraftverk' and 10.5 TWh/yr. That is the layout after Statkraft took over, about when the application was filed in June 2023. The 2021 consultation based its production on a 20 MW concept turbine (rotor 263 m), and the applied total height was at most 330 m. Search snippets of Statkraft's 'Early-stage offshore wind projects in Sweden' page say '2.5 GW' and '127 turbines of 20 MW', and Global Energy Monitor lists 2,460 MW. Neither page could be fetched (DNS failure / HTTP 403), so a human should check them in a browser. Cross-check (reviewer): Statkraft's next Swedish application from the same portfolio, Delta North (October 2024), is 2.1 GW with up to 105 turbines, i.e. 20 MW each and about 8 TWh/yr. Beta's 10.5 TWh/yr from up to 127 turbines matches the same 20 MW class (127 x 20 MW = 2.54 GW). INDEX.md uses 3,340 MW, but that is the 2021 consultation figure: up to 240 turbines, with an example layout of 167 x 20 MW. The figure in the application itself was not found online. Hub height is left out because no source states it. A 300 m tip with a 263 m rotor would put the hub at about 170 m, but that is our inference."
+is_estimate = true
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet. Regeringsbeslut II:3, KN2023/03312 and KN2023/03316, signed by Romina Pourmokhtari."
+decision_date = 2024-11-04
+stage = "application"
+grounds = "defence"
+final = true
+notes = "The government refused the permit under the Swedish EEZ Act (lagen 1992:1140). It wrote off the cable application under the Continental Shelf Act (lagen 1966:314), and Länsstyrelsen Blekinge's preparation of the case ended. Grounds given: Försvarsmakten judged that the park conflicts with riksintresse för totalförsvaret. The application was filed in June 2023, and the government sent it to Länsstyrelsen Blekinge for preparation on 2023-07-27. Neither we nor the 2a reviewer found any rättsprövning (judicial review at HFD), so 'appealed' is left out. SVT (2024-12-12) reports 'efter regeringens nej blir det ingen vindkraftspark', and the Stilleryd hydrogen plant was scaled down. On that basis we treat the refusal as final."
+
+[overlap]
+site_group = "blekinge-eez"
+counted = false
+reason = "Kept as in INDEX.md: Cirrus is the counted member of blekinge-eez. The grouping is now backed by direct statements from both neighbours. OX2's Neptunus Espoo notification (2023-06-09) says Beta 'will overlap the southern part of the Neptunus project site'. Freja Offshore's Cirrus consultation document (2023-04-03) says Beta 'partially overlaps the project site' of Cirrus. So Beta overlaps Cirrus directly, not only through Neptunus. All three were refused at the same stage (government, 2024-11-04), so the tie-break is the smallest nameplate: Cirrus (about 2.0 GW) is below Beta (about 2.5 GW) and Neptunus (3.1 GW). INDEX.md's sensitivity line (add 3.34 GW if Beta is a separate site) is no longer supported, and in any case Beta's applied size was about 2.5 GW, not 3.34 GW."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/7960e4517dfe43d7aef1e82675325b41/ansokan-om-tillstand-enligt-lagen-19921140-om-sveriges-ekonomiska-zon-m.m.-for-vindkraftsparken-baltic-offshore-beta.pdf"
+title = "Regeringsbeslut II:3, 2024-11-04, KN2023/03312, KN2023/03316: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftsparken Baltic Offshore Beta"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-13
+supports = ["rejection", "developer", "county"]
+quote = "Regeringen avslår Beta Njordr Offshore Wind AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon avseende uppförande och drift av vindkraftsparken Baltic Offshore Beta. ... Försvarsmakten bedömer att vindkraftsparken kommer i konflikt med riksintresse för totalförsvaret."
+
+[[sources]]
+url = "https://arkiv.regeringen.se/pressmeddelanden/2024/11/avslag-pa-13-havsbaserade-vindkraftparker-i-ostersjon/"
+title = "Avslag på 13 havsbaserade vindkraftparker i Östersjön (pressmeddelande 2024-11-04)"
+publisher = "Regeringen"
+accessed = 2026-12-13
+supports = ["rejection.decision_date", "rejection.grounds", "rejection.decided_by"]
+quote = "De parker som inte beviljas sådant tillstånd är: ... Baltic Offshore Beta ... I dessa aktuella fall har dock försvarsintresset vägt tyngst."
+
+[[sources]]
+url = "https://sgavmst.dk/media/kp1fbi3u/consultation-_basis_baltic_offshore_beta_2021-11-11_translated_eng.pdf"
+title = "Baltic Offshore Beta: consultation materials (samrådsunderlag), 11 Nov 2021, English translation (Sweco for Njordr Offshore Wind)"
+publisher = "Njordr Offshore Wind AB (via Miljøstyrelsen / sgavmst.dk Espoo hearing)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "location.lat", "location.lon", "location.basis", "capacity.turbine_mw", "capacity.basis", "developer", "municipality"]
+quote = "planning an offshore wind farm located about 85 km east of Simrishamn, 85 km southeast of Karlshamn and about 48 km south of the southeast corner of Blekinge (Torhamns Udde). ... The project area is 570 km2 large and has a potential for about 3340 MW ... a major positive impact in terms of meeting the need for renewable energy in electricity price area 4 ... concept turbine with an installed capacity of 20 MW"
+
+[[sources]]
+url = "https://www.mynewsdesk.com/se/karlshamn/pressreleases/statkraft-och-karlshamn-i-samarbete-foer-trygg-groen-elfoersoerjning-3308691"
+title = "Statkraft och Karlshamn i samarbete för trygg grön elförsörjning (pressmeddelande 2024-03-07)"
+publisher = "Karlshamns kommun (Mynewsdesk)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.nameplate_mw", "bidding_zone_basis", "developer"]
+quote = "som planeras bestå av upp till 127 vindkraftverk belägna i Östersjön cirkaa 85 km sydost om Karlshamn. Fullt utbyggd förväntas parken producera 10,5 TWh årligen"
+
+[[sources]]
+url = "https://sgavmst.dk/media/pychlmju/neptunus-esbo-230609-final-version-en.pdf"
+title = "Neptunus energy farm: Espoo notification (2023-06-09), section on cumulative projects and Figure 37; Figure 1 corner coordinates"
+publisher = "OX2 (via Miljøstyrelsen / sgavmst.dk Espoo hearing)"
+accessed = 2026-12-13
+supports = ["overlap", "location.lat", "location.lon", "location.basis"]
+quote = "The company Njordr Offshore Wind is planning a wind farm which will overlap the southern part of the Neptunus project site, named Beta. The proposed area of the wind farm is 570 square kilometres"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/blekinge/trots-nej-till-vindkraft-vatgasfabrik-kan-forverkligas-men-i-mindre-skala"
+title = "Trots nej till vindkraft – vätgasfabrik kan förverkligas men i mindre skala (published 2024-12-12)"
+publisher = "SVT Nyheter Blekinge"
+accessed = 2026-12-13
+supports = ["rejection.final", "bidding_zone_basis"]
+quote = "vindkraftsparken Baltic Offshore Beta utanför Karlshamn skulle förse en storskalig vätgasfabrik i Stilleryd med el ... Men efter regeringens nej blir det ingen vindkraftspark."
+
+[[sources]]
+url = "https://www.statkraft.com/newsroom/news-and-stories/2023/statkraft-strengthens-its-position-in-sweden-through-wind-power-acquisitions/"
+title = "Statkraft strengthens its position in Sweden through wind power acquisitions (2023-10-26)"
+publisher = "Statkraft"
+accessed = 2026-12-13
+supports = ["developer"]
+quote = "Statkraft has acquired two companies in onshore and offshore wind power: ... Njordr Offshore Wind AB, which develops offshore wind power"
+
+[[sources]]
+url = "https://www.uvp-portal.de/sites/default/files/2023-06/230517%20Consultation%20document%20OWF%20Cirrus%202023-04-03.pdf"
+title = "Cirrus Wind Farm: Consultation document (2023-04-03), section 6.14.1 Infrastructure"
+publisher = "Freja Offshore (via UVP-Portal, German transboundary consultation)"
+accessed = 2026-12-13
+supports = ["overlap"]
+quote = "OX2 AB is planning to construct the Neptunus wind farm, which overlaps with the Cirrus project site. Njordr Offshore Wind AB is planning to construct the Baltic Offshore Beta wind farm, which partially overlaps the project site."
+
+[[sources]]
+url = "https://www.statkraft.com/newsroom/news-and-stories/2024/delta-north/"
+title = "Statkraft applies for 2.1 GW offshore wind permit outside Stockholm (2024-10-21)"
+publisher = "Statkraft"
+accessed = 2026-12-13
+supports = ["capacity.turbine_mw", "capacity.basis"]
+quote = "the 2.1 GW Baltic Offshore Delta North bottom-fixed offshore wind farm ... includes up to 105 bottom-fixed wind turbines ... Building on our Beta offshore wind farm application last year"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: downloaded and read the government decision PDF (Regeringsbeslut II:3, 2024-11-04, KN2023/03312 and KN2023/03316): applicant Beta Njordr Offshore Wind AB, EEZ-Act permit refused, cable case written off, Länsstyrelsen Blekinge preparation ended, defence grounds (Försvarsmakten: conflict with riksintresse för totalförsvaret), signed by Romina Pourmokhtari (Kristersson government). The quote is verbatim. The regeringen.se press release (2024-11-04) lists Beta among the 13 refusals. SVT 2024-12-12 confirmed; no appeal, rättsprövning or re-application found, so final = true and appealed is left out. The Karlshamn press release text (2024-03-07) confirmed verbatim: up to 127 turbines, 10.5 TWh/yr, application filed June 2023. The 2021 consultation confirmed: 240 turbines max, 3340 MW, 167 x 20 MW example layout, 330 m max height, 'electricity price area 4'. The Statkraft acquisition page (2023-10-26) confirmed. SE4: the site is off Blekinge and the power was meant for Karlshamn; no doubt about SE4. Changed: (1) Location moved from 55.63, 15.85 to 55.61, 15.97 (precision 15 to 12 km). Both the consultation's Figure 2 and the Neptunus Espoo Figure 37, scaled from Neptunus's SWEREF99 TM corners, put the area at about 15.55-16.33 E, with most of it in the east. The author's figure leaned on the western tongue. (2) The overlap caveat ('Beta and Cirrus may not overlap directly; chain') is wrong. Freja Offshore's Cirrus consultation (2023-04-03) says Beta 'partially overlaps' the Cirrus site. Figure 37 also shows Beta's outline running into the central part of Neptunus where Cirrus lies. Rewrote overlap.reason and added the Cirrus source. Cirrus stays counted (smallest at the same stage). (3) Added Statkraft's Delta North release (2.1 GW / 105 turbines = 20 MW class) as a cross-check of the 20 MW per-turbine basis. Uncertain: the applied MW is still not seen in a primary document. Statkraft's 'early-stage projects' page (said to give 2.5 GW) did not resolve (DNS), and GEM (2,460 MW) returned 403, so a human should check both in a browser. The 2.5 GW estimate (127 x 20 MW, rounded down) is reasonable and conservative. Beta's corners are unpublished; the centroid is map-derived."

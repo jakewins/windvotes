@@ -136,7 +136,7 @@ def read_parks() -> tuple[list[Park], list[str]]:
     for slug in sorted(set(index) | set(tomls)):
         if slug in tomls:
             d = tomls[slug]
-            p = Park(slug, d["kind"], bool(d.get("overlap", {}).get("counted", True)),
+            p = Park(slug, d["kind"], bool(d.get("overlap", {}).get("counted", True)) and d.get("in_scope", True),
                      d.get("bidding_zone", "SE4"), "toml")
             t_mw = d.get("capacity", {}).get("nameplate_mw")
             if t_mw is not None and slug in nameplate and abs(t_mw - nameplate[slug]) > 0.01 * t_mw:

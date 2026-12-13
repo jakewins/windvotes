@@ -1,0 +1,94 @@
+schema_version = 1
+slug = "karsamala"
+name = "Karsamåla/Björsamåla/Skåramåla (Billyvind)"
+kind = "onshore"
+developer = "Billyvind AB (556705-6931)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO924). The site is in Tingsryds kommun, Kronobergs län, about 5 km SW of Ryd, well inside SE4; the adjacent built Skåramåla park (TIO840) is also SE4. No grid-connection statement from the developer was found."
+county = "Kronoberg"
+municipality = "Tingsryd"
+
+[location]
+lat = 56.445
+lon = 14.623
+precision_km = 2
+basis = "Mean of the 9 Vindbrukskollen turbine positions for TIO924 (TIO924-TIV1..TIV9, SWEREF99 TM E 475966-477765, N 6253789-6256627), converted to WGS84 by us with the sweref99tm_to_wgs84 routine in tools/compute-production. The positions span 56.429-56.454 N, 14.610-14.639 E. The midpoint of the VBK project-area envelope (E 475809-477854, N 6253676-6256796, area 3.27 km2) converts to 56.442, 14.624. The area lies immediately south-west of the built Skåramåla park (TIO840, 8 x SG 170-6.2, positions E 475780-479467, N 6255971-6259656); the nearest positions (TIO924-TIV4 and TIO840-TIV7) are about 0.7 km apart, so this was effectively an extension of that park, not a built site. Reviewer re-computed the turbine mean from the VBK export: 56.4452, 14.6232."
+
+[capacity]
+turbine_count = 7
+nameplate_mw = 43.4
+turbine_mw = 6.2
+basis = "estimate: 7 turbines x 6.2 MW. Turbine count: the Chalmers veto appendix (Johnsson/Westander 2023) lists 'Karsamåla/Björsamåla/Skåramåla', final decision 2022, 7 turbines applied, 7 not granted, 7 not granted because of the veto. Vindbrukskollen holds 9 positions (TIV1-TIV9, all 'Ej aktuell'), and SR (2021-05-04) gives 14 turbines for Uråsa plus Karsamåla together; Uråsa had 5 positions at that time, so the May 2021 layout was probably 9. However, all nine VBK positions were created on 2020-02-28, more than a year before the application was filed (2021-05-17), and were only touched again on 2022-08-17 (status change), so they most likely show the samråd layout; Chalmers' column is explicitly 'Antal verk i ursprunglig ansökan' (number of turbines in the original application) = 7. SMP (2019-09-19, paywalled, headline only) reported an earlier plan for 6 more turbines SW of Ryd, 'högsta i Sverige'. We keep 7 (INDEX/Chalmers, the conservative figure); 9 would give 55.8 MW. Rating: no source states MW, hub or total height (VBK leaves TOTALHOJD, NAVHOJD and PLAN_EFFEKT empty). The turbines were taller than the 2011 vindkraftsplan allowed (SR) and the 2019 headline calls them the tallest in Sweden, so a total height of roughly 220-270 m is likely for a 2021 application; Billyvind's adjacent Skåramåla park was built 2023 with 200 m SG 170-6.2 turbines. 6.2 MW (same as the neighbouring built machines, within the 5.5-6.5 MW range for 220-250 m) is used. Hub height unknown and left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Tingsryds kommun (kommunfullmäktige, veto under 16 kap. 4 § MB, May 2021); formal refusal by Miljöprövningsdelegationen, Länsstyrelsen Kalmar län (dnr 4795-2021, 2021-10-14); upheld by Mark- och miljödomstolen vid Växjö tingsrätt (2022-05-20)"
+decision_date = 2021-10-14
+stage = "application"
+grounds = "municipal_veto"
+appealed = true
+final = true
+notes = "Timeline. Billyvind already had a permit for 8 turbines SW of Ryd (Skåramåla/Karshult, granted 2017, built 2023 as TIO840) and in 2019 announced plans for more turbines in the same area (SMP 2019-09-19). The permit application was filed 2021-05-17 (VBK ANS_INL, dnr 4795-2021, handled by the MPD at Länsstyrelsen Kalmar, which serves Kronoberg). On 2021-05-04 the KS chair Mikael Jeansson (S) told SR that kommunfullmäktige would vote down both Uråsa and Karsamåla because the plans conflicted with the 2011 vindkraftsplan (heights). The MPD refused on 2021-10-14 (VBK ANS_UTFALL 'Avslag'; same day as Uråsa, which was refused solely for lack of tillstyrkan). Billyvind appealed (VBK OVERKL_INL 2021-11-08), arguing per SMP that forthcoming rules should apply; the MMD dismissed the appeal on 2022-05-20 (VBK OVERKL_UTF 'Avslag'), laga kraft 2022-06-10. decision_date is the formal MPD refusal (2021-10-14), changed in review from the MMD date (2022-05-20): with decided_by = municipality the decisive refusal is the veto (KF, May 2021, day unknown) as formalised by the MPD, which matches INDEX's year 2021 and urasa.toml (same MPD, same day). The final instance was the MMD on 2022-05-20 (laga kraft 2022-06-10); the Chalmers appendix gives 2022 because it uses the year of the final decision. stage = application as in INDEX (the veto came at the application stage), although the case went on to appeal (appealed = true). Not retrieved / needs a human check: the exact KF veto date and paragraph (Tingsryd's 2021 protocols are no longer on tingsryd.se), the MPD decision and the MMD judgment (case number not found), and the SMP articles (HTTP 403 to automated fetch) for turbine count and height. Overlap: INDEX gives no site_group. The area borders the built Skåramåla park; the Chalmers appendix records a 2017 partial refusal of 3 of 11 turbines in the Skåramåla/Karshult application (INDEX 'Partial refusals', not in the main table), which may have been on or near this area, but that is a separate, earlier application and is not counted here, so no [overlap] table is set. Darpö's Naturvårdsverket case list records that 2014 Karshult application as 8 turbines (200/150 m), granted in full by the MPD on 2017-11-02 and not appealed, so the '3 refused' in Chalmers probably reflects an earlier 11-turbine layout, not a formal refusal; either way it does not create an overlap with this row. The only other VBK project within about 5 km is Eolus' Bengtsboda (TIO299, Olofström, samråd 2012, 'Inte aktuellt eller återkallad'), which was never applied for or refused. No later re-application on the Karsamåla area appears in VBK (as of the 2026-10-21 export)."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO924 (Karsamåla)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection.decision_date", "rejection.appealed", "rejection.final", "rejection.stage", "rejection.decision_body"]
+quote = "TIO_ID: TIO924; OMRID: 0763-V-008; PROJNAMN: Karsamåla; Status: Tillståndsansökan avslagen; KOMKOD: Tingsryd; ELID: SE4; ORGNAMN: Billyvind AB; ORGNR: 556705-6931; ANS_MYNDIGHETID: Kalmar Län; ANS_INL: 2021-05-17; ANS_DNR: 4795-2021; ANS_BESLUT: 2021-10-14; ANS_UTFALL: Avslag; OVERKL_INL: 2021-11-08; OVERKL_BESL: 2022-05-20; OVERKL_UTF: Avslag; LAGAKRAFT: 2022-06-10"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO924-TIV1 to TIV9"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "location", "capacity.basis"]
+quote = "TIV_ID: TIO924-TIV1 ... TIO924-TIV9; PROJNAMN: Karsamåla; STATUS: Ej aktuell; FABRIKATID: Uppgift saknas; TOTALHOJD/NAVHOJD/PLAN_EFFEKT_TOT: (empty). Neighbour TIO840 (Skåramåla): STATUS Uppförd; TOTALHOJD 200; MODELL SG 170-6,2; INST_EFFEKT_TOT 6.2"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson/Westander, Chalmers, 2023), Bilaga: Veto per kommun"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.basis", "name", "rejection.decided_by", "rejection.grounds"]
+quote = "Kronoberg   Tingsryd     Karsamåla/Björsamåla/Skåramåla      2022            7                          7              7"
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/kommunen-vill-stoppa-tva-vindkraftsprojekt"
+title = "Kommunen vill stoppa två vindkraftsprojekt (P4 Kronoberg, 2021-05-04)"
+publisher = "Sveriges Radio"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.grounds", "rejection.decision_body", "capacity.basis"]
+quote = "Tingsryds kommun vill sätta stopp för två vindkraftsparker i kommunen, ett vid flygfältet i Uråsa samt ett vid Karsamåla utanför Ryd. Totalt skulle parkerna innehålla 14 vindkraftverk, men kommunstyrelsens ordförande Mikael Jeansson säger att de kommer rösta ned projekten på nästa kommunfullmäktige då planerna stred emot kommunens vindkraftsplan från år 2011."
+
+[[sources]]
+url = "https://smp.se/tingsryd/vindkraftsbolaget-overklagade-kommunens-veto-ville-anvanda-kommande-regelverk-d367e1ad"
+title = "Vindkraftsbolaget överklagade kommunens veto - ville använda kommande regelverk (paywalled, HTTP 403; quote from search-result snippet, needs browser check)"
+publisher = "Smålandsposten (SMP)"
+accessed = 2026-12-13
+supports = ["rejection.appealed", "rejection.grounds", "rejection.decided_by"]
+quote = "Politikerna i Tingsryd har lagt in veto mot ytterligare vindkraftsetableringar i kommunen. Företaget Billyvind fick därför avslag på sin ansökan om att bygga ytterligare vindkraftverk sydväst om Ryd."
+
+[[sources]]
+url = "https://www.smp.se/2019-09-19/de-soker-tillstand-for-sex-nya-vindkraftverk-hogsta-i-sverige/"
+title = "De söker tillstånd för sex nya vindkraftverk - högsta i Sverige (2019-09-19; paywalled, HTTP 403; headline and snippet only, needs browser check)"
+publisher = "Smålandsposten (SMP)"
+accessed = 2026-12-13
+supports = ["capacity.basis", "developer"]
+quote = "Sedan tidigare har Vindkraftsbolaget Billyvind haft tillstånd att bygga åtta vindkraftverk sydväst om Ryd."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Jan Darpö, Uppsala universitet, version 2021-06-18), entry '2017 Tillstånd till vindkraftverk på Karshult 1:33 mfl, Tingsryd'"
+publisher = "Naturvårdsverket (compiled by Jan Darpö)"
+accessed = 2026-12-13
+supports = ["rejection.notes", "overlap"]
+quote = "2017 Tillstånd till vindkraftverk på Karshult 1:33 mfl, Tingsryd. Ink 2014-08-18: Billyvind, 8vk, 200/150m. ... MPD/Kalmar 2017-11-02; 5804-14: Tillstånd för 8, villkor med Batmode (V7) ... PP 2020-02-12: Överklagades inte."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: re-downloaded both VBK exports and re-read TIO924 (Karsamåla, Tingsryd, ELID SE4, Billyvind AB 556705-6931, MPD Kalmar dnr 4795-2021, ANS_INL 2021-05-17, ANS_BESLUT 2021-10-14 Avslag, OVERKL_INL 2021-11-08, OVERKL_BESL 2022-05-20 Avslag, LAGAKRAFT 2022-06-10) and its nine turbine records (no height, model or MW; all 'Ej aktuell'; created 2020-02-28). Recomputed the turbine mean with the repo's SWEREF99 TM routine: 56.4452, 14.6232, about 5 km SW of Ryd; not a built site. Fetched the SR article (2021-05-04; quote verbatim) and the Chalmers appendix (row 'Kronoberg Tingsryd Karsamåla/Björsamåla/Skåramåla 2022 7 7 7'; the columns are original application / granted / not granted / not granted because of veto). Searched VBK within about 5 km: only the built Skåramåla (TIO840) and Eolus' Bengtsboda (TIO299, samråd 2012, withdrawn); no re-application, so final = true holds and INDEX's no-overlap/counted is right. Added a new source the author did not use: the Darpö/Naturvårdsverket case list, which shows the 2014 Karshult application was 8 turbines granted in full (not appealed), weakening the 'possible link to the 2017 partial refusal'. Changes: (1) decision_date 2022-05-20 -> 2021-10-14 (MPD refusal), consistent with decided_by = municipality, INDEX year 2021 and urasa.toml; the MMD date stays in decision_body and notes. (2) capacity.basis: the 9 VBK positions predate the application by over a year (likely samråd layout) and Chalmers counts the original application, so 7 is better supported than the author's notes implied. (3) Location basis: the area is south-west of and interleaved with the built Skåramåla park (nearest positions ~0.7 km), not 'directly west'. (4) Removed capacity.nameplate_mw from the Chalmers supports (it gives no MW) and rejection.final from the SMP snippet (it does not state finality). Not verified: both SMP articles (paywalled; a fetch attempt was blocked here), so their quotes still rest on search snippets; the KF veto date/paragraph; the MPD and MMD decision texts. Remaining uncertainty: nameplate 43.4 MW is an estimate (no height or MW in any reachable source; 7 x 5.5-6.5 MW gives 38.5-45.5 MW, and 9 turbines would give 49.5-58.5 MW); stage = application is kept because the refusal rested on the veto given at the application stage."

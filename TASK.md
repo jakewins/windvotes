@@ -74,6 +74,8 @@ Fixed above. Done.
 
 ```toml
 schema_version = 1
+# in_scope = false                  # optional, lead only: excluded from totals/sim (needs lead_decision)
+# lead_decision = "..."            # optional, lead only: dated note on a decision overriding INDEX/reviewer
 slug = "triton"                      # filename stem, kebab-case
 name = "Triton"
 kind = "offshore"                    # "onshore" | "offshore"

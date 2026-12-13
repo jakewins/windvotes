@@ -1,0 +1,118 @@
+schema_version = 1
+slug = "grashult"
+name = "Gräshult (Hydro REIN/IOWN)"
+kind = "onshore"
+developer = "Wind Power by Hydro REIN and IOWN Energy AB (559456-7868); Hydro Rein (Norsk Hydro) about 80 %, IOWN Energy about 20 %"
+bidding_zone = "SE4"
+bidding_zone_basis = "Site is in Ljungby kommun, Kronoberg, which lies wholly in SE4. Vindbrukskollen records ELID = SE4 for the project area (TIO399)."
+county = "Kronoberg"
+municipality = "Ljungby"
+
+[location]
+lat = 56.858
+lon = 13.399
+precision_km = 1.5
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO399 (SWEREF99 TM E 401603-403188, N 6301823-6303691), converted to WGS84 by us with pyproj (EPSG:3006 to 4326). The envelope spans about 56.850-56.867 N, 13.387-13.412 E. The six VBK turbine records have no coordinates (X/Y = 0). The site is about 3 km north-west of Lidhult, close to the Hylte and Halmstad kommun borders, which fits the Hylte opposition group's distance list (Lidhult 3.3 km from turbine 1)."
+
+[capacity]
+turbine_count = 6
+nameplate_mw = 42.0
+turbine_mw = 7.0
+basis = "Estimate: 6 turbines x 7.0 MW = 42 MW. Vindbrukskollen gives 6 current positions, each with a total height of 300 m, and an estimated annual production (CALPROD) of 150 GWh; it gives no planned MW. The samråd material (as summarised by a Hylte opposition group) says at most 6 turbines with a maximum total height of 300 m. For a total height above 250 m the project rule gives about 6-7 MW per turbine; we use 7 MW because 300 m is at the top of the range and because 150 GWh/yr would imply about 3600 full-load hours at 42 MW (about 4200 h at 6 MW), which is already high for inland Småland. For comparison, the neighbouring Bockåsen project in Halmstad (VBK TIO1286, 5 x 250 m) gives PLAN_EFFEKT_TOT 45 MW and CALPROD 125 GWh (about 2800 h), so Gräshult's 150 GWh could also fit 8 MW or more per turbine; 7 MW is the top of the project rule and is kept as a conservative figure. Hub height is not stated anywhere we could reach, so it is left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Ljungby kommun, kommunstyrelsen (chair Magnus Gunnarsson, M): veto (avstyrkan) in the samråd phase"
+decision_date = 2025-08-12
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "Timeline. The developer filed the samråd with Länsstyrelsen Kronoberg on 2025-01-20 (dnr 399-2025 / 3315-2025, VBK TIO399); Länsstyrelsen decided on betydande miljöpåverkan on 2025-05-12. Smålänningen reported in May 2025 on plans for six turbines up to 300 m at Gräshult outside Lidhult, with strong local opposition, and KS chair Magnus Gunnarsson (M) said the kommun would give its veto answer in August. Johnsson/Westander (Chalmers, 2026-07-07), Appendix 3, lists 'Ljungby / Hydro Rein/IOWN / Gräshult / 2025-08 / Nej' together with EnBW's Fallnaveka (also 2025-08, Nej). Smålänningen ('Massiva protester hjälpte...') reports that neither Fallnaveka nor Gräshult will be built, with Gunnarsson saying the question should not split neighbours. Westander's 2021-2025 report lists two 2025 Ljungby vetoes at the samråd stage, which matches these two projects. DATE IS APPROXIMATE: the month (August 2025) is solid, the day is not. 2025-08-12 is the end of the Chalmers study window ('2024-12 augusti 2025'), which includes this decision, so the decision was on or before that date if the Chalmers window is exact. Vindkraftsupplysningen.se (a secondary site) dates the Fallnaveka avstyrkan to 2025-08-25, which would conflict; if both projects were decided at the same KS meeting, the true date may be 2025-08-25. NOTE FOR THE LEAD: data/wind-parks/fallnaveka.toml uses 2025-08-25 for what is probably the same KS meeting, so the two files disagree by 13 days; harmonise once the Ljungby KS protokoll for August 2025 is checked. A KS protokoll from ljungby.se was not found (site search returns nothing for 'Gräshult'). final = false: no permit application was filed, the developer has not withdrawn, and VBK still lists TIO399 as 'Samråd inför tillståndsansökan' (area record last changed 2026-10-21; turbine record TIO399-TIV1 was edited again on 2026-11-18, when a ground elevation Z_KOORD = 167.06 was added, which may be routine data upkeep or a sign the developer is still active); a Hylte opposition group's statement of 2025-11-25 (it lists Gräshult as 'Samrådsfas') still urged Ljungby to 'avslå projektet Gräshult'. A samråd-stage veto cannot be appealed. Side note: the 2018 Ljungby vindkraftsplan has a priority area 'Nr 1. Område nordväst om Lidhult'; the plan says that area 'gränsar till Halmstads och Hylte kommuner' and already has a permit (probably Arise's Treriksröset, VBK TIO1252, granted 2015, about 3 km west of the Gräshult area), so Gräshult may lie in or next to it; this was not checked on the plan map. The Chalmers veto quote from Ljungby ('placeringen ligger utanför de områden som i kommunens vindkraftsplan (2018) är utpekade som lämpliga områden') is anonymised and may refer to Fallnaveka rather than Gräshult. No overlap: Sällebråten (TIO187/TIO426, Arise) is about 4-5 km south-west and a separate site, so INDEX's '–' (counted) stands. NEEDS A HUMAN BROWSER CHECK: smalanningen.se returned HTTP 403 to automated fetches; quotes from it below are search-engine snippets."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO399 (Gräshult)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.stage", "rejection.final", "capacity.turbine_count", "capacity.basis"]
+quote = "PROJNAMN: Gräshult; Status: Samråd inför tillståndsansökan; KOMKOD: Ljungby; Akt_verk: 6; CALPROD: 150.0; ELID: SE4; ORGNAMN: Wind Power by Hydro REIN and IOWN Energy AB; ORGNR: 559456-7868; SAMR_INL: 2025-01-20; SAMR_DNR: 399-2025 3315-2025; SAMR_BESLUT_BMP: 2025-05-12"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO399-TIV1..TIV6"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.basis", "location.basis"]
+quote = "TIV_ID: TIO399-TIV1 ... TIO399-TIV6; PROJNAMN: Gräshult; STATUS: Aktuell; TOTALHOJD: 300; FABRIKATID: Uppgift saknas; Y_KOORD: 0.0; X_KOORD: 0.0"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Hur 19 olika faktorer samvarierat med kommunala beslut om landbaserad vindkraft, Appendix 3 'De 48 besluten' (Johnsson & Westander, 2026-07-07)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds", "developer"]
+quote = "Ljungby           Hydro Rein/IOWN                     Gräshult                          2025-08    Nej ... 48 beslut (i alla faser) som kommunerna har tagit beslut om 2024–12 augusti 2025"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025, 'Kommunala beslut 2025' table (Westander & Kaufmann, 2026-02-23); the Kronoberg/Ljungby/Samråd/Veto row appears twice"
+publisher = "Westander Klimat och Energi for Svensk Vindenergi / Green Power Sweden"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.stage", "rejection.grounds"]
+quote = "Kronoberg Ljungby Samråd Veto" 
+
+[[sources]]
+url = "https://www.smalanningen.se/artikel/massiva-protester-hjalpte-vindkraftsparkerna-stoppas-nojda-med-beslutet"
+title = "Massiva protester hjälpte – vindkraftsparkerna stoppas: nöjda med beslutet"
+publisher = "Smålänningen"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.decision_date"]
+quote = "(search-engine snippet, page returned HTTP 403) Det blir inga vindkraftparker vare sig i Fallnaveka eller vid Gräshult i Lidhult."
+
+[[sources]]
+url = "https://www.smalanningen.se/2025-05-05/jatteverk-planeras-vid-lidhult-lika-hoga-som-eiffeltornet/"
+title = "Jätteverk planeras vid Lidhult – lika höga som Eiffeltornet (2025-05-05)"
+publisher = "Smålänningen"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.basis", "location.basis"]
+quote = "(search-engine snippet, page returned HTTP 403) sex vindkraftverk upp till 300 meter höga vid Gräshult utanför Lidhult"
+
+[[sources]]
+url = "https://www.smalanningen.se/artikel/motvind-for-vindkraftsprojektet-politiska-beslut-avgor-framtiden"
+title = "Motvind för vindkraftsprojektet – politiska beslut avgör framtiden"
+publisher = "Smålänningen"
+accessed = 2026-12-13
+supports = ["rejection.decision_body", "rejection.decision_date"]
+quote = "(search-engine snippet, page returned HTTP 403) \"I augusti ger vi besked om vi skall lägga vårt veto\", säger Magnus Gunnarsson (M)."
+
+[[sources]]
+url = "https://www.vindkraft-hylte.info/Dokument/2025-11-25%20Yttrande%20Bock%C3%A5sen.pdf"
+title = "Bockåsen: Yttrande över underlag för avgränsningssamråd (2025-11-25), project list"
+publisher = "vindkraft-hylte.info (local opposition group, Hylte)"
+accessed = 2026-12-13
+supports = ["developer", "capacity.turbine_count", "capacity.basis", "location.basis", "rejection.final"]
+quote = "Gräshult. Ljungby kommun. Hydro Rein (Norsk Hydro 80 %) och IOWN Energy (Sverige 20 %). Maximalt 6 verk med max totalhöjd 300 meter. ... Ljungby kommun. Svenshult 1,1 km, Svansjön 1,8 km, Nannarp 2,4 km, Lidhult 3,3 km"
+
+[[sources]]
+url = "https://www.hydrorein.com/en/projects/wind-power-development-with-iown-energy"
+title = "Wind power development with IOWN Energy"
+publisher = "Hydro Rein"
+accessed = 2026-12-13
+supports = ["developer"]
+quote = "with ownership split 80 percent to Hydro Rein and 20 percent to IOWN"
+
+[[sources]]
+url = "https://www.ljungby.se/download/18.18665bfc19ae7e0ffc63170/1764940684471/Vindkraftsplan.pdf"
+title = "Tillägg till översiktsplanen: Vindkraft i Ljungby kommun (antagen av KF 2018-04-23, Kf § 38)"
+publisher = "Ljungby kommun"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "Nr 1. Område nordväst om Lidhult ... Området gränsar till Halmstads och Hylte kommuner. Det finns ett tillstånd för vindkraft i området."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: VBK TIO399 area and turbine records (local copy of the export): name, status 'Samråd inför tillståndsansökan', Ljungby, ELID SE4, 6 x 300 m, CALPROD 150, developer and orgnr, samråd dates all match. Recomputed the envelope midpoint with pyproj: 56.8583, 13.3993, as in the file and INDEX. No built or refused park overlaps it: the nearest VBK projects are Sällebråten (TIO187/426, about 5 km SW), Treriksröset (TIO1252, granted, about 3 km W) and Bockåsen (TIO1286, Halmstad, about 8-9 km SW). thewindpower.net 'Gräshult' is an unrelated 0.42 MW site in Karlsborg. Chalmers 553097 Appendix 3 and Tabell A1:4 both give 'Hydro Rein/IOWN Gräshult Ljungby 2025-08 Nej'. Westander 2021-2025 has two 'Kronoberg Ljungby Samråd Veto' rows. The Hylte statement does say 6 x 300 m, the 80/20 split, Lidhult 3.3 km, 'Samrådsfas', and urges Ljungby to 'avslå projektet Gräshult'. Changes: made the Chalmers and Westander quotes verbatim; removed capacity.turbine_count from the 'Massiva protester' source (its snippet says nothing about turbines); added the Hydro Rein page (80/20 split) and the 2018 Ljungby vindkraftsplan (priority area Nr 1) as sources; added the TIV1 edit of 2026-11-18, the Bockåsen production comparison and the conflict with fallnaveka.toml (2025-08-25) to the notes. Uncertain: (1) the exact decision day; 2025-08-12 is the end of the Chalmers window, not a recorded meeting date, and fallnaveka.toml uses 2025-08-25 for probably the same KS meeting. No Ljungby KS protokoll was found online. (2) All Smålänningen evidence is search snippets (HTTP 403), so a human should check it in a browser. (3) final = false is right on the evidence: no application was filed, VBK still shows samråd, and the developer has not withdrawn. Whether a samråd-stage veto that the developer may ignore counts as a refusal is a lead decision. (4) Capacity of 42 MW is an estimate; the CALPROD figure would allow more. Overlap: none, consistent with INDEX."

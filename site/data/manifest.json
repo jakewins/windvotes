@@ -1,47 +1,18 @@
 {
  "schema_version": 1,
  "generated_by": "tools/export-site-data",
- "git_head": "3a72e4a645d7d48fcfdb40dff8233b76afd8c203",
+ "git_head": "a27e9a1eb73f8d8464bc64db39e6b8b61759fa36",
  "provisional": {
-  "sim": true,
-  "parks": true,
-  "vetoed_production": true
+  "sim": false,
+  "parks": false,
+  "vetoed_production": false
  },
- "any_provisional": true,
- "warnings": [
-  "arkona: TOML nameplate 1200 MW != production run 1400.0 MW (step 4 not re-run yet)",
-  "baltic-offshore-beta: TOML nameplate 2500 MW != production run 3340.0 MW (step 4 not re-run yet)",
-  "berg-floxhult: TOML nameplate 160.0 MW != production run 180.0 MW (step 4 not re-run yet)",
-  "boon-kistiga: TOML nameplate 49 MW != production run 42.0 MW (step 4 not re-run yet)",
-  "bostorp-2017: TOML nameplate 80.0 MW != production run 120.0 MW (step 4 not re-run yet)",
-  "bostorp-2025: TOML nameplate 78.0 MW != production run 72.0 MW (step 4 not re-run yet)",
-  "byholma: TOML nameplate 36.0 MW != production run 45.0 MW (step 4 not re-run yet)",
-  "falkenbergsmotet: TOML nameplate 26.0 MW != production run 24.0 MW (step 4 not re-run yet)",
-  "fallnaveka: TOML nameplate 39.0 MW != production run 36.0 MW (step 4 not re-run yet)",
-  "grasgarde: TOML nameplate 54.0 MW != production run 72.0 MW (step 4 not re-run yet)",
-  "grashult: TOML nameplate 42.0 MW != production run 36.0 MW (step 4 not re-run yet)",
-  "hanger: TOML nameplate 44.0 MW != production run 66.0 MW (step 4 not re-run yet)",
-  "herrakra-vraneke: TOML nameplate 32.0 MW != production run 21.0 MW (step 4 not re-run yet)",
-  "holm-tonshult-1-5: TOML nameplate 9.0 MW != production run 12.0 MW (step 4 not re-run yet)",
-  "kanna: TOML nameplate 25.2 MW != production run 42.0 MW (step 4 not re-run yet)",
-  "karnebo: TOML nameplate 35.0 MW != production run 32.5 MW (step 4 not re-run yet)",
-  "karsamala: TOML nameplate 43.4 MW != production run 42.0 MW (step 4 not re-run yet)",
-  "kronoback: TOML nameplate 12.0 MW != production run 24.0 MW (step 4 not re-run yet)",
-  "nycklemossen: TOML nameplate 66.0 MW != production run 60.0 MW (step 4 not re-run yet)",
-  "sallebraten: TOML nameplate 20 MW != production run 18.0 MW (step 4 not re-run yet)",
-  "sjollen: TOML nameplate 240 MW != production run 345.0 MW (step 4 not re-run yet)",
-  "skackarp: TOML nameplate 112 MW != production run 120.0 MW (step 4 not re-run yet)",
-  "skarvesjo: TOML nameplate 12.0 MW != production run 24.0 MW (step 4 not re-run yet)",
-  "stora-middelgrund: TOML nameplate 850 MW != production run 900.0 MW (step 4 not re-run yet)",
-  "stora-moshult: TOML nameplate 11.0 MW != production run 12.0 MW (step 4 not re-run yet)",
-  "stora-moshult-2015: TOML nameplate 7.0 MW != production run 12.0 MW (step 4 not re-run yet)",
-  "triton: TOML nameplate 1400 MW != production run 1900.0 MW (step 4 not re-run yet)",
-  "vimmelstorp: TOML nameplate 40.5 MW != production run 54.0 MW (step 4 not re-run yet)"
- ],
+ "any_provisional": false,
+ "warnings": [],
  "inputs": [
   {
    "path": "data/sim/site.json",
-   "sha256": "470ed00fbed1a7b851eaa241db92d637f2d0aa3f4f66f90712fce00d05377fa0",
+   "sha256": "08e8a2e450ec3b7e5ca816b7aa9ec61a210d5f4f141a9d317c0071c3a7b13bf2",
    "committed": false
   },
   {
@@ -61,8 +32,8 @@
   },
   {
    "path": "data/vetoed-production.pqt",
-   "sha256": "23426a011183eeabe06cd250b3d854738e44a5adbe26b765beea0d06577751b9",
-   "committed": true
+   "sha256": "f0a009c7cf48b0b89cd69ad4cbd595267185196427fb9ddd40a72d7cd72cf066",
+   "committed": false
   },
   {
    "path": "data/wind-parks/INDEX.md",
@@ -71,8 +42,8 @@
   },
   {
    "path": "data/vetoed-production-parks.csv",
-   "sha256": "990297c9f71957237bdf660b31f942921ad04ec9e685dbcd7d028cfb8c8c7eb5",
-   "committed": true
+   "sha256": "c8a9073d204f201454fa01e639810987c17c86d6223b7fe2d95a6cd987a4099e",
+   "committed": false
   },
   {
    "path": "data/wind-parks/arkona.toml",
@@ -96,7 +67,7 @@
   },
   {
    "path": "data/wind-parks/baltic-offshore-beta.toml",
-   "sha256": "88fd1130928d1a6ddf75f1a4681006c7936998b8b2edfce1e4a7ffb67a409d92",
+   "sha256": "b25b3c9d762fd3e9d2678ae4a4d4a1aff68a64c39417adc2fb820ce5d72e453b",
    "committed": false
   },
   {
@@ -196,7 +167,7 @@
   },
   {
    "path": "data/wind-parks/herrakra-vraneke.toml",
-   "sha256": "2cd48be32469e15dc827405304f3d92b9a3eb2c41439c8425b77030819f233a1",
+   "sha256": "4a5abdbdd89f86aa1a613e8a7da7358f189693dd4849049cdd73790af46b1fd3",
    "committed": false
   },
   {
@@ -231,12 +202,12 @@
   },
   {
    "path": "data/wind-parks/kronoback.toml",
-   "sha256": "b53183309a50b9f5c3be9be39c7e4ef25c69ab4504809d459908f1dd6fed3d54",
+   "sha256": "3070eeaa92d956892a646b6c3c5b2a42569d5300253dedfe246720a2d8987e64",
    "committed": false
   },
   {
    "path": "data/wind-parks/liasjon.toml",
-   "sha256": "748b919205b07b5ad1eda51a57fa7755338fa39fa88174c52d8f677eadfeaafe",
+   "sha256": "b471df7811862ccbcf4068fd74708d4ea7f77bbf3fe32ad5ac336d5bbaa1d5db",
    "committed": false
   },
   {
@@ -301,7 +272,7 @@
   },
   {
    "path": "data/wind-parks/skarvesjo.toml",
-   "sha256": "d1021c34255333a3c9106b909119d19e133ef1bab6264e69b6c047ffade272d7",
+   "sha256": "bc57f6a16bceb1bb3d5bc548546684390b54a8add06938183a4be9f9b973a03c",
    "committed": false
   },
   {
@@ -311,7 +282,7 @@
   },
   {
    "path": "data/wind-parks/sodra-victoria.toml",
-   "sha256": "23139169d432ccedd3a587b1bc866b5a1dfb08fbfb7ab23bcce83992f5303ff3",
+   "sha256": "bd7c4daac9cb4a0c3319f6d1e35ab6e4ddd5bec57713269280a680569fe12b6b",
    "committed": false
   },
   {
@@ -336,7 +307,7 @@
   },
   {
    "path": "data/wind-parks/taggen.toml",
-   "sha256": "a3363ef2b971f1fc586d6cd0b80a25c8057310ca3dfc2fc0b68ec1d6198d05d4",
+   "sha256": "147d47adec427156ddda3210f461f489eb59704561b99102adfe68dce3a4abcf",
    "committed": false
   },
   {
@@ -371,7 +342,7 @@
   },
   {
    "path": "data/wind-parks/valgrundet.toml",
-   "sha256": "b950c8bbbf09147874f7846da43ef360d533075e5d5bcab121930b7526bfe3b2",
+   "sha256": "b30d1f16f7a9917d567a238d236d9eea60445817a9da96ec9a13a6f9185265ae",
    "committed": false
   },
   {

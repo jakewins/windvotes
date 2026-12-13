@@ -1,0 +1,127 @@
+schema_version = 1
+in_scope = false
+lead_decision = "2026-12-14 lead: out of scope. The 300 MW permit stayed valid; the project was abandoned over a Försvarsmakten objection, not refused by a kommun, court or the government. Kept for the record."
+slug = "taggen"
+name = "Taggen (amendment to fewer, 220 m turbines)"
+kind = "offshore"
+developer = "Taggen Vindpark AB (Vattenfall and Wallenstam)"
+bidding_zone = "SE4"
+bidding_zone_basis = "The park area is in Swedish territorial water in Hanöbukten, about 11-12 km off the coast east/south-east of Åhus and south of Bromölla and Sölvesborg. Both host kommuner (Kristianstad, Skåne; Sölvesborg, Blekinge) and both coastal län are wholly in SE4, so any landfall would have been in SE4. No stated grid connection point was found."
+county = "Blekinge / Skåne"
+municipality = "Sölvesborg / Kristianstad"
+
+[location]
+lat = 55.84
+lon = 14.59
+precision_km = 8
+basis = "Court-stated 'Mittkoordinater N: 6 188 731 E: 474 250 (SWEREF 99 TM)' in the MMD Växjö judgment M 2757-15 (appended to MÖD M 8189-16), converted with pyproj (EPSG:3006 to 4326) to 55.843, 14.589 (re-computed by the reviewer). The eight corner points in Bilaga 1 of that judgment span lat 55.76-55.90, lon 14.51-14.69 (about 16 km N-S by 11 km E-W), hence precision_km = 8. The developer said in 2019 that the amended layout (max 40 turbines) would be placed 'enbart i Sölvesborg kommun', so the actual amended layout was probably in the Sölvesborg (eastern/northern) part of this area; no layout coordinates were found. INDEX.md has 55.90, 14.40, about 13 km WNW of the court midpoint and outside the permit corners; the court figure is used here."
+
+[capacity]
+turbine_count = 40
+nameplate_mw = 300
+basis = "Permit ceiling, unchanged by the amendment: the 2011 permit (MMD M 695-07, 2011-06-10, legal force by HD decision 2012-12-18, Ö 4925-11) allowed 83 turbines of at most 170 m total height and 'sammanlagd effekt till 300 MW'. The amendment application (MMD M 2757-15, after MÖD's remand M 1242-18) asked to raise total height to max 220 m at the same 300 MW ceiling and kept 'högst 83 vindkraftverk' as the legal maximum; its example layouts were 50 x 6 MW or 37 x 8 MW turbines. The developer said the amended park would have 'maximalt 40 turbiner' (Vattenfall press release via Vindkraftsnyheter and windfair; SVT 2018: 'runt 40'). turbine_count is that developer maximum, not the legal ceiling. Per-turbine rating and hub height were never fixed, so they are left out."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Kristianstads kommun, kommunstyrelsen (said no to the amendment on 2018-08-29; kommunfullmäktige was to decide on 2018-09-18, not confirmed). Sölvesborgs kommun never made a final decision (see notes)."
+decision_date = 2018-08-29
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Taggen Vindpark AB held a permit from MMD Växjö of 2011-06-10 (M 695-07; legal force 2012-12-18, 10-year build period) for 83 turbines of at most 170 m, max 300 MW. In 2015 it applied to amend the permit to 220 m total height (fewer turbines). MMD Växjö granted the amendment 2016-08-30 (M 2757-15). MÖD on 2017-11-17 (M 8189-16) set that judgment aside and remanded the case, because the change was also a permit-requiring change of vattenverksamhet (11 kap. MB) that had not been handled as such; it was not a refusal on the merits. In the renewed case (M 1242-18) the kommuner were asked again. KRISTIANSTAD: kommunstyrelsen said no to the 220 m amendment on 2018-08-29 (SVT, 'På onsdagen sa kommunstyrelsen i Kristianstad nej'), and kommunfullmäktige was to decide on 2018-09-18; the KF protocol was not found, so decision_date uses the confirmed KS date. SVT 2019-03-12 reports that Kristianstad 'har lagt in sitt veto'. SÖLVESBORG (correction by the reviewer): Sölvesborg did NOT veto. KS proposed to avstyrka on 2019-03-12, but on 2019-03-22 the ruling Samstyret postponed its proposal pending a new risk study (Sydöstran); at KF in March 2019 (probably the KF § 35/2019 cited in later protocols) the opposition carried an återremiss (BLT 2019-09-03), KF then postponed the matter several times, and no Sölvesborg position was ever taken (SVT 2019-10-21: 'något ställningstagande från Sölvesborg kommun behövs inte längre'). On 2019-10-21 Vattenfall and Wallenstam ended the whole project because Försvarsmakten, in its remiss answer on the amendment, said no 'inte bara till ändringsansökan, utan till projektet som sådant' (Ravlunda firing range, about 25 km inland). Sölvesborg KS 2019-11-12 (§ 197) notes that the court application 'kommer att återkallas', hence stage = withdrawn. CAVEATS for the lead: (1) The only formal municipal refusal is Kristianstad's, and it concerned only the amendment; the developer said in 2018 that if vetoed it would build the original 83 x 170 m permit, and in 2019 said the amended layout would be placed only in Sölvesborg kommun, which makes the legal weight of Kristianstad's veto doubtful. (2) The developer's stated cause of abandonment is the Försvarsmakten objection, not a veto and not a government decision. The decisive cause is therefore defence; INDEX's 'both kommuner said no and the project was dropped' and review-2a's 'the kommun no ended it' are not supported. decided_by = municipality and grounds = municipal_veto are kept from INDEX, but the lead should decide whether to keep Taggen in the set, reclassify its grounds as defence, or drop it."
+
+[[sources]]
+url = "https://www.domstol.se/globalassets/filer/domstol/markochmiljooverdomstolen/avgoranden/2017/m-8189-16.pdf"
+title = "Mark- och miljööverdomstolen, dom 2017-11-17, mål M 8189-16 (with MMD Växjö dom 2016-08-30, M 2757-15, as bilaga A): Ansökan om ändringstillstånd för Taggen vindpark, Hanöbukten, Kristianstads och Sölvesborgs kommuner"
+publisher = "Svea hovrätt, Mark- och miljööverdomstolen"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "location.precision_km", "capacity.nameplate_mw", "bidding_zone", "municipality", "county", "developer", "rejection.notes"]
+quote = "Mark- och miljööverdomstolen undanröjer mark- och miljödomstolens dom och återförvisar målet till mark- och miljödomstolen för fortsatt handläggning. ... Mittkoordinater N: 6 188 731 E: 474 250 (SWEREF 99 TM) ... Verkens totalhöjd begränsades till högst 170 m och sammanlagd effekt till 300 MW. Beslutet vann laga kraft genom Högsta domstolens beslut den 18 december 2012 i mål Ö 4925-11. ... Givet dessa turbiner omfattar vindkraftsparken 50 stycken vindkraftverk med rotordiameter 154 meter respektive 37 stycken vindkraftverk med rotordiameter 164 meter."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/skane/nej-till-vindkraftverk-i-hanobukten"
+title = "Nej till vindkraftverk i Hanöbukten (2018-08-29)"
+publisher = "SVT Nyheter Skåne"
+accessed = 2026-12-14
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds"]
+quote = "På onsdagen sa kommunstyrelsen i Kristianstad nej till ansökan om att få bygga en samling 220 meter höga vindkraftverk i Hanöbukten. ... Den 18 september ska kommunfullmäktige i Kristianstad fatta beslut i frågan."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/skane/politisk-tvekan-infor-godkand-vindkraftpark-i-hanobukten"
+title = "Politisk tvekan inför godkänd vindkraftpark i Hanöbukten (2018-08-17)"
+publisher = "SVT Nyheter Skåne"
+accessed = 2026-12-13
+supports = ["rejection.notes", "capacity.turbine_count"]
+quote = "Med 220 meter höga turbiner får vi ut mer effekt och istället för 83 stolpar räcker det med runt 40 stycken ... Därför kommer vi att utnyttja vårt kommunala veto ... Skulle kommunen säga nej till vårt nya förslag, ja då bygger vi bara enligt ursprungsförslaget med 83 stolpar"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/blekinge/solvesborg-sager-nej-till-vindkraftparken-taggen"
+title = "Sölvesborg säger nej till vindkraftparken Taggen (2019-03-12)"
+publisher = "SVT Nyheter Blekinge"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.notes"]
+quote = "Kristianstads kommun har redan sagt nej. Nu var det Sölvesborgs tur ... Vi har därutöver tagit hänsyn till Kristianstads kommun som har lagt in sitt veto. ... Den 25 mars ska Sölvesborgs definitiva ställningstagande till Taggen Vindpark klubbas i kommunfullmäktige."
+
+[[sources]]
+url = "https://www.sydostran.se/solvesborg/samstyret-andrar-sig-taggen-far-en-ny-chans"
+title = "Samstyret ändrar sig - omdiskuterad vindkraftspark får ny chans (2019-03-22)"
+publisher = "Sydöstran"
+accessed = 2026-12-14
+supports = ["rejection.decision_body", "rejection.notes"]
+quote = "På måndag ska kommunfullmäktige ta beslut om vindkraftsparken Taggen. I ett pressmeddelande sent på fredagen går nu Samstyret ut och säger sig vara beredda att tills vidare skjuta på yrkandet om avstyrkan och låta en ny riskutredning äga rum först."
+
+[[sources]]
+url = "https://www.blt.se/solvesborg/samstyret-vill-skjuta-fram-beslut-om-miljardprojekt/"
+title = "Samstyret vill skjuta fram beslut om miljardprojekt (2019-09-03; paywalled, only the lead paragraphs are readable)"
+publisher = "Blekinge Läns Tidning"
+accessed = 2026-12-14
+supports = ["rejection.decision_body", "rejection.notes"]
+quote = "Sölvesborgs kommun har begärt ytterligare uppskov med sitt yttrande kring Taggens vindkraftpark i Hanöbukten. ... Det var på fullmäktigemötet i mars i år som den S-ledda oppositionen fick igenom en återremiss på kommunens yttrande om Taggenprojektet"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/blekinge/louise-erixon-sd-om-beskedet-blev-forvanad"
+title = "Så reagerar politiker på vindkraftsstoppet (2019-10-21)"
+publisher = "SVT Nyheter Blekinge"
+accessed = 2026-12-14
+supports = ["rejection.decision_body", "rejection.notes", "rejection.final"]
+quote = "Sölvesborgs kommunfullmäktige har flera gånger skjutit upp sitt ställningstagande om Taggen Vindpark. ... Men något ställningstagande från Sölvesborg kommun behövs inte längre när företaget bakom planerna nu avbrutit projektet på grund av motståndet från Försvarsmakten."
+
+[[sources]]
+url = "https://solvesborg.se/download/18.7580be2816e40e14189202f3/1573725445214/KS%20191112.pdf"
+title = "Sölvesborgs kommun, kommunstyrelsen, sammanträdesprotokoll 2019-11-12, KS § 197: Ansökan i miljömål - ändring av befintligt tillstånd enligt miljöbalken för Taggen Vindpark, mål nr M 1242-18"
+publisher = "Sölvesborgs kommun"
+accessed = 2026-12-13
+supports = ["rejection.stage", "rejection.final"]
+quote = "Ansökan till Mark och Miljödomstolen kommer att återkallas vilket medför att kommunen fortsatt inte behöver hantera frågan om Taggen genom kommunens vindkraftsveto. ... Kommunfullmäktige beslutar att ärendet avslutas hos kommunen."
+
+[[sources]]
+url = "https://www.vindkraftsnyheter.se/20191021/5883/vattenfall-avbryter-vindkraftsprojekt-far-nej-fran-forsvarsmakten"
+title = "Vattenfall avbryter vindkraftsprojekt - får nej från försvarsmakten (2019-10-21, based on Vattenfall's press release)"
+publisher = "Vindkraftsnyheter"
+accessed = 2026-12-14
+supports = ["capacity.turbine_count", "capacity.nameplate_mw", "developer", "rejection.final", "rejection.notes", "location.basis"]
+quote = "När den nya tillståndsansökan gick på remiss svarade Försvarsmakten nej, inte bara till ändringsansökan, utan till projektet som sådant. ... Den nya ansökan gällde samma effekt och produktion men med maximalt 40 turbiner med maximal höjd 220 meter, placerade enbart i Sölvesborg kommun."
+
+[[sources]]
+url = "https://www.dagensps.se/teknik/hallbarhet/forsvaret-sager-nej-till-vattenfalls-vindkraft/"
+title = "Försvaret säger nej till Vattenfalls vindkraft (Finwire, 2019-10-21)"
+publisher = "Dagens PS / Finwire"
+accessed = 2026-12-13
+supports = ["capacity.nameplate_mw", "developer", "rejection.final", "rejection.notes"]
+quote = "Vattenfall och delägaren Wallenstam avbryter vidare utveckling av vindkraftverket Taggen ... svarade Försvarsmakten nej, inte bara till ändringsansökan, utan till projektet som sådant. Anledningen var skjutfältet Ravlunda ... Effekten från det planerade projektet var på 300 megawatt."
+
+[[sources]]
+url = "https://w3.windfair.net/wind-energy/news/32921"
+title = "The End for Taggen Offshore Wind Project in Sweden (2019-10-23)"
+publisher = "windfair.net"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "capacity.nameplate_mw"]
+quote = "Taggen should have a capacity of 300 MW and consist of 83 turbines with a maximum height of 170 metres. ... According to the new plans, the wind farm would have had the same capacity and energy production, but with a maximum of 40 turbines and a maximum height of 220 meters."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "disputed"
+notes = "Checked: fetched every cited source and confirmed the quotes. MÖD M 8189-16 PDF: domslut (undanröjer/återförvisar), remand reason (11 kap. MB vattenverksamhet), court midpoint (re-converted with pyproj to 55.843, 14.589), corner points, the 2011 permit (83 x 170 m, 300 MW, legal force via HD 2012-12-18), and the amendment's 'högst 83' ceiling with example layouts 50 x 6 MW / 37 x 8 MW. Sölvesborg KS 2019-11-12 § 197 and KSAU 2019-11-05 § 214 both read 'kommer att återkallas'. Main error found: Sölvesborg never vetoed. KS proposed avstyrkan on 2019-03-12, but Samstyret withdrew the proposal before KF on 2019-03-25 (Sydöstran 2019-03-22), KF sent it back (återremiss, BLT 2019-09-03), it was postponed repeatedly, and no position was ever taken (SVT 2019-10-21). The file's decision_date 2019-03-25 and Sölvesborg KF decision_body were therefore wrong. Changes: (1) decision_body is now Kristianstad KS, and decision_date is 2018-08-29 (new source: SVT 2018-08-29, which confirms that KS said no that day; KF was due 2018-09-18 but is unconfirmed); (2) rewrote rejection.notes to show that Sölvesborg did not decide, adding the Sydöstran, BLT and SVT 2019-10-21 sources; (3) added the Vindkraftsnyheter report of Vattenfall's press release, which says the amended layout was 'enbart i Sölvesborg kommun' and gives max 40 turbines; (4) fixed the windfair title (it is 'The End for Taggen Offshore Wind Project in Sweden'), made the SVT 2018 quote verbatim and in order, and removed decision_date/grounds from the SVT 2019 source's supports, because it does not show a KF decision; (5) added the HD legal-force date and the court's example layouts to the capacity basis. Confirmed: 300 MW and turbine_count 40 (developer maximum), SE4, offshore territorial water, no overlap table (INDEX site_group '–'). Disputed: the only formal refusal is Kristianstad's KS no to the amendment. That amendment layout was to be wholly in Sölvesborg kommun, the original 300 MW permit stayed valid, and the developer abandoned the project because of Försvarsmakten's objection (Ravlunda), which is neither a veto nor a government decision. INDEX's 'both kommuner said no' and review-2a finding 7 ('the kommun no ended it') are wrong. The project technically meets 'municipal veto (at any stage)', so it is left in the SE4 set with decided_by = municipality, but the lead should decide whether to keep it, reclassify the grounds as defence, or drop it. Needs a human check: Kristianstad KF protocol of 2018-09-18 and Sölvesborg KF protocol of 2019-03-25 (KF § 35/2019), which were not found online."

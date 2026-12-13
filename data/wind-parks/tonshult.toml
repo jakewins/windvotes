@@ -1,0 +1,86 @@
+schema_version = 1
+slug = "tonshult"
+name = "Tönshult (SR Energy)"
+kind = "onshore"
+developer = "SR Energy AB (556711-9549)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO138). The site is about 6 km south of Virserum in the south-west of Hultsfreds kommun; Hultsfred is split between SE3 and SE4, and this project-level VBK field is the deciding evidence. No grid-connection statement from the developer was found."
+county = "Kalmar"
+municipality = "Hultsfred"
+
+[location]
+lat = 57.248
+lon = 15.581
+precision_km = 2
+basis = "Mean of the 12 Vindbrukskollen turbine positions for TIO138 (TIO138-TIV1..TIV12, SWEREF99 TM, E 533684-536623, N 6343943-6346732), converted to WGS84 by us with pyproj (EPSG:3006 to 4326). The midpoint of the VBK project-area envelope converts to 57.250, 15.594; the turbine positions span 57.237-57.262 N, 15.558-15.607 E."
+
+[capacity]
+turbine_count = 12
+nameplate_mw = 78
+turbine_mw = 6.5
+basis = "estimate: 12 turbines x 6.5 MW. Turbine count and total height (270 m for all 12 positions) are from the Vindbrukskollen turbine records for TIO138 and are confirmed by SVT (tolv verk, 270 meter höga). VBK gives no planned MW, rotor or hub height, and no source states MW. 6.5 MW is the midpoint of the 6-7 MW range used in this project for >250 m total height onshore turbines applied for around 2021. Hub height is unknown and left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Hultsfreds kommunfullmäktige"
+decision_date = 2021-09-27
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "SR Energy filed a permit application with Länsstyrelsen Kalmar (MPD) on 2021-05-31 (dnr 5226-2021) for 12 turbines of 270 m. Kommunstyrelsen had proposed to say yes, but on Monday 2021-09-27 kommunfullmäktige went against KS and refused to tillstyrka; no KF member voted for the park (SR). The developer withdrew the application on 2021-09-30 (VBK ANS_ATER), so no MPD decision was made. SR Energy's own page says the application was withdrawn because 'det saknades förutsättningar' at the time; it does not mention the veto, but the withdrawal came three days after the KF no. Reasons given by the kommunalråd: local opposition in Virserum, and the 270 m height versus the ~10-year-old vindbruksplan written for turbines up to about 75 m. final = true refers to the 2021 application, which is closed. CAVEAT for the lead: SR Energy has re-started the project on the same site. VBK TIO958 'Tönshult' (SR Energy, samråd filed 2024-10-21, dnr 8994-2024, status 'Samråd inför tillståndsansökan', 10 turbines) lies inside the 2021 area, and the developer page says a re-take could hold at most ten turbines of at most 250 m. So the site is not permanently lost; the 2021 veto delayed it. The adjacent Holm / Tönshult 1:5 project (Billyvind, VBK TIO1332, refused 2019, slug holm-tonshult-1-5) is a separate application whose VBK area (E 531625-532574) ends about 0.5 km west of this area's envelope and about 1.1 km from the nearest Tönshult turbine; the areas do not overlap, so INDEX's no-overlap entry is kept."
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/beslutet-nej-till-vindkraftpark-utanfor-virserum"
+title = "Beslutet: Nej till vindkraftpark utanför Virserum"
+publisher = "Sveriges Radio P4 Kalmar"
+accessed = 2026-12-13
+supports = ["rejection.decision_date", "rejection.decided_by", "rejection.decision_body", "rejection.grounds"]
+quote = "Publicerad 27 sep 2021 · kl 20:42. Under måndagskvällen tog kommunfullmäktige i Hultsfred beslutet att vindkraftsparken utanför Virserum inte ska byggas. ... Ingen ledamot i kommunfullmäktige röstade för vindkraftparken."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/smaland/kommunalt-veto-stoppar-vindkraft"
+title = "Kommunalt veto stoppar vindkraft i Hultsfred"
+publisher = "SVT Nyheter Småland"
+accessed = 2026-12-13
+supports = ["name", "capacity.turbine_count", "rejection", "municipality"]
+quote = "senast gällde det en vindpark om tolv verk i Tönshult utanför Virserum. ... trots att kommunstyrelsen sagt ja till etableringen, blev det ett överraskande beslutet i kommunfullmäktige ... I det här faller gäller ansökan om verk som är 270 meter höga"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO138 and TIO958 (Tönshult)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection.stage", "rejection.notes"]
+quote = "TIO138: PROJNAMN: Tönshult; Status: Inte aktuellt eller återkallad; KOMKOD: Hultsfred; ELID: SE4; ORGNAMN: SR Energy AB; ANS_MYNDIGHETID: Kalmar Län; ANS_INL: 2021-05-31; ANS_DNR: 5226-2021; ANS_ATER: 2021-09-30. TIO958: PROJNAMN: Tönshult; Status: Samråd inför tillståndsansökan; Akt_verk: 10; SAMR_INL: 2024-10-21"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO138-TIV1 to TIO138-TIV12"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "location.lat", "location.lon", "location.precision_km"]
+quote = "TIV_ID: TIO138-TIV1 ... TIO138-TIV12; PROJNAMN: Tönshult; STATUS: Ej aktuell; TOTALHOJD: 270; NAVHOJD: (empty); PLAN_EFFEKT_TOT: (empty)"
+
+[[sources]]
+url = "https://srenergy.se/vindparker/tonshult/"
+title = "Vindpark Tönshult"
+publisher = "SR Energy AB"
+accessed = 2026-12-13
+supports = ["developer", "rejection.notes"]
+quote = "Området har tidigare utretts för vindkraft och en tillståndsansökan lämnades in år 2021. Den ansökan drogs tillbaka av då det saknades förutsättningar för projektet vid den tidpunkten. Vid ett omtag av projektet bedöms området maximalt kunna rymma tio vindkraftverk med en totalhöjd på maximalt 250 meter."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (bilaga: projektlista, s. 56)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi (Johnsson, Henryson, Westander, Magnusson), 2023-10-11"
+accessed = 2026-12-13
+supports = ["rejection.decided_by", "rejection.grounds", "capacity.turbine_count"]
+quote = "Kalmar län Hultsfred Tönshult 2021 12  12 12"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Re-checked every source on 2026-12-13. SR P4 Kalmar (publ. 2021-09-27 20:42): the quote is verbatim; KF said no on Monday evening against the KS proposal. SVT (publ. 2021-10-18): the quote is verbatim (tolv verk i Tönshult, KS said yes, surprising KF no, 270 m). SR Energy page: the withdrawal and re-take quote is verbatim, and the page header now shows 10 verk / 250 m. I downloaded and parsed both VBK exports myself. TIO138: ELID SE4, SR Energy AB 556711-9549, ANS_INL 2021-05-31, ANS_DNR 5226-2021, ANS_ATER 2021-09-30, status 'Inte aktuellt eller återkallad'. TIO958: samråd 2024-10-21, dnr 8994-2024, Akt_verk 10, status 'Samråd inför tillståndsansökan', SE4. The 12 TIO138 turbine points all have TOTALHOJD 270 and no hub height or MW. Their mean converts to 57.2485, 15.5812, which matches the file. TIO1332 (Holm/Tönshult 1:5) turbines are at about E 531924-532275, about 1.4 km west of the nearest TIO138 turbine, so there is no overlap. Added an independent source the author did not use: the Chalmers/Westander 2023 veto report appendix lists 'Hultsfred Tönshult 2021' with 12 turbines applied and all 12 not permitted because of the veto. This confirms the count and the veto classification. Nameplate: 12 x 6.5 MW = 78 MW follows the project rule for >250 m total height, and it is honestly flagged as an estimate. Changes: added the Chalmers source and this review table. Nothing else needed correcting. Caveats: (1) The Hultsfred KF protocol of 2021-09-27 returns HTTP 403 to automated fetch, so the paragraph number and exact wording need a human browser check. (2) Formally, the developer withdrew the application (2021-09-30) and the MPD made no decision; the KF refusal three days earlier is the decisive act, and Chalmers counts it as a veto. (3) SR Energy restarted the site in 2024 (TIO958, 10 x max 250 m, samråd stage). The 2021 application is final, but the site may still be built later; the lead should decide whether this matters for counting."

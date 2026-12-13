@@ -1,0 +1,86 @@
+schema_version = 1
+slug = "brakne-hoby"
+name = "Bräkne-Hoby, along E22 (Eolus)"
+kind = "onshore"
+developer = "Eolus Vind AB"
+bidding_zone = "SE4"
+bidding_zone_basis = "Site is at Bräkne-Hoby in Ronneby kommun, Blekinge län. All of Blekinge lies in SE4. The project is not in the Vindbrukskollen export, so there is no VBK ELID to cite. The export has no record within 15 km of the site, not even the built Eolus park Hakarp (8 x 2 MW, 2013, about 4 km SE), so this is a gap in the export, not evidence that nothing was applied for."
+county = "Blekinge"
+municipality = "Ronneby"
+
+[location]
+lat = 56.235
+lon = 15.08
+precision_km = 6
+basis = "No project map or coordinates found. The Darpö case list places the 22 turbines 'vid E22 i Bräkne Hoby'. OpenStreetMap (Nominatim) puts Bräkne-Hoby village at 56.2286, 15.1169 and the hamlet Tokaryd, just west of it, at 56.2334, 15.0935. Review moved the point about 1.5 km west, to 56.235, 15.08 (between Tokaryd and Norrsjön, 56.2309, 15.0662). Likely (not confirmed) the same project as the Tokaryd plan: an Eolus consultation for 23 turbines in Ronneby kommun at the Karlshamn border (Karlshamn KS 2009-02-17), and SVT (2010) reports an F17 stop zone blocking '22 planerade i Tokaryd i närheten av Bräkne Hoby'. Ronneby kommun's vindkraftsplan (antagen 2012-03-29) has a wind area 6 of about 640 ha whose landmark list puts Bräkne-Hoby water tower about 2.5 km east of the area, with Norrsjön inside it and the Karlshamn border at its edge. This fits the Tokaryd plan, so the point sits in the east part of that area, near Tokaryd. Not confirmed: the 22 turbines could instead lie partly in area 5 east of Bräkneån. The 6 km radius covers both. Hakarp (built, 56.204, 15.149) is about 5 km SE and is a different project."
+
+[capacity]
+turbine_count = 22
+nameplate_mw = 66.0
+turbine_mw = 3.0
+basis = "estimate: 22 turbines x 3.0 MW. The Darpö case list gives the application as 22 turbines with total height 150 m (refused by the MPD 2013-06-18, so applied about 2011-2012). The task guideline for <=150 m total height is about 2.5-3.5 MW per turbine; we take the midpoint. No source states MW. Hub height not stated, so it is left out. Range check (review): Eolus built its neighbouring Hakarp park in the same kommun in 2013 with Vestas V90 2.0 MW at 105 m hub (= 150 m total), so a turbine chosen at application time could have been 2.0 MW (44 MW in total). A park built after a 2016 permit and held to 150 m would more likely use 3.3-3.6 MW machines (73-79 MW). 3.0 MW sits between these, so the plausible range is about 44-79 MW."
+is_estimate = true
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Löfven I), Miljö- och energidepartementet, beslut M2013/02747/Me"
+decision_date = 2016-10-13
+stage = "appeal"
+grounds = "defence"
+appealed = true
+final = true
+notes = "Per the Darpö case list (Naturvårdsverket): Eolus Vind applied for 22 turbines of 150 m at E22 in Bräkne-Hoby. Försvarsmakten objected because of Ronneby flygflottilj (F17). Länsstyrelsen Skåne's miljöprövningsdelegation refused the application on 2013-06-18 under 3 kap. 9 § MB (riksintresse för totalförsvaret). Eolus appealed, and the Växjö mark- och miljödomstol referred the case to the government under 21 kap. 7 § MB, agreeing with the MPD on the stop zone and the national interest. On 2016-10-13 the government found obstacles under 3 kap. MB for 20 of the 22 turbines, citing the new defence policy and security situation, and rejected the appeal in full. The first refusal (2013) is before 2014, but the decisive refusal (2016) is in scope (INDEX.md rule). A government decision cannot be appealed; only rättsprövning in HFD is possible, and we found none (review searched domstol.se/HFD and the web for the diarienummer and for Eolus + Ronneby: the only Ronneby HFD case is Lilla Kulleryd, HFD 3516-22, a different project). 'final = true' is therefore an inference. Not a municipal veto. The government decision document itself was not found online (regeringen.se search is script-rendered and a web search for the diarienummer gave nothing); a human should look it up in the regeringen.se archive or request it from Klimat- och näringslivsdepartementet."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö, 'Hur många fick lov?'), entry 'Regeringens (Miljö- och energidepartementet) beslut 2016-10-13 (M2013/02747/Me) Ronneby', p. 98-99"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-13
+supports = ["name", "developer", "municipality", "bidding_zone", "rejection", "capacity.turbine_count", "capacity.nameplate_mw", "location"]
+quote = "Eolus Vind ansökte om 22vk/150m vid E22 i Bräkne Hoby, FM emot pga Ronneby Flygflottiljplats, MPD/Skåne avslog ansökan gn beslut 2013-06-18 mht 3:9, bolaget överklagade o MMD/Växjö överlämnade ärendet till regeringen msa 21:7 MB. ... Regeringen: Ny försvarspolitiken innebär satsning på försvaret pga av nytt säkerhetsläge, hinder enl 3 kap MB för 20 av de 22vk, överklagandet avslås i sin helhet."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/blekinge/forsvaret-tar-strid-mot-vindkraftverk"
+title = "Försvaret tar strid mot vindkraftverk (published 2010-11-15, updated 2012-10-31)"
+publisher = "SVT Nyheter Blekinge"
+accessed = 2026-12-13
+supports = ["location", "rejection.grounds"]
+quote = "22 planerade i Tokaryd i närheten av Bräkne Hoby."
+
+[[sources]]
+url = "https://www.mynewsdesk.com/se/karlshamn/pressreleases/beslut-fraan-kommunstyrelsen-karlshamns-kommun-tisdagen-den-17-februari-2009-asarumssalen-raadhuset-273427"
+title = "Beslut från kommunstyrelsen, Karlshamns kommun, 2009-02-17 (yttrande över samrådshandling Tokaryd)"
+publisher = "Karlshamns kommun (Mynewsdesk)"
+accessed = 2026-12-13
+supports = ["location", "developer"]
+quote = "Totalt planeras 23 vindkraftverk uteslutande placerade i Ronneby kommun ... i direkt anslutning till kommungränsen till Karlshamn."
+
+[[sources]]
+url = "https://ronneby.se/download/18.346abbe115bc381a8fbc6de/1493726157308/Antagandehandling%20120329%20(rev120220)%20webben.pdf"
+title = "Vindkraftsplan Ronneby kommun, tematiskt tillägg till översiktsplanen, antagandehandling 2012-03-29 (area 6 and Hakarp area sheets, p. 60-61)"
+publisher = "Ronneby kommun"
+accessed = 2026-12-13
+supports = ["location", "capacity.basis"]
+quote = "Område 6 ... Områdets area Ca 640 ha. ... Särskilda värden Norrsjön, Norrsjögyl, Bökelången. ... Militära intressen Berörs av hinderbegränsad yta kring Kallinge F 17. ... Landmärke, vattentornet i Bräkne-Hoby, ca 2,5 km öster om området. ... Hakarp, befintligt vindkraftsområde där 8 verk á 2 MW beviljats av Ronneby kommun"
+
+[[sources]]
+url = "https://www.eolus.com/en/projects/hakarp/"
+title = "Hakarp (Eolus project page)"
+publisher = "Eolus"
+accessed = 2026-12-13
+supports = ["capacity.basis", "location.basis"]
+quote = "Hakarp wind farm consists of 8 Vestas V90 2,0 MW and has been in operation since 2013."
+
+[[sources]]
+url = "https://nominatim.openstreetmap.org/search?q=Tokaryd,+Ronneby&format=json"
+title = "OpenStreetMap Nominatim geocode: Tokaryd and Bräkne-Hoby, Ronneby kommun"
+publisher = "OpenStreetMap contributors"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon"]
+quote = "Tokaryd, Bräkne-Hoby, Ronneby kommun, Blekinge län: lat 56.2334109, lon 15.0935454; Bräkne-Hoby: lat 56.2285608, lon 15.1169407"
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: the Darpö/Naturvårdsverket case list (local copy data/raw/naturvardsverket/arendelista-vindkraft.pdf, p. 98-99). The quote is verbatim apart from the marked ellipsis: Eolus Vind, 22 turbines of 150 m at E22 in Bräkne Hoby, FM objection (Ronneby flygflottilj), MPD Skåne refusal 2013-06-18 under 3:9 MB, MMD Växjö referral under 21:7, and government decision 2016-10-13 (M2013/02747/Me) finding obstacles for 20 of 22 turbines and rejecting the appeal in full. decided_by = government, Löfven I (in office Oct 2016), Miljö- och energidepartementet (the right department name for 2016), stage = appeal, grounds = defence, appealed = true are all correct. MPD Skåne handled Blekinge cases from 2012, so 'MPD/Skåne' is not an error. In scope by the INDEX rule (decisive refusal 2016). Opened SVT 2010 (quote verbatim, dates 2010-11-15 / updated 2012-10-31; the article does not name Eolus) and the Karlshamn KS 2009-02-17 Mynewsdesk page (quote verbatim; it names 'Vindkraft AB och Eolus Vind AB', 23 turbines, Ronneby, at the Karlshamn border). Re-ran Nominatim. Searched for the government decision, an HFD rättsprövning and any later re-application or build: nothing found. The only Ronneby HFD wind case is Lilla Kulleryd (a different project). The VBK export has no record within 15 km, not even the built Hakarp park, so VBK cannot rule out a later application. No overlap: INDEX has no site_group, and no other refused project in the index is near this site, so there is no [overlap] table and the project counts. Changes: (1) moved the point from 56.233, 15.10 to 56.235, 15.08. Ronneby's 2012 vindkraftsplan area 6 (about 640 ha, Norrsjön, water tower 2.5 km east, at the Karlshamn border) fits the Tokaryd/Karlshamn-border consultation. Kept 6 km precision. (2) added the Ronneby plan and the Eolus Hakarp page as sources. (3) added a range check to capacity.basis. Eolus used V90 2.0 MW at 150 m total height in the same kommun in 2013, which gives 44 MW; a post-2016 build at 150 m with 3.3-3.6 MW gives 73-79 MW. I kept 3.0 MW (66 MW, is_estimate = true) as the middle. (4) bidding_zone_basis now says the VBK gap is a data gap. (5) rejection.notes now records the HFD search. Remaining uncertainty: the government decision text was not seen, and a human should get it from the regeringen.se archive or the registry (M2013/02747/Me). The Bräkne-Hoby = Tokaryd identity is inferred (22 turbines in SVT matches 22 in Darpö; the 2009 consultation had 23). MW is an estimate with roughly ±30 % uncertainty."

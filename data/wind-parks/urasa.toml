@@ -1,0 +1,94 @@
+schema_version = 1
+slug = "urasa"
+name = "Uråsa vindbrukspark (BayWa r.e.)"
+kind = "onshore"
+developer = "BayWa r.e. Scandinavia AB (556885-6503)"
+bidding_zone = "SE4"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE4 for the project area (TIO70). The site is the former Uråsa airfield between Växjö and Tingsryd in southern Kronobergs län (about 15 km south of Växjö). Kronoberg is split between SE3 and SE4, but this site is well south of the border, and the older Uråsa permit next to it (TIO690) is also recorded as ELID SE4. No grid-connection statement from the developer was found."
+county = "Kronoberg"
+municipality = "Tingsryd"
+
+[location]
+lat = 56.677
+lon = 14.949
+precision_km = 2
+basis = "Mean of the 5 Vindbrukskollen turbine positions for TIO70 (TIO70-TIV1..TIV5, SWEREF99 TM, E 495788-498093, N 6280474-6282192), converted to WGS84 by us with pyproj (EPSG:3006 to 4326). The positions run SW-NE over about 3 km (56.668-56.684 N, 14.931-14.969 E). TIV1 lies in Växjö kommun and TIV2-TIV5 in Tingsryd; the mean of the four Tingsryd positions alone is 56.675, 14.953, under 0.5 km away. VBK does not say which position was dropped when the application was cut from 5 to 4 turbines."
+
+[capacity]
+turbine_count = 4
+nameplate_mw = 24
+turbine_mw = 6.0
+basis = "estimate: 4 turbines x 6.0 MW. The application was for five 250 m turbines, reduced to four after a landowner pulled out; the MPD refused those four (SVT 2021-10-18). The Chalmers appendix also records 4 applied / 4 not granted due to the veto. No source states MW, rotor or hub height (VBK leaves them empty). 6.0 MW is the midpoint of the 5.5-6.5 MW range used in this project for 220-250 m total-height onshore turbines applied for around 2020-2021. Hub height unknown and left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Tingsryds kommunfullmäktige (veto, May 2021); formal avslag by Miljöprövningsdelegationen, Länsstyrelsen i Kalmar län"
+decision_date = 2021-10-14
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Timeline. BayWa r.e. presented the plans for five turbines of up to 250 m on the disused Uråsa airfield in December 2020 (samråd filed 2020-11-30, Länsstyrelsen Kronoberg dnr 4336-2020); residents and both Växjö and Tingsryd kommuner criticised the material and the consultation. The permit application was filed 2020-12-30 (dnr 551-4-2021, decided by the MPD at Länsstyrelsen Kalmar, which handles Kronoberg). On 2021-05-04 the KS chair (Mikael Jeansson, S) told SR that the project conflicted with the 2011 vindkraftsplan and its heights, and would be voted down at the next kommunfullmäktige. KF then vetoed the project in May 2021 (SVT); the exact KF date and paragraph were not found online (Tingsryd's 2021 KF protocols are not indexed; needs a human check of tingsryd.se's protocol archive). The application was cut to four turbines after a landowner withdrew. The MPD refused the application on 2021-10-14 solely because Tingsryds kommun had not approved it under 16 kap. 4 § miljöbalken, without trying other questions; VBK records no appeal and laga kraft 2021-11-05, hence appealed = false and final = true. Context on the veto ground: Tingsryd's own 2011 vindkraftsplan (tillägg till översiktsplanen) names 'Område 4 - Uråsa' (about 4 km2) as one of the kommun's priority areas for wind power, describing it as having good conditions for turbines without harm to natural or cultural values. The plan assumed turbines of about 150-170 m total height, and the KS chair's stated reason was the different heights ('helt andra höjdangivelser'), not the location. Chalmers (Johnsson et al.) records 4 turbines in the original application, while SVT says 5 were applied for first and 4 at decision; we follow the 4 that were refused. decision_date is the formal MPD refusal (the decisive municipal veto came earlier, in May 2021, day unknown); decided_by = municipality because the refusal rested only on the veto. Context: an older, separate Uråsa permit (VBK TIO690, Uråsa Vind AB, 2 x 150 m / 3 MW in Växjö kommun) was granted in 2010 (laga kraft 2010-12-13) but never built and is now 'Inte aktuellt'; its position TIO690-TIV1 is about 0.4 km from TIO70-TIV2 and 0.5 km from TIO70-TIV1. It is a grant, not a refusal, so it creates no overlap in this index. INDEX lists no site_group for this row and none is set here."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/smaland/efter-alla-protester-vindkraftparken-i-urasa-stoppas"
+title = "Vindkraftparken i Uråsa stoppas (published 2021-10-18)"
+publisher = "SVT Nyheter Småland"
+accessed = 2026-12-13
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.grounds", "rejection.decision_date", "capacity.turbine_count", "capacity.basis", "developer"]
+quote = "Från början gällde ansökan fem stycken 250 meter höga vindkraftverk, men efter att en markägare dragit sig ur gällde ansökan till sist fyra kraftverk, och det är dem som länsstyrelsen i Kalmar län nu sagt nej till ... avgjord sedan i maj 2021, då kommunfullmäktige i Tingsryd beslutade om att lägga in sitt veto mot etableringen ... Bedömningen är att man inte kan ge företaget BayWa r.e. Scandinavia AB tillstånd eftersom Tingsryds kommun inte har godkänt ansökan enligt 16 kap. 4 § miljöbalken."
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/kommunen-vill-stoppa-tva-vindkraftsprojekt"
+title = "Kommunen vill stoppa två vindkraftsprojekt (published 2021-05-04)"
+publisher = "Sveriges Radio P4 Kronoberg"
+accessed = 2026-12-13
+supports = ["rejection.notes", "municipality"]
+quote = "Tingsryds kommun vill sätta stopp för två vindkraftsparker i kommunen, ett vid flygfältet i Uråsa samt ett vid Karsamåla utanför Ryd ... kommunstyrelsens ordförande Mikael Jeansson säger att de kommer rösta ned projekten på nästa kommunfullmäktige då planerna stred emot kommunens vindkraftsplan från år 2011. \"Det är helt andra höjdangivelser på verken"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/smaland/brevet-om-vindkraften-kom-som-en-chock"
+title = "Byn chockades av vindkraftsbesked – fick tre veckor på sig att svara (published 2020-12-17)"
+publisher = "SVT Nyheter Småland"
+accessed = 2026-12-13
+supports = ["developer", "capacity.basis", "rejection.notes"]
+quote = "Planer på fem stycken vindkraftverk på Uråsa flygfält ... Vindkraftverken kan bli uppemot 250 meter höga ... Det är det vindkraftsbolaget Baywa r.e. som ligger bakom planerna."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO70 (Uråsa Vindbrukspark) and TIO690 (Uråsa)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["bidding_zone", "developer", "county", "municipality", "rejection.decision_date", "rejection.appealed", "rejection.final", "rejection.stage", "rejection.notes"]
+quote = "TIO70: PROJNAMN: Uråsa Vindbrukspark; Status: Tillståndsansökan avslagen; KOMKOD: Tingsryd; ELID: SE4; ORGNAMN: BayWa r.e. Scandinavia AB; SAMR_INL: 2020-11-30; ANS_INL: 2020-12-30; ANS_DNR: 551-4-2021; ANS_BESLUT: 2021-10-14; ANS_UTFALL: Avslag; OVERKL_INL: (empty); LAGAKRAFT: 2021-11-05. TIO690: PROJNAMN: Uråsa; KOMKOD: Växjö; ANS_UTFALL: Bifall; LAGAKRAFT: 2010-12-13; Status: Inte aktuellt eller återkallad"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO70-TIV1 to TIO70-TIV5"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-13
+supports = ["location.lat", "location.lon", "location.precision_km", "location.basis"]
+quote = "TIO70-TIV1 Växjö E 495788 N 6282192; TIO70-TIV2 Tingsryd E 496318 N 6281892; TIO70-TIV3 Tingsryd E 496768 N 6281339; TIO70-TIV4 Tingsryd E 497374 N 6280984; TIO70-TIV5 Tingsryd E 498093 N 6280474; STATUS: Ej aktuell; TOTALHOJD/NAVHOJD/PLAN_EFFEKT_TOT: (empty)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (appendix: per-application table 2014-2022)"
+publisher = "Chalmers tekniska högskola (Johnsson, Henryson, Westander et al.)"
+accessed = 2026-12-13
+supports = ["capacity.turbine_count", "rejection.grounds"]
+quote = "Kronoberg   Tingsryd     Uråsa     2021     4     4     4"
+
+[[sources]]
+url = "https://tingsryd.se/wp-content/uploads/2025/09/vindkraftsplan.pdf"
+title = "Vindkraftsplan, tillägg till översiktsplanen för Tingsryds kommun, antagandehandling 2011"
+publisher = "Tingsryds kommun (Vectura Consulting AB)"
+accessed = 2026-12-13
+supports = ["rejection.notes"]
+quote = "3.3.4 Område 4- Uråsa, areal ca 4 km2 ... Område 4 är relativt litet till sin yta men har närhet till anslutningsvägar och kraftledningsnät. En etablering av vindkraftverk har goda förutsättningar utan att några natur- och kulturvärden tar skada."
+
+[review]
+reviewed_by = "agent: 2b-review"
+reviewed_on = 2026-12-13
+verdict = "ok_with_caveats"
+notes = "Checked: fetched both SVT articles and the SR article and confirmed the quotes, dates, turbine counts (5 then 4), 250 m height, developer, the May 2021 KF veto and the MPD Kalmar refusal resting only on 16 kap. 4 § (SVT 2021-10-18 says the decision came 'förra veckan', which fits 2021-10-14). Downloaded both Vindbrukskollen exports and confirmed every TIO70 and TIO690 field quoted (ELID SE4, BayWa r.e. Scandinavia AB 556885-6503, dnr, ANS_BESLUT 2021-10-14, Avslag, no OVERKL_INL, laga kraft 2021-11-05) and the five turbine coordinates. Re-ran the SWEREF99 TM to WGS84 conversion with pyproj: mean of 5 = 56.6765, 14.9489 and mean of 4 Tingsryd positions = 56.6747, 14.9533, so the file is correct. The site is an unbuilt former airfield, not a built park, and there are no other VBK turbines within 6 km. VBK shows no later BayWa re-application, and none of BayWa's other VBK projects is near Uråsa. Confirmed the Chalmers appendix row (columns: original application 4, granted none, not granted 4, not granted due to veto 4). Changes: (1) bidding_zone_basis wrongly said Kronoberg lies entirely in SE4; Kronoberg is split SE3/SE4, so I reworded it (the conclusion SE4 stands). (2) Fixed two wrong SVT source titles: the real titles are 'Vindkraftparken i Uråsa stoppas' and 'Byn chockades av vindkraftsbesked – fick tre veckor på sig att svara'. (3) Replaced the SVT 2021 quote, whose clauses were out of order, with verbatim text in order; fixed the capitalisation in the SVT 2020 quote; extended the SR quote to the full sentence and the KS chair's reason. (4) Corrected the TIO690 distance: it is about 0.4 km from TIV2 and 0.5 km from TIV1, not 0.3 km from TIV1. (5) Added Chalmers co-author Henryson. (6) Added a new source, Tingsryd's 2011 vindkraftsplan, which names 'Område 4 - Uråsa' as a priority wind area; the notes now say the veto was about height, not location, and record the Chalmers vs SVT difference on the original count. Remains uncertain: exact KF date and paragraph (May 2021) not found online (the tingsryd.se media search returned no 2021 KF protocols; needs a human check of the protocol archive); MW is an estimate (4 x 6.0 MW for 250 m in 2020-21, within the TASK guidance of 5.5-6.5 MW); which of the 5 positions was dropped (and so whether Växjö also had to approve) is unknown. Overlap: INDEX has no site_group and counted = yes. TIO690 was granted, so it does not overlap, and Karsamåla is a separate site near Ryd. No [overlap] table is needed."
