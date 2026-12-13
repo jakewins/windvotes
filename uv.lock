@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 members = [
     "calibrate-headroom",
     "compute-production",
+    "export-site-data",
     "fetch-market",
     "fetch-weather",
     "simulate-parks-built",
@@ -73,6 +74,23 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.0" },
     { name = "polars", specifier = ">=1.0" },
     { name = "pyarrow", specifier = ">=17" },
+]
+
+[[package]]
+name = "export-site-data"
+version = "0.1.0"
+source = { editable = "tools/export-site-data" }
+dependencies = [
+    { name = "polars" },
+    { name = "pyarrow" },
+    { name = "simulate-parks-built" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "polars", specifier = ">=1.0" },
+    { name = "pyarrow", specifier = ">=17" },
+    { name = "simulate-parks-built", editable = "tools/simulate-parks-built" },
 ]
 
 [[package]]

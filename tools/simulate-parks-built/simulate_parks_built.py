@@ -1,0 +1,724 @@
+"""Step 6 (TASK.md): Monte Carlo over random subsets of the refused SE4 wind parks.
+
+For pct in 0..100, draw K random subsets holding round(pct/100 * n_counted) of the counted
+parks, add their counterfactual production to SE4 and apply the partial-decoupling rule
+(decided 2026-12-13, JOURNAL.md):
+
+    spread     = price_se4 - price_se3
+    spread_new = max(0, spread - beta * added_mw)     (only where spread > 0)
+    price_new  = price_se3 + spread_new
+
+Cross-checks: binary rules using headroom_alt_to_10_mw (step 5 review) and the rejected
+step 5 headroom_mw. Writes data/sim/ (pct_NNN.pqt, summary.csv/.pqt, site.json, README.md).
+
+Run: uv run --package simulate-parks-built simulate-parks-built
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import time
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+import pyarrow.parquet as pq
+
+ROOT = Path(__file__).resolve().parents[2]
+PARKS_DIR = ROOT / "data" / "wind-parks"
+PRICES = ROOT / "data" / "market" / "prices.pqt"
+HEADROOM_ALT = ROOT / "data" / "market" / "headroom_alt.pqt"
+HEADROOM_STEP5 = ROOT / "data" / "market" / "headroom.pqt"
+PRODUCTION = ROOT / "data" / "vetoed-production.pqt"
+PARKS_CSV = ROOT / "data" / "vetoed-production-parks.csv"
+OUT = ROOT / "data" / "sim"
+
+# ---- configuration (documented in data/sim/README.md) -------------------------------------
+K = 500                                   # draws per pct
+SEED = 20261213                           # RNG seed; one stream of K build orders per variant
+BETAS = (0.020, 0.0285, 0.040)            # EUR/MWh per MW (95% CI low, central, high)
+EXPENSIVE_SPREAD_EUR_MWH = 10.0           # TASK.md "expensive QH": SE4 - SE3 > 10
+OBSERVED_SE4_WIND_MAX_MW = 2500.0         # range of SE4 wind that beta was estimated on
+# Parks whose SE4 connection is uncertain (INDEX.md / 2a review: "medium" zone confidence).
+# Aurora: Espoo names Nybro (SE4) or Ekhyddan/Gotland (SE3). Stora Middelgrund: connection
+# point undecided, MKB cites Ringhals (SE3). Free-text bidding_zone_basis cannot be parsed
+# reliably, so this is an explicit list.
+UNCERTAIN_ZONE = ("aurora", "stora-middelgrund")
+VARIANTS = ("all", "excl_uncertain_zone")
+# Production cases (step 4 review, research/review-4-production.md): per-kind multipliers on
+# data/vetoed-production.pqt production_mw. central offshore x1.171 = NREL offshore loss only
+# (validated against DK2 offshore actuals); low onshore x0.92 = VBK-gap / one-week noise;
+# high = per-QH-alpha onshore (approximated as a scalar) and DK2-fitted offshore.
+PRODUCTION_CASES = {
+    "low": {"onshore": 0.92, "offshore": 1.0},
+    "central": {"onshore": 1.0, "offshore": 1.171},
+    "high": {"onshore": 1.15, "offshore": 1.25},
+}
+# Capped cautious rule (site-plan review 7c): trust beta only inside the observed SE4 wind
+# range, i.e. reduction = min(spread+, CAP_BETA * min(added, max(0, OBSERVED_MAX - proxy))).
+CAP_BETA = 0.020
+CAP_LABEL = "0.020_cap"
+# Per-QH pct files are written only for these (case, variant) -> rules, to keep data/sim small
+# (each (case, variant, rule) adds ~8 MB over the 101 files). summary.csv / site.json
+# have the full case x variant x rule grid.
+PCT_FILE_RULES = {("central", "all"): ("0.020", "0.0285", "0.040", CAP_LABEL),
+                  ("low", "excl_uncertain_zone"): ("0.020", CAP_LABEL),
+                  ("high", "all"): ("0.040",)}
+# Expensive-threshold sensitivity (summary only, central production case); --thresholds.
+DEFAULT_THRESHOLDS = (5.0, 10.0, 20.0)
+# Site headlines (lead, 2026-12-13; cautious = capped rule after the 7c review).
+HEADLINES = {"cautious": ("low", "excl_uncertain_zone", CAP_LABEL),
+             "cautious_uncapped": ("low", "excl_uncertain_zone", "0.020"),
+             "central": ("central", "all", "0.0285")}
+PCTS = range(0, 101)
+
+
+def beta_label(b: float) -> str:
+    """0.02 -> "0.020", 0.0285 -> "0.0285", 0.04 -> "0.040"."""
+    s = f"{b:.4f}"
+    return s[:-1] if s.endswith("0") else s
+
+
+@dataclass
+class Park:
+    slug: str
+    kind: str
+    counted: bool
+    zone: str
+    source: str           # "toml" | "index"
+    nameplate_mw: float = float("nan")
+
+
+def log(msg: str) -> None:
+    print(msg, file=sys.stderr, flush=True)
+
+
+# ---- inputs -------------------------------------------------------------------------------
+def read_index() -> dict[str, dict]:
+    """Main table of INDEX.md: slug -> {kind, counted}. Columns looked up by header."""
+    out, hdr = {}, None
+    for line in (PARKS_DIR / "INDEX.md").read_text().splitlines():
+        cols = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cols[:2] == ["#", "slug"]:
+            hdr = cols
+            continue
+        m = re.match(r"^\|\s*\d+\s*\|\s*`([a-z0-9-]+)`\s*\|", line)
+        if not m or hdr is None or len(cols) != len(hdr):
+            continue
+        r = dict(zip(hdr, cols))
+        counted = {"yes": True, "no": False}.get(r.get("counted", "").lower())
+        if counted is None:
+            sys.exit(f"INDEX.md: {m.group(1)}: counted column is {r.get('counted')!r}")
+        out[m.group(1)] = {"kind": r["kind"], "counted": counted}
+    if not out:
+        sys.exit("INDEX.md: no rows parsed")
+    return out
+
+
+def read_parks() -> tuple[list[Park], list[str]]:
+    notes: list[str] = []
+    index = read_index()
+    tomls = {}
+    for p in sorted(PARKS_DIR.glob("*.toml")):
+        d = tomllib.loads(p.read_text())
+        tomls[d.get("slug", p.stem)] = d
+    csv = pl.read_csv(PARKS_CSV)
+    nameplate = dict(zip(csv["slug"], csv["nameplate_mw"]))
+    parks = []
+    for slug in sorted(set(index) | set(tomls)):
+        if slug in tomls:
+            d = tomls[slug]
+            p = Park(slug, d["kind"], bool(d.get("overlap", {}).get("counted", True)),
+                     d.get("bidding_zone", "SE4"), "toml")
+            t_mw = d.get("capacity", {}).get("nameplate_mw")
+            if t_mw is not None and slug in nameplate and abs(t_mw - nameplate[slug]) > 0.01 * t_mw:
+                notes.append(f"WARNING {slug}: TOML nameplate {t_mw} MW != production run "
+                             f"{nameplate[slug]} MW -> re-run compute-production")
+        else:
+            p = Park(slug, index[slug]["kind"], index[slug]["counted"], "SE4", "index")
+        p.nameplate_mw = float(nameplate.get(slug, float("nan")))
+        parks.append(p)
+    n_t = sum(p.source == "toml" for p in parks)
+    notes.append(f"counted flag source: {n_t} parks from TOML "
+                 f"({', '.join(p.slug for p in parks if p.source == 'toml')}), "
+                 f"{len(parks) - n_t} from INDEX.md")
+    return parks, notes
+
+
+def sha256(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()[:16]
+
+
+def git_head() -> str:
+    try:
+        h = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"],
+                           capture_output=True, text=True, check=True).stdout.strip()
+        dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--",
+                                "data/market", "data/wind-parks", "data/vetoed-production.pqt",
+                                "tools/simulate-parks-built"],
+                               capture_output=True, text=True, check=True).stdout.strip()
+        return h + (" (inputs/tool uncommitted or modified)" if dirty else "")
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
+# ---- the rule -----------------------------------------------------------------------------
+def reduction(spread: np.ndarray, added: np.ndarray, beta: float) -> np.ndarray:
+    """EUR/MWh taken off SE4: min(max(spread,0), beta*added). Subtracting from price_se4
+    (rather than computing se3 + spread_new) makes added = 0 reproduce price_se4 bit-exactly.
+    Where spread <= 0 (SE4 at/below SE3) nothing changes."""
+    return np.minimum(np.maximum(spread, 0.0), beta * added)
+
+
+def build_orders(n: int, rng: np.random.Generator) -> np.ndarray:
+    """K random permutations of the n parks ("build orders"). The subset for pct is the first
+    m parks of each order, so every pct sees K uniform random m-subsets, and the subsets are
+    nested across pct (common random numbers): each draw is monotone in pct and the slider
+    curve has no sampling jitter between adjacent pcts."""
+    return np.argsort(rng.random((K, n)), axis=1)
+
+
+def subset_matrix(orders: np.ndarray, m: int) -> np.ndarray:
+    """K x n 0/1 matrix of the first m parks of each order."""
+    s = np.zeros(orders.shape)
+    np.put_along_axis(s, orders[:, :m], 1.0, axis=1)
+    return s
+
+
+def q(x: np.ndarray, p: float) -> float:
+    return float(np.quantile(x, p))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--thresholds", default=",".join(f"{t:g}" for t in DEFAULT_THRESHOLDS),
+                    help="expensive-spread thresholds (EUR/MWh) for the central production "
+                         f"case sensitivity; must include {EXPENSIVE_SPREAD_EUR_MWH:g}")
+    args = ap.parse_args()
+    thresholds_central = tuple(sorted({float(x) for x in args.thresholds.split(",")}
+                                      | {EXPENSIVE_SPREAD_EUR_MWH}))
+    t0 = time.time()
+    parks, notes = read_parks()
+    prod = pl.read_parquet(PRODUCTION)
+    prod_meta = pq.read_schema(PRODUCTION).metadata or {}
+    provisional = prod_meta.get(b"provisional", b"false").decode() == "true"
+    have_prod = set(prod["slug"].unique())
+
+    in_scope = []
+    for p in parks:
+        if not p.counted:
+            continue
+        if p.zone != "SE4":
+            notes.append(f"dropped {p.slug}: bidding_zone = {p.zone} in TOML")
+        elif p.slug not in have_prod:
+            notes.append(f"dropped {p.slug}: counted but no production in vetoed-production.pqt")
+        elif not np.isfinite(p.nameplate_mw):
+            notes.append(f"dropped {p.slug}: no nameplate in vetoed-production-parks.csv")
+        else:
+            in_scope.append(p)
+    for s in UNCERTAIN_ZONE:
+        if s not in {p.slug for p in in_scope}:
+            notes.append(f"note: uncertain-zone park {s} is not in the counted set")
+    for n_ in notes:
+        log(n_)
+
+    slugs = [p.slug for p in in_scope]
+    wide = (prod.filter(pl.col("slug").is_in(slugs))
+            .pivot(on="slug", index="ts_utc", values="production_mw"))
+    mkt = (pl.read_parquet(PRICES).select("ts_utc", "price_se3_eur_mwh", "price_se4_eur_mwh")
+           .join(pl.read_parquet(HEADROOM_ALT).select("ts_utc", "headroom_alt_to_10_mw",
+                                                      "se4_wind_proxy_mw",
+                                                      "price_se4_minus_se3_eur_mwh"),
+                 on="ts_utc", how="left")
+           .join(pl.read_parquet(HEADROOM_STEP5).select("ts_utc", "headroom_mw"),
+                 on="ts_utc", how="left"))
+    df = mkt.join(wide, on="ts_utc", how="inner").drop_nulls().sort("ts_utc")
+    n_dropped = mkt.height - df.height
+    if df.height == 0:
+        sys.exit("no QH with both market and production data")
+    ts = df["ts_utc"]
+    se3 = df["price_se3_eur_mwh"].to_numpy().astype(float)
+    se4 = df["price_se4_eur_mwh"].to_numpy().astype(float)
+    spread = se4 - se3
+    if not np.allclose(spread, df["price_se4_minus_se3_eur_mwh"].to_numpy(), atol=1e-6):
+        sys.exit("headroom_alt spread does not match prices.pqt")
+    h10 = df["headroom_alt_to_10_mw"].to_numpy().astype(float)
+    proxy = df["se4_wind_proxy_mw"].to_numpy().astype(float)
+    room = np.maximum(0.0, OBSERVED_SE4_WIND_MAX_MW - proxy)   # MW of added wind beta covers
+    h5 = df["headroom_mw"].to_numpy().astype(float)
+    P_all = np.vstack([df[s].to_numpy().astype(float) for s in slugs])   # parks x T
+    T = len(ts)
+    expensive0 = spread > EXPENSIVE_SPREAD_EUR_MWH
+    n_exp0 = int(expensive0.sum())
+    log(f"period {ts[0]} .. {ts[-1]}: {T} QH ({n_dropped} market QH without production), "
+        f"{n_exp0} expensive; {len(in_scope)} counted parks")
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    rows = []                       # summary
+    pct_frames: dict[int, list[pl.DataFrame]] = {pct: [] for pct in PCTS}
+    var_info = {}
+    n_exp = {thr: int((spread > thr).sum()) for thr in thresholds_central}
+    for vi, variant in enumerate(VARIANTS):
+        idx = [i for i, p in enumerate(in_scope)
+               if variant == "all" or p.slug not in UNCERTAIN_ZONE]
+        mw = np.array([in_scope[i].nameplate_mw for i in idx])
+        kinds = [in_scope[i].kind for i in idx]
+        n = len(idx)
+        var_info[variant] = {"n_parks": n, "total_gw": float(mw.sum() / 1000),
+                             "slugs": [in_scope[i].slug for i in idx],
+                             "n_offshore": kinds.count("offshore")}
+        # same build orders for every production case (common random numbers)
+        orders = build_orders(n, np.random.default_rng([SEED, vi]))
+        for case, mult in PRODUCTION_CASES.items():
+            P = P_all[idx] * np.array([mult[k] for k in kinds])[:, None]
+            thresholds = thresholds_central if case == "central" else (EXPENSIVE_SPREAD_EUR_MWH,)
+            for pct in PCTS:
+                m = int(np.floor(pct / 100 * n + 0.5))            # round half up
+                S = subset_matrix(orders, m)
+                A = S @ P                                          # draws x T, MW
+                gw = S @ mw / 1000
+                base = {"production_case": case, "variant": variant, "pct": pct,
+                        "n_parks": m, "n_counted": n,
+                        "mean_counted_gw": float(gw.mean()), "counted_gw_p5": q(gw, .05),
+                        "counted_gw_p95": q(gw, .95), "mean_added_mw": float(A.mean()),
+                        "share_qh_beyond_observed":
+                            float((A > OBSERVED_SE4_WIND_MAX_MW).mean()),
+                        "share_qh_total_beyond_observed":
+                            float((A + proxy > OBSERVED_SE4_WIND_MAX_MW).mean())}
+                added_median = None
+
+                def summarise(label: str, price_new: np.ndarray, thrs) -> None:
+                    sp_new = price_new - se3
+                    mp = price_new.mean(axis=1)
+                    for thr in thrs:
+                        removed = 1.0 - (sp_new > thr).sum(axis=1) / n_exp[thr]
+                        rows.append(base | {
+                            "beta": label, "expensive_threshold_eur_mwh": thr,
+                            "n_expensive_before": n_exp[thr],
+                            "share_expensive_qh_removed": float(removed.mean()),
+                            "share_expensive_qh_removed_p5": q(removed, .05),
+                            "share_expensive_qh_removed_p95": q(removed, .95),
+                            "mean_price_se4": float(mp.mean()),
+                            "mean_price_se4_p5": q(mp, .05), "mean_price_se4_p95": q(mp, .95),
+                            "mean_spread": float(sp_new.mean())})
+
+                partial = [(beta_label(b), lambda b=b: se4 - reduction(spread, A, b))
+                           for b in BETAS]
+                partial.append((CAP_LABEL, lambda: se4 - reduction(
+                    spread, np.minimum(A, room), CAP_BETA)))
+                for label, fn in partial:
+                    price_new = fn()
+                    summarise(label, price_new, thresholds)
+                    if label not in PCT_FILE_RULES.get((case, variant), ()):
+                        continue
+                    if added_median is None:
+                        added_median = np.median(A, axis=0)
+                    pct_frames[pct].append(pl.DataFrame({
+                        "production_case": case, "variant": variant, "ts_utc": ts,
+                        "beta": label,
+                        "price_se4_min_eur_mwh": price_new.min(axis=0),
+                        "price_se4_median_eur_mwh": np.median(price_new, axis=0),
+                        "price_se4_mean_eur_mwh": price_new.mean(axis=0),
+                        "price_se4_max_eur_mwh": price_new.max(axis=0),
+                        "share_draws_expensive": ((price_new - se3) > EXPENSIVE_SPREAD_EUR_MWH)
+                        .mean(axis=0),
+                        "added_mw_median": added_median}))
+                # cross-checks: SE4 gets the SE3 price once added >= headroom.
+                # binary uses headroom_alt_to_10_mw, so only the 10 EUR threshold is meaningful.
+                summarise("binary", np.where(expensive0 & (A >= h10), se3, se4),
+                          (EXPENSIVE_SPREAD_EUR_MWH,))
+                summarise("binary_step5", np.where((h5 > 0) & (A >= h5), se3, se4), thresholds)
+            log(f"{variant} / {case}: done ({time.time() - t0:.0f} s)")
+
+    meta = {b"provisional": str(provisional).lower().encode(),
+            b"made_by": b"tools/simulate-parks-built", b"readme": b"data/sim/README.md"}
+    for pct, frames in pct_frames.items():
+        # round to Nord Pool precision (0.01 EUR) and 1 MW: exact-enough and compresses well
+        t = (pl.concat(frames).with_columns(
+            pl.col("^price_se4_.*$").round(2).cast(pl.Float32),
+            pl.col("share_draws_expensive").cast(pl.Float32),
+            pl.col("added_mw_median").round(0).cast(pl.Float32)).to_arrow())
+        pq.write_table(t.replace_schema_metadata(meta), OUT / f"pct_{pct:03d}.pqt",
+                       compression="zstd")
+    summary = pl.DataFrame(rows).select(
+        "production_case", "variant", "expensive_threshold_eur_mwh", "pct", "beta",
+        "n_expensive_before", "n_parks", "n_counted", "mean_counted_gw", "counted_gw_p5",
+        "counted_gw_p95", "share_expensive_qh_removed", "share_expensive_qh_removed_p5",
+        "share_expensive_qh_removed_p95", "mean_price_se4", "mean_price_se4_p5",
+        "mean_price_se4_p95", "mean_spread", "mean_added_mw", "share_qh_beyond_observed",
+        "share_qh_total_beyond_observed")
+    pq.write_table(summary.to_arrow().replace_schema_metadata(meta), OUT / "summary.pqt")
+    summary.with_columns(pl.col(pl.Float64).round(5)).write_csv(OUT / "summary.csv")
+
+    baseline = {"n_qh": T, "n_expensive": n_exp0, "share_expensive": n_exp0 / T,
+                "mean_price_se4": float(se4.mean()), "mean_price_se3": float(se3.mean()),
+                "mean_spread": float(spread.mean()),
+                "n_expensive_by_threshold": {f"{t:g}": n for t, n in n_exp.items()},
+                "share_qh_proxy_beyond_observed": float((proxy > OBSERVED_SE4_WIND_MAX_MW).mean()),
+                "mean_proxy_mw": float(proxy.mean()), "max_proxy_mw": float(proxy.max()),
+                "period_start_utc": str(ts[0]), "period_end_utc": str(ts[-1] + dt.timedelta(minutes=15))}
+    checks = sanity_checks(summary, pct_frames[0], se4)
+    for c in checks:
+        log(c)
+    write_site_json(summary, baseline, var_info, provisional, thresholds_central)
+    runtime = time.time() - t0
+    write_readme(summary, baseline, var_info, notes, checks, provisional, n_dropped, runtime,
+                 thresholds_central)
+    log(f"wrote {OUT} in {runtime:.0f} s")
+
+
+# ---- checks -------------------------------------------------------------------------------
+def sanity_checks(summary: pl.DataFrame, pct0: list[pl.DataFrame], se4: np.ndarray) -> list[str]:
+    out = []
+    if not pct0:
+        sys.exit("CHECK FAILED: no pct files configured")
+    for f in pct0:                    # float64, before rounding for the files
+        for c in ("min", "median", "max"):
+            if not np.array_equal(f[f"price_se4_{c}_eur_mwh"].to_numpy(), se4):
+                sys.exit(f"CHECK FAILED: pct=0 does not reproduce price_se4 ({c})")
+        if np.abs(f["price_se4_mean_eur_mwh"].to_numpy() - se4).max() > 1e-9:
+            sys.exit("CHECK FAILED: pct=0 does not reproduce price_se4 (mean)")
+    z = summary.filter(pl.col("pct") == 0)
+    if (z["share_expensive_qh_removed"].abs().max() != 0
+            or (z["mean_price_se4"] - se4.mean()).abs().max() > 1e-9):
+        sys.exit("CHECK FAILED: pct=0 summary is not the baseline")
+    out.append("check ok: pct=0 reproduces actual SE4 prices exactly (min/median/max bit-exact, "
+               "mean to 1e-9; all cases, variants, betas, binary rules, thresholds)")
+
+    keys = ["production_case", "variant", "expensive_threshold_eur_mwh", "beta"]
+    worst = 0.0
+    for _, g in summary.group_by(keys):
+        s = g.sort("pct")["share_expensive_qh_removed"].to_numpy()
+        worst = max(worst, float(np.max(s[:-1] - s[1:], initial=0.0)))
+    if worst > 1e-12:
+        sys.exit(f"CHECK FAILED: share removed drops by {worst:.4f} between adjacent pct")
+    out.append("check ok: share removed (mean) is non-decreasing in pct for every case/variant/"
+               "threshold/rule; with nested subsets this holds per draw, not only in expectation")
+
+    labels = [beta_label(b) for b in BETAS]
+    for (case, v, thr), g in summary.group_by(keys[:3]):
+        w = g.pivot(on="beta", index="pct", values="share_expensive_qh_removed").sort("pct")
+        mp = g.pivot(on="beta", index="pct", values="mean_price_se4").sort("pct")
+        for lo, hi in zip(labels, labels[1:]):
+            if (w[lo] > w[hi] + 1e-12).any() or (mp[lo] < mp[hi] - 1e-9).any():
+                sys.exit(f"CHECK FAILED: beta ordering {lo} vs {hi} ({case}, {v}, {thr})")
+        if "binary" in w.columns:
+            d = (w["binary"] - w[beta_label(0.0285)]).abs().max()
+            out.append(f"check ok ({case}, {v}): beta ordering holds at every pct; "
+                       f"binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = {d:.4f}")
+        if ((w[CAP_LABEL] > w["0.020"] + 1e-12).any() or (mp[CAP_LABEL] < mp["0.020"] - 1e-9).any()):
+            sys.exit(f"CHECK FAILED: capped rule removes more than beta 0.020 ({case}, {v}, {thr})")
+    out.append("check ok: beta ordering (share removed up, mean price down) at every threshold;"
+               " capped rule never beats beta 0.020")
+    t10 = summary.filter(pl.col("expensive_threshold_eur_mwh") == EXPENSIVE_SPREAD_EUR_MWH)
+    cw = t10.pivot(on="production_case", index=["variant", "beta", "pct"],
+                   values="share_expensive_qh_removed")
+    if ((cw["low"] > cw["central"] + 1e-12) | (cw["central"] > cw["high"] + 1e-12)).any():
+        sys.exit("CHECK FAILED: production-case ordering low <= central <= high")
+    out.append("check ok: production-case ordering low <= central <= high at every pct/rule")
+    p100 = summary.filter(pl.col("pct") == 100)
+    if ((p100["share_expensive_qh_removed_p95"] - p100["share_expensive_qh_removed_p5"]).abs().max()
+            > 1e-12):
+        sys.exit("CHECK FAILED: pct=100 draws differ")
+    out.append("check ok: pct=100 has a single subset (p5 == p95)")
+    return out
+
+
+# ---- outputs ------------------------------------------------------------------------------
+def write_site_json(summary: pl.DataFrame, baseline: dict, var_info: dict, provisional: bool,
+                    thresholds_central: tuple):
+    def r(xs, nd=4):
+        return [round(float(x), nd) for x in xs]
+
+    t10 = summary.filter(pl.col("expensive_threshold_eur_mwh") == EXPENSIVE_SPREAD_EUR_MWH)
+    site = {"provisional": provisional, "generated_by": "tools/simulate-parks-built",
+            "readme": "data/sim/README.md", "k_draws": K,
+            "expensive_spread_eur_mwh": EXPENSIVE_SPREAD_EUR_MWH,
+            "observed_se4_wind_max_mw": OBSERVED_SE4_WIND_MAX_MW,
+            "production_cases": PRODUCTION_CASES,
+            "cap": {"rule": CAP_LABEL, "beta": CAP_BETA,
+                    "formula": "min(spread+, beta*min(added_mw, max(0, 2500 - se4_wind_proxy_mw)))"},
+            "headlines": {k: {"production_case": c, "variant": v, "rule": b}
+                          for k, (c, v, b) in HEADLINES.items()},
+            "baseline": {k: (round(v, 3) if isinstance(v, float) else v)
+                         for k, v in baseline.items()},
+            "pct": list(PCTS), "variants": {}, "threshold_sensitivity": {}}
+    for v in VARIANTS:
+        vs = t10.filter(pl.col("variant") == v)
+        g0 = vs.filter((pl.col("beta") == "binary") & (pl.col("production_case") == "central")
+                       ).sort("pct")
+        vd = site["variants"][v] = {
+            "n_parks": var_info[v]["n_parks"], "total_gw": round(var_info[v]["total_gw"], 3),
+            "n_parks_at_pct": g0["n_parks"].to_list(),
+            "mean_gw": r(g0["mean_counted_gw"], 3), "cases": {}}
+        for case in PRODUCTION_CASES:
+            cs = vs.filter(pl.col("production_case") == case)
+            g = cs.filter(pl.col("beta") == "binary").sort("pct")
+            cd = vd["cases"][case] = {
+                "mean_added_mw": r(g["mean_added_mw"], 0),
+                "share_qh_beyond_observed": r(g["share_qh_beyond_observed"], 3),
+                "share_qh_total_beyond_observed": r(g["share_qh_total_beyond_observed"], 3),
+                "rules": {}}
+            rules = [beta_label(x) for x in BETAS] + [CAP_LABEL]
+            if case == "central":
+                rules += ["binary", "binary_step5"]
+            for b in rules:
+                s_ = cs.filter(pl.col("beta") == b).sort("pct")
+                cd["rules"][b] = {
+                    "share_removed": r(s_["share_expensive_qh_removed"]),
+                    "share_removed_p5": r(s_["share_expensive_qh_removed_p5"]),
+                    "share_removed_p95": r(s_["share_expensive_qh_removed_p95"]),
+                    "mean_price_se4": r(s_["mean_price_se4"], 2),
+                    "mean_price_se4_p5": r(s_["mean_price_se4_p5"], 2),
+                    "mean_price_se4_p95": r(s_["mean_price_se4_p95"], 2)}
+        # threshold sensitivity: central production case, share removed (mean) per beta
+        ts_ = summary.filter((pl.col("variant") == v) & (pl.col("production_case") == "central"))
+        site["threshold_sensitivity"][v] = {
+            f"{thr:g}": {"n_expensive_before": int(ts_.filter(
+                pl.col("expensive_threshold_eur_mwh") == thr)["n_expensive_before"][0]),
+                **{beta_label(b): r(ts_.filter((pl.col("expensive_threshold_eur_mwh") == thr)
+                                               & (pl.col("beta") == beta_label(b)))
+                                    .sort("pct")["share_expensive_qh_removed"])
+                   for b in BETAS}}
+            for thr in thresholds_central}
+    (OUT / "site.json").write_text(json.dumps(site, separators=(",", ":")))
+
+
+def headline(summary: pl.DataFrame, pcts=(10, 25, 50, 100)) -> str:
+    lines = ["| case | variant | rule (beta) | thr € | pct | parks | mean GW | expensive QH removed: "
+             "mean [p5–p95] | mean SE4 €/MWh [p5–p95] | mean added MW | added > 2.5 GW "
+             "| proxy + added > 2.5 GW |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    s = summary.filter(pl.col("pct").is_in(list(pcts)))
+    for r in s.iter_rows(named=True):
+        lines.append(
+            f"| {r['production_case']} | {r['variant']} | {r['beta']} | "
+            f"{r['expensive_threshold_eur_mwh']:g} | {r['pct']} | {r['n_parks']} | "
+            f"{r['mean_counted_gw']:.2f} | {r['share_expensive_qh_removed']:.1%} "
+            f"[{r['share_expensive_qh_removed_p5']:.1%}–{r['share_expensive_qh_removed_p95']:.1%}] | "
+            f"{r['mean_price_se4']:.1f} [{r['mean_price_se4_p5']:.1f}–{r['mean_price_se4_p95']:.1f}] | "
+            f"{r['mean_added_mw']:.0f} | {r['share_qh_beyond_observed']:.0%} | "
+            f"{r['share_qh_total_beyond_observed']:.0%} |")
+    return "\n".join(lines)
+
+
+def headline_tables(summary: pl.DataFrame) -> str:
+    t10 = summary.filter(pl.col("expensive_threshold_eur_mwh") == EXPENSIVE_SPREAD_EUR_MWH)
+    parts = []
+    for name, (c, v, b) in HEADLINES.items():
+        parts.append(f"### Site headline: {name} (production {c}, {v}, rule {b})\n\n"
+                     + headline(t10.filter((pl.col("production_case") == c)
+                                           & (pl.col("variant") == v)
+                                           & (pl.col("beta") == b))))
+    parts.append("### Central production case, all rules, both variants\n\n" + headline(
+        t10.filter(pl.col("production_case") == "central").sort("variant", "beta", "pct")))
+    parts.append("### Production-case sensitivity (variant all, beta 0.0285)\n\n" + headline(
+        t10.filter((pl.col("variant") == "all") & (pl.col("beta") == "0.0285"))
+        .sort("production_case", "pct")))
+    parts.append("### Expensive-threshold sensitivity (central case, variant all)\n\n" + headline(
+        summary.filter((pl.col("production_case") == "central") & (pl.col("variant") == "all")
+                       & pl.col("beta").is_in([beta_label(b) for b in BETAS]))
+        .sort("beta", "expensive_threshold_eur_mwh", "pct"), pcts=(25, 100)))
+    return "\n\n".join(parts)
+
+
+def write_readme(summary, baseline, var_info, notes, checks, provisional, n_dropped, runtime,
+                 thresholds_central):
+    inputs = [PRICES, HEADROOM_ALT, HEADROOM_STEP5, PRODUCTION, PARKS_CSV, PARKS_DIR / "INDEX.md",
+              *sorted(PARKS_DIR.glob("*.toml"))]
+    inp = "\n".join(
+        f"| `{p.relative_to(ROOT)}` | {dt.datetime.fromtimestamp(p.stat().st_mtime):%Y-%m-%d %H:%M} "
+        f"| `{sha256(p)}` |" for p in inputs)
+    vi = "\n".join(f"- **{v}**: {d['n_parks']} parks ({d['n_offshore']} offshore), "
+                   f"{d['total_gw']:.2f} GW nameplate." for v, d in var_info.items())
+    status = ("**PROVISIONAL.** `data/vetoed-production.pqt` carries `provisional=true` (park "
+              "TOMLs from step 2b are still being written; nameplates and `counted` mostly come "
+              "from INDEX.md). Re-run when the inputs change." if provisional else
+              "Inputs are not flagged provisional.")
+    text = f"""# data/sim — Monte Carlo: SE4 prices if N% of the refused parks had been built
+
+Step 6 in TASK.md. Made by `tools/simulate-parks-built/simulate_parks_built.py`:
+
+    uv run --package simulate-parks-built simulate-parks-built
+
+It is deterministic (seeded) and rewrites everything in this folder from the inputs below,
+including this README. Runtime of the last run: {runtime:.0f} s. Status: {status}
+Not yet reviewed.
+
+## Inputs (last run; git HEAD {git_head()})
+
+| file | mtime | sha256[:16] |
+|---|---|---|
+{inp}
+
+## Method
+
+1. **Parks.** For each slug in `data/wind-parks/INDEX.md` or `data/wind-parks/*.toml`: if a
+   TOML exists, `counted = overlap.counted` (true if there is no `[overlap]`), `kind` and
+   `bidding_zone` come from it; otherwise the INDEX.md `counted` and `kind` columns are used.
+   Nameplate comes from `data/vetoed-production-parks.csv`, i.e. the nameplate that the
+   production run actually used, so GW and MW stay consistent (a warning is printed if a TOML
+   nameplate disagrees — then re-run compute-production). Counted parks with no production
+   rows are dropped (logged below). A TOML `bidding_zone` other than SE4 drops the park.
+2. **Period.** QHs present in `prices.pqt`, `headroom_alt.pqt`, `headroom.pqt` and in the
+   production of every counted park: {baseline['period_start_utc']} to
+   {baseline['period_end_utc']} (UTC, end exclusive), **{baseline['n_qh']} QH**.
+   {n_dropped} market QH had no production. (2026-10-01..11 have no market data; see
+   data/market/README.md.)
+3. **Draws.** For pct = 0..100 and each variant: m = round-half-up(pct/100 · n) parks;
+   K = {K} draws. Each draw is a random permutation ("build order") of the n parks
+   (`numpy.random.default_rng([{SEED}, variant_no])`), and the subset at pct is its first m
+   parks. So at every pct the K subsets are uniform random m-subsets, and across pct they are
+   nested (common random numbers): results are monotone in pct per draw and the slider has no
+   sampling jitter. Draws at different pct are therefore not independent. The same subsets
+   are used for every beta and for the binary rules, so they are directly comparable. Subsets are by
+   **count**, not GW: a 25% draw may or may not include Aurora (5.5 GW); the GW spread is in
+   `counted_gw_p5/p95`. The same build orders are used for every production case.
+3b. **Production cases (step 4 review, research/review-4-production.md).** `production_mw`
+   from `data/vetoed-production.pqt` is multiplied per kind:
+{chr(10).join(f"   - `{c}`: onshore × {m['onshore']:g}, offshore × {m['offshore']:g}" for c, m in PRODUCTION_CASES.items())}
+
+   central offshore × 1.171 = NREL offshore loss only (validated against DK2 offshore
+   actuals); low onshore × 0.92 = VBK-gap / one-week-calibration noise; high = per-QH-α onshore
+   (approximated as a scalar) and DK2-fitted offshore. The whole case × variant × beta grid is
+   in `summary.*`; **site headlines**: {'; '.join(f"{k} = production {c}, {v}, rule {b}" for k, (c, v, b) in HEADLINES.items())}.
+4. **Rule (partial decoupling, JOURNAL.md 2026-12-13).** Per draw and QH,
+   `added_mw = Σ production_mw` of the drawn parks, `spread = price_se4 − price_se3`,
+   `spread_new = max(0, spread − beta·added_mw)` where spread > 0 (QHs with SE4 at or below SE3
+   are left unchanged — the rule is about closing a positive spread), and
+   `price_se4_new = price_se3 + spread_new`. It is computed as
+   `price_se4 − min(spread⁺, beta·added_mw)` so that added = 0 gives back `price_se4` bit for
+   bit. beta ∈ {{{', '.join(beta_label(b) for b in BETAS)}}} EUR/MWh per MW (step 5 review: 95%
+   CI and central).
+4b. **Capped cautious rule `{CAP_LABEL}`** (site-plan review 7c): beta = {CAP_BETA} is applied
+   only to the part of the added wind that keeps total SE4 wind inside the observed range:
+   `reduction = min(spread⁺, {CAP_BETA}·min(added_mw, max(0, {OBSERVED_SE4_WIND_MAX_MW:.0f} − se4_wind_proxy_mw)))`,
+   with `se4_wind_proxy_mw` from `data/market/headroom_alt.pqt` (step 5 review: Open-Meteo
+   100 m wind at 8 points, generic curve, linear fit to Nord Pool SE4 actuals; mean
+   {baseline['mean_proxy_mw']:.0f} MW, max {baseline['max_proxy_mw']:.0f} MW; the proxy is itself above
+   {OBSERVED_SE4_WIND_MAX_MW:.0f} MW in {baseline['share_qh_proxy_beyond_observed']:.1%} of QH, where the cap
+   gives no reduction). Wind beyond the observed range is credited with **zero** effect, which is
+   deliberately pessimistic. **This is the site's cautious ("försiktigt") headline.**
+5. **Expensive QH:** `spread > {EXPENSIVE_SPREAD_EUR_MWH:g}` EUR/MWh (strict). Baseline:
+   **{baseline['n_expensive']} of {baseline['n_qh']} QH ({baseline['share_expensive']:.1%})**.
+   Mean SE4 {baseline['mean_price_se4']:.2f}, mean SE3 {baseline['mean_price_se3']:.2f}, mean
+   spread {baseline['mean_spread']:.2f} EUR/MWh. The rule can only shrink a spread, so no QH
+   becomes expensive. Because {baseline['share_expensive']:.0%} of QHs exceed €10, the summary
+   also has the threshold sensitivity {', '.join(f"€{t:g}" for t in thresholds_central)} (`--thresholds`) for the
+   central production case (`expensive_threshold_eur_mwh`, `n_expensive_before`; expensive QH
+   before: {', '.join(f"€{t}: {n}" for t, n in baseline['n_expensive_by_threshold'].items())}).
+6. **Cross-checks (summary only, `beta` column):**
+   - `binary`: in an expensive QH, SE4 gets the SE3 price if `added_mw ≥ headroom_alt_to_10_mw`
+     (`(spread − 10)/β_central`, step 5 review), otherwise unchanged. **This is not an
+     independent check**: with β_central = 0.028477 the "stops being expensive" condition is
+     the same as for the beta = 0.0285 rule, so its share removed matches that rule up to
+     the β rounding. It differs in price (all-or-nothing to SE3), so its mean price is lower.
+     It is only reported at the €10 threshold.
+   - `binary_step5`: SE4 gets the SE3 price if `headroom_mw > 0` and `added_mw ≥ headroom_mw`
+     (step 5 flow-based export room + 300 MW local slack). That headroom was **rejected** as
+     the central estimate (JOURNAL.md); shown only as the optimistic structural bound.
+
+Variants:
+{vi}
+- `excl_uncertain_zone` drops {', '.join(UNCERTAIN_ZONE)} (explicit list in the script,
+  `UNCERTAIN_ZONE`): the two counted offshore parks with only "medium" SE4 confidence in the
+  reviewed INDEX.md (Aurora: Espoo names Nybro/SE4 or Ekhyddan or Gotland/SE3; Stora
+  Middelgrund: connection point undecided, MKB cites Ringhals/SE3). `bidding_zone_basis` is
+  free text, so it is not parsed.
+
+## Files
+
+| file | content |
+|---|---|
+| `pct_NNN.pqt` (101 files) | one row per (production_case, variant, QH, beta): `production_case`, `variant`, `ts_utc`, `beta` (rule label, string as in the summary), `price_se4_min/median/mean/max_eur_mwh` across the K draws (rounded to 0.01 €), `share_draws_expensive` (threshold €10), `added_mw_median` (rounded to 1 MW). Float32. Partial rule only, and only for the pairs {', '.join(f"{c} × {v} × {'/'.join(bs)}" for (c, v), bs in PCT_FILE_RULES.items())} (to keep the folder small). |
+| `summary.pqt`, `summary.csv` | one row per (production_case, variant, expensive_threshold_eur_mwh, pct, beta); thresholds other than €10 only for the central case. beta is a string (`"0.020"`, `"0.0285"`, `"0.040"`, `"binary"`, `"binary_step5"`). Columns: `n_parks` (drawn), `n_counted`, `mean_counted_gw` and `counted_gw_p5/p95` (nameplate of the drawn subsets), `share_expensive_qh_removed` = mean over draws of 1 − expensive_after/expensive_before, with `_p5/_p95` across draws; `mean_price_se4` (mean over QH, then over draws) with `_p5/_p95`; `mean_spread`; `mean_added_mw`; `share_qh_beyond_observed` = share of (draw, QH) with added_mw > {OBSERVED_SE4_WIND_MAX_MW:.0f} MW; `share_qh_total_beyond_observed` = share of (draw, QH) with se4_wind_proxy_mw + added_mw > {OBSERVED_SE4_WIND_MAX_MW:.0f} MW (the relevant one: beta was fitted on total SE4 wind). |
+| `site.json` | for the website (shape below): `headlines` (which case/variant/beta is cautious/central), `production_cases`, `baseline`, `pct` axis; per variant `n_parks_at_pct`, `mean_gw`, and per production case `mean_added_mw`, `share_qh_beyond_observed` and per rule arrays `share_removed` (+`_p5/_p95`) and `mean_price_se4` (+`_p5/_p95`) (binary rules only for central); `threshold_sensitivity[variant][thr][beta]` = share removed (central case). |
+
+Parquet files carry key-value metadata `provisional`, `made_by`, `readme`.
+
+### `site.json` shape
+
+All arrays are indexed like `pct` (101 entries, pct = 0..100). Shares are fractions (0..1),
+prices EUR/MWh, power MW unless the key says GW. `<rule>` is one of `"0.020"`, `"0.0285"`,
+`"0.040"`, `"{CAP_LABEL}"` (all cases) and `"binary"`, `"binary_step5"` (central case only).
+
+```
+{{
+  provisional: bool,                 # inputs flagged provisional
+  generated_by, readme: str,
+  k_draws: int,                      # K
+  expensive_spread_eur_mwh: 10,      # threshold used everywhere except threshold_sensitivity
+  observed_se4_wind_max_mw: 2500,
+  production_cases: {{low|central|high: {{onshore: mult, offshore: mult}}}},
+  cap: {{rule: "{CAP_LABEL}", beta: {CAP_BETA}, formula: str}},
+  headlines: {{cautious|cautious_uncapped|central: {{production_case, variant, rule}}}},
+  baseline: {{n_qh, n_expensive, share_expensive, mean_price_se4, mean_price_se3, mean_spread,
+             period_start_utc, period_end_utc (exclusive), n_expensive_by_threshold: {{"5": n, ...}},
+             share_qh_proxy_beyond_observed, mean_proxy_mw, max_proxy_mw}},
+  pct: [0..100],
+  variants: {{
+    all|excl_uncertain_zone: {{
+      n_parks: int, total_gw: float,             # counted parks in this variant
+      n_parks_at_pct: [int],                     # parks drawn at each pct
+      mean_gw: [float],                          # mean nameplate GW of the drawn subsets
+      cases: {{
+        low|central|high: {{
+          mean_added_mw: [float],
+          share_qh_beyond_observed: [float],       # added > 2500 MW
+          share_qh_total_beyond_observed: [float], # proxy + added > 2500 MW
+          rules: {{ <rule>: {{share_removed, share_removed_p5, share_removed_p95,
+                              mean_price_se4, mean_price_se4_p5, mean_price_se4_p95: [float]}} }}
+        }}
+      }}
+    }}
+  }},
+  threshold_sensitivity: {{           # central production case
+    all|excl_uncertain_zone: {{ "<thr>": {{n_expensive_before: int,
+                                         "0.020"|"0.0285"|"0.040": [share_removed]}} }}
+  }}
+}}
+```
+
+## Headline tables (expensive threshold €10 unless stated)
+
+{headline_tables(summary)}
+
+## Run log
+
+{chr(10).join('- ' + n for n in notes)}
+{chr(10).join('- ' + c for c in checks)}
+
+## Assumptions and caveats
+
+- **Extrapolation.** beta was estimated on observed SE4 wind of about 0–{OBSERVED_SE4_WIND_MAX_MW/1000:g}
+  GW. The column `share_qh_beyond_observed` shows how often the added MW alone (on top of the
+  real SE4 wind) goes beyond that range. For most pct above ~10% it is the majority of QHs,
+  driven by the large offshore parks. A linear spread response far outside the observed range
+  is an assumption, not a finding; the true response may saturate (export limits, SE3→SE4
+  flow reversal) or steepen.
+- **Floor at the SE3 price.** More wind cannot take SE4 below SE3 in this model. In reality
+  a large SE4 surplus could push SE4 below SE3 or make SE3 cheaper too; ignored.
+- **No second-order effects.** DE/DK2/LT/PL and SE3 prices are held at their actual values;
+  flows, flow-based domains, hydro scheduling and grid reinforcements do not respond.
+- **Co-movement, not structure.** beta is a regression slope of the spread on SE4 wind with
+  controls (research/review-5-market.md), not a market model.
+- **"As if built".** All drawn parks run with Q4 2026 weather at modern turbines; refused
+  parks would not all exist by 2026 even if approved (TASK.md caveats).
+- **By count, not capacity.** The counted set is dominated in GW by a few offshore parks, so
+  outcomes at a given pct vary widely between draws (see p5/p95).
+- **Provisional inputs.** Production, nameplates and the counted set are provisional until
+  step 2b and step 4 are final. Market data has a gap on 2026-10-01..11.
+"""
+    (OUT / "README.md").write_text(text)
+
+
+if __name__ == "__main__":
+    main()

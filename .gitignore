@@ -15,3 +15,7 @@
 __pycache__/
 data/raw/
 node_modules/
+
+# site build output
+site/_site/
+data/sim/pct_*.pqt

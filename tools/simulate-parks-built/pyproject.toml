@@ -1,0 +1,20 @@
+[project]
+name = "simulate-parks-built"
+version = "0.1.0"
+description = "Step 6: Monte Carlo over subsets of refused SE4 parks, partial-decoupling price rule"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "polars>=1.0",
+    "pyarrow>=17",
+]
+
+[project.scripts]
+simulate-parks-built = "simulate_parks_built:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+include = ["simulate_parks_built.py"]

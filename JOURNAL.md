@@ -411,3 +411,68 @@ findings here, and authors log how each finding was resolved.
   - Collapsed: 4 En typisk dag; 5 Invändningar; 6 Så räknade vi; 7 footer.
   - Payoff in ~10 s. The open evidence chain takes ~2 min.
 - Not committed.
+
+## 2026-12-13 — agent: 6-sim — step 6 (Monte Carlo)
+- Added the workspace member `tools/simulate-parks-built/`. It writes `data/sim/`: `pct_000…100.pqt`, `summary.csv/.pqt`, `site.json` and `README.md`. The README is generated on each run. Run it with `uv run --package simulate-parks-built simulate-parks-built [--thresholds 5,10,20]`. Runtime is about 3.5 min. **Status: PROVISIONAL and unreviewed.** All inputs are provisional: production predates the step 2b TOMLs, and 27 TOML nameplates disagree with the production run (each one is logged). Re-run after compute-production.
+- Counted set: `overlap.counted` from the TOML (all 61 now exist), with INDEX.md as the fallback per slug. The source is logged. Nameplate comes from `vetoed-production-parks.csv`, so GW matches the production MW. Mortorp, simmarp, skogle and trollestorp have no production and are dropped. That leaves 49 counted parks (17.75 GW), or 47 (11.35 GW) without Aurora and Stora Middelgrund. Those two form the explicit `UNCERTAIN_ZONE` list.
+- Period: 6148 QH, 2026-10-12 to 2026-12-14 CET. 5582 of them are expensive at €10.
+- Rule: `price_se4 − min(spread⁺, β·added)`. QHs with spread ≤ 0 are left unchanged, because a literal `max(0, spread − β·added)` would raise them to SE3 and break pct=0.
+  - Draws are nested random build orders: the subset at pct is the first m parks of each of K=500 permutations. This makes the curves monotone per draw with no slider jitter. Independent draws per pct failed the monotonicity check by 0.03 at n=49.
+- Added at the lead's request:
+  - Production cases low/central/high as per-kind multipliers (step 4 review), over the full grid.
+  - Threshold sensitivity €5/10/20 (central case).
+  - The capped cautious rule `0.020_cap` = `min(spread⁺, 0.020·min(added, max(0, 2500 − se4_wind_proxy_mw)))` over the full grid.
+  - `share_qh_total_beyond_observed` (proxy + added > 2.5 GW).
+  - The `site.json` shape is documented in the README.
+- pct files cover only central×all×{0.020, 0.0285, 0.040, cap}, low×excl×{0.020, cap} and high×all×0.040. That is 63 MB; each added (case, variant, rule) costs about 8 MB. Consider gitignoring them, since the site uses only `site.json` (148 KB).
+- Headline at the €10 threshold, share of expensive QHs removed (mean over draws):
+  - Cautious (low, excl, 0.020_cap): 5.6 / 12.0 / 19.3 / 23.4 % at pct 10/25/50/100.
+  - Same without the cap: 7.0 / 17.9 / 38.2 / 64.0 %.
+  - Central (central, all, 0.0285): 18.4 / 43.1 / 69.0 / 83.8 %.
+- Mean SE4 price at 100 % is €150 (central) and €185 (cautious), against €211 actual. The cap saturates near 24 %, because it credits at most about €35/MWh per QH, and nothing at all in the 0.9 % of QHs where the proxy is already above 2.5 GW.
+- The `binary` cross-check (`headroom_alt_to_10_mw`) is not independent. Algebraically it is the β=0.0285 rule (|diff| ≤ 0.0005). `binary_step5` (the rejected FB + 300 MW headroom) gives an optimistic bound: 98 % at 100 %.
+- Built-in checks, all passing: pct=0 reproduces SE4 prices bit-exactly; monotone in pct; β ordering; cap ≤ 0.020; production-case ordering low ≤ central ≤ high; pct=100 has one subset.
+- Caveats:
+  - Added wind is beyond the 2.5 GW observed range in 47 % of (draw, QH) at central 25 %, and in 90 % at 100 %.
+  - SE4 is floored at the SE3 price.
+  - There are no second-order effects.
+  - β is a co-movement slope.
+  - Subsets are drawn by count, so the p5–p95 range is wide (Aurora is 5.5 GW).
+
+## 2026-12-13 — agent: 7d-build — step 7d-1 (first shippable site, local build only)
+- Built the 7d-1 scope of `research/7c-site-plan.md`: Eleventy 3.1.8 static site in `site/`
+  (npm, lockfile, one dev dependency) and `tools/export-site-data` (new uv workspace member;
+  `uv.lock` updated). One command regenerates everything:
+  `uv run --package export-site-data export-site-data && cd site && npm run build`.
+  Nothing deployed or published. Not committed.
+- Page (Swedish only): hero with the result sentence, big number, slider (prerendered at 50 %),
+  reactive sentence, mean-price line, band chart, and "Ändra antaganden" (β, production case,
+  uncertain-zone parks); S1 and S2 as text; parks table (10 rows + "Visa alla", sort, filter;
+  all rows without JS); Invändningar; Så räknade vi (threshold table, binary cross-check,
+  caveats); footer. A "Preliminära siffror" banner shows while any input is provisional.
+- Every number is a `data-k` span resolved from `site/data`. `npm test` runs check-numbers
+  (222 spans, no bare digits in copy, banned words, "varje dag" guard, classes sum to 1,
+  monotone results), no-js (prerendered figure, headline + cap + extrapolation numbers, 61
+  park rows, static a11y basics, local links) and client-smoke (all 2 × 3 × 3 × 101 reader
+  states resolve and render). All pass. A mutation test confirmed that check-numbers catches a
+  changed number.
+- Step 6 changed shape while I built (production `cases`, `0.020_cap`,
+  `share_qh_total_beyond_observed`). The export maps the new shape explicitly and stops on a
+  missing key. The hero now leads with the capped figure (at 50 % built: about 20 % capped,
+  40 % uncapped; provisional).
+- Deviations:
+  - The export allows provisional inputs by default, and `--final` refuses them. The plan had
+    it the other way round (`--allow-provisional`), but the 7d-1 brief wanted one command that
+    always builds.
+  - `sim.json` has a `cases` level the plan did not have.
+  - The export imports `UNCERTAIN_ZONE` from `simulate_parks_built`.
+  - The map is 7d-2, so no boundary download was attempted and `parks.json` has no x/y.
+- Open:
+  - No real-browser test (Chrome extension not connected; headless Chromium blocked by the
+    sandbox). Lighthouse, axe, keyboard, screen reader, 360 px and dark mode are still manual.
+  - Swedish copy needs proofreading (`_todo_proofread` in `site/src/strings/sv.json`).
+  - Park display names come from the TOMLs and are partly English.
+  - Licence and `repo_url` are placeholders.
+  - 25+ export warnings: TOML nameplates differ from the production run, so step 4/6 must be
+    re-run after 2b.
+  - The plan M8 Nord Pool question still blocks going public.
