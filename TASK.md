@@ -154,7 +154,9 @@ notes = "..."
    gets the SE3 price, otherwise it keeps its price. A partial-decoupling model is a
    possible v2. Output: one row per QH per pct with `price_se4_min/median/mean/max`
    across draws, and `share_draws_coupled_to_se3`. Also write a summary table: pct →
-   share of expensive QHs removed, and mean price.
+   share of expensive QHs removed, and mean price. Run the whole thing with
+   `headroom_mw` scaled by ×0.7, ×1.0 and ×1.3 (column `headroom_scale`). The site
+   quotes the ×1.3 result as a floor (see research/7b-argument-path.md).
 
 ### 7. Website
 - 7a. Research successful explainer one-pagers on complex topics (what makes them
