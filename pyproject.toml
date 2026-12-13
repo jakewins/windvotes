@@ -1,0 +1,9 @@
+[project]
+name = "windvotes"
+version = "0.1.0"
+description = "Would approved wind power have decoupled SE4 from continental prices?"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv.workspace]
+members = ["tools/*"]
