@@ -48,9 +48,10 @@ BETAS = (0.020, 0.0285, 0.040)            # EUR/MWh per MW (95% CI low, central,
 EXPENSIVE_SPREAD_EUR_MWH = 10.0           # TASK.md "expensive QH": SE4 - SE3 > 10
 OBSERVED_SE4_WIND_MAX_MW = 2500.0         # range of SE4 wind that beta was estimated on
 # Parks whose SE4 connection is uncertain (INDEX.md / 2a review: "medium" zone confidence).
-# Aurora: Espoo names Nybro (SE4) or Ekhyddan/Gotland (SE3). Stora Middelgrund: connection
-# point undecided, MKB cites Ringhals (SE3). Free-text bidding_zone_basis cannot be parsed
-# reliably, so this is an explicit list.
+# Aurora: latest point Vackamo (SE4), but stages could have gone to Ekhyddan/Gotland (SE3).
+# Stora Middelgrund: the step 2b TOML cites a 2023 SvK decision for Kårarp (Laholm, SE4), so
+# it is kept here only as a conservative choice (review 6). Free-text bidding_zone_basis
+# cannot be parsed reliably, so this is an explicit list.
 UNCERTAIN_ZONE = ("aurora", "stora-middelgrund")
 VARIANTS = ("all", "excl_uncertain_zone")
 # Production cases (step 4 review, research/review-4-production.md): per-kind multipliers on
@@ -551,7 +552,8 @@ Step 6 in TASK.md. Made by `tools/simulate-parks-built/simulate_parks_built.py`:
 
 It is deterministic (seeded) and rewrites everything in this folder from the inputs below,
 including this README. Runtime of the last run: {runtime:.0f} s. Status: {status}
-Not yet reviewed.
+Reviewed adversarially on 2026-12-14 (research/review-6-sim.md): the numbers reproduce
+independently; see that file for the open presentation issues.
 
 ## Inputs (last run; git HEAD {git_head()})
 
@@ -562,7 +564,8 @@ Not yet reviewed.
 ## Method
 
 1. **Parks.** For each slug in `data/wind-parks/INDEX.md` or `data/wind-parks/*.toml`: if a
-   TOML exists, `counted = overlap.counted` (true if there is no `[overlap]`), `kind` and
+   TOML exists, `counted = overlap.counted` (true if there is no `[overlap]`) and not
+   `in_scope = false` (lead decision 2026-12-14: taggen, liasjon), `kind` and
    `bidding_zone` come from it; otherwise the INDEX.md `counted` and `kind` columns are used.
    Nameplate comes from `data/vetoed-production-parks.csv`, i.e. the nameplate that the
    production run actually used, so GW and MW stay consistent (a warning is printed if a TOML
@@ -629,10 +632,13 @@ Not yet reviewed.
 Variants:
 {vi}
 - `excl_uncertain_zone` drops {', '.join(UNCERTAIN_ZONE)} (explicit list in the script,
-  `UNCERTAIN_ZONE`): the two counted offshore parks with only "medium" SE4 confidence in the
-  reviewed INDEX.md (Aurora: Espoo names Nybro/SE4 or Ekhyddan or Gotland/SE3; Stora
-  Middelgrund: connection point undecided, MKB cites Ringhals/SE3). `bidding_zone_basis` is
-  free text, so it is not parsed.
+  `UNCERTAIN_ZONE`): the two counted offshore parks rated only "medium" SE4 confidence in
+  INDEX.md after the 2a review. Aurora: the TOML settles on an SE4 point (Vackamo, between
+  Emmaboda and Nybro) but notes that stages could have gone to Ekhyddan or Gotland (SE3).
+  Stora Middelgrund: the TOML (step 2b) cites a 2023 Svenska kraftnät connection decision at
+  Kårarp (Laholm, SE4), so its SE4 confidence is arguably high now; it is kept in the list as
+  a conservative choice (review 6; including it changes the cautious result by < 1 point).
+  `bidding_zone_basis` is free text, so it is not parsed.
 
 ## Files
 
@@ -699,9 +705,10 @@ prices EUR/MWh, power MW unless the key says GW. `<rule>` is one of `"0.020"`, `
 ## Assumptions and caveats
 
 - **Extrapolation.** beta was estimated on observed SE4 wind of about 0–{OBSERVED_SE4_WIND_MAX_MW/1000:g}
-  GW. The column `share_qh_beyond_observed` shows how often the added MW alone (on top of the
-  real SE4 wind) goes beyond that range. For most pct above ~10% it is the majority of QHs,
-  driven by the large offshore parks. A linear spread response far outside the observed range
+  GW. The column `share_qh_beyond_observed` shows how often the added MW alone goes beyond
+  that range; `share_qh_total_beyond_observed` (real SE4 wind proxy + added) is the relevant
+  one, because beta was fitted on total SE4 wind, and it is always the larger of the two. It
+  grows quickly with pct, driven by the large offshore parks (see the headline tables). A linear spread response far outside the observed range
   is an assumption, not a finding; the true response may saturate (export limits, SE3→SE4
   flow reversal) or steepen.
 - **Floor at the SE3 price.** More wind cannot take SE4 below SE3 in this model. In reality
@@ -712,10 +719,18 @@ prices EUR/MWh, power MW unless the key says GW. `<rule>` is one of `"0.020"`, `
   controls (research/review-5-market.md), not a market model.
 - **"As if built".** All drawn parks run with Q4 2026 weather at modern turbines; refused
   parks would not all exist by 2026 even if approved (TASK.md caveats).
-- **By count, not capacity.** The counted set is dominated in GW by a few offshore parks, so
-  outcomes at a given pct vary widely between draws (see p5/p95).
-- **Provisional inputs.** Production, nameplates and the counted set are provisional until
-  step 2b and step 4 are final. Market data has a gap on 2026-10-01..11.
+- **By count, not capacity.** The counted set is dominated in GW by a few offshore parks
+  (variant all: {var_info['all']['n_offshore']} offshore parks hold most of the
+  {var_info['all']['total_gw']:.1f} GW), so outcomes at a given pct vary widely between draws
+  (see p5/p95), and at low pct the mean is well above the median draw (whether a large
+  offshore park is in the subset). The p5–p95 band is park-choice variance only; it does not
+  include beta, production or model uncertainty. With K = {K} the mean share removed has a
+  Monte Carlo error of about ±1–2 percentage points and p5/p95 of several points (review 6).
+- **Cap level.** The `{CAP_LABEL}` headline depends on the chosen observed maximum
+  ({OBSERVED_SE4_WIND_MAX_MW:.0f} MW, about the proxy's p99); a lower or higher cap moves it
+  by several points (research/review-6-sim.md).
+- **Inputs.** {'Inputs are flagged provisional: re-run when they change.' if provisional else 'Park TOMLs (step 2b) and production (step 4) are final and reviewed.'}
+  Market data has a gap on 2026-10-01..11 (not fetched; see data/market/README.md).
 """
     (OUT / "README.md").write_text(text)
 

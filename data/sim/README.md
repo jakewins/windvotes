@@ -6,9 +6,10 @@ Step 6 in TASK.md. Made by `tools/simulate-parks-built/simulate_parks_built.py`:
 
 It is deterministic (seeded) and rewrites everything in this folder from the inputs below,
 including this README. Runtime of the last run: 170 s. Status: Inputs are not flagged provisional.
-Not yet reviewed.
+Reviewed adversarially on 2026-12-14 (research/review-6-sim.md): the numbers reproduce
+independently; see that file for the open presentation issues.
 
-## Inputs (last run; git HEAD a27e9a1 (inputs/tool uncommitted or modified))
+## Inputs (last run; git HEAD 38e7f7a (inputs/tool uncommitted or modified))
 
 | file | mtime | sha256[:16] |
 |---|---|---|
@@ -83,7 +84,8 @@ Not yet reviewed.
 ## Method
 
 1. **Parks.** For each slug in `data/wind-parks/INDEX.md` or `data/wind-parks/*.toml`: if a
-   TOML exists, `counted = overlap.counted` (true if there is no `[overlap]`), `kind` and
+   TOML exists, `counted = overlap.counted` (true if there is no `[overlap]`) and not
+   `in_scope = false` (lead decision 2026-12-14: taggen, liasjon), `kind` and
    `bidding_zone` come from it; otherwise the INDEX.md `counted` and `kind` columns are used.
    Nameplate comes from `data/vetoed-production-parks.csv`, i.e. the nameplate that the
    production run actually used, so GW and MW stay consistent (a warning is printed if a TOML
@@ -153,10 +155,13 @@ Variants:
 - **all**: 51 parks (9 offshore), 17.01 GW nameplate.
 - **excl_uncertain_zone**: 49 parks (7 offshore), 10.66 GW nameplate.
 - `excl_uncertain_zone` drops aurora, stora-middelgrund (explicit list in the script,
-  `UNCERTAIN_ZONE`): the two counted offshore parks with only "medium" SE4 confidence in the
-  reviewed INDEX.md (Aurora: Espoo names Nybro/SE4 or Ekhyddan or Gotland/SE3; Stora
-  Middelgrund: connection point undecided, MKB cites Ringhals/SE3). `bidding_zone_basis` is
-  free text, so it is not parsed.
+  `UNCERTAIN_ZONE`): the two counted offshore parks rated only "medium" SE4 confidence in
+  INDEX.md after the 2a review. Aurora: the TOML settles on an SE4 point (Vackamo, between
+  Emmaboda and Nybro) but notes that stages could have gone to Ekhyddan or Gotland (SE3).
+  Stora Middelgrund: the TOML (step 2b) cites a 2023 Svenska kraftnät connection decision at
+  Kårarp (Laholm, SE4), so its SE4 confidence is arguably high now; it is kept in the list as
+  a conservative choice (review 6; including it changes the cautious result by < 1 point).
+  `bidding_zone_basis` is free text, so it is not parsed.
 
 ## Files
 
@@ -338,11 +343,11 @@ prices EUR/MWh, power MW unless the key says GW. `<rule>` is one of `"0.020"`, `
 - counted flag source: 61 parks from TOML (arkona, asmoarp-navlinge, aspeland, aurora, baltic-offshore-beta, berg-floxhult, bivatrygg, blekinge-offshore-2016, blekinge-offshore-2024, blotskog, boon-kistiga, bostorp-2017, bostorp-2025, brakne-hoby, byholma, cirrus, ebbegarde, falkenbergsmotet, fallnaveka, grano, grasgarde, grashult, grindtorpet, hanger, herrakra-vraneke, hogehult, holm-tonshult-1-5, hyllstorp, kanna, karnebo, karsamala, kronoback, liasjon, ljunga, mortelek, mortorp, mosjoberg, neptunus, nycklemossen, rosendal-lydinge-benarp, sallebraten, simmarp, sjollen, skackarp, skane-havsvindpark, skarvesjo, skogle, sodra-victoria, stora-middelgrund, stora-moshult, stora-moshult-2015, sydkustens-vind, taggen, tonshult, triton, trolleholm, trollestorp, ulatofta, urasa, valgrundet, vimmelstorp), 0 from INDEX.md
 - check ok: pct=0 reproduces actual SE4 prices exactly (min/median/max bit-exact, mean to 1e-9; all cases, variants, betas, binary rules, thresholds)
 - check ok: share removed (mean) is non-decreasing in pct for every case/variant/threshold/rule; with nested subsets this holds per draw, not only in expectation
+- check ok (central, excl_uncertain_zone): beta ordering holds at every pct; binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = 0.0004
 - check ok (high, all): beta ordering holds at every pct; binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = 0.0005
+- check ok (central, all): beta ordering holds at every pct; binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = 0.0002
 - check ok (low, excl_uncertain_zone): beta ordering holds at every pct; binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = 0.0003
 - check ok (low, all): beta ordering holds at every pct; binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = 0.0002
-- check ok (central, all): beta ordering holds at every pct; binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = 0.0002
-- check ok (central, excl_uncertain_zone): beta ordering holds at every pct; binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = 0.0004
 - check ok (high, excl_uncertain_zone): beta ordering holds at every pct; binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = 0.0003
 - check ok: beta ordering (share removed up, mean price down) at every threshold; capped rule never beats beta 0.020
 - check ok: production-case ordering low <= central <= high at every pct/rule
@@ -351,9 +356,10 @@ prices EUR/MWh, power MW unless the key says GW. `<rule>` is one of `"0.020"`, `
 ## Assumptions and caveats
 
 - **Extrapolation.** beta was estimated on observed SE4 wind of about 0–2.5
-  GW. The column `share_qh_beyond_observed` shows how often the added MW alone (on top of the
-  real SE4 wind) goes beyond that range. For most pct above ~10% it is the majority of QHs,
-  driven by the large offshore parks. A linear spread response far outside the observed range
+  GW. The column `share_qh_beyond_observed` shows how often the added MW alone goes beyond
+  that range; `share_qh_total_beyond_observed` (real SE4 wind proxy + added) is the relevant
+  one, because beta was fitted on total SE4 wind, and it is always the larger of the two. It
+  grows quickly with pct, driven by the large offshore parks (see the headline tables). A linear spread response far outside the observed range
   is an assumption, not a finding; the true response may saturate (export limits, SE3→SE4
   flow reversal) or steepen.
 - **Floor at the SE3 price.** More wind cannot take SE4 below SE3 in this model. In reality
@@ -364,7 +370,15 @@ prices EUR/MWh, power MW unless the key says GW. `<rule>` is one of `"0.020"`, `
   controls (research/review-5-market.md), not a market model.
 - **"As if built".** All drawn parks run with Q4 2026 weather at modern turbines; refused
   parks would not all exist by 2026 even if approved (TASK.md caveats).
-- **By count, not capacity.** The counted set is dominated in GW by a few offshore parks, so
-  outcomes at a given pct vary widely between draws (see p5/p95).
-- **Provisional inputs.** Production, nameplates and the counted set are provisional until
-  step 2b and step 4 are final. Market data has a gap on 2026-10-01..11.
+- **By count, not capacity.** The counted set is dominated in GW by a few offshore parks
+  (variant all: 9 offshore parks hold most of the
+  17.0 GW), so outcomes at a given pct vary widely between draws
+  (see p5/p95), and at low pct the mean is well above the median draw (whether a large
+  offshore park is in the subset). The p5–p95 band is park-choice variance only; it does not
+  include beta, production or model uncertainty. With K = 500 the mean share removed has a
+  Monte Carlo error of about ±1–2 percentage points and p5/p95 of several points (review 6).
+- **Cap level.** The `0.020_cap` headline depends on the chosen observed maximum
+  (2500 MW, about the proxy's p99); a lower or higher cap moves it
+  by several points (research/review-6-sim.md).
+- **Inputs.** Park TOMLs (step 2b) and production (step 4) are final and reviewed.
+  Market data has a gap on 2026-10-01..11 (not fetched; see data/market/README.md).

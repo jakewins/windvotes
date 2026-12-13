@@ -497,3 +497,55 @@ findings here, and authors log how each finding was resolved.
 - Many files list human-check items (paywalled press, unpublished court rulings). See
   each file's [review].notes.
 - INDEX.md is now superseded by the TOMLs as the source of truth.
+
+## 2026-12-14 — agent: 6-review — step 6 review (adversarial)
+- Verdict: **the numbers are correct, but the page needs changes before they can be trusted
+  as written.** Full review: `research/review-6-sim.md`.
+- Passed:
+  - Independent recomputation (own TOML parse, own rule code) matches exactly at pct=100:
+    cautious 23.3 % / €184.9, uncapped 62.8 %, central 83.6 % / €150.7.
+  - pct 25/50 match within Monte Carlo error. The tool's own build orders reproduce bit-exactly.
+  - Timestamps are UTC at QH start, with 100 QH on 25 Oct. Production and the proxy align
+    with Nord Pool SE4 actual wind at lag 0–1 QH.
+  - Park set: 51 counted parks, 17.01 GW. taggen, liasjon and the 8 non-counted overlap
+    members are out. mortorp, simmarp, skogle and trollestorp are in.
+  - Mean of ratios equals ratio of means. The floor at SE3 does not affect the share metric.
+- Findings:
+  - (high) H1: 14.1 of the 17.0 GW are 7 government offshore refusals. The 34 municipal
+    vetoes alone (2.48 GW) remove 9 % (cautious) or 19 % (central). The page does not say so.
+  - (high) H2: "Kontroll" (binary) is algebraically the β=0.0285 rule, not a check.
+  - (medium) M1: The page shows extrapolation as added-alone (37 % at the default state).
+    Total wind is the relevant measure (52 %).
+  - (medium) M2: The cap level drives the cautious figure: 2.0/2.5/3.16 GW → 16/23/32 % at
+    100 %. Also, "största vi har kunnat mäta" is p99, not the max.
+  - (medium) M3: At low pct the mean is far above the median (10 %: 16 % vs 4–5 %).
+  - (medium) M4: K=500 is noisy. The mean varies ±1.5–2 points, and the cautious p5 at 50 %
+    varies 6.9–11.6 % (the tool shows 6.0 %). Recommend K=2000.
+  - (medium) M5: The Stora Middelgrund "uncertain zone" rationale is stale; its TOML cites
+    Kårarp (SE4). The effect is < 1 point.
+  - (low) The README was stale. Aurora and Södra Victoria share the Vackamo connection point.
+    The run-log order is nondeterministic. The period is 63 of 92 days.
+- Changed only the README template text and the UNCERTAIN_ZONE comment in
+  `tools/simulate-parks-built`. Re-ran: `summary.csv` and `site.json` are byte-identical.
+  `export-site-data --final`, the site build and the site tests all pass. Not committed.
+- For the lead:
+  - Decide H1 (add a by-refuser figure), H2, M1 and M2 copy changes, M4 (K=2000) and M5.
+  - Proposed hero: "ungefär var femte (cirka 20 %, 10–25 %) ... om sambandet håller: en
+    tredjedel (35 %). Det mesta från regeringens nej till havsparker; kommunernas nej
+    ensamt knappt 10 %."
+
+## 2026-12-14 — lead — decisions after step 6 review
+- The step 6 numbers are verified independently. Decisions on research/review-6-sim.md:
+  - H1: add refuser variants (municipality-only, government-only, other) to the sim
+    and show the split on the page. The government's offshore refusals are 14.1 of
+    17.0 GW and drive most of the effect.
+  - H2: drop "Kontroll" from the page; it's algebraically identical to beta 0.0285.
+  - M1: the page uses share_qh_total_beyond_observed.
+  - M2: describe the cap as the 99th percentile of observed SE4 wind, and add a cap
+    sensitivity (2.0 / 2.5 / 3.16 GW) to "Så räknade vi".
+  - M3: show the median next to the mean where they differ a lot (low pct).
+  - M4: K = 2000 draws.
+  - M5: remove Stora Middelgrund from UNCERTAIN_ZONE. Its reviewed TOML cites the SvK
+    Kårarp (SE4) connection.
+  - Headline: lead with the cautious figure, say plainly that it relies on
+    extrapolation, and don't lead with the central 84%.

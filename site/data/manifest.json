@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "generated_by": "tools/export-site-data",
- "git_head": "a27e9a1eb73f8d8464bc64db39e6b8b61759fa36",
+ "git_head": "38e7f7a087b4cfa43291788558ff913c76f69cf6",
  "provisional": {
   "sim": false,
   "parks": false,
@@ -13,7 +13,7 @@
   {
    "path": "data/sim/site.json",
    "sha256": "08e8a2e450ec3b7e5ca816b7aa9ec61a210d5f4f141a9d317c0071c3a7b13bf2",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/market/prices.pqt",
@@ -33,7 +33,7 @@
   {
    "path": "data/vetoed-production.pqt",
    "sha256": "f0a009c7cf48b0b89cd69ad4cbd595267185196427fb9ddd40a72d7cd72cf066",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/INDEX.md",
@@ -43,12 +43,12 @@
   {
    "path": "data/vetoed-production-parks.csv",
    "sha256": "c8a9073d204f201454fa01e639810987c17c86d6223b7fe2d95a6cd987a4099e",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/arkona.toml",
    "sha256": "f1ea723e7a52fb340af0597aea4f6a309a54b102c65702fc3b48f61db23176ac",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/asmoarp-navlinge.toml",
@@ -58,127 +58,127 @@
   {
    "path": "data/wind-parks/aspeland.toml",
    "sha256": "f7bdffb7e2caf7279efb14dca9f2b83480ad7e7a001a0bbf4b22321ae5606ffc",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/aurora.toml",
    "sha256": "83c0edc970a4f4cbed8ebb0a79b50441869ce586d648da71ec67d1c37d81a517",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/baltic-offshore-beta.toml",
    "sha256": "b25b3c9d762fd3e9d2678ae4a4d4a1aff68a64c39417adc2fb820ce5d72e453b",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/berg-floxhult.toml",
    "sha256": "1899862b7ebf682d8a1e6ade81390e52006ad6142d5a47422fc9c3b33336c439",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/bivatrygg.toml",
    "sha256": "026355fc7cf366fcbdb9d92153a48053b796fe95084fafe9d95eae34e63eed6d",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/blekinge-offshore-2016.toml",
    "sha256": "49dafc4dcc5a8b23bf657c2d06f46726102c9526670242e161295a53a3edcad9",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/blekinge-offshore-2024.toml",
    "sha256": "b6d352de1f09c00f7ce6173278bfe3fff4b7a98ae14a9e7ee366572917b1ba86",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/blotskog.toml",
    "sha256": "4d84e1c84789d2a15eeb2329f8f846bafe084b0dfc373f5936a9a9ded805d8d9",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/boon-kistiga.toml",
    "sha256": "d640f037e2f86ed38927f48732f3f05f58611434adddec57b6fba2d70fd875be",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/bostorp-2017.toml",
    "sha256": "4707cfed202b9e3747e79195311395915e0efc907c30a6b3da6a09709a8988d7",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/bostorp-2025.toml",
    "sha256": "44491af917db2d6e5c963b3ae017d0fa8c93ae64f442518ca2e3b94b031a7378",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/brakne-hoby.toml",
    "sha256": "d7c4672e45410a20bc06d4a60089f692a943e63dee691f6a4de48a7444a7e9ba",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/byholma.toml",
    "sha256": "3555e844aafde4d3d3aca3e966bb2085e93f5462dd1e8bcfbc4985a65c95129b",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/cirrus.toml",
    "sha256": "b2e8ec9fb523d54bf67f2fffc431b31980c1247cda46cecb0f042fa576f1ac14",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/ebbegarde.toml",
    "sha256": "feb7d199c0e356a7bf2b3d8fa4906c6be0cea3b4479853a018a21bd054d9bc5b",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/falkenbergsmotet.toml",
    "sha256": "834b2bb24c61c194aee81a2cccd9f33752f0fa05324fbbe0522be3f341d2d371",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/fallnaveka.toml",
    "sha256": "4cf2298c328233c48a39e62c5dde916f378c0965c926eedf65fab376e972600c",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/grano.toml",
    "sha256": "c484fd97fd5b1264e2e27e533e941ce2db9ad57c4c2e0f2393d9a0b8316dce1b",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/grasgarde.toml",
    "sha256": "60c9bb162f0040ecf348c518626429294d4946c7d39c70987e4dbbcb4ea4d00e",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/grashult.toml",
    "sha256": "64d568a4eb3ed40c76623e5a4d9739ee85d997dcdfaa63492e1f2acf9f9c465c",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/grindtorpet.toml",
    "sha256": "3cfe63d600c537fd4d3b050f1cba6475656dfea83125e6a3264c13ab567042a2",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/hanger.toml",
    "sha256": "c684ac7483e80c17aad7edfc24c9e2baf9bded084d2ea9554acf43670170ecdd",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/herrakra-vraneke.toml",
    "sha256": "4a5abdbdd89f86aa1a613e8a7da7358f189693dd4849049cdd73790af46b1fd3",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/hogehult.toml",
    "sha256": "a9558cc90887627286a81f88e950f0e529a974b45a0fa2b03321ddc2541e8b6f",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/holm-tonshult-1-5.toml",
    "sha256": "858527b74602a3666589033890be2a378aef661e85233f66be966af516659dcd",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/hyllstorp.toml",
@@ -188,167 +188,167 @@
   {
    "path": "data/wind-parks/kanna.toml",
    "sha256": "496b39063de50f4463ecf22020dc90a98d0afe840388146135dbc3427eab46a2",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/karnebo.toml",
    "sha256": "cfb0b79827e8087ac9f179bc4f5601246259774f1d9e88cbca6d05266ee00264",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/karsamala.toml",
    "sha256": "43fd9f13215119a946eedf5a6c1926afdb027e4bf7667fae322a83588b91029f",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/kronoback.toml",
    "sha256": "3070eeaa92d956892a646b6c3c5b2a42569d5300253dedfe246720a2d8987e64",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/liasjon.toml",
    "sha256": "b471df7811862ccbcf4068fd74708d4ea7f77bbf3fe32ad5ac336d5bbaa1d5db",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/ljunga.toml",
    "sha256": "51a0bdba9b63945b457bdf617b3129c6e9b6889f6c47835a1a032b5a5519061e",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/mortelek.toml",
    "sha256": "12a9b314212772fa42e88a48d8d7c2ddce1a13b9482d97cdcd88e54fb778abfb",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/mortorp.toml",
    "sha256": "9c941efbb1141b169dac06b2d7511b8c30ed31734c3f06ec09337984e5d8d302",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/mosjoberg.toml",
    "sha256": "e05a7173d33ca6787676d10b3a12d602dde633d0bb87ed8cc945580a20f0dc7f",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/neptunus.toml",
    "sha256": "7e5df87cb57e6701496d21553ec311c2f5e42f3f69d0e87f682351c05ba74b5b",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/nycklemossen.toml",
    "sha256": "d8e05495bc93cdc6473a783f898aa48b8f87b91ec3552f837303d07fb35fac3a",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/rosendal-lydinge-benarp.toml",
    "sha256": "91c28407f51b52a92bbc68af20af80dc3323e690d960a6c29f03444a4ecb5edb",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/sallebraten.toml",
    "sha256": "0b46120a52ad9576e4a26ce3f2f64af70ab7e7f8bcbbeb5a3a6f1adc660ee21f",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/simmarp.toml",
    "sha256": "0f8317e775667b87d12f67d58b195b00f52fccb53d3a84bd94df03588c3dc802",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/sjollen.toml",
    "sha256": "652b589df43307726bb2bc6bfd721aaa1ca1b94b7678257882b0570313ec898c",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/skackarp.toml",
    "sha256": "1d8334c26481533dfb4bb0b129095d71904961a164e59012f9f1264e01f1c56a",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/skane-havsvindpark.toml",
    "sha256": "00a1d39f765fa5d444f705bd4bd9894d0f518e55ffc2eb684fc7f07a96fc5db4",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/skarvesjo.toml",
    "sha256": "bc57f6a16bceb1bb3d5bc548546684390b54a8add06938183a4be9f9b973a03c",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/skogle.toml",
    "sha256": "7b9b6bd3f9e026a2b6972ea2ad18f37c3a586364478d5bfe83993a873cf8f0c5",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/sodra-victoria.toml",
    "sha256": "bd7c4daac9cb4a0c3319f6d1e35ab6e4ddd5bec57713269280a680569fe12b6b",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/stora-middelgrund.toml",
    "sha256": "23644ad46d4cb0f346826711007c6c34f61e2ed98f2360b114acd964ca1e8b4d",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/stora-moshult-2015.toml",
    "sha256": "cf2e71edcf547b55d20096285db6b79b94ba5ef64d07d173314bce14f697419a",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/stora-moshult.toml",
    "sha256": "3b041d933690d1ae38c22fe870d4acd1f8eb2682d080a365522a633c0ee78a2a",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/sydkustens-vind.toml",
    "sha256": "ca28d37635b672aca6285ad75c08f513e2671da9aecd58277b11fca71e63e9ac",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/taggen.toml",
    "sha256": "147d47adec427156ddda3210f461f489eb59704561b99102adfe68dce3a4abcf",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/tonshult.toml",
    "sha256": "1bf65f7972d659923208adf6b8253746eb32ff762357fb518c951e9713dd7199",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/triton.toml",
    "sha256": "358418f801f1e8aa3fc6384bff92da899e4e809e4efd311708266d70623cd210",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/trolleholm.toml",
    "sha256": "dcb2a354066262e76c6e42918873cecfaf0bc27ba0bb706f3133877e75b4e6b7",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/trollestorp.toml",
    "sha256": "dcebab3b9fa2b75e226cd8e4d076802ee100dadb731426b5d5b18caeb310bb73",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/ulatofta.toml",
    "sha256": "66d2bb233c736a549d2ebc1d26943d2fa7e54b3c93b87ae3ddad1105ecf04748",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/urasa.toml",
    "sha256": "448d3606566a1d498b3906ec760db8f550cdb826b79b24c2767ec38a0650cafa",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/valgrundet.toml",
    "sha256": "b30d1f16f7a9917d567a238d236d9eea60445817a9da96ec9a13a6f9185265ae",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/vimmelstorp.toml",
    "sha256": "d86dbe9e561e401633fb7102d8727913063d7b8447808fe1b43ad91f53dc0067",
-   "committed": false
+   "committed": true
   }
  ]
 }
