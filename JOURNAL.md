@@ -761,3 +761,60 @@ findings here, and authors log how each finding was resolved.
   - mean price (median over draws) 167 vs 212 €/MWh
 - `export-site-data --final` reports 0 warnings. `npm test` passes: check-numbers (475
   spans), no-js and client-smoke.
+
+## 2026-12-14 — agent: 9-dk-controls — step 9 review fixes + DK history
+- **Review fixes** (research/review-9-dk-controls.md, ok_with_fixes; all six applied in research/9-dk-controls.md, calibrate_headroom.py and beta_specs.csv). `headroom_alt.pqt` is unchanged (md5).
+  1. Added the month split and the drop-October run. Spec (c) is 0.019 in Oct, 0.010 in Nov, −0.021 in Dec, and **0.001 [−0.018, 0.026] without Oct**. The partial corr(SE4, DK2) is 0.23 in Oct and 0.72–0.77 in Nov–Dec. The write-up now says plainly that the Q4 2026 DK separation rests on October.
+  2. The divergence test is now Frisch–Waugh with the same control set on both sides. It equals β(c) exactly (0.01685), so the "cleanest evidence" claim is removed. The CF-gap contrast is reported as inconclusive (6 days).
+  3. The step 9 bootstrap now uses 2000 draws (the baseline keeps 300), with 1-day and 3-day blocks. (c) is 0.0169, with CI [0.004, 0.026] for 1-day blocks and [0.001, 0.025] for 3-day blocks. The wording is softened.
+  4. Added (c-wx), which uses the DK2 weather proxy: 0.0186 [0.008, 0.030]. Also (c-both): 0.0228. 2026-10-25 curtailment is noted, and dropping that day moves (c) to 0.014.
+  5. 0.010 is labelled a judgment floor from B4, not a CI bound.
+  6. "Roughly linear" is replaced by "noisy, steepest at the top, flat middle", with the binned CIs.
+- **DK history:** `data/market-history/dk_q4_{2021..2025}.pqt`, from Energinet 5-min data averaged to QH on step 8's grid. Coverage is 8832 / 8832 / 8836 / 8836 / 8693 of 8836 QH; the gaps are in the source. A section was appended to the market-history README. `fetch-dk` now has `--q4` and `--chunk-days`, and its back-off honours the server's "try again in N s".
+- **History β with actual eSett SE4 wind** (`dk-history-beta` → `data/market/beta_history.csv`), (a) → (c):
+  - Per year: 2021 0.032 → 0.028; 2022 0.004 → 0.008; 2023 0.003 → 0.002; 2024 0.011 → 0.009; 2025 0.012 → 0.010; 2026 (partial) 0.029 → 0.020.
+  - Pooled 2021–25 with year FE: 0.0122 [0.009, 0.015] → 0.0102 [0.007, 0.014].
+  - Previous-hour spread > €0 only: pooled 0.018 → 0.016 [0.010, 0.022].
+  - β scales with the spread level. The DK controls cut β by about 10–30 %.
+- These numbers are preliminary. The zero-floor dilution question is with a separate reviewer, and no final β is recommended. Not committed.
+
+## 2026-12-14 — agent: 8-history — step 8 review fixes
+- Applied H1, L1, L2, L3 and M2/M3 from `research/review-8-history.md`. H2 and M4 are left
+  to the lead. Not committed.
+- **H1.** `build_esett` now has a day guard. It nulls all eSett columns on a local day if:
+  - the day is in a reviewed list (2026-12-12, 2026-12-13);
+  - or it has ≥ 4 QH with total production exactly 0;
+  - or eSett total production or consumption is below 50% of Nord Pool's
+    (`data/market/se4_prodcons.pqt`) where Nord Pool covers ≥ 90 QH of the day.
+
+  The automatic rules flag both days without the list. After a rebuild with `--no-fetch`,
+  the 2021–2025 parquet files are identical to before (`DataFrame.equals`), and so are
+  their analysis outputs.
+- New 2026 numbers:
+  - eSett coverage 0.7827, to 2026-12-11 22:45 UTC.
+  - SE4 wind min 10 MW (was 0), p99 1845 MW.
+  - eSett vs Nord Pool on 12-06…11: +8%, r 0.977. The old "−11%" came only from the bad days.
+  - β Oct 1 – Dec 11: 0.0291 [0.0187, 0.0396].
+  - Step-5 sample (61 days): eSett 0.0258 [0.0149, 0.0367], proxy 0.0274 [0.0190, 0.0370].
+- **L1.** The energy-charts public_power/cbet/cbpf licence is CC BY 4.0. The README now
+  quotes the API description instead of the hedge.
+- **L2.** p99 on the β sample is 1774 MW (proxy 2443). The 1845 MW figure is all of
+  Oct 1 – Dec 11.
+- **L3.** The README notes that 33.7% of Q4 2023 hours have 4 identical eSett QH values.
+- **M2/M3.** Notes linearity section rewritten:
+  - The 2026 "knee" is withdrawn. All QH ≥ 2 GW are on 2026-10-09, and the effect is not
+    robust to DK controls and day FE.
+  - The 2021–25 flattening above ~1.5 GW is real, not only the floor.
+  - Also added a short M1 pointer: the state-conditional β is stable across years (the
+    reviewer's numbers, attributed).
+- The step-9 `dk_q4_*.pqt` files and their README section are untouched.
+
+## 2026-12-14 — lead: β decision after steps 8/9 and their reviews
+- User decisions: central β = 0.016 €/MWh per MW (sweep 0.010 / 0.016 / 0.022), from spec (c)
+  (baseline + DK1/DK2 wind) on eSett actual SE4 wind, on QHs whose spread 24 h earlier was > €30,
+  pooled Q4 2021–2026 with year FE (review-8 Q3). The page keeps one model: linear, uncapped,
+  with a caveat line that it assumes the effect continues above ~2 GW (the observed max of actual
+  SE4 wind; 2.15 GW over six Q4s). The capped version (cap 2.0 GW, sensitivity 2.15) goes in the
+  method section. The proxy-based 2.5/3.16 GW caps and "uppmätt 3,2 GW" copy are dropped (review-8 H2, M4).
+- Steps 8 and 9 committed with review fixes applied. Next: step 11 (adopt β, re-base cap on
+  actual wind, re-run sim/site), then step 10 (SE3 response; keep/revert test).

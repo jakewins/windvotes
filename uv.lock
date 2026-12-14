@@ -8,6 +8,7 @@ members = [
     "compute-production",
     "export-site-data",
     "fetch-market",
+    "fetch-market-history",
     "fetch-weather",
     "simulate-parks-built",
     "validate-parks",
@@ -112,6 +113,25 @@ requires-dist = [
     { name = "polars", specifier = ">=1.0" },
     { name = "pyarrow", specifier = ">=17" },
     { name = "scipy", specifier = ">=1.13" },
+]
+
+[[package]]
+name = "fetch-market-history"
+version = "0.1.0"
+source = { editable = "tools/fetch-market-history" }
+dependencies = [
+    { name = "httpx" },
+    { name = "numpy" },
+    { name = "polars" },
+    { name = "pyarrow" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "numpy", specifier = ">=2.0" },
+    { name = "polars", specifier = ">=1.0" },
+    { name = "pyarrow", specifier = ">=17" },
 ]
 
 [[package]]

@@ -245,3 +245,92 @@ about 2.5 GW is needed, and that this is co-movement, not a structural market mo
 
 Other raw caches: `data/raw/energy-charts/` (SE/DE public power, and SE4/SE3/DK2/DE-LU prices
 for Oct 1–11, which match Nord Pool exactly on the overlap) and `data/raw/open-meteo/`.
+
+## Step 9 additions (2026-12-14): `dk.pqt`, `beta_specs.csv`
+
+Status: **unreviewed**. Analysis and recommendation: `research/9-dk-controls.md`.
+
+### `dk.pqt`
+Made by `tools/calibrate-headroom/fetch_dk.py`:
+`uv run --package calibrate-headroom fetch-dk [--start 2026-10-01] [--end 2027-01-01] [--out …] [--no-fetch]`.
+`--end` is exclusive (UTC dates), so the same command can be re-run for earlier quarters, e.g.
+`--start 2021-10-01 --end 2022-01-01 --out <path>`. The source has data back to at least 2021-10-01.
+
+- **Source:** Energinet Energi Data Service, dataset `ElectricityProdex5MinRealtime`
+  (`https://api.energidataservice.dk/dataset/ElectricityProdex5MinRealtime`, public, no key).
+  It is 5-min per price area (DK1, DK2), and it is the finest public dataset that has wind split
+  by area and the flow on each border. `PowerSystemRightNow` is 1-min, but it has wind only for
+  DK as a whole.
+  - The values are near-real-time SCADA measurements, not settlement data.
+  - The exchanges are **physical** flows, not Nord Pool commercial schedules.
+  - The API rate limit is strict: most requests got HTTP 429 first. The script backs off
+    exponentially. One 7-day chunk takes about 1 minute.
+- **Cache:** `data/raw/energinet/ElectricityProdex5MinRealtime_<from>_<to>.json.gz`, in 7-day
+  chunks. A chunk is fetched again only if it ended less than 3 days ago.
+- **QH:** the mean of the three 5-min values whose `Minutes5UTC` falls in the QH. `ts_utc` is the
+  QH start. A QH with fewer than 2 values is null.
+  - The source has gaps on the DST day: 2026-10-25 00:00–00:45 UTC and 22:00–22:45 UTC (8 QH).
+  - At lag 0, the physical Øresund flow correlates −0.94 with Nord Pool's commercial SE4←DK2
+    flow. The lag ±1 QH correlation is lower, so the timestamps are aligned.
+- **Coverage now:** 2026-10-01 00:00 → 2026-12-14 07:00 UTC, 7125 QH with data.
+- **Columns** (`a` = `dk1` or `dk2`, all in MW):
+
+| column | meaning |
+|---|---|
+| `a_wind_mw` | offshore + onshore wind |
+| `a_wind_offshore_mw`, `a_wind_onshore_mw` | the two parts |
+| `a_solar_mw` | solar |
+| `a_production_mw` | wind + solar + `ProductionGe100MW` + `ProductionLt100MW` |
+| `a_net_import_total_mw` | sum of the area's exchanges |
+| `a_load_est_mw` | `production + net import`. An estimate: it includes grid losses and ignores storage and own use |
+| `dk1_net_import_{greatbelt,de,nl,gb,no,se}_mw` | DK1 per-border exchange |
+| `dk2_net_import_greatbelt_mw` | Great Belt (DK1↔DK2) |
+| `dk2_net_import_de_mw` | Kontek + Kriegers Flak CGS (DK2↔DE) |
+| `dk2_net_import_se_mw` | Øresund (DK2↔SE4) |
+| `dk2_net_import_bornholm_se4_mw` | Bornholm↔SE4 cable |
+| `dk1_n5`, `dk2_n5` | number of 5-min values in the QH |
+
+**Sign:** positive means import into the Danish area (Energinet's convention). This is the
+opposite of `se4_flows.pqt`'s SE4 view: there, `dk2_net_import_se_mw ≈ −net_import_dk2_mw`.
+The mean is 412 MW physical into DK2 against 509 MW commercial out of SE4.
+
+DK1 and DK2 day-ahead prices are already in `prices.pqt`, so they are not repeated here.
+
+### `beta_specs.csv`
+Written by `calibrate-headroom` whenever `dk.pqt` exists. `headroom_alt.pqt` and the baseline β are
+unchanged: the md5 is identical, and the baseline still uses 300 draws.
+
+There is one row per specification or sub-sample:
+- β (positive, €/MWh per MW) with 95 % CIs from a block bootstrap: **2000 draws, seed 0, blocks
+  of 1 and of 3 local days** (`*_3day` columns).
+- `vif_se4`.
+- The paired CI of the change against (a), with 1-day and 3-day blocks.
+- The coefficients on the DK controls.
+- For the month and day sub-samples (`__oct`, `__nov`, `__dec`, `__drop_oct`,
+  `__drop_2026-10-25`): `partial_corr_se4_dk2`.
+
+All rows use one common sample of 6030 QH, 8 fewer than the baseline's 6038 because of the DK
+gaps. Two extra inputs:
+- `dk2_wind_wx_proxy_mw`: a DK2 wind proxy built exactly like the SE4 one. Open-Meteo 100 m wind at
+  6 weighted DK2 points goes through the same generic power curve and a linear fit to the
+  Energinet DK2 wind (r = 0.95, RMSE 139 MW). Unlike measured DK2 wind, it is not affected by
+  curtailment.
+- Its cache: `data/raw/open-meteo/dk2_proxy_points_100m.json`. It is fetched only if missing.
+
+**2026-10-25 DK values are unvalidated.** On that storm day DK2 offshore was curtailed, and the
+Øresund timing check is weak at every lag.
+
+### `beta_history.csv`
+Written by `uv run --package calibrate-headroom dk-history-beta`.
+
+It holds spec (a) and spec (c) (+ DK1 + DK2 wind) using **actual eSett SE4 wind**, from
+`data/market-history/q4_<YYYY>.pqt` and `dk_q4_<YYYY>.pqt`. There are rows for:
+- each year, 2021–2025 plus partial 2026;
+- pooled 2021–2025 and pooled 2021–2026, with year FE.
+
+Each is run on all QH, and on QH whose previous-QH (`prev_qh_spread_gt0`) or previous-hour
+(`prev_hour_spread_gt0`) spread is > €0. Those filters are a floor check only, because they
+select on a lag of the outcome.
+
+CIs use 2000 draws with blocks of 1 and of 3 local days. See `research/9-dk-controls.md`
+§ History.
