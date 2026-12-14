@@ -427,7 +427,10 @@ def build_wind_spread(sim: dict, src: dict) -> dict:
     (eSett actuals; measured quantities only, review-8 H2)."""
     bs = req(src, "beta_source")
     w = "data/market/beta_history.csv"
-    rows = pl.read_csv(BETA_HISTORY).filter(
+    bh = pl.read_csv(BETA_HISTORY)
+    if "outcome" in bh.columns:   # step 10 added price-level rows (outcome se3 / se4)
+        bh = bh.filter(pl.col("outcome") == "spread")
+    rows = bh.filter(
         (pl.col("sample") == req(bs, "sample")) & (pl.col("filter") == req(bs, "filter"))
         & (pl.col("spec") == req(bs, "spec")))
     if rows.height != 1:

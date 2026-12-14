@@ -13,6 +13,13 @@ group (municipality / government / courts and county boards; pct is then the sha
 group's parks). Cross-checks (central case only, summary/README; not on the page): binary
 rules using headroom_alt_to_10_mw (step 5 review) and the rejected step 5 headroom_mw. Writes data/sim/ (pct_NNN.pqt, summary.csv/.pqt, daily_max.pqt, site.json, README.md).
 
+Step 10 (exploratory, keep/revert test; not on the page): rule `se3_moves` lets SE3 fall too,
+floored at SE2:
+    SE3_new = max(min(SE2, SE3), SE3 - beta_se3 * added)
+    SE4_new = SE3_new + max(0, spread - beta * added)   (spread > 0; else SE4 moves with SE3)
+Its results go only to se3_moves.csv and daily_max_se3moves.pqt; the existing outputs are
+unchanged.
+
 Run: uv run --package simulate-parks-built simulate-parks-built
 """
 
@@ -36,7 +43,7 @@ import pyarrow.parquet as pq
 
 ROOT = Path(__file__).resolve().parents[2]
 PARKS_DIR = ROOT / "data" / "wind-parks"
-PRICES = ROOT / "data" / "market" / "prices.pqt"
+PRICES = ROOT / "data" / "market" / "prices.pqt"     # Nord Pool DA, incl. SE2 (the SE3 floor)
 HEADROOM_ALT = ROOT / "data" / "market" / "headroom_alt.pqt"
 HEADROOM_STEP5 = ROOT / "data" / "market" / "headroom.pqt"
 PRODUCTION = ROOT / "data" / "vetoed-production.pqt"
@@ -54,6 +61,20 @@ BETAS = (0.010, 0.016, 0.022)
 BETA_CENTRAL = 0.016
 BETA_HISTORY = ROOT / "data" / "market" / "beta_history.csv"
 BETA_HISTORY_ROW = ("pooled_2021_2026", "lag24_spread_gt30", "c")
+# Step 10: SE3 price LEVEL response per MW of SE4 wind, same sample/spec (outcome se3 rows of
+# beta_history.csv). Used only by the exploratory se3_moves rule.
+BETA_SE3_CENTRAL = 0.032
+SE3_MOVES_LABEL = "se3_moves"        # rule labels in se3_moves.csv: text, not numbers, so
+SPREAD_ONLY_LABEL = "spread_only"    # CSV readers keep the column as a string
+SE3_MOVES_FOR = {("central", "excl_uncertain_zone"), ("central", "all")}
+# (label, beta_se3, mode). from_first: SE3 falls with every added MW (the user's rule).
+# after_close: SE3 falls only with the MW left after the SE4-SE3 spread is closed
+# (added - spread+/beta); while SE3->SE4 is congested, extra SE4 wind should not reach SE3.
+# se3_moves_b016: beta_se3 0.016 (~ the CI low end 0.0157 and the day-FE estimate 0.0156).
+SE3_RULES = ((SPREAD_ONLY_LABEL, 0.0, "none"),
+             (SE3_MOVES_LABEL, BETA_SE3_CENTRAL, "from_first"),
+             ("se3_moves_b016", 0.016, "from_first"),
+             ("se3_after_close", BETA_SE3_CENTRAL, "after_close"))
 # The previous (step 5) estimate, kept as a sensitivity row only where the binary cross-check
 # runs (central case, main variants): binary uses headroom_alt_to_10_mw = (spread-10)/0.0285.
 PREV_BETA = 0.0285
@@ -231,8 +252,10 @@ def beta_history_check() -> str:
     if not BETA_HISTORY.exists():
         sys.exit(f"{BETA_HISTORY} missing: run `dk-history-beta` (tools/calibrate-headroom)")
     s, f, c = BETA_HISTORY_ROW
-    row = pl.read_csv(BETA_HISTORY).filter((pl.col("sample") == s) & (pl.col("filter") == f)
-                                           & (pl.col("spec") == c))
+    bh = pl.read_csv(BETA_HISTORY)
+    if "outcome" in bh.columns:          # step 10 added price-level rows (se3, se4)
+        bh = bh.filter(pl.col("outcome") == "spread")
+    row = bh.filter((pl.col("sample") == s) & (pl.col("filter") == f) & (pl.col("spec") == c))
     if row.height != 1:
         sys.exit(f"CHECK FAILED: beta_history.csv has {row.height} rows for {BETA_HISTORY_ROW}")
     r = row.row(0, named=True)
@@ -246,6 +269,22 @@ def beta_history_check() -> str:
             f"(1-day blocks; 3-day [{r['beta_lo_3day_eur_mwh_per_mw']:.4f}, "
             f"{r['beta_hi_3day_eur_mwh_per_mw']:.4f}]), {r['n_qh']} QH / {r['n_days']} days, "
             f"max actual SE4 wind on the sample {r['max_se4_wind_mw']:.0f} MW")
+
+
+def beta_se3_check() -> str:
+    """BETA_SE3_CENTRAL must be the rounded SE3-level estimate (outcome se3) on the central row."""
+    s, f, c = BETA_HISTORY_ROW
+    row = pl.read_csv(BETA_HISTORY).filter(
+        (pl.col("sample") == s) & (pl.col("filter") == f) & (pl.col("spec") == c)
+        & (pl.col("outcome") == "se3"))
+    if row.height != 1:
+        sys.exit(f"CHECK FAILED: beta_history.csv has {row.height} se3 rows for {BETA_HISTORY_ROW}")
+    r = row.row(0, named=True)
+    if abs(r["beta_eur_mwh_per_mw"] - BETA_SE3_CENTRAL) > 0.001:
+        sys.exit(f"CHECK FAILED: beta_se3 {r['beta_eur_mwh_per_mw']:.4f} is not ~{BETA_SE3_CENTRAL}")
+    return (f"check ok: BETA_SE3_CENTRAL {BETA_SE3_CENTRAL} = beta_history.csv "
+            f"{'/'.join(BETA_HISTORY_ROW)}/se3 {r['beta_eur_mwh_per_mw']:.4f} "
+            f"[{r['beta_lo_eur_mwh_per_mw']:.4f}, {r['beta_hi_eur_mwh_per_mw']:.4f}]")
 
 
 def sha256(p: Path) -> str:
@@ -328,7 +367,8 @@ def main() -> None:
     slugs = [p.slug for p in in_scope]
     wide = (prod.filter(pl.col("slug").is_in(slugs))
             .pivot(on="slug", index="ts_utc", values="production_mw"))
-    mkt = (pl.read_parquet(PRICES).select("ts_utc", "price_se3_eur_mwh", "price_se4_eur_mwh")
+    mkt = (pl.read_parquet(PRICES).select("ts_utc", "price_se2_eur_mwh", "price_se3_eur_mwh",
+                                          "price_se4_eur_mwh")
            .join(pl.read_parquet(HEADROOM_ALT).select("ts_utc", "headroom_alt_to_10_mw",
                                                       "se4_wind_proxy_mw",
                                                       "price_se4_minus_se3_eur_mwh"),
@@ -342,6 +382,9 @@ def main() -> None:
     ts = df["ts_utc"]
     se3 = df["price_se3_eur_mwh"].to_numpy().astype(float)
     se4 = df["price_se4_eur_mwh"].to_numpy().astype(float)
+    se2 = df["price_se2_eur_mwh"].to_numpy().astype(float)
+    # step 10: room for SE3 to fall before it reaches SE2 (0 where SE3 is already at/below SE2)
+    se3_room = np.maximum(0.0, se3 - se2)
     spread = se4 - se3
     if not np.allclose(spread, df["price_se4_minus_se3_eur_mwh"].to_numpy(), atol=1e-6):
         sys.exit("headroom_alt spread does not match prices.pqt")
@@ -350,6 +393,8 @@ def main() -> None:
     base_wind, base_src = load_base_wind(df)          # actual SE4 wind (step 11, review-8 M4)
     beta_note = beta_history_check()
     log(beta_note)
+    se3_note = beta_se3_check()
+    log(se3_note)
     h5 = df["headroom_mw"].to_numpy().astype(float)
     P_all = np.vstack([df[s].to_numpy().astype(float) for s in slugs])   # parks x T
     T = len(ts)
@@ -371,6 +416,10 @@ def main() -> None:
     actual_dmax_se4 = np.maximum.reduceat(se4, day_starts)
     actual_dmax_se3 = np.maximum.reduceat(se3, day_starts)
     daily: dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}   # pct -> (p5, p50, p95)
+    se3m_rows: list[dict] = []                 # step 10: se3_moves.csv
+    se3m_daily: dict[int, tuple] = {}          # step 10: pct -> (se4 p5/p50/p95, se3 p5/p50/p95)
+    se3m_stats = {"max_se4_above_spread_only": -np.inf, "n_se3_floor_binds": 0,
+                  "max_spread_diff": 0.0, "n_cells": 0}
     daily_notes: list[str] = []
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -415,6 +464,10 @@ def main() -> None:
             dm_rule = DAILY_MAX_SETUP[2] if (case, variant) == DAILY_MAX_SETUP[:2] else None
             dm_cache: dict[int, tuple] = {}
             dm_prev = None
+            se3m = (case, variant) in SE3_MOVES_FOR
+            se3m_cache: dict[int, list[dict]] = {}
+            se3m_dcache: dict[int, tuple] = {}
+            se3m_prev: dict[str, tuple] = {}
             # Results depend on pct only through m; several pct share an m (all pct for small
             # refuser groups), so compute once per m.
             cache: dict[int, tuple[list[dict], list[pl.DataFrame]]] = {}
@@ -426,6 +479,10 @@ def main() -> None:
                     pct_frames[pct].extend(m_frames)
                     if dm_rule:
                         daily[pct] = dm_cache[m]
+                    if se3m:
+                        se3m_rows.extend(r_ | {"pct": pct} for r_ in se3m_cache[m])
+                        if dm_rule:
+                            se3m_daily[pct] = se3m_dcache[m]
                     continue
                 m_rows, m_frames = [], []
                 S = subset_matrix(orders, m)
@@ -498,6 +555,71 @@ def main() -> None:
                               (EXPENSIVE_SPREAD_EUR_MWH,))
                     summarise("binary_step5", np.where((h5 > 0) & (A >= h5), se3, se4),
                               thresholds)
+                if se3m:
+                    # step 10: spread-only (beta central) vs the se3 rules, same draws
+                    p_only = se4 - reduction(spread, A, BETA_CENTRAL)
+                    se3_b = np.broadcast_to(se3, A.shape)
+                    # MW that close the spread first (after_close rule); inf-safe: spread+ / beta
+                    a_res = np.maximum(0.0, A - np.maximum(spread, 0.0) / BETA_CENTRAL)
+                    pos = spread > 0
+                    m_se3: list[dict] = []
+                    dm_m: dict[str, tuple] = {}
+                    for rule, b3, mode in SE3_RULES:
+                        if b3 == 0.0:
+                            p4, p3 = p_only, se3_b
+                        else:
+                            a3 = A if mode == "from_first" else a_res
+                            d3 = np.minimum(b3 * a3, se3_room)            # SE3 drop, >= 0
+                            p3 = se3 - d3
+                            p4 = p_only - d3
+                            if rule == SE3_MOVES_LABEL:
+                                se3m_stats["n_se3_floor_binds"] += int((b3 * a3 > se3_room).sum())
+                                se3m_stats["n_cells"] += A.size
+                            se3m_stats["max_se4_above_spread_only"] = max(
+                                se3m_stats["max_se4_above_spread_only"], float((p4 - p_only).max()))
+                            se3m_stats["max_spread_diff"] = max(se3m_stats["max_spread_diff"], float(
+                                np.abs((p4 - p3) - (p_only - se3)).max()))
+                            if ((p4[:, pos] < p3[:, pos] - 1e-9).any()
+                                    or (p3 < np.minimum(se2, se3) - 1e-9).any()):
+                                sys.exit(f"CHECK FAILED: {rule} breaks SE4 >= SE3_new >= min(SE2, SE3)")
+                            if m == 0 and not np.array_equal(p4, np.broadcast_to(se4, p4.shape)):
+                                sys.exit(f"CHECK FAILED: {rule} at pct=0 is not the actual SE4 price")
+                        mp4, mp3 = p4.mean(axis=1), p3.mean(axis=1)
+                        dm4 = np.maximum.reduceat(p4, day_starts, axis=1)
+                        dm3 = np.maximum.reduceat(p3, day_starts, axis=1)
+                        if b3 != 0.0:
+                            if (dm4 > dm_m[SPREAD_ONLY_LABEL][0] + 1e-9).any():
+                                sys.exit(f"CHECK FAILED: {rule} daily max above spread-only")
+                            prev = se3m_prev.get(rule)
+                            if prev is not None and ((dm4 > prev[0] + 1e-9).any()
+                                                     or (dm3 > prev[1] + 1e-9).any()):
+                                sys.exit(f"CHECK FAILED: {rule} daily max rises with subset size (m={m})")
+                            se3m_prev[rule] = (dm4, dm3)
+                        dm_m[rule] = (dm4, dm3)
+                        q4 = np.quantile(dm4, [0.05, 0.5, 0.95], axis=0)
+                        q3 = np.quantile(dm3, [0.05, 0.5, 0.95], axis=0)
+                        exp_ = ((p4 - p3) > EXPENSIVE_SPREAD_EUR_MWH).sum(axis=1)
+                        m_se3.append({
+                            "production_case": case, "variant": variant, "pct": pct,
+                            "rule": rule, "n_parks": m, "beta_spread": BETA_CENTRAL,
+                            "beta_se3": b3, "se3_mode": mode,
+                            "mean_added_mw": float(A.mean()),
+                            "mean_price_se4": float(mp4.mean()),
+                            "mean_price_se4_median": float(np.median(mp4)),
+                            "mean_price_se4_p5": q(mp4, .05), "mean_price_se4_p95": q(mp4, .95),
+                            "mean_price_se3": float(mp3.mean()),
+                            "mean_price_se3_median": float(np.median(mp3)),
+                            # mean over days of the per-day p50 (across draws) of the daily max:
+                            # the page's statistic (step 7e)
+                            "mean_daily_max_se4_p50": float(q4[1].mean()),
+                            "mean_daily_max_se3_p50": float(q3[1].mean()),
+                            "share_expensive_qh_removed": float((1.0 - exp_ / n_exp0).mean())})
+                        if b3 != 0.0 and dm_rule:
+                            se3m_dcache.setdefault(m, {})[rule] = (*q4, *q3)
+                    if dm_rule:
+                        se3m_daily[pct] = se3m_dcache[m]
+                    se3m_cache[m] = m_se3
+                    se3m_rows.extend(m_se3)
                 cache[m] = (m_rows, m_frames)
                 rows.extend(m_rows)
                 pct_frames[pct].extend(m_frames)
@@ -508,6 +630,8 @@ def main() -> None:
     dm_meta = {b"provisional": str(provisional).lower().encode(),
                b"made_by": b"tools/simulate-parks-built", b"readme": b"data/sim/README.md"}
     write_daily_max(daily, days, day_n_qh, actual_dmax_se4, actual_dmax_se3, dm_meta)
+    se3_notes = write_se3_moves(se3m_rows, se3m_daily, se3m_stats, days, day_n_qh,
+                                actual_dmax_se4, actual_dmax_se3, dm_meta, se2, se3, se3_note)
 
     meta = {b"provisional": str(provisional).lower().encode(),
             b"made_by": b"tools/simulate-parks-built", b"readme": b"data/sim/README.md"}
@@ -548,14 +672,14 @@ def main() -> None:
                 "p99_proxy_mw": float(np.quantile(proxy, 0.99)),
                 "period_start_utc": str(ts[0]), "period_end_utc": str(ts[-1] + dt.timedelta(minutes=15))}
     checks = ([beta_note, partition_note] + sanity_checks(summary, pct_frames[0], se4)
-              + daily_notes)
+              + daily_notes + se3_notes)
     for c in checks:
         log(c)
     daily_site = daily_site_block(daily, days, day_n_qh, actual_dmax_se4, actual_dmax_se3)
     write_site_json(summary, baseline, var_info, provisional, thresholds_central, daily_site)
     runtime = time.time() - t0
     write_readme(summary, baseline, var_info, notes, checks, provisional, n_dropped, runtime,
-                 thresholds_central, daily_site)
+                 thresholds_central, daily_site, se3m_rows)
     log(f"wrote {OUT} in {runtime:.0f} s")
 
 
@@ -728,6 +852,79 @@ def write_daily_max(daily, days, day_n_qh, actual_se4, actual_se3, meta) -> None
         "price_se4_max_p95_eur_mwh": daily[pct][2]}) for pct in PCTS]
     t = pl.concat(frames).with_columns(pl.col("pct").cast(pl.Int16)).to_arrow()
     pq.write_table(t.replace_schema_metadata(meta), OUT / "daily_max.pqt", compression="zstd")
+
+
+# ---- step 10: se3_moves -------------------------------------------------------------------
+def write_se3_moves(rows, daily3, stats, days, day_n_qh, actual_se4, actual_se3, meta, se2, se3,
+                    beta_note) -> list[str]:
+    """se3_moves.csv (SE3_RULES x SE3_MOVES_FOR, every pct) and daily_max_se3moves.pqt (the
+    se3 rules, daily-max setup only). Checks that each rule only adds an SE3 drop on top of
+    spread-only."""
+    if sorted(daily3) != list(PCTS):
+        sys.exit("CHECK FAILED: se3_moves daily max missing for some pct")
+    t = pl.DataFrame(rows).sort("production_case", "variant", "rule", "pct")
+    t.with_columns(pl.col(pl.Float64).round(5)).write_csv(OUT / "se3_moves.csv")
+    c, v, _ = DAILY_MAX_SETUP
+    frames = [pl.DataFrame({
+        "production_case": c, "variant": v, "rule": rule, "pct": pct,
+        "day_local": days, "n_qh": day_n_qh.astype(np.int32),
+        "price_se4_actual_max_eur_mwh": actual_se4, "price_se3_actual_max_eur_mwh": actual_se3,
+        "price_se4_max_p5_eur_mwh": d[0], "price_se4_max_p50_eur_mwh": d[1],
+        "price_se4_max_p95_eur_mwh": d[2],
+        "price_se3_max_p5_eur_mwh": d[3], "price_se3_max_p50_eur_mwh": d[4],
+        "price_se3_max_p95_eur_mwh": d[5]})
+        for rule, b3, _m in SE3_RULES if b3 != 0.0 for pct in PCTS if (d := daily3[pct][rule]) is not None]
+    pq.write_table(pl.concat(frames).with_columns(pl.col("pct").cast(pl.Int16)).to_arrow()
+                   .replace_schema_metadata(meta), OUT / "daily_max_se3moves.pqt",
+                   compression="zstd")
+    for rule, b3, _m in SE3_RULES:
+        if b3 == 0.0:
+            continue
+        d0 = daily3[0][rule]
+        if not np.array_equal(d0[1], actual_se4) or not np.array_equal(d0[4], actual_se3):
+            sys.exit(f"CHECK FAILED: {rule} daily max at pct=0 is not the actual daily max")
+    # the share removed must equal the spread-only rule's (the spread rule is the same)
+    w = t.pivot(on="rule", index=["production_case", "variant", "pct"],
+                values="share_expensive_qh_removed")
+    for rule, b3, _m in SE3_RULES:
+        if float((w[rule] - w[SPREAD_ONLY_LABEL]).abs().max()) > 1e-12:
+            sys.exit(f"CHECK FAILED: {rule} changes the share of expensive QH removed")
+    if stats["max_spread_diff"] > 1e-9:
+        sys.exit("CHECK FAILED: an se3 rule changes the SE4-SE3 spread")
+    if stats["max_se4_above_spread_only"] > 0:
+        sys.exit("CHECK FAILED: an se3 rule puts SE4 above spread-only")
+    return [beta_note,
+            f"check ok (se3 rules {', '.join(r for r, b, _ in SE3_RULES if b)}; "
+            f"{', '.join(f'{a} x {b}' for a, b in sorted(SE3_MOVES_FOR))}): "
+            f"pct=0 reproduces the actual SE4 price and the SE4/SE3 daily max bit-exactly; "
+            f"SE4_new >= SE3_new (where spread > 0) and SE3_new >= min(SE2, SE3) in every "
+            f"(draw, QH); SE4_new <= spread-only SE4 everywhere (max diff "
+            f"{stats['max_se4_above_spread_only']:.2e}); per draw the daily max is <= spread-only "
+            f"and non-increasing in subset size; the SE4-SE3 spread equals the spread-only rule's "
+            f"(share removed identical); for {SE3_MOVES_LABEL} the SE2 floor binds in "
+            f"{stats['n_se3_floor_binds'] / stats['n_cells']:.1%} of (draw, QH) cells",
+            f"note: SE3 is at or below SE2 in {int((se3 <= se2).sum())} of {len(se3)} QH "
+            f"(below by > €0.001 in {int((se3 < se2 - 1e-3).sum())}); there SE3 cannot fall "
+            f"(floor = min(SE2, SE3), so pct = 0 stays the actual price)"]
+
+
+def se3_moves_table(rows: list[dict], pcts=(25, 50, 100)) -> str:
+    t = pl.DataFrame(rows).filter(pl.col("pct").is_in(list(pcts)))
+    base = {(r["variant"], r["pct"]): r for r in t.filter(pl.col("rule") == SPREAD_ONLY_LABEL)
+            .iter_rows(named=True)}
+    lines = ["| variant | pct | rule | mean SE4 (median over draws) € (vs spread_only) | "
+             "mean daily max SE4 (p50) € (vs spread_only) | mean SE3 (median) € | "
+             "mean daily max SE3 (p50) € |",
+             "|---|---|---|---|---|---|---|"]
+    order = {r: i for i, (r, _b, _m) in enumerate(SE3_RULES)}
+    for r in sorted(t.iter_rows(named=True), key=lambda r: (r["variant"], r["pct"], order[r["rule"]])):
+        b = base[(r["variant"], r["pct"])]
+        d1 = r["mean_price_se4_median"] / b["mean_price_se4_median"] - 1
+        d2 = r["mean_daily_max_se4_p50"] / b["mean_daily_max_se4_p50"] - 1
+        lines.append(f"| {r['variant']} | {r['pct']} | {r['rule']} | {r['mean_price_se4_median']:.1f} "
+                     f"({d1:+.1%}) | {r['mean_daily_max_se4_p50']:.1f} ({d2:+.1%}) | "
+                     f"{r['mean_price_se3_median']:.1f} | {r['mean_daily_max_se3_p50']:.1f} |")
+    return "\n".join(lines)
 
 
 # ---- outputs ------------------------------------------------------------------------------
@@ -906,7 +1103,7 @@ def daily_table(ds: dict, pcts=(0, 10, 25, 50, 75, 100)) -> str:
 
 
 def write_readme(summary, baseline, var_info, notes, checks, provisional, n_dropped, runtime,
-                 thresholds_central, ds):
+                 thresholds_central, ds, se3m_rows):
     inputs = [PRICES, HEADROOM_ALT, HEADROOM_STEP5, ESETT_HISTORY, NP_PRODCONS, BETA_HISTORY,
               PRODUCTION, PARKS_CSV, PARKS_DIR / "INDEX.md",
               *sorted(PARKS_DIR.glob("*.toml"))]
@@ -1047,6 +1244,22 @@ and docs).
    checked). The real SE3 daily max is exported for context: the model floor is per QH (SE4
    cannot go below SE3 where spread > 0, and a QH with SE4 already below SE3 is unchanged), so
    the SE3 daily max is not a strict floor for the counterfactual daily max (see the run log).
+8. **Exploratory rule `{SE3_MOVES_LABEL}` (step 10, keep/revert test; not on the page).** SE3 falls
+   too, floored at SE2 (Nord Pool day-ahead, `prices.pqt`):
+   `SE3_new = max(min(SE2, SE3), SE3 − {BETA_SE3_CENTRAL}·added_mw)`,
+   `SE4_new = SE4 − min(spread⁺, {beta_label(BETA_CENTRAL)}·added_mw) − (SE3 − SE3_new)`, i.e.
+   `SE3_new + max(0, spread − {beta_label(BETA_CENTRAL)}·added_mw)` where spread > 0; where SE4 is at
+   or below SE3 it moves down with SE3 (spread unchanged). The floor is `min(SE2, SE3)` so
+   that pct = 0 reproduces the actual prices where SE3 is already below SE2. β_SE3 = {BETA_SE3_CENTRAL}
+   is the SE3-level regression on the same sample and spec as the central β (beta_history.csv
+   `outcome = se3`). The spread, and therefore the share of expensive QH removed, is the same as
+   the spread-only rule's; SE4 is never higher than under it (checked). Run for
+   {', '.join(f"{a} × {b}" for a, b in sorted(SE3_MOVES_FOR))}; results only in `se3_moves.csv`
+   and `daily_max_se3moves.pqt` (nothing else changes). Two sensitivities use the same
+   machinery: `se3_moves_b016` (β_SE3 = 0.016, about the CI low end and the day-FE estimate)
+   and `se3_after_close` (β_SE3 = {BETA_SE3_CENTRAL}, but SE3 only falls with the MW left after
+   the spread is closed, `max(0, added − spread⁺/{beta_label(BETA_CENTRAL)})`: while the SE3→SE4
+   link is congested, extra SE4 wind should not reach SE3). See research/10-se3-response.md.
 
 Variants:
 {vi}
@@ -1074,6 +1287,8 @@ Variants:
 | `summary.pqt`, `summary.csv` | one row per (production_case, variant, expensive_threshold_eur_mwh, pct, beta); thresholds other than €10 only for the central case. beta is a string ({', '.join(f'`"{beta_label(b)}"`' for b in BETAS)}, `"{beta_label(PREV_BETA)}"` (previous estimate; central case of the main variants only), the cap rules {', '.join(f"`{c}`" for c in CAP_LEVELS)} (all but `{CAP_LABEL}` only for the cap-sensitivity pairs), `"binary"`, `"binary_step5"` (central case of the main variants)). Columns: `n_parks` (drawn), `n_counted`, `mean_counted_gw` and `counted_gw_p5/p95` (nameplate of the drawn subsets), `share_expensive_qh_removed` = mean over draws of 1 − expensive_after/expensive_before, with `_median` and `_p5/_p95` across draws; `mean_price_se4` (mean over QH, then over draws) with `_median` (median over draws of each draw's period mean; the page uses this, step 7e review M2) and `_p5/_p95`; `mean_spread`; `mean_added_mw`; `share_qh_beyond_observed` = share of (draw, QH) with added_mw > {OBSERVED_SE4_WIND_MAX_MW:.0f} MW; `share_qh_total_beyond_observed` = share of (draw, QH) with actual base wind (method 4b) + added_mw > {OBSERVED_SE4_WIND_MAX_MW:.0f} MW (the relevant one: beta was fitted on total SE4 wind). |
 | `daily_max.pqt` | one row per (pct, local day) for the single daily-max setup (method 7): `production_case`, `variant`, `beta`, `pct`, `day_local` (date, {ds['tz']}), `n_qh`, `price_se4_actual_max_eur_mwh`, `price_se3_actual_max_eur_mwh`, `price_se4_max_p5/p50/p95_eur_mwh` (quantiles across draws of each draw's daily max). Float64, not rounded. |
 | `site.json` | for the website (shape below). |
+| `se3_moves.csv` | step 10 (method 8): one row per (production_case, variant, pct, rule ∈ {{`{SPREAD_ONLY_LABEL}` (beta {beta_label(BETA_CENTRAL)}, the page's rule), `{SE3_MOVES_LABEL}`}}) for {', '.join(f"{a} × {b}" for a, b in sorted(SE3_MOVES_FOR))}: `n_parks`, `beta_spread`, `beta_se3`, `mean_added_mw`, `mean_price_se4` (mean over draws) with `_median`/`_p5`/`_p95`, `mean_price_se3` and `_median`, `mean_daily_max_se4_p50` and `mean_daily_max_se3_p50` (mean over days of the per-day p50 across draws of each draw's daily max, as on the page), `share_expensive_qh_removed` (identical for both rules). |
+| `daily_max_se3moves.pqt` | step 10: as `daily_max.pqt` for rule `{SE3_MOVES_LABEL}` ({ds['production_case']}, {ds['variant']}), plus `price_se3_max_p5/p50/p95_eur_mwh` (the moving SE3 line). |
 
 Parquet files carry key-value metadata `provisional`, `made_by`, `readme`.
 
@@ -1152,6 +1367,10 @@ pairs only), and `"{beta_label(PREV_BETA)}"`, `"binary"`, `"binary_step5"` (cent
 {daily_table(ds)}
 
 The "p5–p95" column is the mean over days of each day's p5 and p95 across draws.
+
+### Step 10: `{SPREAD_ONLY_LABEL}` (beta {beta_label(BETA_CENTRAL)}) vs `{SE3_MOVES_LABEL}` (central production; method 8)
+
+{se3_moves_table(se3m_rows)}
 
 ## Run log
 

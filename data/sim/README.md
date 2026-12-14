@@ -5,7 +5,7 @@ Step 6 in TASK.md. Made by `tools/simulate-parks-built/simulate_parks_built.py`:
     uv run --package simulate-parks-built simulate-parks-built
 
 It is deterministic (seeded) and rewrites everything in this folder from the inputs below,
-including this README. Runtime of the last run: 508 s. Status: Inputs are not flagged provisional.
+including this README. Runtime of the last run: 591 s. Status: Inputs are not flagged provisional.
 Reviewed adversarially on 2026-12-14 (research/review-6-sim.md): the numbers reproduce
 independently. The lead's decisions on that review (JOURNAL.md 2026-12-14) are applied:
 K = 2000, refuser variants and the "built all of X" table, Aurora as the only uncertain-zone
@@ -18,80 +18,80 @@ extrapolation flags use actual SE4 wind with the line at 2000 MW
 (research/review-11-beta-adoption.md, ok_with_fixes; every number reproduced; the fixes were copy
 and docs).
 
-## Inputs (last run; git HEAD 2553bb9 (inputs/tool uncommitted or modified))
+## Inputs (last run; git HEAD d0cef24 (inputs/tool uncommitted or modified))
 
 | file | mtime | sha256[:16] |
 |---|---|---|
-| `data/market/prices.pqt` | 2026-12-13 22:46 | `d38375080ef4f46d` |
-| `data/market/headroom_alt.pqt` | 2026-12-14 09:01 | `cdddc6063c1c0a57` |
-| `data/market/headroom.pqt` | 2026-12-13 22:46 | `5180d998b1d0bceb` |
-| `data/market-history/q4_2026.pqt` | 2026-12-14 09:38 | `5a373c2dd57d3129` |
-| `data/market/se4_prodcons.pqt` | 2026-12-14 08:58 | `d6c54b41ba0d7772` |
-| `data/market/beta_history.csv` | 2026-12-14 11:46 | `fc3a2fafaea29af5` |
-| `data/vetoed-production.pqt` | 2026-12-14 00:08 | `f0a009c7cf48b0b8` |
-| `data/vetoed-production-parks.csv` | 2026-12-14 00:08 | `c8a9073d204f2014` |
-| `data/wind-parks/INDEX.md` | 2026-12-13 23:23 | `6e9c96d63ed11326` |
-| `data/wind-parks/arkona.toml` | 2026-12-13 23:54 | `f1ea723e7a52fb34` |
-| `data/wind-parks/asmoarp-navlinge.toml` | 2026-12-13 23:31 | `2684076d474321a1` |
-| `data/wind-parks/aspeland.toml` | 2026-12-13 23:44 | `f7bdffb7e2caf727` |
-| `data/wind-parks/aurora.toml` | 2026-12-13 23:56 | `83c0edc970a4f4cb` |
-| `data/wind-parks/baltic-offshore-beta.toml` | 2026-12-13 23:58 | `b25b3c9d762fd3e9` |
-| `data/wind-parks/berg-floxhult.toml` | 2026-12-13 23:52 | `1899862b7ebf682d` |
-| `data/wind-parks/bivatrygg.toml` | 2026-12-13 23:48 | `026355fc7cf366fc` |
-| `data/wind-parks/blekinge-offshore-2016.toml` | 2026-12-13 23:54 | `49dafc4dcc5a8b23` |
-| `data/wind-parks/blekinge-offshore-2024.toml` | 2026-12-13 23:54 | `b6d352de1f09c00f` |
-| `data/wind-parks/blotskog.toml` | 2026-12-13 23:52 | `4d84e1c84789d2a1` |
-| `data/wind-parks/boon-kistiga.toml` | 2026-12-13 23:49 | `d640f037e2f86ed3` |
-| `data/wind-parks/bostorp-2017.toml` | 2026-12-13 23:53 | `4707cfed202b9e37` |
-| `data/wind-parks/bostorp-2025.toml` | 2026-12-13 23:53 | `44491af917db2d6e` |
-| `data/wind-parks/brakne-hoby.toml` | 2026-12-13 23:47 | `d7c4672e45410a20` |
-| `data/wind-parks/byholma.toml` | 2026-12-13 23:53 | `3555e844aafde4d3` |
-| `data/wind-parks/cirrus.toml` | 2026-12-13 23:56 | `b2e8ec9fb523d54b` |
-| `data/wind-parks/ebbegarde.toml` | 2026-12-13 23:47 | `feb7d199c0e356a7` |
-| `data/wind-parks/falkenbergsmotet.toml` | 2026-12-13 23:48 | `834b2bb24c61c194` |
-| `data/wind-parks/fallnaveka.toml` | 2026-12-13 23:51 | `4cf2298c328233c4` |
-| `data/wind-parks/grano.toml` | 2026-12-13 23:46 | `c484fd97fd5b1264` |
-| `data/wind-parks/grasgarde.toml` | 2026-12-13 23:50 | `60c9bb162f0040ec` |
-| `data/wind-parks/grashult.toml` | 2026-12-13 23:51 | `64d568a4eb3ed40c` |
-| `data/wind-parks/grindtorpet.toml` | 2026-12-13 23:47 | `3cfe63d600c537fd` |
-| `data/wind-parks/hanger.toml` | 2026-12-13 23:52 | `c684ac7483e80c17` |
-| `data/wind-parks/herrakra-vraneke.toml` | 2026-12-14 00:07 | `4a5abdbdd89f86aa` |
-| `data/wind-parks/hogehult.toml` | 2026-12-13 23:50 | `a9558cc908876272` |
-| `data/wind-parks/holm-tonshult-1-5.toml` | 2026-12-13 23:50 | `858527b74602a366` |
-| `data/wind-parks/hyllstorp.toml` | 2026-12-13 23:29 | `840e7674e214c3a9` |
-| `data/wind-parks/kanna.toml` | 2026-12-13 23:51 | `496b39063de50f44` |
-| `data/wind-parks/karnebo.toml` | 2026-12-13 23:44 | `cfb0b79827e8087a` |
-| `data/wind-parks/karsamala.toml` | 2026-12-13 23:51 | `43fd9f13215119a9` |
-| `data/wind-parks/kronoback.toml` | 2026-12-14 00:07 | `3070eeaa92d95689` |
-| `data/wind-parks/liasjon.toml` | 2026-12-14 00:07 | `b471df7811862ccb` |
-| `data/wind-parks/ljunga.toml` | 2026-12-13 23:50 | `51a0bdba9b63945b` |
-| `data/wind-parks/mortelek.toml` | 2026-12-13 23:53 | `12a9b314212772fa` |
-| `data/wind-parks/mortorp.toml` | 2026-12-13 23:49 | `9c941efbb1141b16` |
-| `data/wind-parks/mosjoberg.toml` | 2026-12-13 23:51 | `e05a7173d33ca678` |
-| `data/wind-parks/neptunus.toml` | 2026-12-13 23:55 | `7e5df87cb57e6701` |
-| `data/wind-parks/nycklemossen.toml` | 2026-12-13 23:47 | `d8e05495bc93cdc6` |
-| `data/wind-parks/rosendal-lydinge-benarp.toml` | 2026-12-13 23:44 | `91c28407f51b52a9` |
-| `data/wind-parks/sallebraten.toml` | 2026-12-13 23:51 | `0b46120a52ad9576` |
-| `data/wind-parks/simmarp.toml` | 2026-12-13 23:51 | `0f8317e775667b87` |
-| `data/wind-parks/sjollen.toml` | 2026-12-13 23:55 | `652b589df4330772` |
-| `data/wind-parks/skackarp.toml` | 2026-12-13 23:49 | `1d8334c26481533d` |
-| `data/wind-parks/skane-havsvindpark.toml` | 2026-12-13 23:54 | `00a1d39f765fa5d4` |
-| `data/wind-parks/skarvesjo.toml` | 2026-12-14 00:07 | `bc57f6a16bceb1bb` |
-| `data/wind-parks/skogle.toml` | 2026-12-13 23:56 | `7b9b6bd3f9e026a2` |
-| `data/wind-parks/sodra-victoria.toml` | 2026-12-14 00:06 | `bd7c4daac9cb4a0c` |
-| `data/wind-parks/stora-middelgrund.toml` | 2026-12-13 23:56 | `23644ad46d4cb0f3` |
-| `data/wind-parks/stora-moshult-2015.toml` | 2026-12-13 23:53 | `cf2e71edcf547b55` |
-| `data/wind-parks/stora-moshult.toml` | 2026-12-13 23:55 | `3b041d933690d1ae` |
-| `data/wind-parks/sydkustens-vind.toml` | 2026-12-13 23:56 | `ca28d37635b672ac` |
-| `data/wind-parks/taggen.toml` | 2026-12-14 00:07 | `147d47adec427156` |
-| `data/wind-parks/tonshult.toml` | 2026-12-13 23:44 | `1bf65f7972d65992` |
-| `data/wind-parks/triton.toml` | 2026-12-13 23:53 | `358418f801f1e8aa` |
-| `data/wind-parks/trolleholm.toml` | 2026-12-13 23:45 | `dcb2a354066262e7` |
-| `data/wind-parks/trollestorp.toml` | 2026-12-13 23:56 | `dcebab3b9fa2b75e` |
-| `data/wind-parks/ulatofta.toml` | 2026-12-13 23:47 | `66d2bb233c736a54` |
-| `data/wind-parks/urasa.toml` | 2026-12-13 23:50 | `448d3606566a1d49` |
-| `data/wind-parks/valgrundet.toml` | 2026-12-14 00:00 | `b30d1f16f7a9917d` |
-| `data/wind-parks/vimmelstorp.toml` | 2026-12-13 23:54 | `d86dbe9e561e4016` |
+| `data/market/prices.pqt` | 2026-12-14 12:07 | `d38375080ef4f46d` |
+| `data/market/headroom_alt.pqt` | 2026-12-14 12:07 | `cdddc6063c1c0a57` |
+| `data/market/headroom.pqt` | 2026-12-14 12:07 | `5180d998b1d0bceb` |
+| `data/market-history/q4_2026.pqt` | 2026-12-14 12:07 | `5a373c2dd57d3129` |
+| `data/market/se4_prodcons.pqt` | 2026-12-14 12:07 | `d6c54b41ba0d7772` |
+| `data/market/beta_history.csv` | 2026-12-14 12:16 | `9a787143b7a5ff9e` |
+| `data/vetoed-production.pqt` | 2026-12-14 12:07 | `f0a009c7cf48b0b8` |
+| `data/vetoed-production-parks.csv` | 2026-12-14 12:07 | `c8a9073d204f2014` |
+| `data/wind-parks/INDEX.md` | 2026-12-14 12:07 | `6e9c96d63ed11326` |
+| `data/wind-parks/arkona.toml` | 2026-12-14 12:07 | `f1ea723e7a52fb34` |
+| `data/wind-parks/asmoarp-navlinge.toml` | 2026-12-14 12:07 | `2684076d474321a1` |
+| `data/wind-parks/aspeland.toml` | 2026-12-14 12:07 | `f7bdffb7e2caf727` |
+| `data/wind-parks/aurora.toml` | 2026-12-14 12:07 | `83c0edc970a4f4cb` |
+| `data/wind-parks/baltic-offshore-beta.toml` | 2026-12-14 12:07 | `b25b3c9d762fd3e9` |
+| `data/wind-parks/berg-floxhult.toml` | 2026-12-14 12:07 | `1899862b7ebf682d` |
+| `data/wind-parks/bivatrygg.toml` | 2026-12-14 12:07 | `026355fc7cf366fc` |
+| `data/wind-parks/blekinge-offshore-2016.toml` | 2026-12-14 12:07 | `49dafc4dcc5a8b23` |
+| `data/wind-parks/blekinge-offshore-2024.toml` | 2026-12-14 12:07 | `b6d352de1f09c00f` |
+| `data/wind-parks/blotskog.toml` | 2026-12-14 12:07 | `4d84e1c84789d2a1` |
+| `data/wind-parks/boon-kistiga.toml` | 2026-12-14 12:07 | `d640f037e2f86ed3` |
+| `data/wind-parks/bostorp-2017.toml` | 2026-12-14 12:07 | `4707cfed202b9e37` |
+| `data/wind-parks/bostorp-2025.toml` | 2026-12-14 12:07 | `44491af917db2d6e` |
+| `data/wind-parks/brakne-hoby.toml` | 2026-12-14 12:07 | `d7c4672e45410a20` |
+| `data/wind-parks/byholma.toml` | 2026-12-14 12:07 | `3555e844aafde4d3` |
+| `data/wind-parks/cirrus.toml` | 2026-12-14 12:07 | `b2e8ec9fb523d54b` |
+| `data/wind-parks/ebbegarde.toml` | 2026-12-14 12:07 | `feb7d199c0e356a7` |
+| `data/wind-parks/falkenbergsmotet.toml` | 2026-12-14 12:07 | `834b2bb24c61c194` |
+| `data/wind-parks/fallnaveka.toml` | 2026-12-14 12:07 | `4cf2298c328233c4` |
+| `data/wind-parks/grano.toml` | 2026-12-14 12:07 | `c484fd97fd5b1264` |
+| `data/wind-parks/grasgarde.toml` | 2026-12-14 12:07 | `60c9bb162f0040ec` |
+| `data/wind-parks/grashult.toml` | 2026-12-14 12:07 | `64d568a4eb3ed40c` |
+| `data/wind-parks/grindtorpet.toml` | 2026-12-14 12:07 | `3cfe63d600c537fd` |
+| `data/wind-parks/hanger.toml` | 2026-12-14 12:07 | `c684ac7483e80c17` |
+| `data/wind-parks/herrakra-vraneke.toml` | 2026-12-14 12:07 | `4a5abdbdd89f86aa` |
+| `data/wind-parks/hogehult.toml` | 2026-12-14 12:07 | `a9558cc908876272` |
+| `data/wind-parks/holm-tonshult-1-5.toml` | 2026-12-14 12:07 | `858527b74602a366` |
+| `data/wind-parks/hyllstorp.toml` | 2026-12-14 12:07 | `840e7674e214c3a9` |
+| `data/wind-parks/kanna.toml` | 2026-12-14 12:07 | `496b39063de50f44` |
+| `data/wind-parks/karnebo.toml` | 2026-12-14 12:07 | `cfb0b79827e8087a` |
+| `data/wind-parks/karsamala.toml` | 2026-12-14 12:07 | `43fd9f13215119a9` |
+| `data/wind-parks/kronoback.toml` | 2026-12-14 12:07 | `3070eeaa92d95689` |
+| `data/wind-parks/liasjon.toml` | 2026-12-14 12:07 | `b471df7811862ccb` |
+| `data/wind-parks/ljunga.toml` | 2026-12-14 12:07 | `51a0bdba9b63945b` |
+| `data/wind-parks/mortelek.toml` | 2026-12-14 12:07 | `12a9b314212772fa` |
+| `data/wind-parks/mortorp.toml` | 2026-12-14 12:07 | `9c941efbb1141b16` |
+| `data/wind-parks/mosjoberg.toml` | 2026-12-14 12:07 | `e05a7173d33ca678` |
+| `data/wind-parks/neptunus.toml` | 2026-12-14 12:07 | `7e5df87cb57e6701` |
+| `data/wind-parks/nycklemossen.toml` | 2026-12-14 12:07 | `d8e05495bc93cdc6` |
+| `data/wind-parks/rosendal-lydinge-benarp.toml` | 2026-12-14 12:07 | `91c28407f51b52a9` |
+| `data/wind-parks/sallebraten.toml` | 2026-12-14 12:07 | `0b46120a52ad9576` |
+| `data/wind-parks/simmarp.toml` | 2026-12-14 12:07 | `0f8317e775667b87` |
+| `data/wind-parks/sjollen.toml` | 2026-12-14 12:07 | `652b589df4330772` |
+| `data/wind-parks/skackarp.toml` | 2026-12-14 12:07 | `1d8334c26481533d` |
+| `data/wind-parks/skane-havsvindpark.toml` | 2026-12-14 12:07 | `00a1d39f765fa5d4` |
+| `data/wind-parks/skarvesjo.toml` | 2026-12-14 12:07 | `bc57f6a16bceb1bb` |
+| `data/wind-parks/skogle.toml` | 2026-12-14 12:07 | `7b9b6bd3f9e026a2` |
+| `data/wind-parks/sodra-victoria.toml` | 2026-12-14 12:07 | `bd7c4daac9cb4a0c` |
+| `data/wind-parks/stora-middelgrund.toml` | 2026-12-14 12:07 | `23644ad46d4cb0f3` |
+| `data/wind-parks/stora-moshult-2015.toml` | 2026-12-14 12:07 | `cf2e71edcf547b55` |
+| `data/wind-parks/stora-moshult.toml` | 2026-12-14 12:07 | `3b041d933690d1ae` |
+| `data/wind-parks/sydkustens-vind.toml` | 2026-12-14 12:07 | `ca28d37635b672ac` |
+| `data/wind-parks/taggen.toml` | 2026-12-14 12:07 | `147d47adec427156` |
+| `data/wind-parks/tonshult.toml` | 2026-12-14 12:07 | `1bf65f7972d65992` |
+| `data/wind-parks/triton.toml` | 2026-12-14 12:07 | `358418f801f1e8aa` |
+| `data/wind-parks/trolleholm.toml` | 2026-12-14 12:07 | `dcb2a354066262e7` |
+| `data/wind-parks/trollestorp.toml` | 2026-12-14 12:07 | `dcebab3b9fa2b75e` |
+| `data/wind-parks/ulatofta.toml` | 2026-12-14 12:07 | `66d2bb233c736a54` |
+| `data/wind-parks/urasa.toml` | 2026-12-14 12:07 | `448d3606566a1d49` |
+| `data/wind-parks/valgrundet.toml` | 2026-12-14 12:07 | `b30d1f16f7a9917d` |
+| `data/wind-parks/vimmelstorp.toml` | 2026-12-14 12:07 | `d86dbe9e561e4016` |
 
 ## Method
 
@@ -197,6 +197,22 @@ and docs).
    checked). The real SE3 daily max is exported for context: the model floor is per QH (SE4
    cannot go below SE3 where spread > 0, and a QH with SE4 already below SE3 is unchanged), so
    the SE3 daily max is not a strict floor for the counterfactual daily max (see the run log).
+8. **Exploratory rule `se3_moves` (step 10, keep/revert test; not on the page).** SE3 falls
+   too, floored at SE2 (Nord Pool day-ahead, `prices.pqt`):
+   `SE3_new = max(min(SE2, SE3), SE3 − 0.032·added_mw)`,
+   `SE4_new = SE4 − min(spread⁺, 0.016·added_mw) − (SE3 − SE3_new)`, i.e.
+   `SE3_new + max(0, spread − 0.016·added_mw)` where spread > 0; where SE4 is at
+   or below SE3 it moves down with SE3 (spread unchanged). The floor is `min(SE2, SE3)` so
+   that pct = 0 reproduces the actual prices where SE3 is already below SE2. β_SE3 = 0.032
+   is the SE3-level regression on the same sample and spec as the central β (beta_history.csv
+   `outcome = se3`). The spread, and therefore the share of expensive QH removed, is the same as
+   the spread-only rule's; SE4 is never higher than under it (checked). Run for
+   central × all, central × excl_uncertain_zone; results only in `se3_moves.csv`
+   and `daily_max_se3moves.pqt` (nothing else changes). Two sensitivities use the same
+   machinery: `se3_moves_b016` (β_SE3 = 0.016, about the CI low end and the day-FE estimate)
+   and `se3_after_close` (β_SE3 = 0.032, but SE3 only falls with the MW left after
+   the spread is closed, `max(0, added − spread⁺/0.016)`: while the SE3→SE4
+   link is congested, extra SE4 wind should not reach SE3). See research/10-se3-response.md.
 
 Variants:
 - **all**: 51 parks (9 offshore), 17.01 GW nameplate.
@@ -233,6 +249,8 @@ Variants:
 | `summary.pqt`, `summary.csv` | one row per (production_case, variant, expensive_threshold_eur_mwh, pct, beta); thresholds other than €10 only for the central case. beta is a string (`"0.010"`, `"0.016"`, `"0.022"`, `"0.0285"` (previous estimate; central case of the main variants only), the cap rules `0.016_cap2000`, `0.016_cap2150` (all but `0.016_cap2000` only for the cap-sensitivity pairs), `"binary"`, `"binary_step5"` (central case of the main variants)). Columns: `n_parks` (drawn), `n_counted`, `mean_counted_gw` and `counted_gw_p5/p95` (nameplate of the drawn subsets), `share_expensive_qh_removed` = mean over draws of 1 − expensive_after/expensive_before, with `_median` and `_p5/_p95` across draws; `mean_price_se4` (mean over QH, then over draws) with `_median` (median over draws of each draw's period mean; the page uses this, step 7e review M2) and `_p5/_p95`; `mean_spread`; `mean_added_mw`; `share_qh_beyond_observed` = share of (draw, QH) with added_mw > 2000 MW; `share_qh_total_beyond_observed` = share of (draw, QH) with actual base wind (method 4b) + added_mw > 2000 MW (the relevant one: beta was fitted on total SE4 wind). |
 | `daily_max.pqt` | one row per (pct, local day) for the single daily-max setup (method 7): `production_case`, `variant`, `beta`, `pct`, `day_local` (date, Europe/Stockholm), `n_qh`, `price_se4_actual_max_eur_mwh`, `price_se3_actual_max_eur_mwh`, `price_se4_max_p5/p50/p95_eur_mwh` (quantiles across draws of each draw's daily max). Float64, not rounded. |
 | `site.json` | for the website (shape below). |
+| `se3_moves.csv` | step 10 (method 8): one row per (production_case, variant, pct, rule ∈ {`spread_only` (beta 0.016, the page's rule), `se3_moves`}) for central × all, central × excl_uncertain_zone: `n_parks`, `beta_spread`, `beta_se3`, `mean_added_mw`, `mean_price_se4` (mean over draws) with `_median`/`_p5`/`_p95`, `mean_price_se3` and `_median`, `mean_daily_max_se4_p50` and `mean_daily_max_se3_p50` (mean over days of the per-day p50 across draws of each draw's daily max, as on the page), `share_expensive_qh_removed` (identical for both rules). |
+| `daily_max_se3moves.pqt` | step 10: as `daily_max.pqt` for rule `se3_moves` (central, excl_uncertain_zone), plus `price_se3_max_p5/p50/p95_eur_mwh` (the moving SE3 line). |
 
 Parquet files carry key-value metadata `provisional`, `made_by`, `readme`.
 
@@ -485,6 +503,35 @@ pairs only), and `"0.0285"`, `"binary"`, `"binary_step5"` (central case of `all`
 
 The "p5–p95" column is the mean over days of each day's p5 and p95 across draws.
 
+### Step 10: `spread_only` (beta 0.016) vs `se3_moves` (central production; method 8)
+
+| variant | pct | rule | mean SE4 (median over draws) € (vs spread_only) | mean daily max SE4 (p50) € (vs spread_only) | mean SE3 (median) € | mean daily max SE3 (p50) € |
+|---|---|---|---|---|---|---|
+| all | 25 | spread_only | 187.9 (+0.0%) | 277.6 (+0.0%) | 139.4 | 215.7 |
+| all | 25 | se3_moves | 147.6 (-21.4%) | 238.8 (-14.0%) | 99.1 | 175.0 |
+| all | 25 | se3_moves_b016 | 165.3 (-12.0%) | 256.3 (-7.7%) | 116.8 | 192.8 |
+| all | 25 | se3_after_close | 183.9 (-2.1%) | 276.3 (-0.5%) | 135.5 | 213.6 |
+| all | 50 | spread_only | 168.0 (+0.0%) | 252.3 (+0.0%) | 139.4 | 215.7 |
+| all | 50 | se3_moves | 104.8 (-37.6%) | 183.1 (-27.5%) | 76.3 | 145.1 |
+| all | 50 | se3_moves_b016 | 121.5 (-27.7%) | 205.2 (-18.7%) | 93.1 | 166.2 |
+| all | 50 | se3_after_close | 144.2 (-14.2%) | 237.0 (-6.1%) | 115.6 | 198.8 |
+| all | 100 | spread_only | 157.5 (+0.0%) | 241.1 (+0.0%) | 139.4 | 215.7 |
+| all | 100 | se3_moves | 82.1 (-47.8%) | 157.2 (-34.8%) | 64.1 | 128.4 |
+| all | 100 | se3_moves_b016 | 95.0 (-39.7%) | 174.2 (-27.8%) | 76.9 | 146.3 |
+| all | 100 | se3_after_close | 110.3 (-30.0%) | 195.0 (-19.1%) | 92.2 | 167.4 |
+| excl_uncertain_zone | 25 | spread_only | 193.1 (+0.0%) | 283.0 (+0.0%) | 139.4 | 215.7 |
+| excl_uncertain_zone | 25 | se3_moves | 160.8 (-16.7%) | 252.8 (-10.7%) | 107.1 | 183.7 |
+| excl_uncertain_zone | 25 | se3_moves_b016 | 175.8 (-9.0%) | 266.9 (-5.7%) | 122.1 | 198.1 |
+| excl_uncertain_zone | 25 | se3_after_close | 191.1 (-1.0%) | 282.2 (-0.3%) | 137.5 | 214.2 |
+| excl_uncertain_zone | 50 | spread_only | 179.6 (+0.0%) | 268.4 (+0.0%) | 139.4 | 215.7 |
+| excl_uncertain_zone | 50 | se3_moves | 128.9 (-28.2%) | 216.3 (-19.4%) | 88.7 | 162.1 |
+| excl_uncertain_zone | 50 | se3_moves_b016 | 147.7 (-17.8%) | 237.7 (-11.4%) | 107.5 | 183.3 |
+| excl_uncertain_zone | 50 | se3_after_close | 170.4 (-5.1%) | 264.3 (-1.5%) | 130.2 | 210.6 |
+| excl_uncertain_zone | 100 | spread_only | 164.7 (+0.0%) | 249.2 (+0.0%) | 139.4 | 215.7 |
+| excl_uncertain_zone | 100 | se3_moves | 97.5 (-40.8%) | 177.7 (-28.7%) | 72.2 | 141.8 |
+| excl_uncertain_zone | 100 | se3_moves_b016 | 113.3 (-31.2%) | 195.9 (-21.4%) | 88.0 | 160.7 |
+| excl_uncertain_zone | 100 | se3_after_close | 133.6 (-18.9%) | 225.6 (-9.5%) | 108.3 | 190.7 |
+
 ## Run log
 
 - counted flag source: 61 parks from TOML (arkona, asmoarp-navlinge, aspeland, aurora, baltic-offshore-beta, berg-floxhult, bivatrygg, blekinge-offshore-2016, blekinge-offshore-2024, blotskog, boon-kistiga, bostorp-2017, bostorp-2025, brakne-hoby, byholma, cirrus, ebbegarde, falkenbergsmotet, fallnaveka, grano, grasgarde, grashult, grindtorpet, hanger, herrakra-vraneke, hogehult, holm-tonshult-1-5, hyllstorp, kanna, karnebo, karsamala, kronoback, liasjon, ljunga, mortelek, mortorp, mosjoberg, neptunus, nycklemossen, rosendal-lydinge-benarp, sallebraten, simmarp, sjollen, skackarp, skane-havsvindpark, skarvesjo, skogle, sodra-victoria, stora-middelgrund, stora-moshult, stora-moshult-2015, sydkustens-vind, taggen, tonshult, triton, trolleholm, trollestorp, ulatofta, urasa, valgrundet, vimmelstorp), 0 from INDEX.md
@@ -500,6 +547,9 @@ The "p5–p95" column is the mean over days of each day's p5 and p95 across draw
 - check ok: share_qh_total_beyond_observed (actual base wind + added) >= share_qh_beyond_observed (added alone) everywhere
 - check ok (central, excl_uncertain_zone, 0.016): daily max at pct=0 equals the actual SE4 daily max bit-exactly (every draw, p5/p50/p95); each draw's daily max is non-increasing from one subset size to the next (nested subsets), so p50 is non-increasing in pct
 - note: the real SE4 daily max is below the real SE3 daily max on 2 of 64 days (2026-11-17, 2026-12-09); the bars (p50) are below the SE3 daily max on exactly 2 days (2026-11-17, 2026-12-09), 202 of 6464 (pct, day) cells. The model only closes a positive spread per QH, so it never pushes a day below the SE3 line by itself
+- check ok: BETA_SE3_CENTRAL 0.032 = beta_history.csv pooled_2021_2026/lag24_spread_gt30/c/se3 0.0322 [0.0157, 0.0481]
+- check ok (se3 rules se3_moves, se3_moves_b016, se3_after_close; central x all, central x excl_uncertain_zone): pct=0 reproduces the actual SE4 price and the SE4/SE3 daily max bit-exactly; SE4_new >= SE3_new (where spread > 0) and SE3_new >= min(SE2, SE3) in every (draw, QH); SE4_new <= spread-only SE4 everywhere (max diff 0.00e+00); per draw the daily max is <= spread-only and non-increasing in subset size; the SE4-SE3 spread equals the spread-only rule's (share removed identical); for se3_moves the SE2 floor binds in 49.8% of (draw, QH) cells
+- note: SE3 is at or below SE2 in 246 of 6148 QH (below by > €0.001 in 213); there SE3 cannot fall (floor = min(SE2, SE3), so pct = 0 stays the actual price)
 
 ## Assumptions and caveats
 

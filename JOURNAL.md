@@ -946,6 +946,68 @@ findings here, and authors log how each finding was resolved.
     client-smoke).
 - Changed keys added to `_todo_proofread`: hero_assume, objections, method, vems_note.
 
+## 2026-12-14 — agent: step 10 (SE3 response)
+- Branch `step-10-se3-response`. Not merged, not reviewed. The site copy, charts and site/data are
+  unchanged. Write-up: research/10-se3-response.md.
+- **β by outcome** (`dk-history-beta` → `beta_history.csv`). New column `outcome`
+  (spread | se3 | se4) and new column `mean_outcome_eur_mwh`. The 64 old spread rows are
+  unchanged (`DataFrame.equals`). New rows: every year and both pools, filters lag24 > €30 and
+  all, specs c / c_weekfe (year-week FE) / c_de (+ DE price, a mediator).
+  - The outcomes share the design and the bootstrap draws, so β_SE4 = β_SE3 + β_spread holds
+    exactly. The script checks this.
+  - Central sample (pooled 2021–26, lag24 > €30, spec c, 2000 draws):
+
+    | outcome | β | 1-day CI | 3-day CI |
+    |---|---|---|---|
+    | spread | 0.0164 | [0.0043, 0.0279] | [0.0017, 0.0299] |
+    | **SE3** | **0.0322** | [0.0157, 0.0482] | [0.0122, 0.0495] |
+    | SE4 | 0.0485 | [0.0284, 0.0692] | [0.0256, 0.0683] |
+
+  - With week FE: SE3 0.0300, spread 0.0128 (CI includes 0). With the DE price: SE3 0.0304,
+    spread 0.0158.
+  - **Fragile:** pooled 2021–25 β_SE3 is 0.0043 [−0.019, 0.028]. 2026 alone gives 0.049, and
+    leaving out 2026 gives 0.004. With day FE: SE3 0.016, and the **spread β falls to 0.002**
+    (open issue for the page's β).
+  - TTF is not added: no free, licensed source was found. The week FE cover gas at weekly
+    frequency.
+- **SE2:** `prices.pqt` already had SE2 from the step 5 Nord Pool request: 6148/6148 QH,
+  2026-10-12..12-14, no nulls. It is identical to energy-charts SE2 in every QH. energy-charts
+  labels it "private and internal use"; the Nord Pool question is M8. SE2 is only used as a
+  floor and is not published. SE3 < SE2 in 213 QH, so the floor is `min(SE2, SE3)`, which keeps
+  pct 0 exact.
+- **Sim:**
+  - New rule `se3_moves`: SE3_new = max(min(SE2,SE3), SE3 − 0.032·added) and
+    SE4_new = SE3_new + max(0, spread − 0.016·added).
+  - Sensitivities: `se3_moves_b016` (β_SE3 0.016) and `se3_after_close` (SE3 falls only with the
+    MW left after the spread is closed).
+  - Runs for central × {excl_uncertain_zone, all}. New files only: `data/sim/se3_moves.csv` and
+    `daily_max_se3moves.pqt`, which includes the SE3 daily max p5/p50/p95.
+  - Checks pass: pct 0 is bit-exact, SE4 ≥ SE3_new ≥ min(SE2, SE3), SE4 is never above
+    spread-only, the daily max is monotone, and the spread and share removed are identical.
+  - `summary.csv` and `site.json` are byte-identical, `summary.pqt` and `daily_max.pqt` are
+    frame-identical, and all 101 pct files equal main. Runtime 591 s.
+  - Readers of the spread β (sim, export) now filter `outcome == "spread"`. The export
+    `build_wind_spread` gives the same values as the committed wind-spread.json. The export was
+    not re-run.
+- **Keep/revert test** (page model, p50; spread-only → se3_moves):
+
+  | built | mean SE4 €/MWh | mean daily max SE4 €/MWh |
+  |---|---|---|
+  | 25 % | 193.1 → 160.8 (−32.3, −16.7 %) | 283.0 → 252.8 (−30.2, −10.7 %) |
+  | 50 % | 179.6 → 128.9 (−50.7, −28.2 %) | 268.4 → 216.3 (−52.1, −19.4 %) |
+  | 100 % | 164.7 → 97.5 (−67.3, −40.8 %) | 249.2 → 177.7 (−71.5, −28.7 %) |
+
+  - At 50 %: se3_after_close gives −5.1 % / −1.5 %, and se3_moves_b016 gives −17.8 % / −11.4 %.
+  - The user's "~1–2 % → don't merge" rule is **not triggered** for se3_moves.
+- **Recommendation (lead and user decide):** do not put se3_moves on the page.
+  - The effect is large, but it rests on one year (2026).
+  - Price levels are more confounded: southern-SE3 wind is not controlled.
+  - The rule lets SE3 fall while SE3→SE4 is congested. The mechanism-respecting after_close
+    variant is about 5× smaller.
+  - The SE2 floor binds in half of the cells.
+  - Keep spread-only, and add a caveat that holding SE3 fixed makes the page conservative.
+    Optionally, report se3_after_close in the method section.
+
 ## 2026-12-14 — lead: step 10 outcome and day-FE check
 - Step 10 (SE3 response) fails the "only 1–2 %" revert rule (−28 % mean SE4 at 50 %), but β_SE3
   rests on 2026 alone and fails a physical sanity check (review-10 H1). Decision: page stays

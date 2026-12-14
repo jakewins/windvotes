@@ -354,3 +354,23 @@ held eSett's zeros, so the 2026 and pooled 2021–2026 rows of the other filters
 
 The β above (0.0285, step 5) is the previous estimate. It used the proxy and no DK controls;
 the simulation keeps it only as a sensitivity rule next to the binary cross-check.
+
+**Step 10 (2026-12-14): price levels (exploratory, keep/revert test).** New column `outcome`:
+`spread` (every row above; numbers unchanged), `se3` and `se4` (the SE3 and SE4 day-ahead
+price levels on the same regressors). New column `mean_outcome_eur_mwh`. Sign as for the
+spread: β > 0 means more SE4 wind lowers that price. The three outcomes share the design and
+the bootstrap draws, so β_SE4 = β_SE3 + β_spread exactly (checked per draw). The level rows
+cover each year and both pools, filters `lag24_spread_gt30` and `all`, and three specs: `c`
+(year FE), `c_weekfe` (year-week FE instead of year FE) and `c_de` (+ DE-LU price, a partial
+mediator, so a lower-bound check). The `spread` rows of `c_weekfe` and `c_de` are new too.
+Central SE3 row (`pooled_2021_2026 / lag24_spread_gt30 / c / se3`): **0.0322 [0.0157, 0.0482]**
+(3-day blocks [0.0122, 0.0495]); pooled 2021–2025 alone it is 0.0043 [−0.019, 0.028]. See
+research/10-se3-response.md. Readers of the spread β (data/sim, export-site-data) now filter
+`outcome == "spread"`.
+
+**SE2 prices (the SE3 floor in step 10).** `prices.pqt` already holds `price_se2_eur_mwh` from
+the same Nord Pool request (all 6148 QH, no nulls). Step 10 checked it against energy-charts
+`/price?bzn=SE2`: identical in every QH (max abs diff 0.0). energy-charts labels SE2 "for
+private and internal use only" (as SE3 and LT); Nord Pool redistribution is the open M8 question.
+SE2 is used only as a floor inside the simulation and is not published. SE3 is below SE2 by
+more than €0.001 in 213 QH and equal (±€0.001) in 33 QH; on average SE3 is €95 above SE2.
