@@ -9,10 +9,11 @@ import { dailyChart } from "../src/js/charts/daily.js";
 const ROOT = new URL("../", import.meta.url);
 const html = fs.readFileSync(new URL("_site/index.html", ROOT), "utf8");
 const sim = JSON.parse(fs.readFileSync(new URL("_site/data/sim.json", ROOT), "utf8"));
+const household = JSON.parse(fs.readFileSync(new URL("_site/data/household.json", ROOT), "utf8"));
 const cfg = JSON.parse(html.match(/<script type="application\/json" id="page-cfg">([\s\S]*?)<\/script>/)[1]);
 const tpls = [...new Map([...html.matchAll(/data-kt="([^"]+)" data-fmt="([^"]+)"/g)]
   .map((m) => [m[1] + "|" + m[2], [m[1], m[2]]])).values()];
-const data = { sim };
+const data = { sim, household }; // what main.js fetches
 const D = sim.daily_max.n_days;
 let n = 0;
 const errors = [];
@@ -37,5 +38,6 @@ for (let P = 0; P <= 100; P++) {
 if (!tpls.length) errors.push("no reactive (data-kt) elements on the page");
 if (!tpls.some(([t]) => t.startsWith("sim#daily_max/p50/{P}/"))) errors.push("the daily table does not follow the slider");
 if (!tpls.some(([t]) => t === "sim#daily_max/mean_p50/{P}")) errors.push("the big number does not follow the slider");
+if (!tpls.some(([t]) => t === "household#electricity_cost_kr/{P}")) errors.push("the bill line does not follow the slider");
 if (errors.length) { console.error("client-smoke:\n  " + errors.slice(0, 20).join("\n  ")); process.exit(1); }
 console.log(`client-smoke: ok (${tpls.length} reactive keys, ${n} resolutions/renders)`);

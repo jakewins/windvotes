@@ -39,3 +39,15 @@ siffror" banner), and `--final` is the release guard.
 
 Not done here (7d-2): `strip.json`, `example-day.json`, the heatmap, the wind bins, the
 basemap (`--basemap`, Lantmäteriet CC0 kommun union or the Natural Earth fallback).
+
+## household.json (step 12)
+
+From `data/household/site.json` (tools/household-bill). The November 2026 bill of the model
+SE4 heat-pump villa under the page's model (hero_central; the export stops if the setup or K
+differs). Arrays over pct 0..100: `electricity_cost_kr` (median over draws, incl. VAT, rounded
+to `kr_step` = 10 kr), `saving_kr` (= cost at 0 minus cost, from the rounded values),
+`whole_bill_kr` (+ energy tax, grid fee and supplier fee: `other_costs_kr`). Scalars for the
+method text: `kwh`, `total_kwh_year`, `household_kwh_year`, `reference_year`, `eur_sek`,
+`markup_ore_kwh`, `vat`, `energy_tax_ore_kwh`, `grid_*`, `supplier_fee_kr_month`,
+`balance_temp_c`. The page fetches it next to sim.json. check-numbers allows "kr" only right
+after a `household#…_kr` / `household#eur_sek` span.

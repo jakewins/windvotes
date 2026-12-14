@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { expand, numberSpan, escapeHtml, format } from "./src/js/core.js";
 import { dailyChart, dailyTable } from "./src/js/charts/daily.js";
 
-const DATA_FILES = ["sim", "market", "wind-spread", "parks", "manifest"];
+const DATA_FILES = ["sim", "market", "wind-spread", "parks", "household", "manifest"];
 const LANGS = ["sv"]; // en comes in 7d-2
 
 function readJson(p) {

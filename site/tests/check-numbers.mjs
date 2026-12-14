@@ -8,7 +8,7 @@ import { resolve, format } from "../src/js/core.js";
 const ROOT = new URL("../", import.meta.url);
 const PAGES = ["_site/index.html"]; // en/ comes in 7d-2
 const data = Object.fromEntries(
-  ["sim", "market", "wind-spread", "parks", "manifest"].map((f) => [
+  ["sim", "market", "wind-spread", "parks", "household", "manifest"].map((f) => [
     f, JSON.parse(fs.readFileSync(new URL(`data/${f}.json`, ROOT), "utf8"))]));
 
 const errors = [];
@@ -24,7 +24,8 @@ const WHITELIST = [/\bSE[1-4]\b/g, /\bDK2\b/g, /av 10 kvartar/g, /per 100 MW/g, 
 // Guardrails (plan §0, review 6, lead 2026-12-14): no floor claims or SEK figures; no
 // "Kontroll" (binary is not a check); the cap is the p99, not "the largest we could measure";
 // mechanism wording (review-5 B4); Stora Middelgrund is no longer an uncertain-zone park;
-// neutral wording about who refused (no blame).
+// neutral wording about who refused (no blame). Step 12 (user decision 2026-12-14): "kr" is
+// allowed only right after a household# number span (the model villa's bill); SEK/kronor stay out.
 const FORBIDDEN = [/(^|\s)minst(\s|$)/i, /(^|\s)golv/i, /billigare än SE3/i, /(^|\s)kr[\s.]/i, /\bSEK\b/, /kronor/i,
   /\bKontroll\b/, /kunnat mäta/i, /största vindmängd vi har mätt/i, /kabeln mellan SE3 och SE4/i,
   /Stora Middelgrund[^.]{0,120}osäker/i, /\bskuld/i, /skyldig/i, /sabotera/i, /\bbov(en|ar|arna)?\b/i,
@@ -51,9 +52,14 @@ for (const page of PAGES) {
   if ((html.match(/data-k=/g) || []).length !== n) fail(`${page}: some data-k elements are not plain spans`);
   if (n < 50) fail(`${page}: only ${n} data-k spans`);
 
+  // step 12: "<household span> kr" is the only allowed kr; drop it before the guardrails run
+  const krRe = /(<span data-k="household#[^"]*(?:_kr|eur_sek)[^"]*"(?: data-kt="[^"]*")? data-fmt="[^"]+">[^<]*<\/span>)(?:\s|&nbsp;|\u00a0)kr\b/g;
+  const nKr = (html.match(krRe) || []).length;
+  if (nKr < 3) fail(`${page}: expected the household bill in kr (found ${nKr} "<span> kr")`);
   // bare digits: drop non-copy parts, the checked spans, the park table (all its numbers are
   // spans; names are data), then tags.
   let text = html
+    .replace(krRe, "$1")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<svg[\s\S]*?<\/svg>/g, " ")
@@ -165,6 +171,21 @@ else {
   if (share > 0.05) fail(`bars are below the SE3 daily max in ${(share * 100).toFixed(1)} % of (pct, day) cells; the copy says "sällan"`);
   if (!(dm.mean_p50[100] < dm.mean_actual_se4)) fail("daily_max: no effect at pct 100");
 }
+
+// household bill (step 12): same model and K as the page, pct 0 is the actual bill, the cost
+// never rises with pct, savings and the whole bill add up, kr rounded to kr_step
+const hh = data.household;
+const cost = hh.electricity_cost_kr;
+if (cost.length !== 101 || hh.saving_kr.length !== 101 || hh.whole_bill_kr.length !== 101) fail("household arrays are not 0..100");
+for (let i = 1; i <= 100; i++) if (cost[i] > cost[i - 1]) fail(`household electricity cost rises at pct ${i}`);
+cost.forEach((c, i) => {
+  if (c % hh.kr_step !== 0 || hh.whole_bill_kr[i] % hh.kr_step !== 0) fail(`household kr not rounded to ${hh.kr_step} at pct ${i}`);
+  if (hh.saving_kr[i] !== cost[0] - c) fail(`household saving at pct ${i} is not actual minus cost`);
+  if (Math.abs(hh.whole_bill_kr[i] - (c + hh.other_costs_kr)) > hh.kr_step) fail(`household whole bill at pct ${i} is not cost + other costs`);
+});
+if (!(cost[100] < cost[0])) fail("household bill: no effect at pct 100");
+if (!(hh.kwh > 500 && hh.kwh < 3000)) fail(`household November kWh ${hh.kwh} is implausible for a heat-pump villa`);
+if (hh.vat !== 0.25) fail("household VAT is not 25 %");
 
 if (errors.length) {
   console.error(`check-numbers: ${errors.length} problem(s)\n  ` + errors.join("\n  "));

@@ -49,6 +49,7 @@ export const FORMATS = {
   of10: (v) => String(Math.round(v * 10)),
   int: (v, l) => nf(l, { maximumFractionDigits: 0 }).format(v),
   dec1: (v, l) => nf(l, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(v),
+  dec2: (v, l) => nf(l, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v),
   // MW -> GW with one decimal
   gw1: (v, l) => nf(l, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(v / 1000),
   // MW -> GW with two decimals, for a measured maximum that must not round up (2154 -> "2,15")

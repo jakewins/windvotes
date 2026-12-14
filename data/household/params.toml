@@ -1,0 +1,98 @@
+# Step 12 parameters. Every value has a source id (see README.md "Sources") or is marked
+# ASSUMPTION. Read by tools/household-bill. Access date for all web sources: 2026-12-14.
+
+[model]
+# Energimyndigheten, Energistatistik för småhus, reference year 2024 [EM-13, EM-6]:
+# "Enbart Berg/jord/sjöv.pump": El inkl. hushållsel 3521 GWh, exkl. hushållsel 2217 GWh,
+# 243.4 thousand houses -> 3521e6 / 243.4e3 = 14 466 kWh per house; hushållsel
+# (3521 - 2217)e6 / 243.4e3 = 5 357 kWh. National figures (no regional split by heating
+# system exists, EM-14): likely somewhat high for SE4's milder climate (sensitivity below).
+reference_year = 2024
+total_kwh_year = 14466
+household_kwh_year = 5357
+# Heating threshold ~15 °C [RUHNAU]; SMHI uses +17 °C [SMHI-GD] (sensitivity).
+balance_temp_c = 15.0
+# Hot-water share of heat demand: 20 % [RUHNAU, German field data]; no Swedish source found.
+dhw_share_of_heat = 0.20
+# ASSUMPTION: household (non-heating) electricity by local hour, relative (normalised to
+# mean 1). No numeric Swedish hourly profile was found (the Energimyndigheten/Enertech 2009
+# metering report has it only as charts). Low at night, morning and evening peaks.
+household_hour_shape = [0.6, 0.5, 0.5, 0.5, 0.5, 0.6, 0.9, 1.2, 1.2, 1.0, 0.9, 0.9,
+                        0.9, 0.9, 0.9, 1.0, 1.2, 1.5, 1.7, 1.7, 1.6, 1.4, 1.1, 0.8]
+
+[model.heat_pump]
+# Central: ground-source heat pump with radiators [RUHNAU]: COP = 0.85 * (10.29 - 0.21 dT
+# + 0.0012 dT^2), dT = sink - source; radiator sink 40 - 1.0 * T_amb, hot water sink 50 °C;
+# source = ground temperature - 5 K (ERA5 soil temperature 100-255 cm here).
+source = "ground"
+cop_coeffs = [10.29, -0.21, 0.0012]
+sink_sh_c = [40.0, -1.0]
+sink_dhw_c = 50.0
+ground_dt_k = 5.0
+correction_factor = 0.85
+dt_min_k = 0.0
+
+[temperature]
+# Population-weighted ERA5 2 m temperature (Open-Meteo archive, models=era5). Towns in SE4:
+# Skåne and Blekinge, plus Växjö, Halmstad and Kalmar, whose kommuner are SE4 in every
+# Vindbrukskollen project area (data/raw/vindbrukskollen ELID). Weights: SCB Folkmängd
+# per kommun [SCB-POP]. Coordinates: town centres (approximate; ERA5 is a ~0.25° grid).
+population_year = "2024"
+points = [
+  { name = "Malmo", kommun_code = "1280", lat = 55.605, lon = 13.000 },
+  { name = "Helsingborg", kommun_code = "1283", lat = 56.046, lon = 12.694 },
+  { name = "Lund", kommun_code = "1281", lat = 55.705, lon = 13.191 },
+  { name = "Kristianstad", kommun_code = "1290", lat = 56.029, lon = 14.156 },
+  { name = "Karlskrona", kommun_code = "1080", lat = 56.161, lon = 15.587 },
+  { name = "Vaxjo", kommun_code = "0780", lat = 56.879, lon = 14.806 },
+  { name = "Halmstad", kommun_code = "1380", lat = 56.674, lon = 12.857 },
+  { name = "Kalmar", kommun_code = "0880", lat = 56.663, lon = 16.356 },
+]
+
+[bill]
+# Riksbank SEKEURPMI monthly average, November 2026 (21 days) [RB-FX]; checked by the tool.
+eur_sek = 11.10174
+# Supplier markup excl. VAT: Vattenfall "fast spotpåslag 7,00 öre/kWh" from 15 Jun 2026
+# [VF-MARKUP]. Sensitivity: Öresundskraft 2.55 [OK-MARKUP]; Tibber SE4 7.5 + 5.0 [BOIO-TIBBER].
+markup_ore_kwh = 7.0
+# Skatteverket: 25 % VAT [SKV-MOMS].
+vat = 0.25
+# Skatteverket: "Från den 1 januari 2026 sänks skatten på el ... till 36,0 öre per
+# kilowattimme" [SKV-EL2026] (excl. VAT; SE4 has no northern reduction).
+energy_tax_ore_kwh = 36.0
+# E.ON Energidistribution, Syd, 20 A säkringsabonnemang from 1 Oct 2026: 835 kr/mån and
+# 32,30 öre/kWh incl. VAT [ELPRIS24, HURBRA] -> excl. VAT 668.0 kr and 25.84 öre. No
+# effektavgift for households in 2026 [ELNATSKOLLEN]. Fuse size 20 A: ASSUMPTION (Ei's
+# typkund villa med elvärme is 20 A). Secondary sources: eon.se refused automated access.
+grid_fixed_sek_month = 668.0
+grid_transfer_ore_kwh = 25.84
+# Supplier fixed fee: Tibber "49 kr i månaden med moms" [BOIO-TIBBER] -> 39.2 excl. VAT.
+supplier_fee_sek_month = 39.2
+
+[sensitivity]
+balance_temp_c = [13.0, 17.0]
+dhw_share_of_heat = [0.15, 0.30]
+# 15 770: "Berg/jord/sjöv.pump i kombination" 3705 GWh / 234.9 thousand [EM-13, EM-6].
+# 12 000: ASSUMPTION, a milder-climate SE4 house (no regional source).
+total_kwh_year = [12000.0, 15770.0]
+# 5 654 kWh/hus: Energimyndigheten EN0102_5 hushållsel 2024 [EM-5].
+household_kwh_year = [5654.0]
+markup_ore_kwh = [2.55, 12.5]
+
+[sensitivity.heat_pumps.air_water_radiator]
+source = "air"
+cop_coeffs = [6.08, -0.09, 0.0005]
+sink_sh_c = [40.0, -1.0]
+sink_dhw_c = 50.0
+ground_dt_k = 5.0
+correction_factor = 0.85
+dt_min_k = 0.0
+
+[sensitivity.heat_pumps.ground_floor_heating]
+source = "ground"
+cop_coeffs = [10.29, -0.21, 0.0012]
+sink_sh_c = [30.0, -0.5]
+sink_dhw_c = 50.0
+ground_dt_k = 5.0
+correction_factor = 0.85
+dt_min_k = 0.0

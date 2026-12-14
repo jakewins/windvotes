@@ -52,9 +52,13 @@ function update() {
 const slider = document.getElementById("pct");
 
 async function initSlider() {
-  const res = await fetch("data/sim.json");
-  if (!res.ok) throw new Error(`data/sim.json: ${res.status}`);
-  data = { sim: await res.json() };
+  // sim.json drives the chart and the price numbers; household.json the bill line (step 12)
+  const [sim, household] = await Promise.all(["sim", "household"].map(async (f) => {
+    const res = await fetch(`data/${f}.json`);
+    if (!res.ok) throw new Error(`data/${f}.json: ${res.status}`);
+    return res.json();
+  }));
+  data = { sim, household };
   slider.setAttribute("aria-valuetext", valueText());
   slider.addEventListener("input", () => { state.P = Number(slider.value); update(); });
   // re-render at the container width (plan H6)

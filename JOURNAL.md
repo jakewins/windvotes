@@ -1069,3 +1069,56 @@ its QH load run through actual and counterfactual prices, shown as "November bil
 if x% built". User decision: the headline is the **electricity cost** (spot + markup +
 VAT), not the whole bill; grid fees and energy tax go on a secondary line. Spec in TASK.md
 step 12. One author agent, then an adversarial reviewer, then commit.
+
+## 2026-12-14 — agent: step 12 household bill (unreviewed)
+- **New tool and data.** `tools/household-bill/` writes to `data/household/`: params.toml with
+  sources, load.pqt, bill.csv, bill_draws.pqt, sensitivity.csv, site.json, README.md. Notes in
+  research/12-household-bill.md.
+- **House.** An SE4 villa with a ground-source heat pump and radiators, no EV.
+  - Calibrated to Energimyndigheten 2024 "Enbart Berg/jord/sjöv.pump": 3521 GWh / 243.4k
+    houses = 14 466 kWh/yr, of which 5 357 kWh is hushållsel. This is a national figure.
+  - Temperature: 2024 ERA5, population-weighted over 8 SE4 towns.
+  - COP: Ruhnau et al. 2019, GSHP with the source at soil − 5 K. Balance temperature 15 °C,
+    hot water 20 %.
+  - The household hour shape is an assumption.
+  - Result: November 2026 = 1 510 kWh. The model gives November 2024 = 9.0 % of the year,
+    inside SCB's SE4 "övrigt" range of 8.3–10.2 %.
+- **Bill (headline = electricity cost).**
+  - Σ load × (SE4 spot × 11.10174 + 7.0 öre) × 1.25. EUR/SEK is the Riksbank November 2026
+    average, checked against the API at run time. The markup is Vattenfall's fixed spotpåslag.
+  - Whole bill adds energy tax 36.0 öre, the E.ON Syd 20 A grid fee from 1 Oct 2026
+    (835 kr/month + 32.30 öre incl. VAT, from secondary sources; eon.se needs a human browser
+    check) and a 49 kr/month supplier fee.
+- **Counterfactual.**
+  - Page model re-drawn with simulate_parks_built's own functions and seed (K = 2000).
+  - The re-drawn period-mean price matches data/sim/summary.pqt for every pct, difference 0,
+    for both the uncapped and the capped rule.
+  - Per-draw bill, median across draws.
+  - pct 0 reproduces the actual bill exactly in every draw. Each draw is non-increasing in pct.
+- **Results** (electricity cost incl. VAT; p50):
+
+  | built | cost | saving |
+  |---|---|---|
+  | actual | 5 150 kr | – |
+  | 25 % | 4 770 kr | 380 kr, −7.4 % |
+  | 50 % | 4 510 kr | 640 kr, −12.4 % |
+  | 100 % | 4 290 kr | 860 kr, −16.6 % |
+
+  - Whole bill 7 200 → 6 560 kr at 50 %.
+  - Capped 2.0 GW: 4 840 kr at 50 % and 4 800 kr at 100 % (savings 310 / 350 kr).
+  - Contract type barely matters: own-load-weighted 239.5 vs plain 238.2 €/MWh, and the
+    saving at 50 % is 616–637 kr across contract types.
+  - Load sensitivities move the level (−19 % to +13 %) but not the % change (−12.3 to −12.5 %).
+- **Site.**
+  - `site/data/household.json`, with kr rounded to 10.
+  - Hero line under the slider, "Novemberräkningen för en villa med värmepump: X kr i
+    verkligheten, Y kr om parkerna hade byggts (Z kr mindre)". It follows {P}.
+  - New method paragraph, and `hero_bill` added to `_todo_proofread`.
+  - main.js now also fetches household.json.
+  - **Guardrail change:** check-numbers' "no kr" rule now allows "kr" only right after a
+    `household#…_kr` / `household#eur_sek` span. SEK and kronor stay banned. The lead should
+    confirm.
+- **No change** to sim outputs, β or the page model. Existing site/data files are unchanged
+  except manifest.json.
+- **Tests.** `export-site-data --final` gives 0 warnings. `npm run build && npm test` pass:
+  check-numbers ok (507 spans), no-js ok, client-smoke ok.

@@ -5,10 +5,11 @@ Usage:
 
 Reads data/sim/site.json (step 6), data/market/*.pqt (step 5), data/market/beta_history.csv
 and data/market-history/q4_*.pqt (steps 8/9/11: beta and measured SE4 wind range),
-data/wind-parks/*.toml and INDEX.md (step 2), data/vetoed-production-parks.csv (step 4).
+data/wind-parks/*.toml and INDEX.md (step 2), data/vetoed-production-parks.csv (step 4),
+data/household/site.json (step 12: the November bill of a model heat-pump villa).
 Writes into site/data/:
 
-    sim.json  market.json  wind-spread.json  parks.json  manifest.json
+    sim.json  market.json  wind-spread.json  parks.json  household.json  manifest.json
     downloads/parks.csv  downloads/sim-summary.csv  downloads/daily-max.csv
 
 The site-facing shapes are defined in research/7c-site-plan.md section 2 (with the 7d
@@ -54,6 +55,11 @@ PARKS_DIR = ROOT / "data" / "wind-parks"
 INDEX_MD = PARKS_DIR / "INDEX.md"
 PROD_PARKS_CSV = ROOT / "data" / "vetoed-production-parks.csv"
 PRODUCTION = ROOT / "data" / "vetoed-production.pqt"
+HOUSEHOLD_JSON = ROOT / "data" / "household" / "site.json"     # step 12
+HOUSEHOLD_PARAMS = ROOT / "data" / "household" / "params.toml"
+# Step 12: kr on the page are rounded to this step (no false precision), kWh to KWH_STEP.
+KR_STEP = 10
+KWH_STEP = 10
 
 TZ = ZoneInfo("Europe/Stockholm")
 # Export config (plan 2.1): the beta sweep in order low / central / high (step 11, user
@@ -378,6 +384,59 @@ def page_sim(full: dict) -> dict:
             "share_qh_total_beyond_observed": cs["share_qh_total_beyond_observed"],
             "rules": {hc["beta"]: cs["rules"][hc["beta"]]}}}}}
     return out
+
+
+# ---- household.json (step 12) -------------------------------------------------------------
+def rnd(x: float, step: int) -> int:
+    return int(step * round(float(x) / step))
+
+
+def build_household(sim: dict) -> dict:
+    """The November bill of the model villa (data/household/site.json), rounded for the page:
+    kr to KR_STEP, kWh to KWH_STEP. Same model as the page (hero_central) and the same K."""
+    w = "data/household/site.json"
+    if not HOUSEHOLD_JSON.exists():
+        die(f"{w} not found: run step 12 (household-bill) first")
+    src = json.loads(HOUSEHOLD_JSON.read_text())
+    hc = sim["hero_central"]
+    st = req(src, "setup", src=w)
+    if (st["production_case"], st["variant"], st["rule"]) != (hc["case"], hc["variant"], hc["beta"]):
+        die(f"{w} setup {st} is not the page's model {hc}")
+    if req(src, "k_draws", src=w) != sim["k_draws"]:
+        die(f"{w} k_draws differs from sim.json")
+    cost = req(src, "electricity_cost_sek", src=w)
+    if req(src, "pct", src=w) != sim["pct"] or len(cost) != 101:
+        die(f"{w} pct axis is not sim.json's")
+    if any(b > a + 1e-9 for a, b in zip(cost, cost[1:])):
+        die(f"{w}: the electricity cost rises with pct")
+    other = req(src, "other_costs", "total_sek", src=w)
+    par = req(src, "params", src=w)
+    cost_kr = [rnd(c, KR_STEP) for c in cost]
+    whole_kr = [rnd(c + other, KR_STEP) for c in cost]
+    return {
+        "schema_version": 1,
+        "month": req(src, "month", src=w), "days": req(src, "days", src=w),
+        "kr_step": KR_STEP,
+        "kwh": rnd(req(src, "kwh", src=w), KWH_STEP),
+        "electricity_cost_kr": cost_kr,
+        # change vs the actual bill, kr (rounded values, so the page's arithmetic adds up)
+        "saving_kr": [cost_kr[0] - c for c in cost_kr],
+        "whole_bill_kr": whole_kr,
+        "other_costs_kr": rnd(other, KR_STEP),
+        "actual_load_weighted_price_eur_mwh": r(req(src, "actual_load_weighted_price_eur_mwh", src=w), 1),
+        "actual_mean_price_eur_mwh": r(req(src, "actual_mean_price_eur_mwh", src=w), 1),
+        "total_kwh_year": rnd(par["total_kwh_year"], 100),
+        "household_kwh_year": rnd(par["household_kwh_year"], 100),
+        "reference_year": par["reference_year"],
+        "eur_sek": r(par["eur_sek"], 2),
+        "markup_ore_kwh": r(par["markup_ore_kwh"], 1),
+        "vat": par["vat"],
+        "energy_tax_ore_kwh": r(par["energy_tax_ore_kwh"], 1),
+        "grid_transfer_ore_kwh": r(par["grid_transfer_ore_kwh"], 1),
+        "grid_fixed_kr_month": r(par["grid_fixed_sek_month"], 0),
+        "supplier_fee_kr_month": r(par["supplier_fee_sek_month"], 0),
+        "balance_temp_c": r(par["balance_temp_c"], 0),
+    }
 
 
 # ---- market.json --------------------------------------------------------------------------
@@ -742,6 +801,7 @@ def main() -> None:
              "re-run step 6 on the current market data")
     wind = build_wind_spread(sim, json.loads(SIM_JSON.read_text()))
     parks, park_inputs = build_parks(sim_full, repo_url)
+    household = build_household(sim)
 
     prod_meta = pq.read_schema(PRODUCTION).metadata or {}
     prod_prov = prod_meta.get(b"provisional", b"false").lower() in (b"true", b"1")
@@ -752,12 +812,14 @@ def main() -> None:
         die(f"--final: provisional inputs {provisional}; refusing to export")
 
     for name, obj in (("sim.json", sim), ("market.json", market),
-                      ("wind-spread.json", wind), ("parks.json", parks)):
+                      ("wind-spread.json", wind), ("parks.json", parks),
+                      ("household.json", household)):
         dump(name, obj)
     write_downloads(sim_full, parks)
 
     inputs = [SIM_JSON, PRICES, HEADROOM, BETA_HISTORY,
-              *sorted(HISTORY_DIR.glob("q4_*.pqt")), PRODUCTION, *park_inputs]
+              *sorted(HISTORY_DIR.glob("q4_*.pqt")), PRODUCTION, HOUSEHOLD_JSON, HOUSEHOLD_PARAMS,
+              *park_inputs]
     tracked = set(git("ls-files", "--", *[str(p.relative_to(ROOT)) for p in inputs]).splitlines())
     dirty = set(git("status", "--porcelain", "--", *[str(p.relative_to(ROOT)) for p in inputs])
                 .replace("?? ", "   ").split())

@@ -73,6 +73,12 @@ for (const k of ["sim#daily_max/lower_by_eur_mwh", "sim#daily_max/mean_drop/50",
   `sim#variants/${hc.variant}/cases/${hc.case}/rules/${hc.beta}/mean_price_se4_median/50`]) {
   if (!reactive.includes(`data-k="${k}"`)) fail(`slider sentence lacks ${k}`);
 }
+// step 12: the bill line under the slider, prerendered at 50 % with the actual bill
+const billLine = (hero.match(/<p class="bill">([\s\S]*?)<\/p>/) || [])[1] || "";
+for (const k of ["household#electricity_cost_kr/0", "household#electricity_cost_kr/50", "household#saving_kr/50"]) {
+  if (!billLine.includes(`data-k="${k}"`)) fail(`bill line lacks ${k}`);
+}
+if (!billLine.includes('href="#method"')) fail("bill line does not link to the method");
 if (/rules\/[^/]+\/mean_price_se4\//.test(html)) fail("the page shows a mean-over-draws price (use the median)");
 if (!vems.includes('href="#method"') || !vems.includes(`data-k="sim#variants/${hc.variant}/cases/${hc.case}/share_qh_total_beyond_observed/100"`)) fail("Vems nej? lacks the 2 GW extrapolation caveat (review-11 M2)");
 if (!/Aurora inte med/.test(vems)) fail("Vems nej? must say Aurora is left out, like the slider");
