@@ -1061,3 +1061,11 @@ findings here, and authors log how each finding was resolved.
 - **Tests:** `export-site-data --final` gives 0 warnings, and the manifest has the new
   beta_history hash. `npm run build && npm test` pass: check-numbers ok (494 spans), no-js ok,
   client-smoke ok.
+
+## 2026-12-14 — lead: step 12 (household bill) dispatched
+
+User asked to anchor the numbers in real bills: a model SE4 villa with a heat pump, no EV,
+its QH load run through actual and counterfactual prices, shown as "November bill → bill
+if x% built". User decision: the headline is the **electricity cost** (spot + markup +
+VAT), not the whole bill; grid fees and energy tax go on a secondary line. Spec in TASK.md
+step 12. One author agent, then an adversarial reviewer, then commit.

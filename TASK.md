@@ -198,3 +198,26 @@ notes = "..."
 - Refused parks would not all have been built by 2026 even if approved. The site
   shows "as if built", using Q4 2026 weather and market conditions.
 - Weather is model data, not turbine measurements.
+
+### 12. Household bill → `data/household/`, `tools/household-bill/`
+Turn the price change into a November electricity bill for a typical SE4 detached house
+(villa) with a heat pump, normal southern-Swedish insulation and no EV (user decision
+2026-12-14).
+- **Load:** per QH, a fixed household load (with a daily shape) plus heat-pump electricity
+  driven by outdoor temperature (heating degree demand ÷ a COP that falls in the cold).
+  Temperature is hourly reanalysis/model data for a few population-weighted SE4 points,
+  interpolated to QH. Scale the load so its annual total matches a sourced official
+  figure for heat-pump-heated detached houses in southern Sweden (Energimyndigheten /
+  SCB or similar). Report the November kWh and sanity-check it against sourced monthly
+  profiles.
+- **Bill:** the **headline is the electricity cost** (user decision): Σ load × (spot +
+  supplier markup) + 25% VAT, for a variable contract priced per QH. Energy tax and grid
+  fees are shown only on a secondary "whole bill" line, all sourced and dated for 2026.
+  Fixed-price contracts are unaffected (note on the page). Monthly-average contracts:
+  report the difference as a sensitivity, not on the page.
+- **Period:** November 2026 (the only full month in the study period). EUR→SEK at the
+  Riksbank November 2026 average, sourced.
+- **Statistic:** same as the chart: page model (central production, excl Aurora, β 0.016,
+  uncapped); the bill is computed per draw and the median across draws is shown, per %.
+- **Site:** one line under the slider, "Novemberräkningen … X kr → Y kr", updating with
+  the slider; method text for the house model. Numbers via tokens, tests pass.
