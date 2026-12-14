@@ -2,8 +2,8 @@
 // tools/export-site-data) through the shared helpers in src/js/core.js, so the prerendered
 // HTML and the client use the same formatting and the same data keys.
 import fs from "node:fs";
-import { expand, numberSpan, escapeHtml, format, medianDiffers } from "./src/js/core.js";
-import { bandChart, bandTable } from "./src/js/charts/band.js";
+import { expand, numberSpan, escapeHtml, format } from "./src/js/core.js";
+import { dailyChart, dailyTable } from "./src/js/charts/daily.js";
 
 const DATA_FILES = ["sim", "market", "wind-spread", "parks", "manifest"];
 const LANGS = ["sv"]; // en comes in 7d-2
@@ -16,21 +16,15 @@ export function loadData() {
   return Object.fromEntries(DATA_FILES.map((f) => [f, readJson(`./data/${f}.json`)]));
 }
 
+// Step 7e (user decision 2026-12-14): the page shows one model, sim.hero_central (the
+// "optimistic" setup); only the slider (P) changes. The prerendered state is 50 %.
 export function initialState(sim) {
-  const h = sim.headline;
-  const hc = sim.hero_central;
-  const H = { V: h.variant, C: h.case, B: h.beta, CAP: h.cap_rule, CV: hc.variant, CC: hc.case, CB: hc.beta };
-  return { V: h.variant, C: h.case, B: h.beta, P: 50, CAP: h.cap_rule, H };
+  const m = sim.hero_central;
+  return { V: m.variant, C: m.case, B: m.beta, P: 50 };
 }
 
-export function bandLabels(str) {
-  return {
-    title: str.band_title,
-    x: str.band_x,
-    th: str.band_th,
-    desc: (pct, mean, p5, p95) =>
-      str.band_desc.replace("{pct}", pct).replace("{mean}", mean).replace("{p5}", p5).replace("{p95}", p95),
-  };
+export function dailyLabels(str) {
+  return { title: str.daily_title, y: str.daily_y, desc: str.daily_desc, bar: str.daily_bar, th: str.daily_th };
 }
 
 export default function (eleventyConfig) {
@@ -55,22 +49,18 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("json", (v) => JSON.stringify(v).replace(/</g, "\\u003c"));
   // {% num "parks#parks/3/mw_sim", "mw" %}
   eleventyConfig.addShortcode("num", (key, fmt, lang = "sv") => numberSpan(data, key, fmt, state0, lang));
-  // {% mednote "key", meanTpl, medianTpl %}: the copy string `key` in a span that is hidden
-  // unless the median across draws differs from the mean by more than MEDIAN_GAP (review 6
-  // M3). Templates with {P} etc. follow the slider (data-live); {H..} ones are fixed.
-  eleventyConfig.addShortcode("mednote", (key, meanTpl, medianTpl, lang = "sv") => {
-    const show = medianDiffers(data, meanTpl, medianTpl, state0);
-    const live = /\{(V|C|B|P|CAP)\}/.test(meanTpl + medianTpl) ? " data-live" : "";
-    return `<span class="median-note" data-mean="${escapeHtml(meanTpl)}" data-median="${escapeHtml(medianTpl)}"${live}${show ? "" : " hidden"}>${expand(strings[lang][key], data, state0, lang)}</span>`;
-  });
   eleventyConfig.addShortcode("fmt", (v, fmt, lang = "sv") => escapeHtml(format(v, fmt, lang)));
-  eleventyConfig.addShortcode("band", (arg) => {
-    const lang = typeof arg === "string" && arg in strings ? arg : "sv";
-    const labels = bandLabels(strings[lang]);
-    const svg = bandChart(data.sim, {
-      variant: state0.V, caseName: state0.C, beta: state0.B, main: state0.CAP, pct: state0.P, width: 360, lang, labels,
-    });
-    return `<div class="chart-box" id="band-box">${svg}</div><div id="band-table">${bandTable(data, state0, labels, lang)}</div>`;
+  // shortcodes without arguments may receive a non-string first argument: default to sv
+  const langOf = (arg) => (typeof arg === "string" && arg in strings ? arg : "sv");
+  eleventyConfig.addShortcode("daily", (arg) => {
+    const lang = langOf(arg);
+    const svg = dailyChart(data.sim, { pct: state0.P, width: 360, lang, labels: dailyLabels(strings[lang]) });
+    return `<div class="chart-box" id="daily-box">${svg}</div>`;
+  });
+  eleventyConfig.addShortcode("dailytable", (arg) => {
+    const lang = langOf(arg);
+    return dailyTable(data, state0, dailyLabels(strings[lang]), lang,
+      expand(strings[lang].daily_table_caption, data, state0, lang));
   });
 
   eleventyConfig.addPassthroughCopy({ data: "data" });

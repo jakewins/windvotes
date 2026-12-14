@@ -1,18 +1,13 @@
-// Client: slider, assumptions, chart re-render at real width, parks table.
-// The page is fully prerendered; this only makes it interactive.
-import { resolve, fillKey, format, medianDiffers } from "./core.js";
-import { bandChart, bandTable } from "./charts/band.js";
+// Client: slider, chart re-render at real width, parks table.
+// The page is fully prerendered; this only makes it interactive. Step 7e: one model, so the
+// slider (P) is the only reader state.
+import { resolve, fillKey, format } from "./core.js";
+import { dailyChart } from "./charts/daily.js";
 
 const cfg = JSON.parse(document.getElementById("page-cfg").textContent);
 const lang = cfg.lang;
 const state = { ...cfg.state };
-const labels = {
-  title: cfg.labels.band_title,
-  x: cfg.labels.band_x,
-  th: cfg.labels.band_th,
-  desc: (pct, mean, p5, p95) =>
-    cfg.labels.band_desc.replace("{pct}", pct).replace("{mean}", mean).replace("{p5}", p5).replace("{p95}", p95),
-};
+const labels = cfg.labels;
 let data = null;
 
 function updateSpans(root = document) {
@@ -21,18 +16,12 @@ function updateSpans(root = document) {
     el.dataset.k = key;
     el.textContent = format(resolve(data, key), el.dataset.fmt, lang);
   }
-  for (const el of root.querySelectorAll(".median-note[data-live]")) {
-    el.hidden = !medianDiffers(data, el.dataset.mean, el.dataset.median, state);
-  }
 }
 
 function renderChart() {
-  const box = document.getElementById("band-box");
+  const box = document.getElementById("daily-box");
   const width = Math.min(box.parentElement.clientWidth, 720);
-  box.innerHTML = bandChart(data.sim, {
-    variant: state.V, caseName: state.C, beta: state.B, main: state.CAP, pct: state.P, width, lang, labels,
-  });
-  document.getElementById("band-table").innerHTML = bandTable(data, state, labels, lang);
+  box.innerHTML = dailyChart(data.sim, { pct: state.P, width, lang, labels });
 }
 
 function valueText() {
@@ -68,21 +57,10 @@ async function initSlider() {
   data = { sim: await res.json() };
   slider.setAttribute("aria-valuetext", valueText());
   slider.addEventListener("input", () => { state.P = Number(slider.value); update(); });
-  for (const r of document.querySelectorAll('input[name="beta"]')) {
-    r.addEventListener("change", () => { state.B = r.value; update(); });
-  }
-  for (const r of document.querySelectorAll('input[name="case"]')) {
-    r.addEventListener("change", () => { state.C = r.value; update(); });
-  }
-  const uz = document.querySelector('input[name="uz"]');
-  uz.addEventListener("change", () => {
-    state.V = uz.checked ? cfg.variants.withUncertain : cfg.variants.withoutUncertain;
-    update();
-  });
   // re-render at the container width (plan H6)
   let t = 0;
   new ResizeObserver(() => { clearTimeout(t); t = setTimeout(renderChart, 150); })
-    .observe(document.getElementById("band-box").parentElement);
+    .observe(document.getElementById("daily-box").parentElement);
 }
 
 // ---- parks table: sort, filter, show all ------------------------------------------------

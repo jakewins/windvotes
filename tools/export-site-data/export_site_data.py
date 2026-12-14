@@ -7,7 +7,7 @@ Reads data/sim/site.json (step 6), data/market/*.pqt (step 5), data/wind-parks/*
 INDEX.md (step 2), data/vetoed-production-parks.csv (step 4). Writes into site/data/:
 
     sim.json  market.json  wind-spread.json  parks.json  manifest.json
-    downloads/parks.csv  downloads/sim-summary.csv
+    downloads/parks.csv  downloads/sim-summary.csv  downloads/daily-max.csv
 
 The site-facing shapes are defined in research/7c-site-plan.md section 2 (with the 7d
 additions documented in tools/export-site-data/README.md). Every key read from step 6 goes
@@ -55,6 +55,14 @@ BETAS = ("0.020", "0.0285", "0.040")
 BETA_CENTRAL = "0.0285"
 CASES = ("low", "central", "high")
 THRESHOLDS = ("5", "10", "20")
+# A day counts as "lower" on the page only if its bar is at least this much below the actual
+# daily max (step 7e review M1: at low pct, drops of cents would otherwise count).
+DAY_LOWER_BY_EUR_MWH = 5.0
+# "Vems nej?" groups (step 7e review M3): the refuser groups without the uncertain-zone park,
+# so they partition the page's park set (excl_uncertain_zone); key -> step 6 variant.
+VEMS_GROUPS = (("municipality_only", ["municipality"]),
+               ("courts_and_county", ["county_board", "court"]),
+               ("government_only_excl_uncertain_zone", ["government"]))
 
 WARNINGS: list[str] = []
 
@@ -221,6 +229,7 @@ def build_sim(src: dict) -> dict:
                     "share_removed_p5": rl(req(rs, "share_removed_p5", src=w), 3),
                     "share_removed_p95": rl(req(rs, "share_removed_p95", src=w), 3),
                     "mean_price_se4": rl(req(rs, "mean_price_se4", src=w), 1),
+                    "mean_price_se4_median": rl(req(rs, "mean_price_se4_median", src=w), 1),
                     "mean_price_se4_p5": rl(req(rs, "mean_price_se4_p5", src=w), 1),
                     "mean_price_se4_p95": rl(req(rs, "mean_price_se4_p95", src=w), 1),
                 }
@@ -236,18 +245,21 @@ def build_sim(src: dict) -> dict:
         if h["variant"] not in out["variants"] or h["case"] not in CASES:
             die(f"headline {h} names a variant/case that is not exported")
 
-    # threshold table (plan 2.1, review M7): headline variant, cautious beta. Step 6 only
-    # runs thresholds for the central production case, so the table says so.
-    tv = headline["variant"]
+    # threshold table (plan 2.1, review M7). Since step 7e (user 2026-12-14: one model on the
+    # page) it uses the page's model, hero_central. Step 6 only runs thresholds for the central
+    # production case.
+    tv, tb = hero_central["variant"], hero_central["beta"]
+    if hero_central["case"] != "central":
+        die(f"threshold_sensitivity is central-case only, hero_central is {hero_central}")
     table = []
     for thr in THRESHOLDS:
         ts = req(src, "threshold_sensitivity", tv, thr)
-        arr = req(ts, caut_beta, src=f"site.json threshold_sensitivity.{tv}.{thr}")
+        arr = req(ts, tb, src=f"site.json threshold_sensitivity.{tv}.{thr}")
         n_before = req(ts, "n_expensive_before", src=f"site.json threshold_sensitivity.{tv}.{thr}")
         table.append({"threshold_eur_mwh": int(thr), "n_expensive_qh": n_before,
                       "share_expensive_qh": r(n_before / n_qh, 3),
                       "removed_pct50": r(arr[50], 3), "removed_pct100": r(arr[100], 3)})
-    out["threshold_table"] = {"variant": tv, "beta": caut_beta, "case": "central",
+    out["threshold_table"] = {"variant": tv, "beta": tb, "case": "central",
                               "rows": table}
 
     # cap-level sensitivity (review 6 M2): the cautious setup with each cap level
@@ -269,41 +281,110 @@ def build_sim(src: dict) -> dict:
                           "removed_pct100": r(sr[100], 3)})
         out["cap_table"] = {"case": hc, "variant": hv, "rows": crows}
 
-    # who refused (review 6 H1): pct = 100 of each refuser variant, cautious and central
+    # who refused (review 6 H1; step 7e review M3): pct = 100 of each refuser group without
+    # the uncertain-zone park, under the page's model; the total is the page's own 100 % row
+    hcv, hcc, hcb = hero_central["variant"], hero_central["case"], hero_central["beta"]
     setups = req(src, "built_all_setups")
-    for k, want in (("cautious", (headline["case"], cap_rule or caut_beta)),
-                    ("central", (central["case"], central["beta"]))):
-        got = (req(setups, k, "production_case", src="site.json built_all_setups"),
-               req(setups, k, "rule", src="site.json built_all_setups"))
-        if got != want:
-            die(f"built_all_setups.{k} is {got}, the page expects {want}")
+    got = (req(setups, "central", "production_case", src="site.json built_all_setups"),
+           req(setups, "central", "rule", src="site.json built_all_setups"))
+    if got != (hcc, hcb):
+        die(f"built_all_setups.central is {got}, the page's model is {(hcc, hcb)}")
     groups = []
-    for key, refusers in (("municipality_only", ["municipality"]),
-                          ("courts_and_county", ["county_board", "court"]),
-                          ("government_only", ["government"])):
-        if req(src, "refuser_variants", key) != refusers:
-            die(f"refuser_variants.{key} is not {refusers}")
+    for key, refusers in VEMS_GROUPS:
+        vs = req(src, "variants", key)
+        if vs.get("decided_by") != refusers:
+            die(f"variants.{key}.decided_by is {vs.get('decided_by')}, expected {refusers}")
         ba = req(src, "built_all", key)
         w = f"site.json built_all.{key}"
-        vs = req(src, "variants", key)
         groups.append({
             "key": key, "n_parks": req(ba, "n_parks", src=w),
             "total_gw": r(req(ba, "total_gw", src=w), 2),
             "n_offshore": req(vs, "n_offshore", src=f"site.json variants.{key}"),
             "n_defence": req(vs, "grounds", src=f"site.json variants.{key}").get("defence", 0),
-            "cautious": r(req(ba, "cautious", "share_removed", src=w), 3),
             "central": r(req(ba, "central", "share_removed", src=w), 3),
-            "cautious_mean_price_se4": r(req(ba, "cautious", "mean_price_se4", src=w), 1)})
-    ba_all = req(src, "built_all", "all")
-    if sum(g["n_parks"] for g in groups) != req(ba_all, "n_parks", src="site.json built_all.all"):
-        die("refuser groups do not add up to variant all")
+            "central_mean_price_se4": r(req(ba, "central", "mean_price_se4", src=w), 1)})
+    ba_all = req(src, "built_all", hcv)
+    if sum(g["n_parks"] for g in groups) != req(ba_all, "n_parks", src=f"site.json built_all.{hcv}"):
+        die(f"refuser groups do not add up to variant {hcv}")
     out["by_refuser"] = {
-        "groups": {g["key"]: g for g in groups},
+        "variant": hcv, "groups": {g["key"]: g for g in groups},
         "order": [g["key"] for g in groups],
         "all": {"n_parks": ba_all["n_parks"], "total_gw": r(ba_all["total_gw"], 2),
-                "cautious": r(req(ba_all, "cautious", "share_removed", src="site.json built_all.all"), 3),
-                "central": r(req(ba_all, "central", "share_removed", src="site.json built_all.all"), 3)},
+                "central": r(req(ba_all, "central", "share_removed", src=f"site.json built_all.{hcv}"), 3),
+                "central_mean_price_se4":
+                    r(req(ba_all, "central", "mean_price_se4", src=f"site.json built_all.{hcv}"), 1)},
     }
+    # the page's 100 % (the slider's last state) must be the "Vems nej?" total (M3)
+    page = out["variants"][hcv]["cases"][hcc]["rules"][hcb]
+    if (page["share_removed"][100] != out["by_refuser"]["all"]["central"]
+            or page["mean_price_se4_median"][100] != out["by_refuser"]["all"]["central_mean_price_se4"]):
+        die("Vems nej? total differs from the page's model at 100 %")
+    # one-sentence comparison in the method section (step 7e review L4): the old cautious
+    # setup's period-mean price at 50 % (median over draws), next to the page model's
+    cc, cv = headline["case"], headline["variant"]
+    crule = cap_rule or caut_beta
+    out["method_compare"] = {
+        "pct": 50, "case": cc, "variant": cv, "rule": crule,
+        "cautious_mean_price_se4": out["variants"][cv]["cases"][cc]["rules"][crule]["mean_price_se4_median"][50],
+        "page_mean_price_se4": page["mean_price_se4_median"][50]}
+    out["daily_max"] = build_daily_max(src, hero_central, out["period"])
+    return out
+
+
+def build_daily_max(src: dict, hero_central: dict, period: dict) -> dict:
+    """The page's centrepiece (step 7e): per local day, the actual SE4 daily max and the p50
+    across draws of each draw's daily max, for pct 0..100, for the page's single model."""
+    w = "site.json daily_max"
+    dm = req(src, "daily_max")
+    got = {"case": req(dm, "production_case", src=w), "variant": req(dm, "variant", src=w),
+           "beta": req(dm, "rule", src=w)}
+    if got != hero_central:
+        die(f"daily_max is for {got}, the page's model (hero_central) is {hero_central}")
+    days = req(dm, "days", src=w)
+    D = len(days)
+    if days[0] != period["first_day_local"] or days[-1] != period["last_day_local"]:
+        die(f"daily_max days {days[0]}..{days[-1]} do not match the period {period}")
+    se4, se3 = req(dm, "actual_se4", src=w), req(dm, "actual_se3", src=w)
+    p50 = req(dm, "p50", src=w)
+    if len(p50) != 101 or any(len(row) != D for row in p50) or len(se4) != D or len(se3) != D:
+        die("daily_max arrays have the wrong shape")
+    if p50[0] != se4:
+        die("daily_max p50 at pct=0 is not the actual daily max")
+    if any(b > a for lo, hi in zip(p50, p50[1:]) for a, b in zip(lo, hi)):
+        die("daily_max p50 rises with pct")
+    se4_r, p50_r = rl(se4, 1), [rl(row, 1) for row in p50]
+    return {"case": got["case"], "variant": got["variant"], "beta": got["beta"],
+            "tz": req(dm, "tz", src=w), "statistic": req(dm, "statistic", src=w),
+            "n_days": D, "days": days, "n_qh": req(dm, "n_qh", src=w),
+            "actual_se4": se4_r, "actual_se3": rl(se3, 1),
+            "mean_actual_se4": r(sum(se4) / D, 1), "mean_actual_se3": r(sum(se3) / D, 1),
+            "max_actual_se4": max(se4_r),
+            "mean_p50": [r(sum(row) / D, 1) for row in p50],
+            # mean over days of (actual - bar): the mean drop of the daily max
+            "mean_drop": [r(sum(a - b for a, b in zip(se4, row)) / D, 1) for row in p50],
+            # days where the (displayed, rounded) bar is at least DAY_LOWER_BY below the actual
+            "lower_by_eur_mwh": DAY_LOWER_BY_EUR_MWH,
+            "n_days_lower": [sum(a - b >= DAY_LOWER_BY_EUR_MWH - 1e-9 for a, b in zip(se4_r, row))
+                             for row in p50_r],
+            "p50": p50_r}
+
+
+def page_sim(full: dict) -> dict:
+    """sim.json as the page loads it (step 7e review L6): only the page's model and the blocks
+    the page uses. The full grid stays in data/sim and downloads/sim-summary.csv."""
+    hc = full["hero_central"]
+    v = full["variants"][hc["variant"]]
+    keep = ("schema_version", "provisional", "period", "expensive_threshold_eur_mwh", "k_draws",
+            "observed_se4_wind_max_mw", "pct", "hero_central", "baseline", "threshold_table",
+            "by_refuser", "method_compare", "daily_max")
+    out = {k: full[k] for k in keep}
+    cs = v["cases"][hc["case"]]
+    out["variants"] = {hc["variant"]: {
+        "n_parks": v["n_parks"], "total_gw": v["total_gw"], "n_parks_at_pct": v["n_parks_at_pct"],
+        "mean_gw": v["mean_gw"],
+        "cases": {hc["case"]: {
+            "share_qh_total_beyond_observed": cs["share_qh_total_beyond_observed"],
+            "rules": {hc["beta"]: cs["rules"][hc["beta"]]}}}}}
     return out
 
 
@@ -573,7 +654,8 @@ def write_downloads(sim: dict, parks: dict) -> None:
         w = csv.writer(f)
         w.writerow(["variant", "production_case", "rule", "pct", "n_parks", "mean_gw",
                     "share_removed_mean", "share_removed_median", "share_removed_p5",
-                    "share_removed_p95", "mean_price_se4_eur_mwh", "mean_added_mw",
+                    "share_removed_p95", "mean_price_se4_eur_mwh",
+                    "mean_price_se4_median_eur_mwh", "mean_added_mw",
                     "share_qh_beyond_observed", "share_qh_total_beyond_observed"])
         for v, vd in sim["variants"].items():
             for c, cd in vd["cases"].items():
@@ -582,9 +664,21 @@ def write_downloads(sim: dict, parks: dict) -> None:
                         w.writerow([v, c, b, i, vd["n_parks_at_pct"][i], vd["mean_gw"][i],
                                     rd["share_removed"][i], rd["share_removed_median"][i],
                                     rd["share_removed_p5"][i], rd["share_removed_p95"][i],
-                                    rd["mean_price_se4"][i], cd["mean_added_mw"][i],
+                                    rd["mean_price_se4"][i], rd["mean_price_se4_median"][i],
+                                    cd["mean_added_mw"][i],
                                     cd["share_qh_beyond_observed"][i],
                                     cd["share_qh_total_beyond_observed"][i]])
+    dm = sim["daily_max"]
+    src = json.loads(SIM_JSON.read_text())["daily_max"]     # p5/p95 are not in sim.json
+    with (d / "daily-max.csv").open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["pct", "day_local", "price_se4_actual_max_eur_mwh",
+                    "price_se3_actual_max_eur_mwh", "price_se4_max_p50_eur_mwh",
+                    "price_se4_max_p5_eur_mwh", "price_se4_max_p95_eur_mwh"])
+        for i in sim["pct"]:
+            for j, day in enumerate(dm["days"]):
+                w.writerow([i, day, src["actual_se4"][j], src["actual_se3"][j],
+                            src["p50"][i][j], src["p5"][i][j], src["p95"][i][j]])
 
 
 def dump(name: str, obj) -> None:
@@ -607,7 +701,8 @@ def main() -> None:
 
     if not SIM_JSON.exists():
         die(f"{SIM_JSON.relative_to(ROOT)} not found: run step 6 (simulate-parks-built) first")
-    sim = build_sim(json.loads(SIM_JSON.read_text()))
+    sim_full = build_sim(json.loads(SIM_JSON.read_text()))
+    sim = page_sim(sim_full)
     market = build_market()
     if market["n_expensive_qh"] != sim["baseline"]["n_expensive_qh"] \
             or market["period"]["n_qh"] != sim["period"]["n_qh"]:
@@ -615,7 +710,7 @@ def main() -> None:
              f"sim ({sim['baseline']['n_expensive_qh']}/{sim['period']['n_qh']}) disagree: "
              "re-run step 6 on the current market data")
     wind = build_wind_spread(sim)
-    parks, park_inputs = build_parks(sim, repo_url)
+    parks, park_inputs = build_parks(sim_full, repo_url)
 
     prod_meta = pq.read_schema(PRODUCTION).metadata or {}
     prod_prov = prod_meta.get(b"provisional", b"false").lower() in (b"true", b"1")
@@ -628,7 +723,7 @@ def main() -> None:
     for name, obj in (("sim.json", sim), ("market.json", market),
                       ("wind-spread.json", wind), ("parks.json", parks)):
         dump(name, obj)
-    write_downloads(sim, parks)
+    write_downloads(sim_full, parks)
 
     inputs = [SIM_JSON, PRICES, HEADROOM, HEADROOM_ALT, PRODUCTION, *park_inputs]
     tracked = set(git("ls-files", "--", *[str(p.relative_to(ROOT)) for p in inputs]).splitlines())

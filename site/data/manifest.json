@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "generated_by": "tools/export-site-data",
- "git_head": "473588c05c03b89daabe328d5d2f2674157db1e6",
+ "git_head": "624bf5d3ba595e0888d764bd019b8b62012fe749",
  "provisional": {
   "sim": false,
   "parks": false,
@@ -12,7 +12,7 @@
  "inputs": [
   {
    "path": "data/sim/site.json",
-   "sha256": "f594cf761f4d518ffaa45586b86e37c612ba2ff5edec434055ac3d7d69ce8ca9",
+   "sha256": "ee12e13418ab31c429b0883058723ac5515bbb3ae72e7979c5fbfb78a20d6181",
    "committed": false
   },
   {

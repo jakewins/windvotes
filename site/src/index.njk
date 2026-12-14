@@ -17,7 +17,6 @@ lang: sv
 {% include "sections/s7-footer.njk" %}
 <script type="application/json" id="page-cfg">{{ {
   lang: "sv",
-  state: { V: state0.V, C: state0.C, B: state0.B, P: state0.P, CAP: state0.CAP },
-  labels: { band_title: str.band_title, band_x: str.band_x, band_th: str.band_th, band_desc: str.band_desc },
-  variants: { withUncertain: "all", withoutUncertain: "excl_uncertain_zone" }
+  state: { V: state0.V, C: state0.C, B: state0.B, P: state0.P },
+  labels: { title: str.daily_title, y: str.daily_y, desc: str.daily_desc, bar: str.daily_bar, th: str.daily_th }
 } | json | safe }}</script>

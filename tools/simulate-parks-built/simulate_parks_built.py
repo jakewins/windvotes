@@ -11,7 +11,7 @@ parks, add their counterfactual production to SE4 and apply the partial-decoupli
 Variants: all counted parks, without the uncertain-zone park (Aurora), and one per refuser
 group (municipality / government / courts and county boards; pct is then the share of that
 group's parks). Cross-checks (central case only, summary/README; not on the page): binary
-rules using headroom_alt_to_10_mw (step 5 review) and the rejected step 5 headroom_mw. Writes data/sim/ (pct_NNN.pqt, summary.csv/.pqt, site.json, README.md).
+rules using headroom_alt_to_10_mw (step 5 review) and the rejected step 5 headroom_mw. Writes data/sim/ (pct_NNN.pqt, summary.csv/.pqt, daily_max.pqt, site.json, README.md).
 
 Run: uv run --package simulate-parks-built simulate-parks-built
 """
@@ -60,7 +60,12 @@ MAIN_VARIANTS = ("all", "excl_uncertain_zone")
 REFUSER_VARIANTS = {"municipality_only": ("municipality",),
                     "government_only": ("government",),
                     "courts_and_county": ("county_board", "court")}
-VARIANTS = MAIN_VARIANTS + tuple(REFUSER_VARIANTS)
+# Refuser variants without the uncertain-zone parks (step 7e review M3): together with the
+# refuser groups that hold no uncertain-zone park they partition excl_uncertain_zone, so the
+# page's "Vems nej?" uses the same park set as the slider. Appended last, so the RNG streams
+# (seeded by variant index) of the earlier variants are unchanged.
+REFUSER_VARIANTS_EXCL = {"government_only_excl_uncertain_zone": "government_only"}
+VARIANTS = MAIN_VARIANTS + tuple(REFUSER_VARIANTS) + tuple(REFUSER_VARIANTS_EXCL)
 # Production cases (step 4 review, research/review-4-production.md): per-kind multipliers on
 # data/vetoed-production.pqt production_mw. central offshore x1.171 = NREL offshore loss only
 # (validated against DK2 offshore actuals); low onshore x0.92 = VBK-gap / one-week noise;
@@ -96,6 +101,13 @@ HEADLINES = {"cautious": ("low", "excl_uncertain_zone", CAP_LABEL),
              "central_excl": ("central", "excl_uncertain_zone", "0.0285")}
 # "Built all of X" table (pct = 100 of each refuser variant) under these setups.
 BUILT_ALL_SETUPS = {"cautious": ("low", CAP_LABEL), "central": ("central", "0.0285")}
+# Daily maximum SE4 price (user decision 2026-12-14, step 7e: the page's centrepiece chart).
+# One setup only, the hero's "optimistic" model (= HEADLINES["central_excl"]). Statistic: per
+# draw, the max of the simulated SE4 price over each local calendar day; then p5/p50/p95 of
+# those daily maxima across the K draws (NOT the daily max of per-QH medians).
+DAILY_MAX_HEADLINE = "central_excl"
+DAILY_MAX_SETUP = HEADLINES[DAILY_MAX_HEADLINE]
+DAY_TZ = "Europe/Stockholm"
 PCTS = range(0, 101)
 
 
@@ -286,6 +298,21 @@ def main() -> None:
     n_exp0 = int(expensive0.sum())
     log(f"period {ts[0]} .. {ts[-1]}: {T} QH ({n_dropped} market QH without production), "
         f"{n_exp0} expensive; {len(in_scope)} counted parks")
+    # local calendar days (ts is sorted): index of each day's first QH, for maximum.reduceat
+    day_local = ts.dt.convert_time_zone(DAY_TZ).dt.date().to_list()
+    day_starts = np.array([0] + [i for i in range(1, T) if day_local[i] != day_local[i - 1]])
+    days = [day_local[i] for i in day_starts]
+    if len(set(days)) != len(days):
+        sys.exit("CHECK FAILED: local days are not contiguous in ts order")
+    day_n_qh = np.diff(np.append(day_starts, T))
+    if not set(day_n_qh.tolist()) <= {92, 96, 100}:
+        bad = [(str(days[i]), int(n)) for i, n in enumerate(day_n_qh) if n not in (92, 96, 100)]
+        sys.exit(f"CHECK FAILED: partial local days in the period {bad}; the daily max needs "
+                 "whole days (trim the period or drop the edge days)")
+    actual_dmax_se4 = np.maximum.reduceat(se4, day_starts)
+    actual_dmax_se3 = np.maximum.reduceat(se3, day_starts)
+    daily: dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}   # pct -> (p5, p50, p95)
+    daily_notes: list[str] = []
 
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []                       # summary
@@ -297,6 +324,10 @@ def main() -> None:
         if variant in REFUSER_VARIANTS:
             idx = [i for i, p in enumerate(in_scope)
                    if p.decided_by in REFUSER_VARIANTS[variant]]
+        elif variant in REFUSER_VARIANTS_EXCL:
+            idx = [i for i, p in enumerate(in_scope)
+                   if p.decided_by in REFUSER_VARIANTS[REFUSER_VARIANTS_EXCL[variant]]
+                   and p.slug not in UNCERTAIN_ZONE]
         else:
             idx = [i for i, p in enumerate(in_scope)
                    if variant == "all" or p.slug not in UNCERTAIN_ZONE]
@@ -308,7 +339,8 @@ def main() -> None:
         var_info[variant] = {"n_parks": n, "total_gw": float(mw.sum() / 1000),
                              "slugs": [in_scope[i].slug for i in idx],
                              "n_offshore": kinds.count("offshore"),
-                             "decided_by": list(REFUSER_VARIANTS.get(variant, ())),
+                             "decided_by": list(REFUSER_VARIANTS.get(
+                                 REFUSER_VARIANTS_EXCL.get(variant, variant), ())),
                              "grounds": {g: sum(in_scope[i].grounds == g for i in idx)
                                          for g in sorted({str(in_scope[i].grounds) for i in idx})}}
         # same build orders for every production case (common random numbers)
@@ -321,6 +353,9 @@ def main() -> None:
             # binary cross-checks: central case of the main variants only (not on the page)
             binary = case == "central" and variant in MAIN_VARIANTS
             file_rules = PCT_FILE_RULES.get((case, variant), ())
+            dm_rule = DAILY_MAX_SETUP[2] if (case, variant) == DAILY_MAX_SETUP[:2] else None
+            dm_cache: dict[int, tuple] = {}
+            dm_prev = None
             # Results depend on pct only through m; several pct share an m (all pct for small
             # refuser groups), so compute once per m.
             cache: dict[int, tuple[list[dict], list[pl.DataFrame]]] = {}
@@ -330,6 +365,8 @@ def main() -> None:
                     m_rows, m_frames = cache[m]
                     rows.extend(r_ | {"pct": pct} for r_ in m_rows)
                     pct_frames[pct].extend(m_frames)
+                    if dm_rule:
+                        daily[pct] = dm_cache[m]
                     continue
                 m_rows, m_frames = [], []
                 S = subset_matrix(orders, m)
@@ -358,6 +395,7 @@ def main() -> None:
                             "share_expensive_qh_removed_p5": q(removed, .05),
                             "share_expensive_qh_removed_p95": q(removed, .95),
                             "mean_price_se4": float(mp.mean()),
+                            "mean_price_se4_median": float(np.median(mp)),
                             "mean_price_se4_p5": q(mp, .05), "mean_price_se4_p95": q(mp, .95),
                             "mean_spread": float(sp_new.mean())})
 
@@ -368,6 +406,17 @@ def main() -> None:
                 for label, fn in partial:
                     price_new = fn()
                     summarise(label, price_new, thresholds)
+                    if label == dm_rule:
+                        # per draw: max over each local day; then quantiles across draws
+                        dm = np.maximum.reduceat(price_new, day_starts, axis=1)   # K x days
+                        if m == 0 and not np.array_equal(dm, np.broadcast_to(actual_dmax_se4, dm.shape)):
+                            sys.exit("CHECK FAILED: daily max at pct=0 is not the actual daily max")
+                        if dm_prev is not None and (dm > dm_prev).any():
+                            sys.exit(f"CHECK FAILED: a draw's daily max rises from one subset "
+                                     f"size to the next (m={m})")
+                        dm_prev = dm
+                        dm_cache[m] = tuple(np.quantile(dm, [0.05, 0.5, 0.95], axis=0))
+                        daily[pct] = dm_cache[m]
                     if label not in file_rules:
                         continue
                     if added_median is None:
@@ -395,6 +444,10 @@ def main() -> None:
             log(f"{variant} / {case}: done, {len(cache)} distinct subset sizes "
                 f"({time.time() - t0:.0f} s)")
     partition_note = check_partition(in_scope, var_info)
+    daily_notes = check_daily(daily, actual_dmax_se4, actual_dmax_se3, days)
+    dm_meta = {b"provisional": str(provisional).lower().encode(),
+               b"made_by": b"tools/simulate-parks-built", b"readme": b"data/sim/README.md"}
+    write_daily_max(daily, days, day_n_qh, actual_dmax_se4, actual_dmax_se3, dm_meta)
 
     meta = {b"provisional": str(provisional).lower().encode(),
             b"made_by": b"tools/simulate-parks-built", b"readme": b"data/sim/README.md"}
@@ -411,7 +464,8 @@ def main() -> None:
         "n_expensive_before", "n_parks", "n_counted", "mean_counted_gw", "counted_gw_p5",
         "counted_gw_p95", "share_expensive_qh_removed", "share_expensive_qh_removed_median",
         "share_expensive_qh_removed_p5",
-        "share_expensive_qh_removed_p95", "mean_price_se4", "mean_price_se4_p5",
+        "share_expensive_qh_removed_p95", "mean_price_se4", "mean_price_se4_median",
+        "mean_price_se4_p5",
         "mean_price_se4_p95", "mean_spread", "mean_added_mw", "share_qh_beyond_observed",
         "share_qh_total_beyond_observed")
     pq.write_table(summary.to_arrow().replace_schema_metadata(meta), OUT / "summary.pqt")
@@ -425,13 +479,14 @@ def main() -> None:
                 "mean_proxy_mw": float(proxy.mean()), "max_proxy_mw": float(proxy.max()),
                 "p99_proxy_mw": float(np.quantile(proxy, 0.99)),
                 "period_start_utc": str(ts[0]), "period_end_utc": str(ts[-1] + dt.timedelta(minutes=15))}
-    checks = [partition_note] + sanity_checks(summary, pct_frames[0], se4)
+    checks = [partition_note] + sanity_checks(summary, pct_frames[0], se4) + daily_notes
     for c in checks:
         log(c)
-    write_site_json(summary, baseline, var_info, provisional, thresholds_central)
+    daily_site = daily_site_block(daily, days, day_n_qh, actual_dmax_se4, actual_dmax_se3)
+    write_site_json(summary, baseline, var_info, provisional, thresholds_central, daily_site)
     runtime = time.time() - t0
     write_readme(summary, baseline, var_info, notes, checks, provisional, n_dropped, runtime,
-                 thresholds_central)
+                 thresholds_central, daily_site)
     log(f"wrote {OUT} in {runtime:.0f} s")
 
 
@@ -454,9 +509,17 @@ def check_partition(in_scope: list[Park], var_info: dict) -> str:
     gw = sum(var_info[v]["total_gw"] for v in REFUSER_VARIANTS)
     if abs(gw - var_info["all"]["total_gw"]) > 1e-9:
         sys.exit("CHECK FAILED: refuser variants' GW do not add up to variant all")
+    # without the uncertain-zone parks: the *_excl variants replace their parent groups
+    excl_groups = [v for v in REFUSER_VARIANTS if v not in REFUSER_VARIANTS_EXCL.values()] \
+        + list(REFUSER_VARIANTS_EXCL)
+    ex = [s_ for v in excl_groups for s_ in var_info[v]["slugs"]]
+    if sorted(ex) != sorted(var_info["excl_uncertain_zone"]["slugs"]):
+        sys.exit(f"CHECK FAILED: {excl_groups} do not partition excl_uncertain_zone")
     return ("check ok: refuser variants partition the counted set ("
             + ", ".join(f"{v} {var_info[v]['n_parks']}" for v in REFUSER_VARIANTS)
-            + f" = {len(allset)} parks, {var_info['all']['total_gw']:.2f} GW)")
+            + f" = {len(allset)} parks, {var_info['all']['total_gw']:.2f} GW); "
+            + ", ".join(f"{v} {var_info[v]['n_parks']}" for v in excl_groups)
+            + f" partition excl_uncertain_zone ({len(ex)} parks)")
 
 
 def sanity_checks(summary: pl.DataFrame, pct0: list[pl.DataFrame], se4: np.ndarray) -> list[str]:
@@ -522,9 +585,65 @@ def sanity_checks(summary: pl.DataFrame, pct0: list[pl.DataFrame], se4: np.ndarr
     return out
 
 
+def check_daily(daily: dict, actual_se4: np.ndarray, actual_se3: np.ndarray, days: list) -> list[str]:
+    """Daily-max output: complete, pct=0 is the actual daily max, p50 non-increasing in pct.
+    The per-draw monotonicity (nested subsets) is checked inside the main loop."""
+    if sorted(daily) != list(PCTS):
+        sys.exit(f"CHECK FAILED: daily max missing for pct {sorted(set(PCTS) - set(daily))}")
+    for i, nm in enumerate(("p5", "p50", "p95")):
+        if not np.array_equal(daily[0][i], actual_se4):
+            sys.exit(f"CHECK FAILED: daily max {nm} at pct=0 is not the actual daily max")
+    p50 = np.vstack([daily[p][1] for p in PCTS])
+    if (np.diff(p50, axis=0) > 0).any():
+        sys.exit("CHECK FAILED: daily max p50 rises with pct")
+    for p in PCTS:
+        if not ((daily[p][0] <= daily[p][1]) & (daily[p][1] <= daily[p][2])).all():
+            sys.exit(f"CHECK FAILED: daily max p5 <= p50 <= p95 fails at pct={p}")
+    below = p50 < actual_se3[None, :] - 1e-9
+    days_below = np.flatnonzero(below.any(axis=0))
+    already = np.flatnonzero(actual_se4 < actual_se3)
+    c, v, b = DAILY_MAX_SETUP
+    return [f"check ok ({c}, {v}, {b}): daily max at pct=0 equals the actual SE4 daily max "
+            f"bit-exactly (every draw, p5/p50/p95); each draw's daily max is non-increasing "
+            f"from one subset size to the next (nested subsets), so p50 is non-increasing in pct",
+            f"note: the real SE4 daily max is below the real SE3 daily max on {len(already)} of "
+            f"{len(days)} days ({', '.join(str(days[i]) for i in already)}); the bars (p50) are below "
+            f"the SE3 daily max on exactly {len(days_below)} days "
+            f"({', '.join(str(days[i]) for i in days_below)}), "
+            f"{int(below.sum())} of {p50.size} (pct, day) cells. The model only closes a positive "
+            f"spread per QH, so it never pushes a day below the SE3 line by itself"]
+
+
+def daily_site_block(daily, days, day_n_qh, actual_se4, actual_se3) -> dict:
+    c, v, b = DAILY_MAX_SETUP
+
+    def r2(xs):
+        return [round(float(x), 2) for x in xs]
+    return {"headline": DAILY_MAX_HEADLINE, "production_case": c, "variant": v, "rule": b,
+            "tz": DAY_TZ,
+            "statistic": "per draw: max of simulated SE4 price over the local day; then "
+                         "p5/p50/p95 across draws (not the daily max of per-QH medians)",
+            "days": [d.isoformat() for d in days], "n_qh": [int(n) for n in day_n_qh],
+            "actual_se4": r2(actual_se4), "actual_se3": r2(actual_se3),
+            "p5": [r2(daily[p][0]) for p in PCTS], "p50": [r2(daily[p][1]) for p in PCTS],
+            "p95": [r2(daily[p][2]) for p in PCTS]}
+
+
+def write_daily_max(daily, days, day_n_qh, actual_se4, actual_se3, meta) -> None:
+    c, v, b = DAILY_MAX_SETUP
+    frames = [pl.DataFrame({
+        "production_case": c, "variant": v, "beta": b, "pct": pct,
+        "day_local": days, "n_qh": day_n_qh.astype(np.int32),
+        "price_se4_actual_max_eur_mwh": actual_se4, "price_se3_actual_max_eur_mwh": actual_se3,
+        "price_se4_max_p5_eur_mwh": daily[pct][0], "price_se4_max_p50_eur_mwh": daily[pct][1],
+        "price_se4_max_p95_eur_mwh": daily[pct][2]}) for pct in PCTS]
+    t = pl.concat(frames).with_columns(pl.col("pct").cast(pl.Int16)).to_arrow()
+    pq.write_table(t.replace_schema_metadata(meta), OUT / "daily_max.pqt", compression="zstd")
+
+
 # ---- outputs ------------------------------------------------------------------------------
 def write_site_json(summary: pl.DataFrame, baseline: dict, var_info: dict, provisional: bool,
-                    thresholds_central: tuple):
+                    thresholds_central: tuple, daily_site: dict):
     def r(xs, nd=4):
         return [round(float(x), nd) for x in xs]
 
@@ -546,7 +665,7 @@ def write_site_json(summary: pl.DataFrame, baseline: dict, var_info: dict, provi
                          for k, v in baseline.items()},
             "pct": list(PCTS), "variants": {}, "threshold_sensitivity": {},
             "refuser_variants": {v: list(d) for v, d in REFUSER_VARIANTS.items()},
-            "built_all": {}}
+            "built_all": {}, "daily_max": daily_site}
     for v in VARIANTS:
         vs = t10.filter(pl.col("variant") == v)
         g0 = vs.filter((pl.col("beta") == "0.020") & (pl.col("production_case") == "central")
@@ -576,6 +695,7 @@ def write_site_json(summary: pl.DataFrame, baseline: dict, var_info: dict, provi
                     "share_removed_p5": r(s_["share_expensive_qh_removed_p5"]),
                     "share_removed_p95": r(s_["share_expensive_qh_removed_p95"]),
                     "mean_price_se4": r(s_["mean_price_se4"], 2),
+                    "mean_price_se4_median": r(s_["mean_price_se4_median"], 2),
                     "mean_price_se4_p5": r(s_["mean_price_se4_p5"], 2),
                     "mean_price_se4_p95": r(s_["mean_price_se4_p95"], 2)}
         # "built all of X": pct = 100 of this variant, under each setup
@@ -673,8 +793,21 @@ def headline_tables(summary: pl.DataFrame) -> str:
     return "\n\n".join(parts)
 
 
+def daily_table(ds: dict, pcts=(0, 10, 25, 50, 75, 100)) -> str:
+    """Mean over days of the daily-max statistics, per pct."""
+    se3 = float(np.mean(ds["actual_se3"]))
+    lines = ["| pct | mean of daily max SE4, p50 [p5–p95 per day, averaged] €/MWh | days with p50 below actual | "
+             "mean actual daily max SE3 € |", "|---|---|---|---|"]
+    a = np.array(ds["actual_se4"])
+    for p in pcts:
+        p50 = np.array(ds["p50"][p])
+        lines.append(f"| {p} | {p50.mean():.1f} [{np.mean(ds['p5'][p]):.1f}–{np.mean(ds['p95'][p]):.1f}] "
+                     f"| {int((p50 < a).sum())} of {len(a)} | {se3:.1f} |")
+    return "\n".join(lines)
+
+
 def write_readme(summary, baseline, var_info, notes, checks, provisional, n_dropped, runtime,
-                 thresholds_central):
+                 thresholds_central, ds):
     inputs = [PRICES, HEADROOM_ALT, HEADROOM_STEP5, PRODUCTION, PARKS_CSV, PARKS_DIR / "INDEX.md",
               *sorted(PARKS_DIR.glob("*.toml"))]
     inp = "\n".join(
@@ -697,7 +830,8 @@ including this README. Runtime of the last run: {runtime:.0f} s. Status: {status
 Reviewed adversarially on 2026-12-14 (research/review-6-sim.md): the numbers reproduce
 independently. The lead's decisions on that review (JOURNAL.md 2026-12-14) are applied:
 K = 2000, refuser variants and the "built all of X" table, Aurora as the only uncertain-zone
-park, the cap-level sensitivity and the median across draws.
+park, the cap-level sensitivity and the median across draws. The daily-max output (method 7,
+`daily_max.pqt`, step 7e) was added afterwards and has not been reviewed adversarially yet.
 
 ## Inputs (last run; git HEAD {git_head()})
 
@@ -780,6 +914,20 @@ park, the cap-level sensitivity and the median across draws.
    - `binary_step5`: SE4 gets the SE3 price if `headroom_mw > 0` and `added_mw ≥ headroom_mw`
      (step 5 flow-based export room + 300 MW local slack). That headroom was **rejected** as
      the central estimate (JOURNAL.md); shown only as the optimistic structural bound.
+7. **Daily maximum SE4 price (step 7e, the page's centrepiece chart; user decision 2026-12-14).**
+   One setup only: the site's single ("optimistic") model, headline `{ds['headline']}` =
+   production {ds['production_case']}, {ds['variant']}, rule {ds['rule']} (uncapped). Days are
+   local calendar days ({ds['tz']}), {len(ds['days'])} days {ds['days'][0]}..{ds['days'][-1]}
+   ({', '.join(f"{ds['n_qh'].count(n)} day(s) with {n} QH" for n in sorted(set(ds['n_qh'])))};
+   the run stops on a partial day). **Statistic:** for each
+   pct and each of the K draws, take the maximum of that draw's simulated SE4 price over the
+   day's QHs; then take p5 / **p50 (median)** / p95 of those K daily maxima. It is **not** the
+   daily maximum of the per-QH medians (that would mix different draws' peaks). The actual
+   daily max is the max of the real SE4 price; pct = 0 reproduces it bit for bit (checked). With
+   nested build orders each draw's daily max is non-increasing in pct, and so is p50 (both
+   checked). The real SE3 daily max is exported for context: the model floor is per QH (SE4
+   cannot go below SE3 where spread > 0, and a QH with SE4 already below SE3 is unchanged), so
+   the SE3 daily max is not a strict floor for the counterfactual daily max (see the run log).
 
 Variants:
 {vi}
@@ -793,6 +941,9 @@ Variants:
 {chr(10).join(f"  `{v}` = {' or '.join(d)}" + ";" for v, d in REFUSER_VARIANTS.items())}
   they partition the `all` set (checked), so they include Aurora. Grounds per variant:
 {chr(10).join(f"  `{v}`: " + ', '.join(f"{g} {n}" for g, n in var_info[v]['grounds'].items()) + ";" for v in REFUSER_VARIANTS)}
+  `government_only_excl_uncertain_zone` (step 7e review M3) is `government_only` without
+  {', '.join(UNCERTAIN_ZONE)}; with `municipality_only` and `courts_and_county` it partitions
+  `excl_uncertain_zone` (checked), so the page's "Vems nej?" uses the slider's park set.
   The "built all of X" table below is pct = 100 of each, under the setups
   {'; '.join(f"{k} = production {c}, rule {b}" for k, (c, b) in BUILT_ALL_SETUPS.items())}.
 
@@ -801,7 +952,8 @@ Variants:
 | file | content |
 |---|---|
 | `pct_NNN.pqt` (101 files) | one row per (production_case, variant, QH, beta): `production_case`, `variant`, `ts_utc`, `beta` (rule label, string as in the summary), `price_se4_min/median/mean/max_eur_mwh` across the K draws (rounded to 0.01 €), `share_draws_expensive` (threshold €10), `added_mw_median` (rounded to 1 MW). Float32. Partial rule only, and only for the pairs {', '.join(f"{c} × {v} × {'/'.join(bs)}" for (c, v), bs in PCT_FILE_RULES.items())} (to keep the folder small). |
-| `summary.pqt`, `summary.csv` | one row per (production_case, variant, expensive_threshold_eur_mwh, pct, beta); thresholds other than €10 only for the central case. beta is a string (`"0.020"`, `"0.0285"`, `"0.040"`, the cap rules {', '.join(f"`{c}`" for c in CAP_LEVELS)} (all but `{CAP_LABEL}` only for the cap-sensitivity pairs), `"binary"`, `"binary_step5"` (central case of the main variants)). Columns: `n_parks` (drawn), `n_counted`, `mean_counted_gw` and `counted_gw_p5/p95` (nameplate of the drawn subsets), `share_expensive_qh_removed` = mean over draws of 1 − expensive_after/expensive_before, with `_median` and `_p5/_p95` across draws; `mean_price_se4` (mean over QH, then over draws) with `_p5/_p95`; `mean_spread`; `mean_added_mw`; `share_qh_beyond_observed` = share of (draw, QH) with added_mw > {OBSERVED_SE4_WIND_MAX_MW:.0f} MW; `share_qh_total_beyond_observed` = share of (draw, QH) with se4_wind_proxy_mw + added_mw > {OBSERVED_SE4_WIND_MAX_MW:.0f} MW (the relevant one: beta was fitted on total SE4 wind). |
+| `summary.pqt`, `summary.csv` | one row per (production_case, variant, expensive_threshold_eur_mwh, pct, beta); thresholds other than €10 only for the central case. beta is a string (`"0.020"`, `"0.0285"`, `"0.040"`, the cap rules {', '.join(f"`{c}`" for c in CAP_LEVELS)} (all but `{CAP_LABEL}` only for the cap-sensitivity pairs), `"binary"`, `"binary_step5"` (central case of the main variants)). Columns: `n_parks` (drawn), `n_counted`, `mean_counted_gw` and `counted_gw_p5/p95` (nameplate of the drawn subsets), `share_expensive_qh_removed` = mean over draws of 1 − expensive_after/expensive_before, with `_median` and `_p5/_p95` across draws; `mean_price_se4` (mean over QH, then over draws) with `_median` (median over draws of each draw's period mean; the page uses this, step 7e review M2) and `_p5/_p95`; `mean_spread`; `mean_added_mw`; `share_qh_beyond_observed` = share of (draw, QH) with added_mw > {OBSERVED_SE4_WIND_MAX_MW:.0f} MW; `share_qh_total_beyond_observed` = share of (draw, QH) with se4_wind_proxy_mw + added_mw > {OBSERVED_SE4_WIND_MAX_MW:.0f} MW (the relevant one: beta was fitted on total SE4 wind). |
+| `daily_max.pqt` | one row per (pct, local day) for the single daily-max setup (method 7): `production_case`, `variant`, `beta`, `pct`, `day_local` (date, {ds['tz']}), `n_qh`, `price_se4_actual_max_eur_mwh`, `price_se3_actual_max_eur_mwh`, `price_se4_max_p5/p50/p95_eur_mwh` (quantiles across draws of each draw's daily max). Float64, not rounded. |
 | `site.json` | for the website (shape below). |
 
 Parquet files carry key-value metadata `provisional`, `made_by`, `readme`.
@@ -842,7 +994,8 @@ pairs only) and `"binary"`, `"binary_step5"` (central case of `all`/`excl_uncert
           share_qh_beyond_observed: [float],       # added > 2500 MW
           share_qh_total_beyond_observed: [float], # proxy + added > 2500 MW
           rules: {{ <rule>: {{share_removed, share_removed_median, share_removed_p5, share_removed_p95,
-                              mean_price_se4, mean_price_se4_p5, mean_price_se4_p95: [float]}} }}
+                              mean_price_se4, mean_price_se4_median (median over draws of the
+                              draw's period-mean price), mean_price_se4_p5, mean_price_se4_p95: [float]}} }}
         }}
       }}
     }}
@@ -857,6 +1010,12 @@ pairs only) and `"binary"`, `"binary_step5"` (central case of `all`/`excl_uncert
     <variant>: {{n_parks, total_gw,
                 {'|'.join(BUILT_ALL_SETUPS)}: {{production_case, rule, share_removed, mean_price_se4,
                                     share_qh_total_beyond_observed}}}}
+  }},
+  daily_max: {{                       # method 7; EUR/MWh rounded to 0.01
+    headline, production_case, variant, rule, tz, statistic: str,
+    days: [iso date], n_qh: [int],    # per local day
+    actual_se4, actual_se3: [float],  # real daily max per day
+    p5, p50, p95: [[float per day] per pct]   # 101 x days
   }}
 }}
 ```
@@ -864,6 +1023,12 @@ pairs only) and `"binary"`, `"binary_step5"` (central case of `all`/`excl_uncert
 ## Headline tables (expensive threshold €10 unless stated)
 
 {headline_tables(summary)}
+
+### Daily maximum SE4 price (method 7: production {ds['production_case']}, {ds['variant']}, rule {ds['rule']})
+
+{daily_table(ds)}
+
+The "p5–p95" column is the mean over days of each day's p5 and p95 across draws.
 
 ## Run log
 

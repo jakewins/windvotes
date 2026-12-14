@@ -5,18 +5,19 @@ Step 6 in TASK.md. Made by `tools/simulate-parks-built/simulate_parks_built.py`:
     uv run --package simulate-parks-built simulate-parks-built
 
 It is deterministic (seeded) and rewrites everything in this folder from the inputs below,
-including this README. Runtime of the last run: 471 s. Status: Inputs are not flagged provisional.
+including this README. Runtime of the last run: 830 s. Status: Inputs are not flagged provisional.
 Reviewed adversarially on 2026-12-14 (research/review-6-sim.md): the numbers reproduce
 independently. The lead's decisions on that review (JOURNAL.md 2026-12-14) are applied:
 K = 2000, refuser variants and the "built all of X" table, Aurora as the only uncertain-zone
-park, the cap-level sensitivity and the median across draws.
+park, the cap-level sensitivity and the median across draws. The daily-max output (method 7,
+`daily_max.pqt`, step 7e) was added afterwards and has not been reviewed adversarially yet.
 
-## Inputs (last run; git HEAD 473588c (inputs/tool uncommitted or modified))
+## Inputs (last run; git HEAD 624bf5d (inputs/tool uncommitted or modified))
 
 | file | mtime | sha256[:16] |
 |---|---|---|
 | `data/market/prices.pqt` | 2026-12-13 22:46 | `d38375080ef4f46d` |
-| `data/market/headroom_alt.pqt` | 2026-12-13 23:04 | `cdddc6063c1c0a57` |
+| `data/market/headroom_alt.pqt` | 2026-12-14 08:13 | `cdddc6063c1c0a57` |
 | `data/market/headroom.pqt` | 2026-12-13 22:46 | `5180d998b1d0bceb` |
 | `data/vetoed-production.pqt` | 2026-12-14 00:08 | `f0a009c7cf48b0b8` |
 | `data/vetoed-production-parks.csv` | 2026-12-14 00:08 | `c8a9073d204f2014` |
@@ -160,6 +161,20 @@ park, the cap-level sensitivity and the median across draws.
    - `binary_step5`: SE4 gets the SE3 price if `headroom_mw > 0` and `added_mw ≥ headroom_mw`
      (step 5 flow-based export room + 300 MW local slack). That headroom was **rejected** as
      the central estimate (JOURNAL.md); shown only as the optimistic structural bound.
+7. **Daily maximum SE4 price (step 7e, the page's centrepiece chart; user decision 2026-12-14).**
+   One setup only: the site's single ("optimistic") model, headline `central_excl` =
+   production central, excl_uncertain_zone, rule 0.0285 (uncapped). Days are
+   local calendar days (Europe/Stockholm), 64 days 2026-10-12..2026-12-14
+   (63 day(s) with 96 QH, 1 day(s) with 100 QH;
+   the run stops on a partial day). **Statistic:** for each
+   pct and each of the K draws, take the maximum of that draw's simulated SE4 price over the
+   day's QHs; then take p5 / **p50 (median)** / p95 of those K daily maxima. It is **not** the
+   daily maximum of the per-QH medians (that would mix different draws' peaks). The actual
+   daily max is the max of the real SE4 price; pct = 0 reproduces it bit for bit (checked). With
+   nested build orders each draw's daily max is non-increasing in pct, and so is p50 (both
+   checked). The real SE3 daily max is exported for context: the model floor is per QH (SE4
+   cannot go below SE3 where spread > 0, and a QH with SE4 already below SE3 is unchanged), so
+   the SE3 daily max is not a strict floor for the counterfactual daily max (see the run log).
 
 Variants:
 - **all**: 51 parks (9 offshore), 17.01 GW nameplate.
@@ -167,6 +182,7 @@ Variants:
 - **municipality_only**: 34 parks (3 offshore), 2.48 GW nameplate.
 - **government_only**: 7 parks (6 offshore), 14.12 GW nameplate.
 - **courts_and_county**: 10 parks (0 offshore), 0.42 GW nameplate.
+- **government_only_excl_uncertain_zone**: 6 parks (5 offshore), 8.62 GW nameplate.
 - `excl_uncertain_zone` drops aurora (explicit list in the script,
   `UNCERTAIN_ZONE`). Aurora: the TOML settles on an SE4 point (Vackamo, between Emmaboda and
   Nybro) but notes that stages could have gone to Ekhyddan or Gotland (SE3).
@@ -181,6 +197,9 @@ Variants:
   `municipality_only`: municipal_veto 34;
   `government_only`: defence 6, nature 1;
   `courts_and_county`: nature 8, other 2;
+  `government_only_excl_uncertain_zone` (step 7e review M3) is `government_only` without
+  aurora; with `municipality_only` and `courts_and_county` it partitions
+  `excl_uncertain_zone` (checked), so the page's "Vems nej?" uses the slider's park set.
   The "built all of X" table below is pct = 100 of each, under the setups
   cautious = production low, rule 0.020_cap; central = production central, rule 0.0285.
 
@@ -189,7 +208,8 @@ Variants:
 | file | content |
 |---|---|
 | `pct_NNN.pqt` (101 files) | one row per (production_case, variant, QH, beta): `production_case`, `variant`, `ts_utc`, `beta` (rule label, string as in the summary), `price_se4_min/median/mean/max_eur_mwh` across the K draws (rounded to 0.01 €), `share_draws_expensive` (threshold €10), `added_mw_median` (rounded to 1 MW). Float32. Partial rule only, and only for the pairs central × all × 0.0285/0.020_cap, low × excl_uncertain_zone × 0.020/0.020_cap (to keep the folder small). |
-| `summary.pqt`, `summary.csv` | one row per (production_case, variant, expensive_threshold_eur_mwh, pct, beta); thresholds other than €10 only for the central case. beta is a string (`"0.020"`, `"0.0285"`, `"0.040"`, the cap rules `0.020_cap2000`, `0.020_cap`, `0.020_cap3160` (all but `0.020_cap` only for the cap-sensitivity pairs), `"binary"`, `"binary_step5"` (central case of the main variants)). Columns: `n_parks` (drawn), `n_counted`, `mean_counted_gw` and `counted_gw_p5/p95` (nameplate of the drawn subsets), `share_expensive_qh_removed` = mean over draws of 1 − expensive_after/expensive_before, with `_median` and `_p5/_p95` across draws; `mean_price_se4` (mean over QH, then over draws) with `_p5/_p95`; `mean_spread`; `mean_added_mw`; `share_qh_beyond_observed` = share of (draw, QH) with added_mw > 2500 MW; `share_qh_total_beyond_observed` = share of (draw, QH) with se4_wind_proxy_mw + added_mw > 2500 MW (the relevant one: beta was fitted on total SE4 wind). |
+| `summary.pqt`, `summary.csv` | one row per (production_case, variant, expensive_threshold_eur_mwh, pct, beta); thresholds other than €10 only for the central case. beta is a string (`"0.020"`, `"0.0285"`, `"0.040"`, the cap rules `0.020_cap2000`, `0.020_cap`, `0.020_cap3160` (all but `0.020_cap` only for the cap-sensitivity pairs), `"binary"`, `"binary_step5"` (central case of the main variants)). Columns: `n_parks` (drawn), `n_counted`, `mean_counted_gw` and `counted_gw_p5/p95` (nameplate of the drawn subsets), `share_expensive_qh_removed` = mean over draws of 1 − expensive_after/expensive_before, with `_median` and `_p5/_p95` across draws; `mean_price_se4` (mean over QH, then over draws) with `_median` (median over draws of each draw's period mean; the page uses this, step 7e review M2) and `_p5/_p95`; `mean_spread`; `mean_added_mw`; `share_qh_beyond_observed` = share of (draw, QH) with added_mw > 2500 MW; `share_qh_total_beyond_observed` = share of (draw, QH) with se4_wind_proxy_mw + added_mw > 2500 MW (the relevant one: beta was fitted on total SE4 wind). |
+| `daily_max.pqt` | one row per (pct, local day) for the single daily-max setup (method 7): `production_case`, `variant`, `beta`, `pct`, `day_local` (date, Europe/Stockholm), `n_qh`, `price_se4_actual_max_eur_mwh`, `price_se3_actual_max_eur_mwh`, `price_se4_max_p5/p50/p95_eur_mwh` (quantiles across draws of each draw's daily max). Float64, not rounded. |
 | `site.json` | for the website (shape below). |
 
 Parquet files carry key-value metadata `provisional`, `made_by`, `readme`.
@@ -218,7 +238,7 @@ pairs only) and `"binary"`, `"binary_step5"` (central case of `all`/`excl_uncert
              share_qh_proxy_beyond_observed, mean_proxy_mw, max_proxy_mw, p99_proxy_mw},
   pct: [0..100],
   variants: {
-    all|excl_uncertain_zone|municipality_only|government_only|courts_and_county: {
+    all|excl_uncertain_zone|municipality_only|government_only|courts_and_county|government_only_excl_uncertain_zone: {
       n_parks: int, total_gw: float,             # counted parks in this variant
       n_offshore: int, decided_by: [str],        # decided_by: [] for the main variants
       grounds: {<rejection.grounds>: n},
@@ -230,7 +250,8 @@ pairs only) and `"binary"`, `"binary_step5"` (central case of `all`/`excl_uncert
           share_qh_beyond_observed: [float],       # added > 2500 MW
           share_qh_total_beyond_observed: [float], # proxy + added > 2500 MW
           rules: { <rule>: {share_removed, share_removed_median, share_removed_p5, share_removed_p95,
-                              mean_price_se4, mean_price_se4_p5, mean_price_se4_p95: [float]} }
+                              mean_price_se4, mean_price_se4_median (median over draws of the
+                              draw's period-mean price), mean_price_se4_p5, mean_price_se4_p95: [float]} }
         }
       }
     }
@@ -245,6 +266,12 @@ pairs only) and `"binary"`, `"binary_step5"` (central case of `all`/`excl_uncert
     <variant>: {n_parks, total_gw,
                 cautious|central: {production_case, rule, share_removed, mean_price_se4,
                                     share_qh_total_beyond_observed}}
+  },
+  daily_max: {                       # method 7; EUR/MWh rounded to 0.01
+    headline, production_case, variant, rule, tz, statistic: str,
+    days: [iso date], n_qh: [int],    # per local day
+    actual_se4, actual_se3: [float],  # real daily max per day
+    p5, p50, p95: [[float per day] per pct]   # 101 x days
   }
 }
 ```
@@ -296,6 +323,7 @@ pairs only) and `"binary"`, `"binary_step5"` (central case of `all`/`excl_uncert
 | municipality_only | 34 | 2.48 | 9.2% / 199.0 | 18.8% / 191.0 |
 | government_only | 7 | 14.12 | 24.6% / 183.5 | 82.1% / 152.2 |
 | courts_and_county | 10 | 0.42 | 0.9% / 209.2 | 1.7% / 208.0 |
+| government_only_excl_uncertain_zone | 6 | 8.62 | 22.7% / 185.5 | 72.1% / 159.2 |
 
 ### Cap-level sensitivity (rule 0.020 capped at each level)
 
@@ -427,10 +455,23 @@ pairs only) and `"binary"`, `"binary_step5"` (central case of `all`/`excl_uncert
 | central | all | 0.040 | 20 | 25 | 13 | 4.42 | 54.5% [9.1%–82.3%] | 59.9% | 171.8 [152.8–203.4] | 2161 | 33% | 47% |
 | central | all | 0.040 | 20 | 100 | 51 | 17.01 | 88.2% [88.2%–88.2%] | 88.2% | 147.6 [147.6–147.6] | 8305 | 88% | 90% |
 
+### Daily maximum SE4 price (method 7: production central, excl_uncertain_zone, rule 0.0285)
+
+| pct | mean of daily max SE4, p50 [p5–p95 per day, averaged] €/MWh | days with p50 below actual | mean actual daily max SE3 € |
+|---|---|---|---|
+| 0 | 301.0 [301.0–301.0] | 0 of 64 | 215.7 |
+| 10 | 296.8 [266.4–299.9] | 63 of 64 | 215.7 |
+| 25 | 271.6 [249.9–295.9] | 63 of 64 | 215.7 |
+| 50 | 253.2 [242.9–277.8] | 63 of 64 | 215.7 |
+| 75 | 243.6 [240.6–254.2] | 63 of 64 | 215.7 |
+| 100 | 240.1 [240.1–240.1] | 63 of 64 | 215.7 |
+
+The "p5–p95" column is the mean over days of each day's p5 and p95 across draws.
+
 ## Run log
 
 - counted flag source: 61 parks from TOML (arkona, asmoarp-navlinge, aspeland, aurora, baltic-offshore-beta, berg-floxhult, bivatrygg, blekinge-offshore-2016, blekinge-offshore-2024, blotskog, boon-kistiga, bostorp-2017, bostorp-2025, brakne-hoby, byholma, cirrus, ebbegarde, falkenbergsmotet, fallnaveka, grano, grasgarde, grashult, grindtorpet, hanger, herrakra-vraneke, hogehult, holm-tonshult-1-5, hyllstorp, kanna, karnebo, karsamala, kronoback, liasjon, ljunga, mortelek, mortorp, mosjoberg, neptunus, nycklemossen, rosendal-lydinge-benarp, sallebraten, simmarp, sjollen, skackarp, skane-havsvindpark, skarvesjo, skogle, sodra-victoria, stora-middelgrund, stora-moshult, stora-moshult-2015, sydkustens-vind, taggen, tonshult, triton, trolleholm, trollestorp, ulatofta, urasa, valgrundet, vimmelstorp), 0 from INDEX.md
-- check ok: refuser variants partition the counted set (municipality_only 34, government_only 7, courts_and_county 10 = 51 parks, 17.01 GW)
+- check ok: refuser variants partition the counted set (municipality_only 34, government_only 7, courts_and_county 10 = 51 parks, 17.01 GW); municipality_only 34, courts_and_county 10, government_only_excl_uncertain_zone 6 partition excl_uncertain_zone (50 parks)
 - check ok: pct=0 reproduces actual SE4 prices exactly (min/median/max bit-exact, mean to 1e-9; all cases, variants, betas, binary rules, thresholds)
 - check ok: share removed (mean) is non-decreasing in pct for every case/variant/threshold/rule; with nested subsets this holds per draw, not only in expectation
 - check ok (central, all): beta ordering holds at every pct; binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = 0.0002
@@ -438,6 +479,8 @@ pairs only) and `"binary"`, `"binary_step5"` (central case of `all`/`excl_uncert
 - check ok: beta ordering (share removed up, mean price down) at every threshold; capped rules ordered by cap level and never beat beta 0.020
 - check ok: production-case ordering low <= central <= high at every pct/rule
 - check ok: pct=100 has a single subset (p5 == p95)
+- check ok (central, excl_uncertain_zone, 0.0285): daily max at pct=0 equals the actual SE4 daily max bit-exactly (every draw, p5/p50/p95); each draw's daily max is non-increasing from one subset size to the next (nested subsets), so p50 is non-increasing in pct
+- note: the real SE4 daily max is below the real SE3 daily max on 2 of 64 days (2026-11-17, 2026-12-09); the bars (p50) are below the SE3 daily max on exactly 2 days (2026-11-17, 2026-12-09), 202 of 6464 (pct, day) cells. The model only closes a positive spread per QH, so it never pushes a day below the SE3 line by itself
 
 ## Assumptions and caveats
 

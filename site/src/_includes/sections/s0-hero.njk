@@ -1,10 +1,10 @@
 <header class="hero" id="top">
   <h1>{{ "h1" | t | safe }}</h1>
   <p class="lede">{{ str.lede }}</p>
-  {#- Lead decision 2026-12-14 (review 6): lead with the cautious (capped) figure at 50 %,
-      then the central figure "om sambandet håller", then who refused. #}
-  <p class="result">{{ "hero_lead" | t | safe }}{% mednote "hero_median", "sim#variants/{HV}/cases/{HC}/rules/{HCAP}/share_removed/50", "sim#variants/{HV}/cases/{HC}/rules/{HCAP}/share_removed_median/50" %}{{ "hero_lead_end" | t | safe }}</p>
-  <p class="result-2">{{ "hero_central" | t | safe }}</p>
+  {#- Step 7e (user decision 2026-12-14): the page is about prices and shows one model, the
+      "optimistic" one (sim.hero_central: central production, without Aurora, beta 0.0285,
+      uncapped), at p50 across the draws. #}
+  <p class="result">{{ "hero_lead" | t | safe }}</p>
   <p class="result-3">{{ "hero_who" | t | safe }}</p>
 
   <section class="slider-block" aria-labelledby="slider-label">
@@ -15,43 +15,27 @@
       <div class="ticks" aria-hidden="true">{% for p in [0, 25, 50, 75, 100] %}<span>{% num "sim#pct/" + p, "pctpt" %}</span>{% endfor %}</div>
     </div>
     <div class="big">
-      <p class="big-number">{{ "[[sim#variants/{V}/cases/{C}/rules/{CAP}/share_removed/{P}|pct5]]" | tx | safe }}</p>
-      <p class="big-caption">{{ str.big_caption }}<br><span class="range">{{ "big_range" | t | safe }}{% mednote "big_median", "sim#variants/{V}/cases/{C}/rules/{CAP}/share_removed/{P}", "sim#variants/{V}/cases/{C}/rules/{CAP}/share_removed_median/{P}" %}</span></p>
-      <p class="big-number second">{{ "[[sim#variants/{V}/cases/{C}/rules/{B}/share_removed/{P}|pct5]]" | tx | safe }}</p>
-      <p class="big-caption">{{ str.big_alt_caption }}{% mednote "big_median_alt", "sim#variants/{V}/cases/{C}/rules/{B}/share_removed/{P}", "sim#variants/{V}/cases/{C}/rules/{B}/share_removed_median/{P}" %}</p>
+      <p class="big-number">{{ "[[sim#daily_max/mean_p50/{P}|int]]" | tx | safe }} <span class="unit">€/MWh</span></p>
+      <p class="big-caption">{{ "big_caption" | t | safe }}</p>
     </div>
-    <p id="reactive" class="reactive" aria-live="polite">{{ "reactive" | t | safe }} {{ "reactive_beyond" | t | safe }}</p>
-    <p class="price-line">{{ "price_line" | t | safe }}</p>
+    <p id="reactive" class="reactive" aria-live="polite">{{ "reactive" | t | safe }}</p>
+    <p class="assume">{{ "hero_assume" | t | safe }}</p>
 
     <figure class="fig">
-      {% band %}
+      {% daily %}
       <figcaption>
         <ul class="legend">
-          <li><span class="sw sw-mean"></span>{{ str.legend_mean }}</li>
-          <li><span class="sw sw-band"></span>{{ str.legend_band }}</li>
-          <li><span class="sw sw-other"></span>{{ str.legend_other }}</li>
-          <li><span class="sw sw-alt"></span>{{ str.legend_alt }}</li>
+          <li><span class="sw sw-bar"></span>{{ str.legend_bars }}</li>
+          <li><span class="sw sw-actual"></span>{{ str.legend_actual }}</li>
+          <li><span class="sw sw-se3"></span>{{ str.legend_se3 }}</li>
         </ul>
-        <p class="source">{{ "source_sim" | t | safe }} · <a href="data/downloads/sim-summary.csv" download>{{ str.download }} (CSV)</a> · <a href="#method">{{ str.how_link }}</a></p>
+        <p class="note">{{ str.daily_se3_note }}</p>
+        <details class="daily-data">
+          <summary>{{ str.daily_table_summary }}</summary>
+          <div class="table-wrap" id="daily-table">{% dailytable %}</div>
+        </details>
+        <p class="source">{{ "source_sim" | t | safe }} · <a href="data/downloads/daily-max.csv" download>{{ str.download }} (CSV)</a> · <a href="#method">{{ str.how_link }}</a></p>
       </figcaption>
     </figure>
-
-    <details class="assumptions js-only">
-      <summary>{{ str.assumptions }}</summary>
-      <p class="hint">{{ str.assumptions_hint }}</p>
-      <fieldset>
-        <legend>{{ str.beta_legend }}</legend>
-        {%- for b in d.sim.betas %}
-        <label class="opt"><input type="radio" name="beta" value="{{ b }}"{% if b == state0.B %} checked{% endif %}> {{ str.beta_names[b] }} ({% num "sim#betas/" + loop.index0, "beta" %})</label>
-        {%- endfor %}
-      </fieldset>
-      <fieldset>
-        <legend>{{ str.case_legend }}</legend>
-        {%- for c in d.sim.cases %}
-        <label class="opt"><input type="radio" name="case" value="{{ c }}"{% if c == state0.C %} checked{% endif %}> {{ str.case_names[c] }}</label>
-        {%- endfor %}
-      </fieldset>
-      <label class="opt"><input type="checkbox" name="uz"{% if state0.V == "all" %} checked{% endif %}> {{ str.uz_label }}</label>
-    </details>
   </section>
 </header>

@@ -591,3 +591,173 @@ findings here, and authors log how each finding was resolved.
   - Extended banned words: Kontroll, the old cap wording, blame words, and Stora Middelgrund + osäker.
   - A mutation test confirmed the hero assertion fails when the uncapped number leads.
 - Open: new Swedish copy is in `_todo_proofread`. `hero_who` says "de flesta av försvarsskäl" in plain text, while the count (6 of 7) is shown in Vems nej?.
+
+## 2026-12-14 — lead: user decisions, steps 7e / 8 / 9 dispatched
+- User asked whether β conflates "SE4 marginal wind" with "windy weather lowers regional prices".
+  Known hole: DK2 wind not controlled (review-5 caveats). Dispatched step 9 (DK1/DK2 wind, prices,
+  flows; β re-estimated with DK controls; SE4-vs-DK2 divergence test).
+- Dispatched step 8: Q4 2021–2025 market + SE4 wind history (hourly resampled to QH, regime column
+  ntc/flow_based) to re-estimate β on 5 heating seasons and check linearity at higher wind.
+- User decision on presentation (step 7e): page centres on a per-day bar chart of daily maximum SE4
+  price (bars = counterfactual, dotted = actual), driven by the % slider. One model only: the
+  optimistic/central setup at p50 across draws (median over draws of the daily max). Cautious-vs-
+  central dual framing removed from the hero. The model is to be improved via steps 8–9; a "how we
+  calculate" section comes later.
+- Each step gets an adversarial review before its results are trusted or committed.
+
+## 2026-12-14 — agent: 7e — step 7e (daily max price chart)
+- User decision (2026-12-14): the page is about prices and shows one model. The centrepiece
+  is a bar chart with one bar per local (Europe/Stockholm) day. The bar is that day's highest
+  SE4 price in the counterfactual, and a dotted step line shows the real daily max. The bars
+  follow the % slider. Not committed.
+- **Model:** `hero_central` = step 6 `headlines.central_excl` (production central,
+  excl_uncertain_zone (no Aurora), rule 0.0285, uncapped). No β or model assumptions changed.
+- **Statistic:** for each pct and each of the K = 2000 draws, take the max of that draw's
+  simulated SE4 price over the local day. The bar is the median (p50) of those K daily maxima.
+  This is not the daily max of per-QH medians. p5/p95 are kept in data/sim. The actual line is
+  the daily max of the real SE4 price. The real SE3 daily max is also shown as a thin line.
+- **Sim** (`tools/simulate-parks-built`):
+  - New `data/sim/daily_max.pqt` (pct × day: actual SE4/SE3 max, p5/p50/p95), a
+    `site.json.daily_max` block, README method 7 and a daily-max table.
+  - New checks: pct 0 equals the actual daily max bit-exactly for every draw; each draw's daily
+    max is non-increasing from one subset size to the next (verified per draw, nested
+    build orders); p50 is non-increasing in pct; p5 ≤ p50 ≤ p95.
+  - Note in the run log: the SE3 daily max is not a strict floor. The p50 is below it in
+    202 of 6464 (pct, day) cells, by at most about €4, on 2026-11-17 and 2026-12-09. The model
+    floor is per QH, and QHs where SE4 was already below SE3 stay unchanged.
+  - Existing outputs are unchanged: `summary.csv` and the `pct_*.pqt` files are byte-identical.
+    Runtime was 547 s.
+- **Numbers:** 64 days, 2026-10-12..12-14. Mean of the actual daily max SE4: €301.0 (SE3:
+  €215.7). Mean over days of the p50 daily max at pct 25 / 50 / 100: €271.6 / €253.2 / €240.1.
+- **Export:** `sim.json.daily_max` (p50 101 × 64 at €0.1, actual SE4/SE3, `mean_p50`,
+  `n_days_lower`, `n_days`, `max_actual_se4`). New `downloads/daily-max.csv` (with p5/p95).
+  `by_refuser` gains `central_mean_price_se4`. `threshold_table` now uses the page's model
+  (central β, no Aurora) instead of the low β. `--final` passes with 0 warnings.
+- **Site:**
+  - New `src/js/charts/daily.js`: isomorphic SVG, fixed y axis, a `<title>` per bar, and a
+    `<details>` per-day table as the accessible / no-JS fallback that follows the slider.
+  - Hero: mean daily max at 50 % vs the actual, a line on who refused, and one line near the
+    chart on extrapolation (with the total-wind share) linking to #method.
+  - Removed: the cautious/central dual framing, the "Ändra antaganden" panel, the band chart
+    (`band.js` deleted), median notes and the cap table (its data stays in sim.json).
+  - Vems nej? now shows the mean SE4 price and the share removed under the page's model.
+    Method, s2 and objection copy are updated to the single model.
+  - The method section is not expanded; a fuller one comes later.
+- **Tests:**
+  - check-numbers (468 spans): daily_max checks; the dual-framing phrases are now banned.
+  - no-js: the prerendered chart is byte-equal to `dailyChart(sim, 50 %)`, with 64 labelled
+    bars and a 64-row live table; the hero shows a single model and no assumptions panel.
+  - client-smoke: pct 0..100 at widths 280–720.
+  - All pass. A mutation test (one p50 value +7) is caught.
+- Rendered the chart with Inkscape (light/dark, 328 px and 720 px): it reads cleanly. Fixed a
+  clipped y-axis label. A real-browser test was not possible (same as 7d-1).
+- Open:
+  - The new copy is in `_todo_proofread`.
+  - **M8:** the page and the download now carry the real daily max SE4/SE3 prices (derived
+    from Nord Pool), so the redistribution question now covers these too.
+  - The daily-max output has not been reviewed adversarially.
+
+## 2026-12-14 — agent: 9-dk-controls — step 9 (DK controls)
+- Data: `data/market/dk.pqt` (new). Energinet `ElectricityProdex5MinRealtime`, 5-min → QH, 2026-10-01 → 12-14 07:00 UTC, 7125 QH. 8 DST-day QH are missing in the source. It has DK1/DK2 wind, solar, production, estimated load, and physical flows on every border (Øresund, Kontek+KF, Great Belt, Bornholm). The Øresund flow matches Nord Pool's commercial flow at r = −0.94 at lag 0. Fetch: `uv run --package calibrate-headroom fetch-dk --start --end --out`. The source reaches back to at least 2021-10. Documented in data/market/README.md.
+- `calibrate-headroom` now also runs DK-controlled specifications and writes `data/market/beta_specs.csv`. The baseline β and `headroom_alt.pqt` are unchanged (md5 identical).
+- β (€/MWh per MW, day-block 95 % CI, common sample 6030 QH / 63 days):
+  - (a) baseline 0.0285 [0.020, 0.040]
+  - (b) +DK2 wind 0.0190 [0.006, 0.029]
+  - (c) +DK1+DK2 wind 0.0169 [0.005, 0.026]
+  - (d) +DK2 wind + DE price 0.0159 [0.002, 0.028]
+  - (b-wx) DK2 weather proxy 0.0196 [0.008, 0.033]
+  - (c) with day FE 0.0136 [0.002, 0.027]
+  - The paired Δ vs (a) excludes 0 for b, c and d.
+- Collinearity:
+  - corr(SE4 proxy, DK2 wind) is 0.72 raw and 0.57 partial.
+  - The VIF goes from 1.55 to 2.29. The two are separable: the CI widens only a little, but it shifts down.
+- Divergence test: the spread on SE4-specific wind (residualised on DK1/DK2/DE wind) has a slope of −0.0158 [−0.025, −0.004]. SE4's own wind does narrow the spread. The CF-gap contrasts point the same way but come from only 6 days of SE4-only wind and are inconclusive.
+- DE price is partly a mediator: the (b)→(d) drop of 0.003 equals the mediated channel. So (d) is not central.
+- B4 cross-check: (c)'s 0.017 implies 4.4 GW at the median spread, which is inside B4's pull range. The CI low end (0.005, about 15 GW) is mechanically implausible.
+- Recommendation (lead decides): central β 0.017, sweep {0.010 (judgment floor), 0.017, 0.026}. Drop 0.0285 and 0.040. Re-run spec (c) on Q4 2021–2025 (step 8) before finalising. Write-up: research/9-dk-controls.md. Not committed; sim, site and TASK.md untouched.
+
+## 2026-12-14 — lead: step 10 (SE3 price response) queued, with a keep/revert test
+- User decision: explore letting SE3 move too. Fit β_SE3 (SE3 price per MW of SE4 wind) next to
+  β_spread, with the step 9 DK controls (plus week fixed effects as a check), floor SE3 at SE2, and
+  in the sim set SE3_new = max(SE2, SE3 − β_SE3·added), SE4_new = SE3_new + max(0, spread − β_spread·added).
+- Keep/revert test (user): do the work on its own branch. If, at 50 % built under the page's model,
+  the mean SE4 price (p50) and the mean of daily maxima move by only ~1–2 % against the
+  spread-only model, do not merge: the extra complexity isn't worth it.
+- Ordering: starts after the step 9 review and the step 7e fixes land (shared files:
+  tools/calibrate-headroom, tools/simulate-parks-built).
+
+## 2026-12-14 — agent: 8-history — step 8 (history)
+- New uv member `tools/fetch-market-history`:
+  - `fetch-market-history [--years ..] [--no-fetch] [--refetch]` writes
+    `data/market-history/q4_<YYYY>.pqt` for 2021–2025, plus a partial 2026.
+  - `analyze-market-history` prints the tables in `research/8-history-notes.md`.
+  - `uv.lock` gained the member. Not committed. Status: **unreviewed**.
+- Data: 8836 QH per year, and 2021–2025 coverage is 1.0000 for every column.
+  - DA prices SE3/SE4/DK2/DE-LU/LT/PL and SE/DE wind and load (energy-charts).
+  - SE↔DE/LT/PL scheduled and physical flows (energy-charts cbet/cbpf; SE4-only borders).
+  - **SE4 actual wind, production and consumption from eSett EXP16/EXP15 (CC0)**.
+  - Open-Meteo proxy CF.
+  - `regime` is ntc/flow_based, with FB from delivery day 2024-10-30.
+    `native_resolution_min` is 60 until 2025-09-30 and 15 from 2025-10-01; both dates
+    were verified against sources and against the data.
+- Validation:
+  - eSett 15-min values are MWh per QH, so the build applies ×4.
+  - eSett equals SvK Mimer settled SN4 wind for Q4 2021–2024 (r 1.0000, MAE ≤ 1.4 MW).
+  - Prices equal Nord Pool exactly on the step-5 sample.
+  - Flows are not Nord Pool DA flows (DE sched r 0.84, phys 0.997).
+  - Recent eSett is preliminary: −11% vs Nord Pool on Dec 6–13.
+- Not obtained: SE4–SE3 and SE4–DK2 flows (would need an ENTSO-E token).
+- Licence: energy-charts tags SE3 and LT prices "private and internal use only". The
+  other zones are CC BY 4.0.
+- **β (actual SE4 wind)** per year 2021–2025: 0.032 / 0.004 / 0.003 / 0.011 / 0.012.
+  - Pooled with year FE: 0.0122 [0.0094, 0.0153].
+  - β tracks the spread level (mean spread 19 / 2 / 2 / 10 / 10 €).
+  - **Step-5 sample with eSett actual instead of proxy: 0.0265 [0.016, 0.036]**, against
+    0.0285 [0.020, 0.040] with the proxy.
+  - NTC vs FB: no detectable difference (FB − NTC 0.0006 [−0.0045, 0.0060]).
+- Linearity: 2021–2025 are concave, because the spread is already at the floor.
+  2026 is convex, with a knee around 1.5 GW of actual SE4 wind (thin data, confounded with
+  DE wind).
+- **For the lead:** the step-6 "observed range" (cap 2500 MW, sensitivity 3160 MW) comes
+  from the proxy. Actual SE4 wind has never exceeded 2154 MW in six Q4s; the 2026 p99 is
+  1842 MW. On the same QH the proxy max is 3159 MW against 1940 MW actual. The cap and the
+  extrapolation flags should be re-based on actual wind.
+
+## 2026-12-14 — agent: 7e — step 7e review fixes
+- Applied research/review-7e-daily-chart.md (verdict ok_with_fixes): M1–M3 and L1–L7. Not
+  committed.
+- **M1:** a day counts as "lower" only if its bar is at least €5 below the actual
+  (`lower_by_eur_mwh`, shown in the copy). The slider sentence now leads with the mean drop
+  of the daily max (`mean_drop`).
+- **M2:** step 6 adds `mean_price_se4_median`, the median over draws of each draw's
+  period-mean price. The page shows it, so every number on the page is now a p50.
+- **M3:** step 6 adds the variant `government_only_excl_uncertain_zone` (6 parks, 8.62 GW). It
+  is appended last, so the earlier RNG streams are unchanged. With municipality_only and
+  courts_and_county it partitions excl_uncertain_zone (checked).
+  - "Vems nej?" now uses the page's model, and its total row is the slider's 100 % state (the
+    export stops otherwise): 50 parks, mean price 156 €/MWh, 76 % of expensive QH removed.
+  - "Här räknas Aurora med" is gone.
+- **L1:** reworded the SE3 note. The bars are below the SE3 daily max only on 2026-11-17 and
+  12-09, where the real SE4 max was already below the real SE3 max.
+- **L2:** the README lists QH per day from the data, and the run stops on a partial day.
+- **L3:** the day table's caption has the live pct and says "medianen av de slumpade
+  urvalen".
+- **L4:** one method sentence gives the comparison. With the cautious setup the mean price at
+  50 % would be 188 €/MWh instead of 167 (actual 212).
+- **L5:** check-numbers fails if more than 5 % of (pct, day) cells are below the SE3 line
+  (now 3.1 %).
+- **L6:**
+  - `site/data/sim.json` is trimmed to the page model (165 → 52 KB). The full grid goes to
+    `downloads/sim-summary.csv` (with the new median column) and data/sim.
+  - Removed dead CSS. Fixed the export README phrase.
+- **L7:** the SE3 line has a background-coloured halo and a 1.75 px stroke.
+- Sim re-run took 830 s. All old summary.csv columns and rows are unchanged (max abs diff
+  0.0); there are new rows for the new variant and a new column. The pct_*.pqt files are
+  unchanged.
+- **Hero numbers at 50 %:**
+  - mean daily max 253 vs 301 €/MWh
+  - mean drop 48 €/MWh
+  - 60 of 64 days lower by €5 or more
+  - mean price (median over draws) 167 vs 212 €/MWh
+- `export-site-data --final` reports 0 warnings. `npm test` passes: check-numbers (475
+  spans), no-js and client-smoke.

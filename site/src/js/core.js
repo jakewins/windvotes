@@ -3,8 +3,8 @@
 //
 // A data key is "file#path/to/value": `file` is a JSON file in site/data without ".json",
 // the path is "/"-separated (keys such as "0.020" contain dots). A key template may hold
-// {V} variant, {C} production case, {B} beta rule, {P} pct, {CAP} cap rule; the client
-// substitutes them when the reader moves the slider or changes an assumption.
+// {V} variant, {C} production case, {B} beta rule (the page's single model, fixed) and {P}
+// pct; the client substitutes {P} when the reader moves the slider.
 
 const LOCALE = { sv: "sv-SE", en: "en-GB" };
 
@@ -22,7 +22,7 @@ export function resolve(data, key) {
 }
 
 export function fillKey(tpl, state) {
-  return tpl.replace(/\{(V|C|B|P|CAP)\}/g, (_, k) => {
+  return tpl.replace(/\{(V|C|B|P)\}/g, (_, k) => {
     const v = state[k];
     if (v === undefined || v === null) throw new Error(`key template ${tpl} needs state.${k}`);
     return String(v);
@@ -88,26 +88,6 @@ export function numberSpan(data, tpl, fmt, state, lang = "sv") {
 // Copy strings carry numbers as [[file#path|fmt]] tokens; nothing else in copy may be a
 // number (tests/check-numbers.mjs enforces it).
 export function expand(str, data, state, lang = "sv") {
-  // {HV} {HC} {HB} {HCAP} are the fixed headline choices and {HCV} {HCC} {HCB} the hero's
-  // "om sambandet håller" choice, filled in at build time (the element then does not follow
-  // the slider).
   return str.replace(/\[\[([a-z-]+#[^|\]]+)\|([a-z0-9_]+)\]\]/g, (_, tpl, fmt) =>
-    numberSpan(data, fillHeadline(tpl, state), fmt, state, lang));
-}
-
-export function fillHeadline(tpl, state) {
-  return tpl.replace(/\{H(V|C|B|CAP|CV|CC|CB)\}/g, (m, k) => {
-    const v = state.H[k];
-    if (v === undefined || v === null) throw new Error(`key template ${tpl} needs H.${k}`);
-    return String(v);
-  });
-}
-
-// Median note (review 6 M3): shown only where the median across draws differs from the mean
-// by more than MEDIAN_GAP. `meanTpl`/`medianTpl` are key templates like those of numberSpan.
-export const MEDIAN_GAP = 0.03;
-export function medianDiffers(data, meanTpl, medianTpl, state) {
-  const a = resolve(data, fillKey(fillHeadline(meanTpl, state), state));
-  const b = resolve(data, fillKey(fillHeadline(medianTpl, state), state));
-  return Math.abs(a - b) > MEDIAN_GAP;
+    numberSpan(data, tpl, fmt, state, lang));
 }

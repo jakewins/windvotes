@@ -1,8 +1,8 @@
-# site/ — the windvotes page (step 7d-1)
+# site/ — the windvotes page (step 7d-1, refocused on prices in step 7e)
 
 A single static Swedish page built with Eleventy 3 and plain ES modules. The plan is
 `research/7c-site-plan.md` (its "Review changes" section is binding). This is the 7d-1 scope:
-the hero with the slider and band chart, the coupling and effect text, the parks table,
+the hero with the slider and chart, the coupling and effect text, the parks table,
 objections, method, the no-JS fallback, and tests. The heatmap, effect chart, map, example
 day, English page and CI deploy are 7d-2.
 
@@ -37,47 +37,50 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
   mapping from each input.
 - Every number in the copy is a token `[[file#path|fmt]]` in `src/strings/sv.json`. The build
   turns it into `<span data-k="file#path" data-fmt="fmt">…</span>`. Paths use `/` separators.
-  `{V}/{C}/{B}/{P}/{CAP}` in a path follow the reader's slider and assumptions (the client
-  re-resolves them). `{HV}/{HC}/{HB}/{HCAP}` are the fixed headline choice.
-- `src/js/core.js` (formatting, key lookup) and `src/js/charts/band.js` (pure
-  `(data, opts) → SVG string`) run both at build time and in the browser.
-- The prerendered state is the headline: production case `low`, variant
-  `excl_uncertain_zone` (without Aurora), β 0.020, 50 % built.
-- **Hero (lead decision 2026-12-14, research/review-6-sim.md).** It leads with the cautious
-  figure: the capped rule `0.020_cap` at 50 % (mean, the p5–p95 range "beroende på vilka
-  parker", and the median when it differs from the mean by more than 3 points). Then
-  "Om sambandet håller" with the central β and central production, still without Aurora
-  (`sim.hero_central`, step 6 `headlines.central_excl`), with its extrapolation share
-  `share_qh_total_beyond_observed` (proxy + added wind beyond 2.5 GW). Then one line on who
-  refused, linking to "Vems nej?". `{HCV}/{HCC}/{HCB}` in a key are the hero_central choice.
-  The big number under the slider is also the capped rule (`{CAP}`); the reader's β (`{B}`)
-  is the second number and the dashed line in the chart.
+  `{V}/{C}/{B}` in a path are the page's single model (fixed) and `{P}` the slider (the client
+  re-resolves spans with `{P}`).
+- `src/js/core.js` (formatting, key lookup) and `src/js/charts/daily.js` (pure
+  `(sim, opts) → SVG string`) run both at build time and in the browser.
+- **One model, prices (step 7e, user decision 2026-12-14).** The page shows only the
+  "optimistic" model, `sim.hero_central` (step 6 `headlines.central_excl`): central production,
+  without Aurora, β 0.0285, uncapped. The cautious-vs-central dual presentation, the
+  "Ändra antaganden" panel (β, production, Aurora), the share-removed band chart and the cap
+  table are gone from the page (the data stays in `sim.json`). The prerendered state is 50 %.
+- **Centrepiece chart** (`charts/daily.js`, `sim.daily_max`): one bar per local
+  (Europe/Stockholm) day; bar = that day's highest SE4 price if P % of the parks had been
+  built, as the **p50 across draws of each draw's daily max** (not the daily max of per-QH
+  medians; see `data/sim/README.md` method 7). Dotted step line = the real SE4 daily max; thin
+  blue line = the real SE3 daily max (the model lets SE4 at best reach SE3 per QH, so bars
+  rarely go below it). The y axis is fixed across P. Each bar has a `<title>` tooltip; the
+  `<details>` table under the chart ("Visa siffrorna per dag") is the accessible / no-JS
+  fallback and follows the slider. Hero: the mean over days of the bars at 50 % vs the real
+  mean daily max, one line on who refused, and one line (near the chart) saying the result
+  assumes the measured wind effect continues beyond the observed ~2.5 GW, with the share of QH
+  where that applies, linking to "Så räknade vi". A fuller method section comes later.
 - **Vems nej?** (`s0b-refusers.njk`): for municipalities, courts and county boards, and the
-  government, the number of parks, GW and the share of expensive QH removed if all of that
-  group's parks had been built (cautious and central), from `sim.by_refuser`. Aurora is
-  included there. Wording is neutral: the kommunala vetot for municipalities, Försvarsmakten's
-  objections for the government's defence-ground refusals.
-- **Median notes** (`{% mednote %}`): shown only when the median across draws differs from
-  the mean by more than 3 points (`MEDIAN_GAP` in `core.js`); the client re-evaluates the
-  ones under the slider.
-- "Kontroll" (the binary rule) is gone: it was the β 0.0285 rule in another form. "Så
-  räknade vi" has the cap-level table (2.0 / 2.5 / 3.16 GW) instead.
+  government, the number of parks, GW, mean SE4 price and share of expensive QH removed if all
+  of that group's parks had been built, with the page's model (central), from
+  `sim.by_refuser`. Aurora is included there. Wording is neutral.
+- "Så räknade vi" keeps the threshold table, now for the page's model.
 
 ## Files
 
-    eleventy.config.js        loads site/data, registers the t/tx filters and num/band shortcodes
+    eleventy.config.js        loads site/data, registers the t/tx filters and num/daily/dailytable shortcodes
     site.config.json          repo_url (placeholder: no git remote yet), path_prefix (for 7d-2 deploy)
     data/                     generated by the export, committed
     src/index.njk             the page; sections in src/_includes/sections/
     src/strings/sv.json       all Swedish copy
-    src/js/main.js            client: slider, assumptions, chart re-render, table sort/filter
+    src/js/main.js            client: slider, chart re-render, table sort/filter
     src/css/site.css          palette tokens (plan §4), dark mode, layout
     tests/check-numbers.mjs   every data-k matches its data; no bare digits in copy; banned words
                               (floor claims, SEK, "Kontroll", the old cap wording, blame words,
-                              Stora Middelgrund as uncertain); by_refuser and cap-table sanity
-    tests/no-js.mjs           prerendered figure, the hero leads with the cautious number,
-                              Vems nej?, median note, all park rows, static a11y
-    tests/client-smoke.mjs    every reachable slider/assumption state resolves and renders
+                              Stora Middelgrund as uncertain, the dual-framing phrases);
+                              by_refuser sanity; daily_max: pct 0 = actual, p50 non-increasing in
+                              pct, means/counts match the arrays, days span the period
+    tests/no-js.mjs           prerendered daily chart (byte-equal to dailyChart at 50 %, one
+                              labelled bar per day, actual line), the day table, hero numbers and
+                              single model, assumption line, Vems nej?, all park rows, static a11y
+    tests/client-smoke.mjs    every slider state 0..100 resolves and renders at 280–720 px
 
 URLs are relative (`data/…`, `js/…`), so the build works at any path prefix.
 
@@ -95,7 +98,9 @@ URLs are relative (`data/…`, `js/…`), so the build works at any path prefix.
   `data/weather/README.md` (QHs after the fetch run come from the latest forecast).
 - **Licence** and **repo_url** are TODO (footer and `site.config.json`).
 - **Before going public (plan M8):** resolve the Nord Pool redistribution question. 7d-1
-  ships no raw prices; the downloads hold derived data only.
+  shipped no raw prices. Since step 7e, `sim.json` and `downloads/daily-max.csv` carry the
+  **real daily maximum SE4 and SE3 prices** (one number per day, derived from Nord Pool
+  day-ahead), which M8 must now cover too.
 
 ## Not yet tested
 
