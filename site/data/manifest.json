@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "generated_by": "tools/export-site-data",
- "git_head": "2553bb9384282aaf33352b5a8e07a43547d192a8",
+ "git_head": "f2d2b73e0b26ffd7e6ad5163021d88c683127560",
  "provisional": {
   "sim": false,
   "parks": false,
@@ -13,7 +13,7 @@
   {
    "path": "data/sim/site.json",
    "sha256": "25df5f1c499f52bc2de091148ba45c612f61193bdd7cef606f3137285cf4c076",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/market/prices.pqt",
@@ -27,7 +27,7 @@
   },
   {
    "path": "data/market/beta_history.csv",
-   "sha256": "fc3a2fafaea29af5d2a648a2763f80c17acaa2620873042d4fc2a8ea5cd55154",
+   "sha256": "5e06680ab4cc65567874702f338d1e85a716ac9e0886b6eecdd12a86453cd167",
    "committed": false
   },
   {

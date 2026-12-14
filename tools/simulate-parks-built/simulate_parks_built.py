@@ -69,7 +69,8 @@ SPREAD_ONLY_LABEL = "spread_only"    # CSV readers keep the column as a string
 SE3_MOVES_FOR = {("central", "excl_uncertain_zone"), ("central", "all")}
 # (label, beta_se3, mode). from_first: SE3 falls with every added MW (the user's rule).
 # after_close: SE3 falls only with the MW left after the SE4-SE3 spread is closed
-# (added - spread+/beta); while SE3->SE4 is congested, extra SE4 wind should not reach SE3.
+# (added - spread+/beta). NTC logic, a lower bound: under flow-based coupling SE3 can fall
+# earlier (review-10 M1). se3_moves is the upper bound given beta_se3.
 # se3_moves_b016: beta_se3 0.016 (~ the CI low end 0.0157 and the day-FE estimate 0.0156).
 SE3_RULES = ((SPREAD_ONLY_LABEL, 0.0, "none"),
              (SE3_MOVES_LABEL, BETA_SE3_CENTRAL, "from_first"),
@@ -1189,8 +1190,12 @@ and docs).
    (eSett; Nord Pool on 2026-12-12..13) with rest-of-SE wind, DE wind, DE load, SE load, DK1 and
    DK2 wind, hour and year fixed effects, on the QHs of Q4 2021–2026 whose spread 24 h earlier
    was > €30 (a state known before the auction; research/review-8-history.md Q3), with a
-   day-block bootstrap (see the run log for the CI). The sweep 0.010 / 0.022 is a judgement
-   band inside that CI (0.010 is also the step 9 judgment floor). The previous estimate
+   day-block bootstrap (see the run log for the CI). The low value 0.010 is
+   data-backed: the within-day estimate with equal SE4 and DK2 effects (day FE, β_SE4 = β_DK2
+   imposed), 0.0111 [0.0044, 0.0183], row `c_eqdk2_dayfe` of the same CSV (review-10 Part B).
+   With day FE and SE4 alone the estimate is 0.002 [−0.012, 0.016]: within a day SE4's own
+   effect cannot be separated from DK2 wind. 0.022 is a judgement value inside the central CI.
+   The previous estimate
    {beta_label(PREV_BETA)} (step 5, proxy wind, no DK controls) is kept as a sensitivity rule
    only for the central case of `all` and `excl_uncertain_zone`, next to the binary cross-check.
 4b. **Capped rule `{CAP_LABEL}`** (method section only): beta = {beta_label(CAP_BETA)} is
@@ -1258,8 +1263,15 @@ and docs).
    and `daily_max_se3moves.pqt` (nothing else changes). Two sensitivities use the same
    machinery: `se3_moves_b016` (β_SE3 = 0.016, about the CI low end and the day-FE estimate)
    and `se3_after_close` (β_SE3 = {BETA_SE3_CENTRAL}, but SE3 only falls with the MW left after
-   the spread is closed, `max(0, added − spread⁺/{beta_label(BETA_CENTRAL)})`: while the SE3→SE4
-   link is congested, extra SE4 wind should not reach SE3). See research/10-se3-response.md.
+   the spread is closed, `max(0, added − spread⁺/{beta_label(BETA_CENTRAL)})`). `se3_after_close`
+   is NTC logic and a lower bound: under flow-based coupling an SE4 injection also relieves
+   SE2→SE3 constraints, so SE3 can fall before the spread closes, by an unknown amount
+   (review-10 M1). `se3_moves` is the upper bound given β_SE3. Neither is the mechanism.
+   **Not usable on the page:** β_SE3 fails a sanity check (SE3 falls 0.032 per MW of SE4 wind
+   but only 0.005 per MW of rest-of-SE wind, so it picks up southern weather; review-10 H1).
+   The size of the effect is set by the SE2 floor (SE2 held fixed; it binds in about half of
+   the cells) and by applying β_SE3 with no cap far beyond the observed ~2 GW (review-10 M2).
+   See research/10-se3-response.md.
 
 Variants:
 {vi}
@@ -1288,7 +1300,7 @@ Variants:
 | `daily_max.pqt` | one row per (pct, local day) for the single daily-max setup (method 7): `production_case`, `variant`, `beta`, `pct`, `day_local` (date, {ds['tz']}), `n_qh`, `price_se4_actual_max_eur_mwh`, `price_se3_actual_max_eur_mwh`, `price_se4_max_p5/p50/p95_eur_mwh` (quantiles across draws of each draw's daily max). Float64, not rounded. |
 | `site.json` | for the website (shape below). |
 | `se3_moves.csv` | step 10 (method 8): one row per (production_case, variant, pct, rule ∈ {{`{SPREAD_ONLY_LABEL}` (beta {beta_label(BETA_CENTRAL)}, the page's rule), `{SE3_MOVES_LABEL}`}}) for {', '.join(f"{a} × {b}" for a, b in sorted(SE3_MOVES_FOR))}: `n_parks`, `beta_spread`, `beta_se3`, `mean_added_mw`, `mean_price_se4` (mean over draws) with `_median`/`_p5`/`_p95`, `mean_price_se3` and `_median`, `mean_daily_max_se4_p50` and `mean_daily_max_se3_p50` (mean over days of the per-day p50 across draws of each draw's daily max, as on the page), `share_expensive_qh_removed` (identical for both rules). |
-| `daily_max_se3moves.pqt` | step 10: as `daily_max.pqt` for rule `{SE3_MOVES_LABEL}` ({ds['production_case']}, {ds['variant']}), plus `price_se3_max_p5/p50/p95_eur_mwh` (the moving SE3 line). |
+| `daily_max_se3moves.pqt` | step 10: as `daily_max.pqt` ({ds['production_case']}, {ds['variant']}) for **all three** SE3 rules, column `rule` ∈ {{{', '.join(f'`{r}`' for r, b, _ in SE3_RULES if b)}}} (review-10 L2), plus `price_se3_max_p5/p50/p95_eur_mwh` (the moving SE3 line). |
 
 Parquet files carry key-value metadata `provisional`, `made_by`, `readme`.
 

@@ -5,7 +5,7 @@ Step 6 in TASK.md. Made by `tools/simulate-parks-built/simulate_parks_built.py`:
     uv run --package simulate-parks-built simulate-parks-built
 
 It is deterministic (seeded) and rewrites everything in this folder from the inputs below,
-including this README. Runtime of the last run: 591 s. Status: Inputs are not flagged provisional.
+including this README. Runtime of the last run: 679 s. Status: Inputs are not flagged provisional.
 Reviewed adversarially on 2026-12-14 (research/review-6-sim.md): the numbers reproduce
 independently. The lead's decisions on that review (JOURNAL.md 2026-12-14) are applied:
 K = 2000, refuser variants and the "built all of X" table, Aurora as the only uncertain-zone
@@ -18,7 +18,7 @@ extrapolation flags use actual SE4 wind with the line at 2000 MW
 (research/review-11-beta-adoption.md, ok_with_fixes; every number reproduced; the fixes were copy
 and docs).
 
-## Inputs (last run; git HEAD d0cef24 (inputs/tool uncommitted or modified))
+## Inputs (last run; git HEAD f2d2b73 (inputs/tool uncommitted or modified))
 
 | file | mtime | sha256[:16] |
 |---|---|---|
@@ -27,7 +27,7 @@ and docs).
 | `data/market/headroom.pqt` | 2026-12-14 12:07 | `5180d998b1d0bceb` |
 | `data/market-history/q4_2026.pqt` | 2026-12-14 12:07 | `5a373c2dd57d3129` |
 | `data/market/se4_prodcons.pqt` | 2026-12-14 12:07 | `d6c54b41ba0d7772` |
-| `data/market/beta_history.csv` | 2026-12-14 12:16 | `9a787143b7a5ff9e` |
+| `data/market/beta_history.csv` | 2026-12-14 12:59 | `5e06680ab4cc6556` |
 | `data/vetoed-production.pqt` | 2026-12-14 12:07 | `f0a009c7cf48b0b8` |
 | `data/vetoed-production-parks.csv` | 2026-12-14 12:07 | `c8a9073d204f2014` |
 | `data/wind-parks/INDEX.md` | 2026-12-14 12:07 | `6e9c96d63ed11326` |
@@ -142,8 +142,12 @@ and docs).
    (eSett; Nord Pool on 2026-12-12..13) with rest-of-SE wind, DE wind, DE load, SE load, DK1 and
    DK2 wind, hour and year fixed effects, on the QHs of Q4 2021–2026 whose spread 24 h earlier
    was > €30 (a state known before the auction; research/review-8-history.md Q3), with a
-   day-block bootstrap (see the run log for the CI). The sweep 0.010 / 0.022 is a judgement
-   band inside that CI (0.010 is also the step 9 judgment floor). The previous estimate
+   day-block bootstrap (see the run log for the CI). The low value 0.010 is
+   data-backed: the within-day estimate with equal SE4 and DK2 effects (day FE, β_SE4 = β_DK2
+   imposed), 0.0111 [0.0044, 0.0183], row `c_eqdk2_dayfe` of the same CSV (review-10 Part B).
+   With day FE and SE4 alone the estimate is 0.002 [−0.012, 0.016]: within a day SE4's own
+   effect cannot be separated from DK2 wind. 0.022 is a judgement value inside the central CI.
+   The previous estimate
    0.0285 (step 5, proxy wind, no DK controls) is kept as a sensitivity rule
    only for the central case of `all` and `excl_uncertain_zone`, next to the binary cross-check.
 4b. **Capped rule `0.016_cap2000`** (method section only): beta = 0.016 is
@@ -211,8 +215,15 @@ and docs).
    and `daily_max_se3moves.pqt` (nothing else changes). Two sensitivities use the same
    machinery: `se3_moves_b016` (β_SE3 = 0.016, about the CI low end and the day-FE estimate)
    and `se3_after_close` (β_SE3 = 0.032, but SE3 only falls with the MW left after
-   the spread is closed, `max(0, added − spread⁺/0.016)`: while the SE3→SE4
-   link is congested, extra SE4 wind should not reach SE3). See research/10-se3-response.md.
+   the spread is closed, `max(0, added − spread⁺/0.016)`). `se3_after_close`
+   is NTC logic and a lower bound: under flow-based coupling an SE4 injection also relieves
+   SE2→SE3 constraints, so SE3 can fall before the spread closes, by an unknown amount
+   (review-10 M1). `se3_moves` is the upper bound given β_SE3. Neither is the mechanism.
+   **Not usable on the page:** β_SE3 fails a sanity check (SE3 falls 0.032 per MW of SE4 wind
+   but only 0.005 per MW of rest-of-SE wind, so it picks up southern weather; review-10 H1).
+   The size of the effect is set by the SE2 floor (SE2 held fixed; it binds in about half of
+   the cells) and by applying β_SE3 with no cap far beyond the observed ~2 GW (review-10 M2).
+   See research/10-se3-response.md.
 
 Variants:
 - **all**: 51 parks (9 offshore), 17.01 GW nameplate.
@@ -250,7 +261,7 @@ Variants:
 | `daily_max.pqt` | one row per (pct, local day) for the single daily-max setup (method 7): `production_case`, `variant`, `beta`, `pct`, `day_local` (date, Europe/Stockholm), `n_qh`, `price_se4_actual_max_eur_mwh`, `price_se3_actual_max_eur_mwh`, `price_se4_max_p5/p50/p95_eur_mwh` (quantiles across draws of each draw's daily max). Float64, not rounded. |
 | `site.json` | for the website (shape below). |
 | `se3_moves.csv` | step 10 (method 8): one row per (production_case, variant, pct, rule ∈ {`spread_only` (beta 0.016, the page's rule), `se3_moves`}) for central × all, central × excl_uncertain_zone: `n_parks`, `beta_spread`, `beta_se3`, `mean_added_mw`, `mean_price_se4` (mean over draws) with `_median`/`_p5`/`_p95`, `mean_price_se3` and `_median`, `mean_daily_max_se4_p50` and `mean_daily_max_se3_p50` (mean over days of the per-day p50 across draws of each draw's daily max, as on the page), `share_expensive_qh_removed` (identical for both rules). |
-| `daily_max_se3moves.pqt` | step 10: as `daily_max.pqt` for rule `se3_moves` (central, excl_uncertain_zone), plus `price_se3_max_p5/p50/p95_eur_mwh` (the moving SE3 line). |
+| `daily_max_se3moves.pqt` | step 10: as `daily_max.pqt` (central, excl_uncertain_zone) for **all three** SE3 rules, column `rule` ∈ {`se3_moves`, `se3_moves_b016`, `se3_after_close`} (review-10 L2), plus `price_se3_max_p5/p50/p95_eur_mwh` (the moving SE3 line). |
 
 Parquet files carry key-value metadata `provisional`, `made_by`, `readme`.
 

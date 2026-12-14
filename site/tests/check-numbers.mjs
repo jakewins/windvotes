@@ -112,6 +112,9 @@ if (hm.beta !== "0.016") fail(`page model beta is ${hm.beta}, the decided centra
 const ws = data["wind-spread"];
 if (Math.abs(ws.beta.central - Number(hm.beta)) > 0.0005) fail(`wind-spread beta ${ws.beta.central} is not the page model's ${hm.beta}`);
 if (!(ws.beta.ci95[0] < ws.beta.central && ws.beta.central < ws.beta.ci95[1])) fail("wind-spread beta is outside its CI");
+// review-10 Part B: the within-day estimate (equal SE4/DK2 effects) is below the page's beta and inside its own CI
+const wdb = ws.within_day;
+if (!wdb || !(wdb.ci95[0] < wdb.central && wdb.central < wdb.ci95[1] && wdb.central < ws.beta.central)) fail("wind-spread within_day beta missing, outside its CI or not below the page beta");
 if (ws.observed_se4_wind_max_mw !== data.sim.observed_se4_wind_max_mw) fail("wind-spread and sim disagree on the observed line");
 if (!(ws.sample_max_se4_wind_mw <= ws.history_max_se4_wind_mw && ws.history_max_se4_wind_mw < 2500)) fail("measured SE4 wind range is implausible (proxy values?)");
 if (JSON.stringify(data.sim).includes('"binary')) fail("sim.json still carries the binary cross-check");

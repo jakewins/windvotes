@@ -1018,3 +1018,46 @@ findings here, and authors log how each finding was resolved.
   day. Central 0.016 is kept (user decision stands, reviewer concurs). The low 0.010 is now
   data-backed (within-day, equal SE4/DK2 effect: 0.011 [0.004, 0.018]). The page gets one sentence
   on this.
+
+## 2026-12-14 — agent: step 10 review fixes
+- Applied research/review-10-se3-and-dayfe.md (fixes H1, M1, M2, M3, L2, L3) and the lead's
+  decision above. Rebased on main 03b2d0e. The page stays spread-only.
+- **research/10-se3-response.md:**
+  - H1 is in §5 as the main reason not to use β_SE3. SE3 falls 0.032 per MW of SE4 wind but
+    only 0.005 per MW of rest-of-SE wind, which points to southern-weather confounding.
+  - M1: `se3_after_close` is NTC logic and a lower bound, `se3_moves` the upper bound; neither is
+    the mechanism. The bracket at 50 % is −5 % to −28 % on the mean SE4 price.
+  - M2: the SE2 floor (SE2 fixed) and the uncapped extrapolation set the size, in §3 and §5.
+  - M3: the day-FE sentence is replaced with the review's Part B findings.
+- **New spread rows** in `beta_history.csv` (pooled 2021–26, lag24 > €30, 2000 draws). The
+  earlier 192 rows are unchanged (byte-identical prefix).
+
+  | spec | β | 1-day CI | 3-day CI |
+  |---|---|---|---|
+  | `c_dayfe` (day FE) | 0.0019 | [−0.0116, 0.0162] | [−0.0140, 0.0201] |
+  | `c_eqdk2` (β_SE4 = β_DK2, year FE) | 0.0137 | [0.0071, 0.0204] | [0.0067, 0.0205] |
+  | `c_eqdk2_dayfe` (β_SE4 = β_DK2, day FE) | 0.0111 | [0.0044, 0.0183] | [0.0045, 0.0182] |
+
+  These match the review. Day FE uses the within transform, which is exact per bootstrap draw
+  because days are nested in the blocks.
+- **Low β 0.010 relabelled** as "data-backed: within-day, with equal SE4 and DK2 effects" in the
+  sim README template, data/market/README.md and TASK.md step 6. The page does not describe the
+  low β.
+- **data/sim/README.md** (L2): `daily_max_se3moves.pqt` holds all three SE3 rules. Method 8
+  carries the H1/M1/M2 wording. The sim was re-run (679 s); every data output is unchanged, and
+  only the README changed.
+- **Site:**
+  - `wind-spread.json` gains `within_day` (row `c_eqdk2_dayfe`: 1.11 € per 100 MW
+    [0.44, 1.83]). The export warns if 0.010 is outside that CI.
+  - sv.json `method[2]` has one sentence: within a day, SE4 wind cannot be separated from wind
+    in Östdanmark, so SE4's own effect may be smaller; with equal effects it is about
+    [[wind-spread#within_day/per_100mw_eur]] € per 100 MW. "minst lika mycket" became "inte
+    mindre än", because check-numbers bans "minst".
+  - sv.json `method[4]` has one sentence: the model holds SE3 fixed, so it is conservative; in
+    the data SE4 wind also goes with a lower SE3 price, but that estimate is too uncertain to
+    use.
+  - `method` is already in `_todo_proofread`.
+  - check-numbers checks that `within_day` lies inside its own CI and below the page β.
+- **Tests:** `export-site-data --final` gives 0 warnings, and the manifest has the new
+  beta_history hash. `npm run build && npm test` pass: check-numbers ok (494 spans), no-js ok,
+  client-smoke ok.

@@ -170,7 +170,9 @@ notes = "..."
    decision 2026-12-14, step 11; was {0.020, 0.0285, 0.040}). The central value is
    spec (c) (baseline + DK1/DK2 wind) on eSett actual SE4 wind, on QHs whose spread
    24 h earlier was > €30, pooled Q4 2021–2026 with year FE
-   (`data/market/beta_history.csv`). Output: one row per QH per pct per beta with
+   (`data/market/beta_history.csv`). The low 0.010 is data-backed: the within-day
+   estimate (day FE) with equal SE4 and DK2 effects, 0.011 [0.004, 0.018] (row
+   `c_eqdk2_dayfe`, review-10 Part B). Output: one row per QH per pct per beta with
    `price_se4_min/median/mean/max` across draws, and `share_draws_expensive`. Also
    write a summary table: pct × beta → share of expensive QHs removed, mean SE4
    price, and mean added MW. The site shows one model (central beta, uncapped,

@@ -17,6 +17,13 @@
   "first_year": 2021,
   "last_year": 2026
  },
+ "within_day": {
+  "spec": "c_eqdk2_dayfe",
+  "central": 0.01108,
+  "ci95": [0.0044,0.01831],
+  "per_100mw_eur": 1.11,
+  "per_100mw_eur_ci95": [0.44,1.83]
+ },
  "lag24_spread_gt_eur_mwh": 30,
  "sample_max_se4_wind_mw": 2058,
  "sample_p99_se4_wind_mw": 1812,

@@ -345,6 +345,17 @@ that sample max 2058 MW, p99 1812 MW. 2026 is 57 % of the QH but 36 % of the day
 bootstrap resamples days); leave-one-year-out β is 0.0146–0.0179 (review-11 I2). `data/sim` checks that its central β is within 0.001 of
 this row.
 
+**Step 10 review (2026-12-14, research/review-10-se3-and-dayfe.md Part B): day FE.** Three more
+spread rows on the same sample (`pooled_2021_2026 / lag24_spread_gt30`, 2000 draws, 1- and
+3-day blocks):
+- `c_dayfe` (spec c, day FE): 0.0019 [−0.0116, 0.0162], 3-day [−0.0140, 0.0201]. Within a day
+  SE4 wind and DK2 wind cannot be separated (corr 0.55); the SE4 + DK2 sum is stable.
+- `c_eqdk2` (β_SE4 = β_DK2 imposed, one regressor SE4 + DK2 wind, year FE): 0.0137
+  [0.0071, 0.0204].
+- `c_eqdk2_dayfe` (the same, day FE): **0.0111 [0.0044, 0.0183]**, 3-day [0.0045, 0.0182].
+  This backs the sweep's low value **0.010**: "data-backed: within-day, with equal SE4 and DK2
+  effects" (it was a judgment floor before).
+
 SE4 wind for 2026: eSett is nulled on 2026-12-12..13 (market-history day guard). Those days
 now use Nord Pool SE4 actual wind (`se4_prodcons.pqt` `prod_wind_mw`); column
 `n_qh_nordpool_wind` counts them per row (149 QH in the central row). Before step 11 those days

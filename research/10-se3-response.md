@@ -1,7 +1,10 @@
 # Step 10: does SE4 wind lower the SE3 price too?
 
 Agent: step 10 (SE3 response), 2026-12-14. Branch `step-10-se3-response`, not merged.
-**Status: unreviewed.** This is exploratory. The page and its data are unchanged.
+**Status: reviewed** (`research/review-10-se3-and-dayfe.md`: every number reproduced; fixes
+H1, M1, M2, M3 and L2 applied here). Exploratory: the page stays spread-only (lead decision,
+JOURNAL "lead: step 10 outcome and day-FE check"); it only gains a sentence that holding SE3
+fixed is conservative.
 
 **Question.** The page holds SE3 fixed: `SE4_new = SE3 + max(0, spread − β·added)`, β = 0.016.
 In history, more SE4 wind also goes with a lower SE3 price. The user asked us to fit
@@ -19,15 +22,18 @@ mean SE4 price and the mean of the daily maxima differ by only about 1–2 %, do
   the mean SE4 price is **−28 %** (179.6 → 128.9 €/MWh) and the mean daily max is **−19 %**
   (268.4 → 216.3 €/MWh). That is far outside the 1–2 % band. **By the user's rule the change
   matters, so it does not trigger "do not merge".**
-- But the size of the change depends on how SE3 is allowed to move. A version that follows the
-  grid mechanism (SE3 falls only with the MW left after the spread is closed) gives −5.1 % and
-  −1.5 % at 50 %. The daily max is then inside the 1–2 % band.
-- **Recommendation (lead and user decide): do not put `se3_moves` on the page now.** The effect
-  is large, but it rests on a β that one year produces, on a price level that is more exposed to
-  confounding, and on a rule that lets SE3 fall while the SE3→SE4 link is still congested. Keep
-  the spread-only page model. Add a caveat that SE3 would probably fall too, so the page is
-  conservative on this point. If the lead wants SE3 to move, use `se3_after_close` in the method
-  section, not `se3_moves` in the hero.
+- The size depends on how SE3 is allowed to move, and the data cannot say how. `se3_after_close`
+  (SE3 falls only with the MW left after the spread is closed) is NTC logic and a lower bound:
+  −5.1 % and −1.5 % at 50 %. Under flow-based coupling SE3 can fall earlier, by an unknown
+  amount. `se3_moves` is the upper bound. The bracket at 50 % is −5 % to −28 % on the mean, on a
+  β_SE3 we do not trust.
+- **β_SE3 fails a sanity check (review-10 H1).** In the same regression SE3 falls 0.032 per MW
+  of SE4 wind but only 0.005 per MW of rest-of-Sweden wind, which includes SE3's own wind. SE4
+  wind reaches SE3 only through the SE3–SE4 link, so it cannot plausibly move SE3 7× more. The
+  coefficient picks up southern weather.
+- **Decision (lead, after review): `se3_moves` and `se3_after_close` stay off the page.** The
+  page keeps spread-only, with one sentence that holding SE3 fixed is conservative. That
+  sentence rests on physics (extra supply weakly lowers coupled prices), not on β_SE3.
 
 ## 1. β for SE3, SE4 and the spread
 
@@ -96,15 +102,27 @@ Diagnostics on the central sample (point estimates from a scratch run; not in th
 | drop Oct 2026 | 0.0143 | 0.0232 | 0.0375 |
 | 2026 Oct only / Nov–Dec only | 0.027 / 0.010 | 0.038 / 0.036 | 0.065 / 0.045 |
 | **day fixed effects** (instead of year FE) | **0.0019** | **0.0156** | 0.0175 |
+| coefficient on rest-of-SE wind, same regression (spec c) | −0.0068 | **0.0048** | |
 
 What this means:
 - The SE3 response is a 2026 result. Before 2026, the SE3 level barely moves with SE4 wind in
   the high-spread state. 2026 has 57 % of the QHs in the pooled sample, so it dominates the
   pooled β_SE3.
-- Within a day (day FE), SE4 wind still goes with a lower SE3 price (0.016). The spread effect
-  almost disappears within a day (0.002). That is a finding about the **spread** β too: most of
-  its identification comes from differences between days. It is reported here and was not
-  followed up (open issue).
+- Day FE and the **spread** β (review-10 Part B): the fall from 0.016 to 0.002 is mostly an
+  attribution problem between SE4 and DK2 wind inside the day, not a between-day artefact.
+  - Under day FE the DK2 coefficient rises from 0.010 to 0.0215, and the SE4 + DK2 sum is
+    stable (0.027 → 0.023). Without the DK2 control, day FE gives 0.010.
+  - The effect peaks on the same day (leads and lags of ±24/48 h are small), so it is not a
+    slow "windy week".
+  - With β_SE4 = β_DK2 imposed (an MW in SE4 should move the SE4–SE3 spread at least as much as
+    an MW in DK2): year FE **0.0137** [0.0071, 0.0204], day FE **0.0111** [0.0044, 0.0183]
+    (3-day blocks [0.0045, 0.0182]). Day FE alone: 0.0019 [−0.0116, 0.0162]. These three are
+    new spread rows in `beta_history.csv` (specs `c_eqdk2`, `c_eqdk2_dayfe`, `c_dayfe`).
+  - Lead decision: 0.016 stays central; the cautious 0.010 is now data-backed (the within-day
+    estimate with equal SE4 and DK2 effects); the page says that within a day SE4's own effect
+    cannot be separated from Danish wind and may be smaller.
+  - The remaining concern: in 2026 alone even the restricted day-FE estimate is 0.006
+    [−0.002, 0.013], and 2026 is the year the simulation runs on.
 - corr(SE4 wind, rest-of-SE wind) is 0.47 on this sample. The rest-of-SE control is national,
   so it is mostly SE1/SE2 wind. Wind in southern SE3 moves with SE4 wind and is not controlled.
   That biases β_SE3 upwards: it may pick up "windy in southern Sweden" and not "more SE4 wind".
@@ -152,9 +170,12 @@ SE4_new = SE4 − min(spread⁺, β·added) − d3            # = SE3_new + max(
   - `se3_moves_b016`: β_SE3 = 0.016. This is about the CI low end (0.0157) and the day-FE
     estimate (0.0156).
   - `se3_after_close`: β_SE3 = 0.032, but SE3 falls only with the MW left after the spread is
-    closed, `max(0, added − spread⁺/0.016)`. While the SE3→SE4 link is congested (spread > 0),
-    an extra MW in SE4 should lower the SE4 price and leave SE3 alone. SE3 should start to
-    fall only once the two zones are coupled.
+    closed, `max(0, added − spread⁺/0.016)`. This is NTC logic and a lower bound: under
+    flow-based coupling SE3 can fall before the spread closes (§ 5, review-10 M1).
+- **What sets the size (review-10 M2).** `se3_moves` applies β_SE3 linearly with **no cap**,
+  far beyond the observed ~2 GW of SE4 wind, and the SE2 floor holds **SE2 fixed** while SE3
+  falls up to €95 to meet it (it binds in 48 % of cells at 50 %, excl. Aurora). So the floor
+  and the extrapolation, not the data, set how large the effect is.
 
 Outputs (new files only):
 - `data/sim/se3_moves.csv`: per (case, variant, pct, rule). Columns: mean SE4 and SE3 price
@@ -204,28 +225,42 @@ triggered** for `se3_moves`. Both metrics move by far more than 2 % at every lev
 2. **Levels are more confounded than the spread.** Southern SE3 wind is not controlled and moves
    with SE4 wind (r 0.47 against national rest-of-SE wind). Week FE do not remove it, because
    it is weather within the week.
-3. **The rule does not follow the mechanism.** While the spread is positive, the SE3→SE4 link is
-   congested. Extra SE4 wind then lowers SE4, not SE3. In the regression both happen together,
-   because the high-spread sample mixes congested and uncongested QHs. Applied per QH from the
-   first MW, β_SE3 double counts. `se3_after_close` respects the mechanism, and it shrinks the
-   effect by a factor of about 5 at 50 %.
-4. **The SE2 floor does much of the work.** It binds in half of the cells. SE3 is on average
-   €95 above SE2 in this period, so the floor allows large falls. Whether south-Swedish wind
-   would relieve the SE2→SE3 cut that much is a flow-based question that this regression cannot
-   answer.
-5. **The direction is safe.** SE3 moving can only lower SE4 (checked), so the spread-only page is
+3. **β_SE3 fails a physical sanity check (review-10 H1, the main reason).** In spec (c) on the
+   central sample, SE3 falls 0.0322 €/MWh per MW of SE4 wind but only 0.0048 per MW of
+   rest-of-Sweden wind (with day FE: 0.0156 against 0.0054). Rest-of-SE wind includes SE3's own
+   wind, and SE4 wind can reach the SE3 price only through the SE3–SE4 link. It cannot
+   plausibly move SE3 several times more than wind inside SE3/SE2/SE1. The SE4 coefficient picks
+   up a southern weather state: uncontrolled south-SE3 wind and regional weather. Before any
+   SE3-moves sensitivity is used again, eSett SE3 wind should be added as its own control.
+4. **Neither rule is the mechanism (review-10 M1).** The argument "while the SE3→SE4 link is
+   congested, extra SE4 wind lowers SE4, not SE3" is NTC reasoning. Under flow-based coupling
+   (since 2024-10-29) an SE4 injection changes flows on every CNEC through its PTDFs, including
+   the SE2→SE3 lines. SE3 is on average €95 above SE2 here, so those constraints bind most of the
+   time, and an SE4 injection can relieve them and lower SE3 before the SE4–SE3 spread closes.
+   `se3_after_close` is therefore an NTC-style **lower bound**, and `se3_moves` the **upper
+   bound** given β_SE3. How much SE3 really moves would need the PTDF split, which the repo does
+   not have (no CNEC shadow prices or flows). At 50 % the bracket is −5 % to −28 % on the mean
+   SE4 price.
+5. **The floor and the extrapolation set the size, not the data (review-10 M2).** The SE2 floor
+   holds SE2 fixed while SE3 falls up to €95 to meet it; once they meet, the zones couple and
+   more wind would lower SE2 too, which the model ignores. The floor binds in 48 % of
+   (draw, QH) cells at 50 % (excl. Aurora). β_SE3 is also applied linearly, with no cap, to
+   several GW beyond the observed ~2 GW (the spread rule has a capped comparison; this one does
+   not).
+6. **The direction is safe.** SE3 moving can only lower SE4 (checked), so the spread-only page is
    conservative on this point. One caveat sentence covers it honestly.
 
-Suggested caveat (for a later step, if the lead agrees): "Modellen håller SE3-priset fast. I
-verkligheten hade mer vind i SE4 troligen sänkt SE3-priset något också, så sänkningen i SE4 är
-snarare underskattad än överskattad."
+Page caveat (added in the review-fix commit, method section, key `method.se3_fixed` in
+sv.json): holding SE3 fixed is conservative; in the data SE4 wind also goes with a lower SE3
+price, but that estimate is too uncertain to use.
 
 ## Open issues
 
-- The SE3 level β is not robust (see § 5). It needs an adversarial review before any use.
-- Day FE remove most of the **spread** β on the central sample (0.0164 → 0.0019; β_SE3 0.016
-  survives). This is outside step 10's scope, but it matters for the page's β. It was not in
-  the step 11 review.
+- The SE3 level β is not robust and fails the H1 sanity check (§ 5). Do not use it without an
+  eSett SE3 wind control.
+- Day FE and the spread β: resolved by review-10 Part B and the lead (§ 1). The new spread rows
+  `c_dayfe`, `c_eqdk2`, `c_eqdk2_dayfe` are in `beta_history.csv`. Open: in 2026 alone the
+  restricted day-FE estimate is 0.006 [−0.002, 0.013].
 - Southern-SE3 wind is not a control. A control from eSett (MBA SE3 wind) is possible, since
   eSett has SE3 actuals under the same CC0 licence.
 - TTF gas is not controlled (no free, licensed source found). The week FE partly cover it.
@@ -235,5 +270,4 @@ snarare underskattad än överskattad."
 - Export: `export_site_data.py` now filters `outcome == "spread"` when it reads
   `beta_history.csv` (otherwise the new rows would give 3 matches). It was checked by calling
   `build_wind_spread`, which matches the committed `site/data/wind-spread.json` exactly. The
-  site export was **not** re-run, so `site/data/manifest.json` still has the old
-  beta_history.csv hash until the next export.
+  export was re-run in the review-fix commit (`--final`), so the manifest has the new hash.

@@ -47,6 +47,8 @@ PRICES = ROOT / "data" / "market" / "prices.pqt"
 HEADROOM = ROOT / "data" / "market" / "headroom.pqt"
 # beta source (step 11, user decision 2026-12-14): tools/calibrate-headroom/history_beta.py
 BETA_HISTORY = ROOT / "data" / "market" / "beta_history.csv"
+# review-10 Part B: day FE with beta_SE4 = beta_DK2 imposed; the data behind the low beta 0.010
+WITHIN_DAY_SPEC = "c_eqdk2_dayfe"
 HISTORY_DIR = ROOT / "data" / "market-history"     # q4_<YYYY>.pqt, eSett actual SE4 wind
 PARKS_DIR = ROOT / "data" / "wind-parks"
 INDEX_MD = PARKS_DIR / "INDEX.md"
@@ -446,6 +448,17 @@ def build_wind_spread(sim: dict, src: dict) -> dict:
         warn(f"sim beta {BETA_CENTRAL} differs from the {w} estimate {c:.5f}")
     if not lo < float(BETAS[0]) < c < float(BETAS[-1]) < hi:
         warn(f"beta sweep {BETAS} is not inside the {w} CI [{lo:.4f}, {hi:.4f}]")
+    # review-10 Part B: within-day estimate with equal SE4 and DK2 effects (backs the low 0.010)
+    wd = bh.filter((pl.col("sample") == req(bs, "sample")) & (pl.col("filter") == req(bs, "filter"))
+                   & (pl.col("spec") == WITHIN_DAY_SPEC))
+    if wd.height != 1:
+        die(f"{w}: {wd.height} rows for spec {WITHIN_DAY_SPEC} (run dk-history-beta)")
+    wdr = wd.row(0, named=True)
+    wc, wlo, whi = (wdr["beta_eur_mwh_per_mw"], wdr["beta_lo_eur_mwh_per_mw"],
+                    wdr["beta_hi_eur_mwh_per_mw"])
+    if not (wlo < float(BETAS[0]) < whi and wc < c):
+        warn(f"low beta {BETAS[0]} is not inside the within-day CI [{wlo:.4f}, {whi:.4f}] "
+             f"or the within-day estimate {wc:.4f} is not below the central {c:.4f}")
     hist = [pl.read_parquet(f, columns=["se4_wind_mw"])["se4_wind_mw"]
             for f in sorted(HISTORY_DIR.glob("q4_*.pqt"))]
     years = sorted(f.stem[3:] for f in HISTORY_DIR.glob("q4_*.pqt"))
@@ -462,6 +475,9 @@ def build_wind_spread(sim: dict, src: dict) -> dict:
         "source": {"file": w, "sample": row["sample"], "filter": row["filter"], "spec": row["spec"],
                    "n_qh": row["n_qh"], "n_days": row["n_days"],
                    "first_year": int(years[0]), "last_year": int(years[-1])},
+        "within_day": {"spec": WITHIN_DAY_SPEC, "central": r(wc, 5), "ci95": [r(wlo, 5), r(whi, 5)],
+                       "per_100mw_eur": r(wc * 100, 2),
+                       "per_100mw_eur_ci95": [r(wlo * 100, 2), r(whi * 100, 2)]},
         "lag24_spread_gt_eur_mwh": lag_thr,
         "sample_max_se4_wind_mw": r(row["max_se4_wind_mw"], 0),
         "sample_p99_se4_wind_mw": r(row["p99_se4_wind_mw"], 0),

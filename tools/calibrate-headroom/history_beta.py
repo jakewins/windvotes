@@ -36,6 +36,11 @@ pooled_2021_2025 and each year (per year: no year FE). Specs:
 TTF gas was not added: no free source with a clear redistribution licence and automated access
 was found; c_weekfe absorbs gas at weekly frequency.
 
+Step 10 review (research/review-10-se3-and-dayfe.md Part B): three more spread rows on
+pooled_2021_2026 / lag24_spread_gt30: c_dayfe (day FE), c_eqdk2 (beta_SE4 = beta_DK2 imposed:
+one regressor SE4 + DK2 wind, year FE) and c_eqdk2_dayfe (the same with day FE; the data
+behind the cautious beta 0.010).
+
 CI: block bootstrap over local days (1-day and 3-day blocks), 2000 draws, seed 0, computed
 from per-block X'X and X'y sums (exact OLS per draw, fast).
 
@@ -222,6 +227,81 @@ def level_rows(data: dict[int, pl.DataFrame], base: dict) -> list[dict]:
     return rows
 
 
+# ---- step 10 review (research/review-10-se3-and-dayfe.md Part B): day FE, SE4 = DK2 ----------
+SE4_DK2 = "se4_plus_dk2_wind_mw"
+# spec -> (regressors, fixed effects). The first regressor is the one reported.
+#   c_dayfe        spec (c) with day FE (local day) instead of year FE
+#   c_eqdk2        spec (c) with beta_SE4 = beta_DK2 imposed (one regressor SE4 + DK2 wind), year FE
+#   c_eqdk2_dayfe  the same with day FE: the within-day estimate behind the cautious 0.010
+DAYFE_SPECS = {"c_dayfe": (C, "day"),
+               "c_eqdk2": ([SE4_DK2] + [x for x in C if x not in ("se4_wind_mw", "dk2_wind_mw")], "year"),
+               "c_eqdk2_dayfe": ([SE4_DK2] + [x for x in C if x not in ("se4_wind_mw", "dk2_wind_mw")], "day")}
+DAYFE_ROW = ("pooled_2021_2026", "lag24_spread_gt30")
+
+
+def fit_fe(df: pl.DataFrame, xs: list[str], fe: str) -> dict:
+    """fit() with year FE or day FE. Day FE by the within transform (demean every column by local
+    day; the intercept drops out). Days are nested in the bootstrap blocks, so a resampled block
+    keeps its own day means and the within transform is exact per draw. Same bootstrap as fit()."""
+    X = design(df, xs, year_fe=fe == "year")
+    y = df[Y].to_numpy().astype(float)
+    days = df["day"].to_numpy()
+    ud = np.unique(days)
+    di = np.searchsorted(ud, days)
+    if fe == "day":
+        cnt = np.bincount(di).astype(float)
+        X = X - (np.stack([np.bincount(di, weights=X[:, j]) for j in range(X.shape[1])], 1) / cnt[:, None])[di]
+        y = y - (np.bincount(di, weights=y) / cnt)[di]
+        X = X[:, np.abs(X).max(axis=0) > 1e-9]        # drop the intercept (now all zero)
+    b = np.linalg.lstsq(X, y, rcond=None)[0]
+    out = {"beta_eur_mwh_per_mw": -float(b[0])}
+    for bl in (1, 3):
+        g = di // bl
+        G = g.max() + 1
+        k = X.shape[1]
+        XtX = np.zeros((G, k, k))
+        Xty = np.zeros((G, k))
+        for j in range(G):
+            m = g == j
+            XtX[j] = X[m].T @ X[m]
+            Xty[j] = X[m].T @ y[m]
+        rng = np.random.default_rng(SEED)
+        bs = []
+        for _ in range(BOOT):
+            s = rng.integers(0, G, G)
+            c_ = np.bincount(s, minlength=G).astype(float)
+            bs.append(np.linalg.lstsq(np.tensordot(c_, XtX, 1), c_ @ Xty, rcond=None)[0][0])
+        bs = -np.array(bs)
+        sfx = "" if bl == 1 else "_3day"
+        out[f"beta_lo{sfx}_eur_mwh_per_mw"] = float(np.percentile(bs, 2.5))
+        out[f"beta_hi{sfx}_eur_mwh_per_mw"] = float(np.percentile(bs, 97.5))
+    return out
+
+
+def dayfe_rows(data: dict[int, pl.DataFrame]) -> list[dict]:
+    lab, filt = DAYFE_ROW
+    df = (pl.concat(list(data.values()), how="diagonal_relaxed").drop_nulls(C + [Y])
+          .filter(pl.col("spread_lag24") > 30)
+          .with_columns((pl.col("se4_wind_mw") + pl.col("dk2_wind_mw")).alias(SE4_DK2)))
+    rows = []
+    for spec, (xs, fe) in DAYFE_SPECS.items():
+        r = {"sample": lab, "filter": filt, "spec": spec, "outcome": "spread",
+             "n_qh": df.height, "n_days": df["day"].n_unique(),
+             "n_qh_nordpool_wind": int((df["se4_wind_source"] == "nordpool").sum()),
+             "max_se4_wind_mw": float(df["se4_wind_mw"].max()),
+             "p99_se4_wind_mw": float(df["se4_wind_mw"].quantile(0.99)),
+             "mean_spread_eur_mwh": float(df[Y].mean()),
+             "share_spread_le_1": float((df[Y] <= 1).mean()),
+             "corr_se4_dk2_wind": float(np.corrcoef(df["se4_wind_mw"].to_numpy(),
+                                                    df["dk2_wind_mw"].to_numpy())[0, 1]),
+             "mean_outcome_eur_mwh": float(df[Y].mean()), **fit_fe(df, xs, fe)}
+        rows.append(r)
+        print(f"{lab:<17} {filt:<18} ({spec:<13}) spread beta {r['beta_eur_mwh_per_mw']:+.4f} "
+              f"[{r['beta_lo_eur_mwh_per_mw']:+.4f}, {r['beta_hi_eur_mwh_per_mw']:+.4f}] 3d "
+              f"[{r['beta_lo_3day_eur_mwh_per_mw']:+.4f}, {r['beta_hi_3day_eur_mwh_per_mw']:+.4f}]")
+    return rows
+
+
 def main() -> None:
     data = {y: d for y in YEARS if (d := load(y)) is not None}
     rows = []
@@ -257,6 +337,7 @@ def main() -> None:
                       f"{r['beta_hi_3day_eur_mwh_per_mw']:+.4f}]  r(SE4,DK2) {r['corr_se4_dk2_wind']:.2f}")
     base = {(r["sample"], r["filter"], r["spec"]): r for r in rows}
     rows += level_rows(data, base)
+    rows += dayfe_rows(data)
     pl.DataFrame(rows).write_csv(OUT, float_precision=5)
     print(f"wrote {OUT}")
 
