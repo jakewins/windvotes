@@ -945,3 +945,14 @@ findings here, and authors log how each finding was resolved.
   - `export-site-data --final`: 0 warnings. `npm run build && npm test` pass (493 spans, no-js,
     client-smoke).
 - Changed keys added to `_todo_proofread`: hero_assume, objections, method, vems_note.
+
+## 2026-12-14 — lead: step 10 outcome and day-FE check
+- Step 10 (SE3 response) fails the "only 1–2 %" revert rule (−28 % mean SE4 at 50 %), but β_SE3
+  rests on 2026 alone and fails a physical sanity check (review-10 H1). Decision: page stays
+  spread-only; merge step 10 as exploratory code plus a one-line "holding SE3 fixed is conservative"
+  note in the method section.
+- Day-FE check of β_spread (review-10 Part B): year FE 0.016 → day FE 0.002. The cause is that SE4
+  and DK2 wind can't be split within a day; their sum is stable, and the effect peaks on the same
+  day. Central 0.016 is kept (user decision stands, reviewer concurs). The low 0.010 is now
+  data-backed (within-day, equal SE4/DK2 effect: 0.011 [0.004, 0.018]). The page gets one sentence
+  on this.
