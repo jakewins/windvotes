@@ -1,23 +1,25 @@
-kind,variant,nov_kwh,heat_pump,calibration,ref_year_heat_kwh,ref_year_total_kwh,ref_year_nov_share,ref_year_spf,ref_year_backup_share_of_heat,nov_backup_heat_kwh,cost_sek_pct000,cost_sek_pct025,cost_sek_pct050,cost_sek_pct100,price_eur_mwh_pct000,price_eur_mwh_pct025,price_eur_mwh_pct050,price_eur_mwh_pct100
-load_model,central,1893.4963,air_water_radiator,ground_radiator 14466 kWh,31545.5406,15834.3407,0.1016,3.0108,0.0,0.0,6443.7626,5965.1132,5645.3766,5369.6244,,,,
-load_model,balance_temp_13C,1951.0662,air_water_radiator,ground_radiator 14466 kWh,30918.3351,15802.119,0.1019,2.9601,0.0,0.0,6628.0303,6132.1446,5801.3302,5517.545,,,,
-load_model,balance_temp_17C,1837.5056,air_water_radiator,ground_radiator 14466 kWh,32132.7246,15870.8327,0.1004,3.0562,0.0,0.0,6261.7796,5799.0729,5489.5703,5221.846,,,,
-load_model,dhw_share_0.15,1946.8989,air_water_radiator,ground_radiator 14466 kWh,32107.7475,15961.0135,0.1028,3.0279,0.0,0.0,6620.8152,6127.9635,5798.8332,5515.4954,,,,
-load_model,dhw_share_0.3,1792.1118,air_water_radiator,ground_radiator 14466 kWh,30478.1939,15593.8532,0.0992,2.9773,0.0,0.0,6107.6293,5655.9224,5353.9117,5092.689,,,,
-load_model,heat_pump_ground_radiator,1509.5164,ground_radiator,ground_radiator 14466 kWh,31545.5406,14466.0,0.0902,3.4631,0.0,0.0,5149.8206,4768.0109,4512.9492,4293.7592,,,,
-load_model,heat_pump_air_water_floor,1734.7485,air_water_floor,ground_radiator 14466 kWh,31545.5406,14842.6837,0.1007,3.3256,0.0,0.0,5914.3708,5477.17,5184.7559,4931.9231,,,,
-load_model,heat_pump_air_water_radiator_backup,1893.4963,air_water_radiator_backup,ground_radiator 14466 kWh,31545.5406,15907.7655,0.1011,2.9899,0.0044,0.0,6443.7626,5965.1132,5645.3766,5369.6244,,,,
-load_model,calibration_total_12000_kwh,1499.7599,air_water_radiator,ground_radiator 12000 kWh,23005.4919,12997.9018,0.0994,3.0108,0.0,0.0,5122.9343,4744.6234,4491.4823,4272.3421,,,,
-load_model,calibration_total_15587_kwh,2072.4819,air_water_radiator,ground_radiator 15587 kWh,35427.6957,17123.7357,0.1023,3.0108,0.0,0.0,7044.1878,6519.9263,6169.8845,5868.4295,,,,
-load_model,household_5654_kwh,1870.4198,air_water_radiator,ground_radiator 14466 kWh,30516.9946,15789.7258,0.101,3.0108,0.0,0.0,6371.4418,5898.8884,5583.0977,5310.4555,,,,
-load_model,elvarme_v_direct,1702.0844,air_water_radiator,air_water_radiator 14437 kWh,27473.8663,14437.0,0.1007,3.0108,0.0,0.0,5800.8808,5370.9776,5083.6246,4835.4101,,,,
-load_model,flat_household_shape,1893.4963,air_water_radiator,ground_radiator 14466 kWh,31545.5406,15834.3407,0.1016,3.0108,0.0,0.0,6368.5499,5890.722,5573.0051,5300.2859,,,,
-load_model,daily_mean_temperature,1927.6382,air_water_radiator,ground_radiator 14466 kWh,31530.7268,15807.7121,0.1033,3.0171,0.0,0.0,6585.1502,6098.3772,5773.8648,5497.196,,,,
-contract:page,load,1893.4963,,,,,,,,,6443.7626,5965.1132,5645.3766,5369.6244,238.9249,220.709,208.5407,198.0464
-contract:page,flat,1893.4963,,,,,,,,,6423.6228,5963.1119,5650.7401,5377.8119,238.1585,220.6328,208.7449,198.358
-contract:page,area_profile,1893.4963,,,,,,,,,6524.7639,6055.5432,5739.1679,5463.3864,242.0076,224.1504,212.1102,201.6147
-contract:capped,load,1893.4963,,,,,,,,,6443.7626,6139.7842,6057.8046,6004.2492,238.9249,227.3564,224.2365,222.1984
-contract:capped,flat,1893.4963,,,,,,,,,6423.6228,6125.3271,6040.0129,5981.6821,238.1585,226.8062,223.5594,221.3395
-contract:capped,area_profile,1893.4963,,,,,,,,,6524.7639,6220.973,6136.9325,6081.4866,242.0076,230.4462,227.2479,225.1378
-markup,2.55 öre/kWh,1893.4963,,,,,,,,,6338.4369,5859.7875,5540.0508,5264.2986,,,,
-markup,12.5 öre/kWh,1893.4963,,,,,,,,,6573.9405,6095.2911,5775.5544,5499.8022,,,,
+kind,variant,nov_kwh,heat_pump,calibration,floor_area_m2,ref_year_heat_kwh,ref_year_total_kwh,ref_year_nov_share,ref_year_spf,ref_year_backup_share_of_heat,nov_backup_heat_kwh,cost_sek_pct000,cost_sek_pct025,cost_sek_pct050,cost_sek_pct100,price_eur_mwh_pct000,price_eur_mwh_pct025,price_eur_mwh_pct050,price_eur_mwh_pct100
+load_model,central,1665.7836,air_water_radiator,ground_radiator 14466 kWh 186.5 m2,157.3,26606.5069,14193.9206,0.1004,3.0108,0.0,0.0,5679.8776,5259.2577,4978.0492,4735.0244,,,,
+load_model,balance_temp_13C,1714.3399,air_water_radiator,ground_radiator 14466 kWh 186.5 m2,157.3,26077.5019,14166.7438,0.1007,2.9601,0.0,0.0,5835.2948,5400.1761,5109.5898,4859.7854,,,,
+load_model,balance_temp_17C,1618.5593,air_water_radiator,ground_radiator 14466 kWh 186.5 m2,157.3,27101.7565,14224.6991,0.0993,3.0562,0.0,0.0,5526.3874,5119.2571,4846.5456,4610.3835,,,,
+load_model,dhw_share_0.15,1710.825,air_water_radiator,ground_radiator 14466 kWh 186.5 m2,157.3,27080.6899,14300.7604,0.1016,3.0279,0.0,0.0,5829.2093,5396.6272,5107.4961,4858.0566,,,,
+load_model,dhw_share_0.3,1580.2727,air_water_radiator,ground_radiator 14466 kWh 186.5 m2,157.3,25706.2729,13991.0859,0.0982,2.9773,0.0,0.0,5396.3721,4998.5195,4732.1269,4501.4484,,,,
+load_model,heat_pump_ground_radiator,1341.9228,ground_radiator,ground_radiator 14466 kWh 186.5 m2,157.3,26606.5069,13039.8188,0.0896,3.4631,0.0,0.0,4588.5259,4249.6268,4022.8438,3827.6058,,,,
+load_model,heat_pump_air_water_floor,1531.8907,air_water_floor,ground_radiator 14466 kWh 186.5 m2,157.3,26606.5069,13357.5257,0.0995,3.3256,0.0,0.0,5233.3717,4847.7541,4589.4555,4365.8534,,,,
+load_model,heat_pump_air_water_radiator_backup,1665.7836,air_water_radiator_backup,ground_radiator 14466 kWh 186.5 m2,157.3,26606.5069,14255.8494,0.1,2.9899,0.0044,0.0,5679.8776,5259.2577,4978.0492,4735.0244,,,,
+load_model,calibration_total_12000_kwh,1333.6938,air_water_radiator,ground_radiator 12000 kWh 186.5 m2,157.3,19403.5597,11801.5783,0.0982,3.0108,0.0,0.0,4565.8492,4229.8729,4004.727,3809.5418,,,,
+load_model,household_5654_kwh,1650.1317,air_water_radiator,ground_radiator 14466 kWh 186.5 m2,157.3,25738.9987,14202.7918,0.0998,3.0108,0.0,0.0,5632.4633,5216.0473,4937.5158,4696.5468,,,,
+load_model,elvarme_v_direct,1702.0844,air_water_radiator,air_water_radiator 14437 kWh 148.7 m2,148.7,27473.8663,14437.0,0.1007,3.0108,0.0,0.0,5800.8808,5370.9776,5083.6246,4835.4101,,,,
+load_model,ground_source_in_combination,1772.4208,air_water_radiator,ground_radiator 15587 kWh 192.7 m2,157.3,28919.4423,14962.1247,0.101,3.0108,0.0,0.0,6037.6028,5589.8078,5290.5627,5032.2058,,,,
+load_model,house_186m2_step12b,1893.4963,air_water_radiator,ground_radiator 14466 kWh 186.5 m2,186.5,31545.5406,15834.3407,0.1016,3.0108,0.0,0.0,6443.7626,5965.1132,5645.3766,5369.6244,,,,
+load_model,ground_source_186m2_step12,1509.5164,ground_radiator,ground_radiator 14466 kWh 186.5 m2,186.5,31545.5406,14466.0,0.0902,3.4631,0.0,0.0,5149.8206,4768.0109,4512.9492,4293.7592,,,,
+load_model,flat_household_shape,1665.7836,air_water_radiator,ground_radiator 14466 kWh 186.5 m2,157.3,26606.5069,14193.9206,0.1004,3.0108,0.0,0.0,5604.6648,5184.8035,4905.6253,4665.686,,,,
+load_model,daily_mean_temperature,1694.5799,air_water_radiator,ground_radiator 14466 kWh 186.5 m2,157.3,26594.0124,14171.4612,0.102,3.0171,0.0,0.0,5799.1283,5371.6973,5086.3493,4842.6224,,,,
+contract:page,load,1665.7836,,,,,,,,,,5679.8776,5259.2577,4978.0492,4735.0244,239.4027,221.2069,209.042,198.5289
+contract:page,flat,1665.7836,,,,,,,,,,5651.1151,5245.9854,4971.1795,4731.0738,238.1585,220.6328,208.7449,198.358
+contract:page,area_profile,1665.7836,,,,,,,,,,5740.0929,5327.3009,5048.973,4806.3571,242.0076,224.1504,212.1102,201.6147
+contract:capped,load,1665.7836,,,,,,,,,,5679.8776,5412.8128,5340.6352,5293.1237,239.4027,227.8496,224.7273,222.672
+contract:capped,flat,1665.7836,,,,,,,,,,5651.1151,5388.6926,5313.6382,5262.3223,238.1585,226.8062,223.5594,221.3395
+contract:capped,area_profile,1665.7836,,,,,,,,,,5740.0929,5472.836,5398.9023,5350.1243,242.0076,230.4462,227.2479,225.1378
+markup,2.55 öre/kWh,1665.7836,,,,,,,,,,5587.2183,5166.5985,4885.39,4642.3652,,,,
+markup,12.5 öre/kWh,1665.7836,,,,,,,,,,5794.4002,5373.7803,5092.5719,4849.5471,,,,

@@ -7,7 +7,8 @@ Step 12 in TASK.md (user decision 2026-12-14). Made by `tools/household-bill/hou
 Deterministic. It rewrites every file here except `params.toml` (the inputs and their sources) and
 the hand-written part of this README; the block between the `results` markers is rewritten.
 Status: step 12 reviewed (research/review-12-household-bill.md); the step 12b switch to an
-air-to-water heat pump is **unreviewed** (author agent, 2026-12-14).
+air-to-water heat pump reviewed in research/review-12b-air-water.md (the review added the
+floor-area scaling to an average-sized villa).
 
 ## Files
 
@@ -44,13 +45,24 @@ EN0112_6 lumps "Luft-vatten/frånluft"). So no direct statistic exists. Instead:
    heat coefficients are solved so that the model's *ground-source* pump (Ruhnau GSHP COP,
    radiators) in this house uses exactly 9 109 kWh over the 2024 reference year (2024 ERA5
    temperatures, local calendar year), with hot water 20 % of heat. Its SPF is 3.46, so the
-   house needs about 31.5 MWh of heat a year (results block).
-2. **Air-to-water electricity from that heat.** The same heat demand, hour by hour, is divided
-   by the Ruhnau **air-source** COP. On 2024 temperatures this gives SPF 3.01 and 10 477 kWh
-   heat-pump electricity, **15 834 kWh/year** in total with household electricity (+9.5 %; the
-   heat-pump part +15 %). Every sensitivity that swaps the pump keeps the heat demand fixed.
-   Step 12's air-to-water sensitivity instead held the *electricity* total at 14 466 kWh,
-   which understated it.
+   statistic's house needs about 31.5 MWh of heat a year, 169 kWh/m².
+2. **Scaled to an average-sized villa (review 12b).** The ground-source houses are larger
+   than the average småhus: 45.4 million m² heated area incl. biarea / 243.4 thousand houses
+   = **186.5 m²**, against 321.0 / 2040.8 = **157.3 m²** for all småhus [EM-12, EM-6]. The
+   page says "en villa", so the model villa has the average area and the heat demand is
+   scaled by 157.3 / 186.5 (heat per m² from the ground-source houses): **26.6 MWh/yr**.
+3. **Air-to-water electricity from that heat.** The same heat demand, hour by hour, is divided
+   by the Ruhnau **air-source** COP. On 2024 temperatures this gives SPF 3.01 and 8 837 kWh
+   heat-pump electricity, **14 194 kWh/year** in total with household electricity (results
+   block). Every sensitivity that swaps the pump keeps the heat demand fixed. Step 12's
+   air-to-water sensitivity instead held the *electricity* total at 14 466 kWh. The
+   unreviewed step 12b central (no area scaling, 186.5 m², 15 834 kWh/yr) is the sensitivity
+   `house_186m2_step12b`; step 12 (ground source, 186.5 m²) is
+   `ground_source_186m2_step12`. The first reproduces the 12b numbers exactly; the second
+   reproduces step 12 to 0.003 kWh and 0.01 kr in November (the 15 K floor, below).
+   Cross-check: the direct "Enbart elvärme (v)" statistic, whose houses (148.7 m²) include
+   air-to-water houses, gives 14 437 kWh/yr and 1 702 kWh in November, against 14 194 and
+   1 666 here.
 
 The annual figure is national; no table splits heating systems by region [EM-14], so for milder
 SE4 it is probably somewhat high (review 12 M3: Skåne −6 % vs Riket in heat per house; the
@@ -71,16 +83,25 @@ Kronoberg 14.8, Kalmar 15.7. EN0102_13 has no year variable in the API; its rele
   field average; plausible for radiators in SE4.
 - Ground-to-air ratio. Model: 3.46 / 3.01 = 1.15. Fraunhofer field: 4.3 / 3.4 = 1.26.
   Energimyndigheten 2024, electricity excl. hushållsel per m²: "Enbart elvärme (v)" 62,
-  "Enbart Berg/jord/sjöv.pump" 49 kWh/m² [EM-9], ratio 1.27, but the (v) group includes
-  electric boilers (SPF 1) and exhaust-air pumps. So, if anything, the model's air-to-water
-  penalty is on the low side.
+  "Enbart Berg/jord/sjöv.pump" 49 kWh/m² [EM-9], ratio 1.27. Review 12b: this ratio is not
+  evidence on the pumps. The (v) group includes about 17 % electric-boiler houses (SPF 1); if
+  its houses needed the same heat per m² as the ground-source houses, its heat pumps would
+  need an SPF above 4 to average 62 kWh/m², so the (v) houses (often newer, exhaust-air)
+  simply need less heat per m². VVS Företagen's two sheets imply a system ratio near 1 (air
+  3.0 in the air-to-water example, 20 000 / 7 000 = 2.9 in the ground-source example, both
+  with backup heat) [SBUF-LV, SBUF-BV]. Fraunhofer's 1.26 is the one clean field ratio; at
+  1.26 instead of 1.15 the air-to-water heat-pump electricity would be about 10 % higher
+  (roughly +100 kWh in November, not computed by the tool).
 - Direct bracket: calibrating the air-to-water house straight to "Enbart elvärme (v)" (14 437
   kWh incl. hushållsel, 5 312 kWh hushållsel [EM-13, EM-6]) gives 1 702 kWh in November instead
-  of 1 893 (sensitivity `elvarme_v_direct`). Those houses are smaller (derived 147 m² vs 186 m²
-  for ground source: 9 126 / 62 and 9 109 / 49).
-- The heat demand itself (31.5 MWh) is high: VVS Företagen's "svenska genomsnittshuset" needs
-  "18 000 kilowattimmar per år för uppvärmning och varmvatten" [SBUF-LV], and the derived
-  186 m² at the district-heated houses' 119 kWh/m² [EM-9] would be 22 MWh. Either the
+  of 1 666 (sensitivity `elvarme_v_direct`). Those houses are 148.7 m² [EM-12, EM-6]; the
+  category also holds about 50 k electric-boiler houses (SPF 1), which push its kWh up.
+- The heat demand itself (26.6 MWh at 157.3 m², 169 kWh/m²; 31.5 MWh before the area
+  scaling) is still high: VVS Företagen's "svenska genomsnittshuset" needs
+  "18 000 kilowattimmar per år för uppvärmning och varmvatten" [SBUF-LV], its ground-source
+  sheet's worked example is a 150 m² villa with 20 000 kWh heat and hot water, met by
+  5 500 kWh heat pump + 1 500 kWh "spetsvärmen" (system SPF 2.9) [SBUF-BV], and
+  district-heated houses get 3887 GWh / 233.0 thousand = 16.7 MWh, 114 kWh/m² [EM-13, EM-12]. Either the
   ground-source houses' real SPF is lower than the model's 3.46 or they need more heat. The
   air-to-water electricity scales with the *ratio* of the two model SPFs (9 109 × 3.46 / 3.01),
   so a uniform error in both COPs cancels; an error in only the ground-source COP does not
@@ -110,8 +131,9 @@ interpolated to the QH midpoint. Raw responses: `data/raw/open-meteo/household-t
     0.0005 ΔT²) with the outdoor air as source; GSHP (calibration and sensitivity) 0.85 ×
     (10.29 − 0.21 ΔT + 0.0012 ΔT²) with source = ERA5 soil 100–255 cm − 5 K. ΔT = sink −
     source, floored at 15 K as in the paper ("a minimum temperature difference of 15 K is
-    introduced"; step 12 had no floor, which changed nothing for ground source and little for
-    air). Radiator sink 40 − 1.0 × T_out °C, hot-water sink 50 °C, floor-heating sink
+    introduced"; the authors' when2heat code does the same, `delta_t.clip(lower=15)` before
+    the polynomial, review 12b; step 12 had no floor. For ground source the floor moves the
+    November load by 0.003 kWh, in warm hours when the soil is warm; little for air). Radiator sink 40 − 1.0 × T_out °C, hot-water sink 50 °C, floor-heating sink
     30 − 0.5 × T_out. The COP falls with outdoor temperature through the sink temperature and,
     for air, the source.
   - **Defrosting.** Ruhnau's air-source regression is fitted to manufacturer data for on-off
@@ -126,13 +148,14 @@ interpolated to the QH midpoint. Raw responses: `data/raw/open-meteo/household-t
     årliga energibehovet. Resten ... täcks av en inbyggd elpatron" [SBUF-LV]. The sensitivity
     `air_water_radiator_backup` caps the pump's space heat at its output at −6 °C (80 % of
     the load at an assumed −12 °C design temperature) with the rest by elpatron at COP 1. On
-    2024 temperatures that is 0.4 % of the heat (+74 kWh a year), and **zero in November 2026**
+    2024 temperatures that is 0.4 % of the heat (+62 kWh a year), and **zero in November 2026**
     (coldest QH above −6 °C), so the bill is unchanged. Fraunhofer's field study found backup
     heaters "accounted for only 1.3 percent of the electrical work in air/water heat pumps"
     [ISE-2025].
 - **Calibration.** See "Why the calibration goes through heat" above: the heat coefficients
   are solved with the ground-source pump against the ground-source statistic (the tool checks
-  that this reproduces 14 466 kWh exactly), then the same coefficients are run with the
+  that this reproduces 14 466 kWh exactly), scaled from the statistic's 186.5 m² to the
+  model villa's 157.3 m², then the same coefficients are run with the
   air-to-water pump on 2024 (reported) and on the actual November 2026 temperatures. Each
   load sensitivity re-calibrates the heat the same way; pump swaps keep it.
 
@@ -204,6 +227,8 @@ model's known weak point (data/sim/README.md method 4b).
 | EM-2016 | Energimyndigheten, Energistatistik för småhus 2016 | https://www.energimyndigheten.se/globalassets/statistik/bostader/energistatistik-for-smahus-2016.pdf | "Luft/luftvärmepumpar räknas till kategorin direktverkande elvärme, och luft/vatten- samt frånluftsvärmepumpar räknas till kategorin vattenburen elvärme."; definitions: "Luft/vatten/frånluftsvärmepumpar klassas som vattenburen elvärme då de över tid inte kan anses ensamma klara husets uppvärmning." (the 2024 PxWeb tables use the same category names; not re-confirmed in a newer report) |
 | SBUF-LV | VVS Företagen, Energisparfaktablad "Konvertering till luft-vattenvärmepump" (from Energihandboken, Svensk Innemiljö 2009; price level 2011), hosted by SBUF | https://vpp.sbuf.se/Public/Documents/ProjectDocuments/3d7af8c3-7ff7-41cc-9205-c4d4c2d5270b/WebPublishings/Konvertering%20till%20luft-vattenv%C3%A4rmepump.pdf | "Enligt Energimyndighetens tester av luft-vattenvärmepumpar (utförda 2006-2011) är en normal årsvärmefaktor ca 2-3, beroende på modell och driftsfall."; "Värmepumpen dimensioneras för att täcka 80 % av husets effektbehov, vilket betyder, att den täcker 95 % av det årliga energibehovet. Resten av effekt- och energibehovet täcks av en inbyggd elpatron."; "Det svenska genomsnittshuset, som behöver 18 000 kilowattimmar per år för uppvärmning och varmvatten" |
 | ISE-2025 | Fraunhofer ISE press release, 3 Nov 2025 | https://www.ise.fraunhofer.de/en/press-media/press-releases/2025/fraunhofer-ise-research-project-completed-heat-pumps-provide-climate-friendly-heating-in-existing-buildings.html | "Air/water heat pumps achieve an average seasonal performance factor (SPF) of 3.4"; "The more efficient ground-coupled systems exhibit an average APF of 4.3"; backup heaters "accounted for only 1.3 percent of the electrical work in air/water heat pumps" (77 systems, Germany) |
+| EM-12 | Energimyndigheten | same database, table EN0102_12 | "Småhus: Area uppdelat på byggår", Alla byggnadsår, "Uppvärmd area inkl biarea" (million m², no year variable; release 2025-06-10 = 2024): Samtliga 321.0, Enbart elvärme (v) 42.7, Enbart Berg/jord/sjöv.pump 45.4, Berg/jord/sjöv.pump i kombination 45.8, Enbart fjärrvärme 34.0. With EN0102_6 2024 houses (Alla 2040.8, el (v) 287.1, berg 243.4, berg i komb. 237.7, fjv 233.0 thousand): 157.3, 148.7, 186.5, 192.7, 145.9 m²/house. Read by review 12b (PxWeb API, GlobalSign intermediate CA added, verification on) |
+| SBUF-BV | VVS Företagen, Energisparfaktablad "Konvertering till berg- eller jordvärmepump" (same series as SBUF-LV; price level 2011) | https://www.in.se/globalassets/dokument/installationsteknik/publik/energi-och-miljo/konv-t-berg-eller-jordvarme-orig.pdf | "Kalkylen avser en villa på 150 kvm med vattenburen elvärme ... 20 000 kWh som går till husets uppvärmning och varmvatten"; "Elanvändningen till värme och varmvatten är 5 500 kWh till värmepumpen och 1 500 kWh till ”spetsvärmen”"; bergvärme tests: "Resultaten varierar från 2,1 till 3,9 för de testade modellerna" |
 | EM-14 | Energimyndigheten | same database, table EN0102_14 | electricity by län (Skåne 3009 GWh incl. hushållsel, 2024), no split by heating system |
 | RUHNAU | Ruhnau, Hirth, Praktiknjo, Sci Data 6:189 (2019), doi 10.1038/s41597-019-0199-y (open access, read via Europe PMC PMC6773861; review 12 re-read it at https://pmc.ncbi.nlm.nih.gov/articles/PMC6773861/, Europe PMC returns 403 to fetch tools) | https://europepmc.org/article/PMC/PMC6773861 | ASHP "6.08 − 0.09ΔT + 0.0005ΔT²", GSHP "10.29 − 0.21ΔT + 0.0012ΔT²"; radiators "40 °C − 1.0·T"; floor "30 °C − 0.5·T"; "a constant heat sink temperature of 50 °C is assumed"; "a temperature difference of 5 K is subtracted from the ERA-Interim ground temperature"; "The magnitude of the correction factor is set to 0.85"; "the average heating threshold of approximately 15 °C"; "a portfolio of around 20% water heating and 80% space heating"; step 12b: "a minimum temperature difference of 15 K is introduced"; "The magnitude of the correction factor is set to 0.85, corresponding to field measurements from Günther et al."; the regression is fitted to "manufacturer data"; "only on-off modulating heat pumps are included"; defrosting is not mentioned |
 | SMHI-GD | SMHI | https://www.smhi.se/professionella-tjanster/hallbara-stader/smhi-energi-index-och-graddagar---normalarskorrigering-varme | "Graddagar – Balanstemperatur +17°C" |
@@ -235,68 +260,72 @@ extraction); RB-FX, SCB-POP and the ERA5 data are fetched by the tool itself.
 
 <!-- results:start (written by tools/household-bill) -->
 
-Last run: 2026-12-14 (136 s). Population weights (SCB 2024):
+Last run: 2026-12-14 (23 s). Population weights (SCB 2024):
 Malmo 365 644, Helsingborg 152 091, Lund 131 590, Kristianstad 86 379, Karlskrona 66 301, Vaxjo 98 334, Halmstad 106 084, Kalmar 72 704.
 
 ### November 2026 bill (page model: central production, without Aurora, β 0.016, uncapped; median over 2000 draws)
 
 | built | parks | Nov kWh | load-weighted SE4 €/MWh (p50) | electricity cost kr (p50) | vs actual | p5–p95 kr | whole bill kr (p50) | capped 2.0 GW: electricity kr (p50) |
 |---|---|---|---|---|---|---|---|---|
-| 0 % | 0 | 1893 | 238.9 | 6 444 | +0.0 % | 6 444–6 444 | 8 791 | 6 444 |
-| 25 % | 13 | 1893 | 220.7 | 5 965 | -7.4 % | 5 599–6 369 | 8 313 | 6 140 |
-| 50 % | 25 | 1893 | 208.5 | 5 645 | -12.4 % | 5 437–6 067 | 7 993 | 6 058 |
-| 75 % | 38 | 1893 | 201.3 | 5 455 | -15.3 % | 5 380–5 658 | 7 802 | 6 020 |
-| 100 % | 50 | 1893 | 198.0 | 5 370 | -16.7 % | 5 370–5 370 | 7 717 | 6 004 |
+| 0 % | 0 | 1666 | 239.4 | 5 680 | +0.0 % | 5 680–5 680 | 7 852 | 5 680 |
+| 25 % | 13 | 1666 | 221.2 | 5 259 | -7.4 % | 4 937–5 614 | 7 431 | 5 413 |
+| 50 % | 25 | 1666 | 209.0 | 4 978 | -12.4 % | 4 794–5 348 | 7 150 | 5 341 |
+| 75 % | 38 | 1666 | 201.8 | 4 810 | -15.3 % | 4 744–4 990 | 6 982 | 5 307 |
+| 100 % | 50 | 1666 | 198.5 | 4 735 | -16.6 % | 4 735–4 735 | 6 907 | 5 293 |
 
-- November: 1893 kWh (439 household, 1454 heat pump; mean space-heat COP 3.12).
+- November: 1666 kWh (439 household, 1227 heat pump; mean space-heat COP 3.12).
 - Actual SE4 November: plain mean 238.2 €/MWh, load-weighted
-  238.9 €/MWh.
+  239.4 €/MWh.
 - Electricity cost = Σ load × (spot × 11.10174 SEK/EUR + 7.0 öre/kWh) × 1.25.
 - Whole bill = electricity cost + the parts below (they do not change with the counterfactual):
 
 | part (incl. VAT) | kr |
 |---|---|
-| energy tax | 852 |
+| energy tax | 750 |
 | grid fee, fixed part | 835 |
-| grid fee, per kWh | 612 |
+| grid fee, per kWh | 538 |
 | supplier fixed fee | 49 |
-| sum | 2 348 |
+| sum | 2 172 |
 
 ### Reference year 2024: calibration and monthly shares of the central (air-to-water) house
 
 | month | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| share of the reference-year total | 16.7 % | 11.5 % | 11.4 % | 9.1 % | 5.1 % | 4.5 % | 4.2 % | 4.2 % | 4.9 % | 6.8 % | 10.2 % | 11.6 % |
+| share of the reference-year total | 16.2 % | 11.3 % | 11.2 % | 9.0 % | 5.3 % | 4.7 % | 4.4 % | 4.4 % | 5.1 % | 6.9 % | 10.0 % | 11.4 % |
 
-Calibration: a ground_radiator heat pump in this house uses 14466 kWh
+Calibration: a ground_radiator heat pump in the statistic's house uses 14466 kWh
 (Energimyndigheten EN0102_13 2024, Enbart Berg/jord/sjöv.pump), of which 9109 kWh heat pump and
 5357 kWh hushållsel; its seasonal performance factor is 3.46.
-That gives the house's heat demand: space heat coefficient 0.4573 kWh heat per K·h,
-hot water 6309 kWh heat per year, total heat 31546 kWh.
+That gives the statistic's house (186.5 m²) a heat demand of 31546 kWh
+(169 kWh/m²). The model villa has 157.3 m² (× 0.8434):
+space heat coefficient 0.3857 kWh heat per K·h,
+hot water 5321 kWh heat per year, total heat 26607 kWh.
 
-The same heat with the air_water_radiator pump (central): heat-pump electricity 10477 kWh,
+The same heat with the air_water_radiator pump (central): heat-pump electricity 8837 kWh,
 seasonal performance factor (heat / heat-pump electricity) **3.01**, annual total
-**15834 kWh** incl. hushållsel (+9.5 % vs the
-ground-source house).
+**14194 kWh** incl. hushållsel (-1.9 % vs the
+ground-source statistic's house).
 
 ### Sensitivity: load model (page model; heat demand re-calibrated per variant; pump swaps keep the heat demand)
 
-| load model | heat pump | heat calibrated from | heat 2024 kWh | el 2024 kWh | Nov share of 2024 | SPF (heat/el) | Nov 2026 kWh | cost 0 % kr | cost 50 % kr | 50 % vs 0 % | 100 % vs 0 % |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| central | air_water_radiator | ground_radiator 14466 kWh | 31546 | 15834 | 10.2 % | 3.01 | 1893 | 6 444 | 5 645 | -12.4 % | -16.7 % |
-| balance_temp_13C | air_water_radiator | ground_radiator 14466 kWh | 30918 | 15802 | 10.2 % | 2.96 | 1951 | 6 628 | 5 801 | -12.5 % | -16.8 % |
-| balance_temp_17C | air_water_radiator | ground_radiator 14466 kWh | 32133 | 15871 | 10.0 % | 3.06 | 1838 | 6 262 | 5 490 | -12.3 % | -16.6 % |
-| dhw_share_0.15 | air_water_radiator | ground_radiator 14466 kWh | 32108 | 15961 | 10.3 % | 3.03 | 1947 | 6 621 | 5 799 | -12.4 % | -16.7 % |
-| dhw_share_0.3 | air_water_radiator | ground_radiator 14466 kWh | 30478 | 15594 | 9.9 % | 2.98 | 1792 | 6 108 | 5 354 | -12.3 % | -16.6 % |
-| heat_pump_ground_radiator | ground_radiator | ground_radiator 14466 kWh | 31546 | 14466 | 9.0 % | 3.46 | 1510 | 5 150 | 4 513 | -12.4 % | -16.6 % |
-| heat_pump_air_water_floor | air_water_floor | ground_radiator 14466 kWh | 31546 | 14843 | 10.1 % | 3.33 | 1735 | 5 914 | 5 185 | -12.3 % | -16.6 % |
-| heat_pump_air_water_radiator_backup | air_water_radiator_backup | ground_radiator 14466 kWh | 31546 | 15908 | 10.1 % | 2.99 | 1893 | 6 444 | 5 645 | -12.4 % | -16.7 % |
-| calibration_total_12000_kwh | air_water_radiator | ground_radiator 12000 kWh | 23005 | 12998 | 9.9 % | 3.01 | 1500 | 5 123 | 4 491 | -12.3 % | -16.6 % |
-| calibration_total_15587_kwh | air_water_radiator | ground_radiator 15587 kWh | 35428 | 17124 | 10.2 % | 3.01 | 2072 | 7 044 | 6 170 | -12.4 % | -16.7 % |
-| household_5654_kwh | air_water_radiator | ground_radiator 14466 kWh | 30517 | 15790 | 10.1 % | 3.01 | 1870 | 6 371 | 5 583 | -12.4 % | -16.7 % |
-| elvarme_v_direct | air_water_radiator | air_water_radiator 14437 kWh | 27474 | 14437 | 10.1 % | 3.01 | 1702 | 5 801 | 5 084 | -12.4 % | -16.6 % |
-| flat_household_shape | air_water_radiator | ground_radiator 14466 kWh | 31546 | 15834 | 10.2 % | 3.01 | 1893 | 6 369 | 5 573 | -12.5 % | -16.8 % |
-| daily_mean_temperature | air_water_radiator | ground_radiator 14466 kWh | 31531 | 15808 | 10.3 % | 3.02 | 1928 | 6 585 | 5 774 | -12.3 % | -16.5 % |
+| load model | heat pump | heat calibrated from | house m² | heat 2024 kWh | el 2024 kWh | Nov share of 2024 | SPF (heat/el) | Nov 2026 kWh | cost 0 % kr | cost 50 % kr | 50 % vs 0 % | 100 % vs 0 % |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| central | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 14194 | 10.0 % | 3.01 | 1666 | 5 680 | 4 978 | -12.4 % | -16.6 % |
+| balance_temp_13C | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26078 | 14167 | 10.1 % | 2.96 | 1714 | 5 835 | 5 110 | -12.4 % | -16.7 % |
+| balance_temp_17C | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 27102 | 14225 | 9.9 % | 3.06 | 1619 | 5 526 | 4 847 | -12.3 % | -16.6 % |
+| dhw_share_0.15 | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 27081 | 14301 | 10.2 % | 3.03 | 1711 | 5 829 | 5 107 | -12.4 % | -16.7 % |
+| dhw_share_0.3 | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 25706 | 13991 | 9.8 % | 2.98 | 1580 | 5 396 | 4 732 | -12.3 % | -16.6 % |
+| heat_pump_ground_radiator | ground_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 13040 | 9.0 % | 3.46 | 1342 | 4 589 | 4 023 | -12.3 % | -16.6 % |
+| heat_pump_air_water_floor | air_water_floor | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 13358 | 9.9 % | 3.33 | 1532 | 5 233 | 4 589 | -12.3 % | -16.6 % |
+| heat_pump_air_water_radiator_backup | air_water_radiator_backup | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 14256 | 10.0 % | 2.99 | 1666 | 5 680 | 4 978 | -12.4 % | -16.6 % |
+| calibration_total_12000_kwh | air_water_radiator | ground_radiator 12000 kWh 186.5 m2 | 157.3 | 19404 | 11802 | 9.8 % | 3.01 | 1334 | 4 566 | 4 005 | -12.3 % | -16.6 % |
+| household_5654_kwh | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 25739 | 14203 | 10.0 % | 3.01 | 1650 | 5 632 | 4 938 | -12.3 % | -16.6 % |
+| elvarme_v_direct | air_water_radiator | air_water_radiator 14437 kWh 148.7 m2 | 148.7 | 27474 | 14437 | 10.1 % | 3.01 | 1702 | 5 801 | 5 084 | -12.4 % | -16.6 % |
+| ground_source_in_combination | air_water_radiator | ground_radiator 15587 kWh 192.7 m2 | 157.3 | 28919 | 14962 | 10.1 % | 3.01 | 1772 | 6 038 | 5 291 | -12.4 % | -16.7 % |
+| house_186m2_step12b | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 186.5 | 31546 | 15834 | 10.2 % | 3.01 | 1893 | 6 444 | 5 645 | -12.4 % | -16.7 % |
+| ground_source_186m2_step12 | ground_radiator | ground_radiator 14466 kWh 186.5 m2 | 186.5 | 31546 | 14466 | 9.0 % | 3.46 | 1510 | 5 150 | 4 513 | -12.4 % | -16.6 % |
+| flat_household_shape | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 14194 | 10.0 % | 3.01 | 1666 | 5 605 | 4 906 | -12.5 % | -16.8 % |
+| daily_mean_temperature | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26594 | 14171 | 10.2 % | 3.02 | 1695 | 5 799 | 5 086 | -12.3 % | -16.5 % |
 
 ### Sensitivity: contract type (median over draws; price and electricity cost for the central load)
 
@@ -306,12 +335,12 @@ ground-source house).
 
 | setup | price weighting | 0 % (€/MWh / kr) | 25 % | 50 % | 100 % |
 |---|---|---|---|---|---|
-| page | load | 238.9 / 6 444 | 220.7 / 5 965 | 208.5 / 5 645 | 198.0 / 5 370 |
-| page | flat | 238.2 / 6 424 | 220.6 / 5 963 | 208.7 / 5 651 | 198.4 / 5 378 |
-| page | area_profile | 242.0 / 6 525 | 224.2 / 6 056 | 212.1 / 5 739 | 201.6 / 5 463 |
-| capped | load | 238.9 / 6 444 | 227.4 / 6 140 | 224.2 / 6 058 | 222.2 / 6 004 |
-| capped | flat | 238.2 / 6 424 | 226.8 / 6 125 | 223.6 / 6 040 | 221.3 / 5 982 |
-| capped | area_profile | 242.0 / 6 525 | 230.4 / 6 221 | 227.2 / 6 137 | 225.1 / 6 081 |
+| page | load | 239.4 / 5 680 | 221.2 / 5 259 | 209.0 / 4 978 | 198.5 / 4 735 |
+| page | flat | 238.2 / 5 651 | 220.6 / 5 246 | 208.7 / 4 971 | 198.4 / 4 731 |
+| page | area_profile | 242.0 / 5 740 | 224.2 / 5 327 | 212.1 / 5 049 | 201.6 / 4 806 |
+| capped | load | 239.4 / 5 680 | 227.8 / 5 413 | 224.7 / 5 341 | 222.7 / 5 293 |
+| capped | flat | 238.2 / 5 651 | 226.8 / 5 389 | 223.6 / 5 314 | 221.3 / 5 262 |
+| capped | area_profile | 242.0 / 5 740 | 230.4 / 5 473 | 227.2 / 5 399 | 225.1 / 5 350 |
 
 ### Sensitivity: supplier markup (central load, page model; central is 7.0 öre/kWh)
 
@@ -320,8 +349,8 @@ level and the percentage do.
 
 | markup (excl. VAT) | 0 % kr | 25 % | 50 % | 100 % | saving at 50 % kr | 50 % vs 0 % |
 |---|---|---|---|---|---|---|
-| 2.55 öre/kWh | 6 338 | 5 860 | 5 540 | 5 264 | 798 | -12.6 % |
-| 12.5 öre/kWh | 6 574 | 6 095 | 5 776 | 5 500 | 798 | -12.1 % |
+| 2.55 öre/kWh | 5 587 | 5 167 | 4 885 | 4 642 | 702 | -12.6 % |
+| 12.5 öre/kWh | 5 794 | 5 374 | 5 093 | 4 850 | 702 | -12.1 % |
 
 ### Checks
 

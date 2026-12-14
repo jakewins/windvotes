@@ -14,6 +14,12 @@ reference_year = 2024
 household_kwh_year = 5357
 # The heat pump that runs the house (central): see [heat_pumps].
 heat_pump = "air_water_radiator"
+# Heated area of the model villa (review 12b): the AVERAGE småhus, "Uppvärmd area inkl
+# biarea" "Samtliga" 321.0 million m2 [EM-12] / 2040.8 thousand houses (2024, "Alla
+# uppvärmningssätt") [EM-6] = 157.3 m2. The calibration statistic's houses are larger
+# ([model.calibration] floor_area_m2), so the calibrated heat demand is scaled by the area
+# ratio (heat per m2 from the statistic's houses).
+floor_area_m2 = 157.3
 # Heating threshold ~15 °C [RUHNAU]; SMHI uses +17 °C [SMHI-GD] (sensitivity).
 balance_temp_c = 15.0
 # Hot-water share of heat demand: 20 % [RUHNAU, German field data]; no Swedish source found.
@@ -35,6 +41,9 @@ household_hour_shape = [0.6, 0.5, 0.5, 0.5, 0.5, 0.6, 0.9, 1.2, 1.2, 1.0, 0.9, 0
 statistic = "Energimyndigheten EN0102_13 2024, Enbart Berg/jord/sjöv.pump"
 total_kwh_year = 14466
 heat_pump = "ground_radiator"
+# "Enbart Berg/jord/sjöv.pump": 45.4 million m2 [EM-12] / 243.4 thousand houses [EM-6]
+# = 186.5 m2 (the same as 9 109 kWh / 49 kWh/m2 [EM-9]).
+floor_area_m2 = 186.5
 
 [heat_pumps]
 # COP regressions from Ruhnau et al. (2019) [RUHNAU]: COP = 0.85 * (a + b dT + c dT^2),
@@ -134,9 +143,8 @@ dhw_share_of_heat = [0.15, 0.30]
 # Pump swaps: same heat demand, different pump.
 heat_pumps = ["ground_radiator", "air_water_floor", "air_water_radiator_backup"]
 # Calibration total (ground-source house incl. hushållsel):
-# 15 587: "Berg/jord/sjöv.pump i kombination" 3705 GWh / 237.7 thousand (2024) [EM-13, EM-6].
 # 12 000: ASSUMPTION, a milder-climate SE4 house (no regional source).
-calibration_total_kwh_year = [12000.0, 15587.0]
+calibration_total_kwh_year = [12000.0]
 # 5 654 kWh/hus: Energimyndigheten EN0102_5 hushållsel 2024 [EM-5] (calibration total fixed,
 # so the ground-source heat electricity and hence the heat demand shrink).
 household_kwh_year = [5654.0]
@@ -147,6 +155,24 @@ markup_ore_kwh = [2.55, 12.5]
 # hushållsel 5 312 kWh. The category holds air-to-water AND exhaust-air heat pumps AND
 # electric boilers without a heat pump (about 50k of 287k [EM-7]), in smaller houses
 # (62 vs 49 kWh/m2 excl. hushållsel [EM-9]): a bracket, not a direct statistic.
+# House size: that statistic's own houses, 42.7 million m2 [EM-12] / 287.1 thousand = 148.7 m2,
+# so no area scaling (the house IS the average "Enbart elvärme (v)" house).
 [sensitivity.elvarme_v_direct]
 household_kwh_year = 5312
-calibration = { statistic = "Energimyndigheten EN0102_13 2024, Enbart elvärme (v)", total_kwh_year = 14437, heat_pump = "air_water_radiator" }
+floor_area_m2 = 148.7
+calibration = { statistic = "Energimyndigheten EN0102_13 2024, Enbart elvärme (v)", total_kwh_year = 14437, heat_pump = "air_water_radiator", floor_area_m2 = 148.7 }
+
+# Calibration to "Berg/jord/sjöv.pump i kombination": 3705 GWh / 237.7 thousand (2024)
+# [EM-13, EM-6] = 15 587 kWh; those houses have 45.8 million m2 [EM-12] / 237.7 = 192.7 m2.
+[sensitivity.ground_source_in_combination]
+calibration = { total_kwh_year = 15587, floor_area_m2 = 192.7 }
+
+# House size = the ground-source statistic's own houses (186.5 m2): the unreviewed step 12b
+# central case (no area scaling).
+[sensitivity.house_186m2_step12b]
+floor_area_m2 = 186.5
+
+# Step 12 exactly: ground-source pump in the ground-source statistic's own house.
+[sensitivity.ground_source_186m2_step12]
+heat_pump = "ground_radiator"
+floor_area_m2 = 186.5

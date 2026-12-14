@@ -1199,3 +1199,31 @@ one exists. Author agent, then adversarial review. The SE4-vs-national scaling q
   - `hero_bill` and `method` are still in `_todo_proofread`.
 - **Tests.** `export-site-data --final` gives 0 warnings. `npm run build && npm test` pass
   (509 spans). The tool's checks pass: summary.pqt match, pct 0 exact, monotone.
+
+## 2026-12-14 — reviewer: step 12b air-to-water (review-12b-air-water.md)
+- **H1 (fixed). The house was the average ground-source house (186.5 m²), not an average
+  villa.** EN0102_12 area / EN0102_6 houses (2024): all småhus 157.3 m², bergvärme 186.5,
+  elvärme (v) 148.7. The heat demand is now scaled by 157.3 / 186.5 (heat per m² from the
+  ground-source houses). New params: `floor_area_m2` and `[model.calibration] floor_area_m2`.
+- **Central now:** heat 26.6 MWh, 14 194 kWh/yr, November 2026 1 666 kWh. Electricity cost
+  5 680 → 5 259 / 4 978 / 4 735 kr at 25 / 50 / 100 % (−7.4 / −12.4 / −16.6 %). Page:
+  5 680 → 4 980 kr (700 kr less). Whole bill 7 850 → 7 150 kr. Capped 5 341 kr at 50 %.
+- **Convergence check:** the direct "Enbart elvärme (v)" calibration gives 1 702 kWh in
+  November (within 2 %; before the fix the gap was 10 %).
+- **M1.** The ground-source SPF of 3.46 is probably high: VVS Företagen's ground-source
+  example implies 2.9. The air-to-water kWh depends only on the SPF ratio, so the heat level
+  cancels. Keep `heat_kwh_year` off the page.
+- **M2.** The ratio is 1.15 in the model. Evidence runs from ~1.0 (VVS sheets) to 1.26
+  (Fraunhofer). The EN0102_9 1.27 is confounded (boiler houses, lower heat per m²). At 1.26:
+  about +100 kWh / +350 kr in November.
+- **L-items.**
+  - The 15 K floor does bind for ground source (0.003 kWh). It matches when2heat's
+    `clip(lower=15)`.
+  - The "in combination" variant now uses its own 192.7 m².
+  - Named sensitivity variants are generic. `house_186m2_step12b` and
+    `ground_source_186m2_step12` reproduce the earlier centrals.
+- **Site.** The `method` paragraph has a house-size sentence and 2 new tokens. Checks:
+  `export-site-data --final` 0 warnings; build and test ok (511 spans). household-bill is
+  byte-identical across reruns.
+- **Open.** Human check of a post-2016 source for the air-to-water → elvärme (v)
+  classification. SE4 scaling (M3) still with the user. E.ON browser check.

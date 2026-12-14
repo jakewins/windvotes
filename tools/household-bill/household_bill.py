@@ -215,12 +215,18 @@ def calibrate(temp_ref: np.ndarray, soil_ref: np.ndarray, ts_ref: pl.Series, m: 
     k = s / (1 - s) * hdh / n                    # d = k * c
     c = e_hp / ((dh / cop_sh).sum() + k * (1 / cop_dhw).sum())
     d = k * c
+    calib_heat = c * hdh + d * n
+    # Review 12b: the statistic's houses (ground source: 186.5 m2) are larger than the model
+    # villa (the average småhus, 157.3 m2). Heat per m2 is taken from the statistic's houses
+    # and scaled to the model villa's heated area.
+    area_scale = m["floor_area_m2"] / m["calibration"]["floor_area_m2"]
+    c, d = c * area_scale, d * area_scale
     hh_shape = hour_shape(ts_ref, m["household_hour_shape"])
     hh_per_qh = e_hh / hh_shape.sum()            # kWh per QH at shape 1
     heat = c * hdh + d * n
     return {"c_kwh_per_kh": c, "d_kwh_heat_per_qh": d, "hh_kwh_per_qh": hh_per_qh,
-            "ref_hdh_kh": hdh, "ref_n_qh": n, "ref_heat_kwh": heat,
-            "calib_hp_kwh": e_hp, "calib_spf": heat / e_hp}
+            "ref_hdh_kh": hdh, "ref_n_qh": n, "ref_heat_kwh": heat, "area_scale": area_scale,
+            "calib_heat_kwh": calib_heat, "calib_hp_kwh": e_hp, "calib_spf": calib_heat / e_hp}
 
 
 def load_kwh(temp_c, soil_c, ts: pl.Series, m: dict, cal: dict, hp: dict | None = None
@@ -430,7 +436,9 @@ def main() -> None:
                             {"calibration": {"total_kwh_year": tot}}))
     for hh in S["household_kwh_year"]:
         sens_models.append((f"household_{hh:g}_kwh", {"household_kwh_year": hh}))
-    sens_models.append(("elvarme_v_direct", json.loads(json.dumps(S["elvarme_v_direct"]))))
+    for name, v in S.items():           # named variants: [sensitivity.<name>] tables
+        if isinstance(v, dict):
+            sens_models.append((name, json.loads(json.dumps(v))))
     sens_models.append(("flat_household_shape", {"household_hour_shape": [1.0] * 24}))
     sens_models.append(("daily_mean_temperature", {"_daily_mean": True}))
 
@@ -463,7 +471,9 @@ def main() -> None:
         tr, tn = (temp_ref_daily, temp_daily) if daily_mean else (temp_ref, temp)
         cal = calibrate(tr, soil_ref, ts_ref, mm)
         # calibration identity: the calibration pump reproduces the statistic exactly
-        ref_c = load_kwh(tr, soil_ref, ts_ref, mm, cal, mm["calibration"]["heat_pump"])
+        cal_c = cal | {"c_kwh_per_kh": cal["c_kwh_per_kh"] / cal["area_scale"],
+                       "d_kwh_heat_per_qh": cal["d_kwh_heat_per_qh"] / cal["area_scale"]}
+        ref_c = load_kwh(tr, soil_ref, ts_ref, mm, cal_c, mm["calibration"]["heat_pump"])
         tot_c = mm["calibration"]["total_kwh_year"]
         if abs(float(ref_c["load_kwh"].sum()) - tot_c) > 1e-6 * tot_c:
             die(f"calibration failed for {label}")
@@ -474,6 +484,8 @@ def main() -> None:
         cal["heat_pump"] = mm["heat_pump"]["name"]
         cal["calib_heat_pump"] = mm["calibration"]["heat_pump"]["name"]
         cal["calib_total_kwh"] = tot_c
+        cal["floor_area_m2"] = mm["floor_area_m2"]
+        cal["calib_floor_area_m2"] = mm["calibration"]["floor_area_m2"]
         cal["household_kwh_year"] = mm["household_kwh_year"]
         cal["ref_total_kwh"] = float(ref["load_kwh"].sum())
         cal["ref_hp_kwh"] = float(ref["heat_pump_kwh"].sum())
@@ -584,7 +596,9 @@ def main() -> None:
         row = {"kind": "load_model", "variant": label, "nov_kwh": kwh_l,
                "heat_pump": cals[label]["heat_pump"],
                "calibration": f"{cals[label]['calib_heat_pump']} "
-                              f"{cals[label]['calib_total_kwh']:.0f} kWh",
+                              f"{cals[label]['calib_total_kwh']:.0f} kWh "
+                              f"{cals[label]['calib_floor_area_m2']:g} m2",
+               "floor_area_m2": cals[label]["floor_area_m2"],
                "ref_year_heat_kwh": cals[label]["ref_heat_kwh"],
                "ref_year_total_kwh": cals[label]["ref_total_kwh"],
                "ref_year_nov_share": cals[label]["ref_month_share"][11],
@@ -634,6 +648,9 @@ def main() -> None:
               "calibration_statistic": m0["calibration"]["statistic"],
               "calibration_heat_pump": cals["central"]["calib_heat_pump"],
               "calibration_total_kwh_year": m0["calibration"]["total_kwh_year"],
+              "floor_area_m2": m0["floor_area_m2"],
+              "calibration_floor_area_m2": m0["calibration"]["floor_area_m2"],
+              "calibration_heat_kwh_year": cals["central"]["calib_heat_kwh"],
               "calibration_spf": cals["central"]["calib_spf"],
               "reference_year": yr, "balance_temp_c": m0["balance_temp_c"]},
            "other_costs": other,
@@ -707,14 +724,16 @@ def write_readme(P, out, bill, sens_df, cal, central, ts, in_month, weights, pop
     shares = md_table(["month"] + [str(k) for k in range(1, 13)],
                       [["share of the reference-year total"] + [f"{sh[k] * 100:.1f} %" for k in range(1, 13)]])
     lm = sens_df.filter(pl.col("kind") == "load_model")
-    srows = [[r["variant"], r["heat_pump"], r["calibration"], f"{r['ref_year_heat_kwh']:.0f}",
+    srows = [[r["variant"], r["heat_pump"], r["calibration"], f"{r['floor_area_m2']:g}",
+              f"{r['ref_year_heat_kwh']:.0f}",
               f"{r['ref_year_total_kwh']:.0f}",
               f"{r['ref_year_nov_share'] * 100:.1f} %", f"{r['ref_year_spf']:.2f}",
               f"{r['nov_kwh']:.0f}", kr(r["cost_sek_pct000"]), kr(r["cost_sek_pct050"]),
               f"{(r['cost_sek_pct050'] / r['cost_sek_pct000'] - 1) * 100:+.1f} %",
               f"{(r['cost_sek_pct100'] / r['cost_sek_pct000'] - 1) * 100:+.1f} %"]
              for r in lm.iter_rows(named=True)]
-    sens = md_table(["load model", "heat pump", "heat calibrated from", f"heat {m0['reference_year']} kWh",
+    sens = md_table(["load model", "heat pump", "heat calibrated from", "house m²",
+                     f"heat {m0['reference_year']} kWh",
                      f"el {m0['reference_year']} kWh", f"Nov share of {m0['reference_year']}",
                      "SPF (heat/el)",
                      "Nov 2026 kWh", "cost 0 % kr", "cost 50 % kr", "50 % vs 0 %",
@@ -756,16 +775,18 @@ Last run: {dt.date.today()} ({runtime:.0f} s). Population weights (SCB {P['tempe
 
 {shares}
 
-Calibration: a {cal['calib_heat_pump']} heat pump in this house uses {cal['calib_total_kwh']:.0f} kWh
+Calibration: a {cal['calib_heat_pump']} heat pump in the statistic's house uses {cal['calib_total_kwh']:.0f} kWh
 ({m0['calibration']['statistic']}), of which {cal['calib_hp_kwh']:.0f} kWh heat pump and
 {cal['household_kwh_year']:.0f} kWh hushållsel; its seasonal performance factor is {cal['calib_spf']:.2f}.
-That gives the house's heat demand: space heat coefficient {cal['c_kwh_per_kh']:.4f} kWh heat per K·h,
+That gives the statistic's house ({cal['calib_floor_area_m2']:g} m²) a heat demand of {cal['calib_heat_kwh']:.0f} kWh
+({cal['calib_heat_kwh'] / cal['calib_floor_area_m2']:.0f} kWh/m²). The model villa has {cal['floor_area_m2']:g} m² (× {cal['area_scale']:.4f}):
+space heat coefficient {cal['c_kwh_per_kh']:.4f} kWh heat per K·h,
 hot water {cal['d_kwh_heat_per_qh'] * cal['ref_n_qh']:.0f} kWh heat per year, total heat {cal['ref_heat_kwh']:.0f} kWh.
 
 The same heat with the {cal['heat_pump']} pump (central): heat-pump electricity {cal['ref_hp_kwh']:.0f} kWh,
 seasonal performance factor (heat / heat-pump electricity) **{cal['ref_spf']:.2f}**, annual total
 **{cal['ref_total_kwh']:.0f} kWh** incl. hushållsel ({cal['ref_total_kwh'] / cal['calib_total_kwh'] * 100 - 100:+.1f} % vs the
-ground-source house).
+ground-source statistic's house).
 
 ### Sensitivity: load model (page model; heat demand re-calibrated per variant; pump swaps keep the heat demand)
 

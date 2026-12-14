@@ -5,6 +5,13 @@ sources: `data/household/README.md` (parameters in `data/household/params.toml`)
 
 ## Step 12b (2026-12-14): air-to-water heat pump is now central (unreviewed)
 
+> **Review 12b (research/review-12b-air-water.md) changed the central case.** The model villa
+> now has the average småhus area (157.3 m²), and the heat demand from the ground-source
+> houses (186.5 m²) is scaled by 157.3 / 186.5. Central now: heat 26.6 MWh/yr, 14 194 kWh/yr
+> incl. hushållsel, November 2026 1 666 kWh, electricity cost 5 680 → 4 978 kr at 50 %
+> (−702 kr, −12.4 %). The numbers below are the author's (186.5 m²); they are the sensitivity
+> `house_186m2_step12b` and reproduce exactly.
+
 User correction: the model villa has an **air-to-water heat pump** (luft/vattenvärmepump) with
 radiators, not ground source. Sections below "What was built" describe step 12 (ground
 source central); where they differ, this section wins. The ground-source house is now the

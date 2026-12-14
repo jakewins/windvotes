@@ -433,6 +433,9 @@ def build_household(sim: dict) -> dict:
         "heat_kwh_year": rnd(par["heat_kwh_year"], 1000),
         "spf": r(par["spf"], 1),
         "calibration_spf": r(par["calibration_spf"], 1),
+        # review 12b: heated area of the model villa (average småhus) and of the statistic's houses
+        "floor_area_m2": rnd(par["floor_area_m2"], 1),
+        "calibration_floor_area_m2": rnd(par["calibration_floor_area_m2"], 1),
         "reference_year": par["reference_year"],
         "eur_sek": r(par["eur_sek"], 2),
         "markup_ore_kwh": r(par["markup_ore_kwh"], 1),
