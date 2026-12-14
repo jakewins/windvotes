@@ -334,3 +334,23 @@ select on a lag of the outcome.
 
 CIs use 2000 draws with blocks of 1 and of 3 local days. See `research/9-dk-controls.md`
 § History.
+
+**Step 11 (2026-12-14): the page's β.** Filter `lag24_spread_gt30` keeps QH whose spread in
+the same QH 24 h earlier (UTC) was > €30. That state is known before the auction, so it does
+not select on the outcome (research/review-8-history.md Q3). Row
+`pooled_2021_2026 / lag24_spread_gt30 / c` is the simulation's central β (user decision
+2026-12-14: central 0.016, sweep {0.010, 0.016, 0.022}): **0.0164 [0.0043, 0.0279]** with
+1-day blocks, [0.0017, 0.0299] with 3-day blocks; 9536 QH on 202 days; actual SE4 wind on
+that sample max 2058 MW, p99 1812 MW. 2026 is 57 % of the QH but 36 % of the days (the
+bootstrap resamples days); leave-one-year-out β is 0.0146–0.0179 (review-11 I2). `data/sim` checks that its central β is within 0.001 of
+this row.
+
+SE4 wind for 2026: eSett is nulled on 2026-12-12..13 (market-history day guard). Those days
+now use Nord Pool SE4 actual wind (`se4_prodcons.pqt` `prod_wind_mw`); column
+`n_qh_nordpool_wind` counts them per row (149 QH in the central row). Before step 11 those days
+held eSett's zeros, so the 2026 and pooled 2021–2026 rows of the other filters moved slightly
+(e.g. 2026 all (c) 0.0199 → 0.0202). New columns: `n_qh_nordpool_wind`, `max_se4_wind_mw`,
+`p99_se4_wind_mw` (actual SE4 wind on the row's sample).
+
+The β above (0.0285, step 5) is the previous estimate. It used the proxy and no DK controls;
+the simulation keeps it only as a sensitivity rule next to the binary cross-check.

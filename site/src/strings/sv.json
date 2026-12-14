@@ -31,7 +31,8 @@
     "method",
     "thr_note",
     "provisional_banner",
-    "daily_table_caption"
+    "daily_table_caption",
+    "source_beta"
   ],
   "title": "Stoppad vindkraft och elpriset i SE4",
   "description": "Hur hade elpriset i SE4 sett ut om fler av de stoppade vindkraftsparkerna hade byggts? Räknat kvart för kvart med riktiga priser och väder.",
@@ -43,7 +44,7 @@
   "slider_label": "Andel av de stoppade parkerna som hade byggts",
   "big_caption": "dygnets högsta pris i SE4, i snitt över dagarna (i verkligheten [[sim#daily_max/mean_actual_se4|int]] €/MWh)",
   "reactive": "Om <strong>[[sim#pct/{P}|pctpt]]</strong> av de stoppade parkerna hade byggts ([[sim#variants/{V}/n_parks_at_pct/{P}|int]] av [[sim#variants/{V}/n_parks|int]], i snitt [[sim#variants/{V}/mean_gw/{P}|dec1]] GW), hade dygnets högsta pris i SE4 i snitt varit <strong>[[sim#daily_max/mean_drop/{P}|int]] €/MWh lägre</strong>. Det hade sjunkit med [[sim#daily_max/lower_by_eur_mwh|int]] €/MWh eller mer under [[sim#daily_max/n_days_lower/{P}|int]] av [[sim#daily_max/n_days|int]] dagar. Medelpriset hade varit [[sim#variants/{V}/cases/{C}/rules/{B}/mean_price_se4_median/{P}|int]] €/MWh i stället för [[sim#baseline/mean_price_se4_eur_mwh|int]] €/MWh.",
-  "hero_assume": "Beräkningen förutsätter att effekten av mer vind på priset, som vi har mätt upp till cirka [[sim#observed_se4_wind_max_mw|gw1]] GW vind i SE4, fortsätter även när det blåser mer än så. Med så här många parker hade SE4 haft mer vind än så under [[sim#variants/{V}/cases/{C}/share_qh_total_beyond_observed/{P}|pct0]] av kvartarna. <a href=\"#method\">Så räknade vi ↓</a>",
+  "hero_assume": "Beräkningen förutsätter att effekten av mer vind på priset fortsätter även när SE4 har mer än cirka [[sim#observed_se4_wind_max_mw|gw1]] GW vind. Mer än så har SE4 nästan aldrig haft (som mest [[wind-spread#history_max_se4_wind_mw|gw2]] GW under höstarna [[wind-spread#source/first_year|year]]–[[wind-spread#source/last_year|year]]), så där är effekten knappt mätt. Med så här många parker hade SE4 haft mer vind än så under [[sim#variants/{V}/cases/{C}/share_qh_total_beyond_observed/{P}|pct0]] av kvartarna. <a href=\"#method\">Så räknade vi ↓</a>",
   "daily_title": "Dygnets högsta elpris i SE4, per dag",
   "daily_y": "€/MWh",
   "daily_desc": "Om {pct} av parkerna hade byggts: dygnets högsta pris i SE4 i snitt {mean} €/MWh i stället för {actual} €/MWh, {thr} €/MWh eller mer lägre under {n} av {days} dagar.",
@@ -67,8 +68,8 @@
   "s1": "Mellan [[market#period/first_day_local|date_dm]] och [[market#period/last_day_local|date]] var elen i SE4 mer än [[sim#expensive_threshold_eur_mwh|int]] €/MWh dyrare än i SE3 under [[market#share_expensive_qh|pct0]] av alla kvartar. SE3 och SE4 påverkas av samma gaspris i Europa, så skillnaden uppstår i elnätet i södra Sverige. SE4 ligger oftast mittemellan: bara i [[market#share_same_as_continent|pct0]] av kvartarna hade SE4 samma pris som Danmark, Tyskland eller Litauen. Ledningarna norrifrån går för fullt, så resten köps söderifrån.",
   "source_market": "Källa: Nord Pool day-ahead, [[market#period/first_day_local|date_dm]]–[[market#period/last_day_local|date]].",
   "s2_h": "Egen el drar mot SE3",
-  "s2": "När SE4 själv producerade mer el sjönk skillnaden mot SE3. Det skedde jämnt, inte i ett hopp: ungefär [[wind-spread#beta/per_100mw_eur|dec1]] €/MWh per 100 MW vindkraft (osäkerhet: [[wind-spread#beta/per_100mw_eur_ci95/0|dec1]]–[[wind-spread#beta/per_100mw_eur_ci95/1|dec1]] €). Det är ett samband i data, inte ett experiment. Vi har sett effekten upp till cirka [[wind-spread#observed_se4_wind_max_mw|gw1]] GW vind i SE4 (ungefär 99:e percentilen av uppmätt SE4-vind; högsta uppmätta [[sim#baseline/max_proxy_mw|gw1]] GW). Beräkningen överst använder den centrala skattningen och förutsätter att sambandet håller även för mer vind än så.",
-  "source_beta": "Källa: egen skattning på Nord Pool-data, [[market#period/first_day_local|date_dm]]–[[market#period/last_day_local|date]].",
+  "s2": "När SE4 själv producerade mer el sjönk skillnaden mot SE3, i snitt med ungefär [[wind-spread#beta/per_100mw_eur|dec1]] €/MWh per 100 MW vindkraft (osäkerhet: [[wind-spread#beta/per_100mw_eur_ci95/0|dec1]]–[[wind-spread#beta/per_100mw_eur_ci95/1|dec1]] €). Det är ett samband i data, inte ett experiment. Vi har skattat det på höstarna [[wind-spread#source/first_year|year]]–[[wind-spread#source/last_year|year]] med uppmätt vindkraft i SE4 och med hänsyn till vinden i Danmark och Tyskland. Vi använder bara kvartar då SE4 redan samma tid dygnet innan var mer än [[wind-spread#lag24_spread_gt_eur_mwh|int]] €/MWh dyrare än SE3, som under hösten i år. Under de kvartarna hade SE4 som mest [[wind-spread#sample_max_se4_wind_mw|gw1]] GW vind. Beräkningen överst använder den centrala skattningen och förutsätter att sambandet håller även för mer vind än så.",
+  "source_beta": "Källa: egen skattning, oktober–december [[wind-spread#source/first_year|year]]–[[wind-spread#source/last_year|year]]. Vindkraft i SE4: eSett och Nord Pool. Vind i Danmark: Energinet. Priser, vind och förbrukning i övrigt: Energy-Charts.",
   "s3_h": "De stoppade parkerna",
   "s3_totals": "Sedan 2014 har [[parks#totals/counted|int]] vindkraftsprojekt som skulle ha anslutits i SE4 stoppats eller fått nej, med sammanlagt [[parks#totals/turbines_counted|int]] vindkraftverk enligt ansökningarna. Kommuner stoppade [[parks#totals/by_refuser/municipality/n|int]] av dem, regeringen [[parks#totals/by_refuser/state/n|int]] och domstolar eller länsstyrelser [[parks#totals/by_refuser/court_county/n|int]]. Projekt som gällde samma plats räknas en gång.",
   "s3_model": "I beräkningen ingår [[parks#totals/n_in_sim_excl_uncertain_zone|int]] parker med sammanlagt [[parks#totals/gw_in_sim_excl_uncertain_zone|dec1]] GW, eller [[parks#totals/gw_in_sim|dec1]] GW om man räknar med Aurora, en havspark där det är osäkert om den hade anslutits i SE4. För [[parks#totals/n_counted_not_in_sim|int]] projekt saknas uppgifter som behövs för beräkningen.",
@@ -122,7 +123,7 @@
   "vems_municipality": "<strong>Kommunerna</strong> använde det kommunala vetot: en vindkraftspark får bara tillstånd om kommunen tillstyrker den.",
   "vems_courts": "<strong>Domstolar och länsstyrelser</strong> prövade ansökningarna enligt miljöbalken, oftast med hänsyn till naturen.",
   "vems_government": "<strong>Regeringen</strong> sa nej till [[sim#by_refuser/groups/government_only_excl_uncertain_zone/n_parks|int]] av parkerna i beräkningen, de flesta stora havsparker. [[sim#by_refuser/groups/government_only_excl_uncertain_zone/n_defence|int]] av dem fick nej av försvarsskäl, efter invändningar från Försvarsmakten.",
-  "vems_note": "Vi tar inte ställning till om besluten var rätt. Siffrorna är räknade på samma sätt som överst: central skattning av effekten, central produktion, utan Aurora.",
+  "vems_note": "Vi tar inte ställning till om besluten var rätt. Siffrorna är räknade på samma sätt som överst: central skattning av effekten, central produktion, utan Aurora. De bygger också på att effekten håller även när SE4 har mer än cirka [[sim#observed_se4_wind_max_mw|gw1]] GW vind, och med alla parker byggda gäller det [[sim#variants/{V}/cases/{C}/share_qh_total_beyond_observed/100|pct0]] av kvartarna; se <a href=\"#method\">Så räknade vi</a>.",
   "data_link": "data",
   "source_parks": "Källa: kommunprotokoll, domar, regeringsbeslut och Länsstyrelsernas Vindbrukskollen; en källa per park.",
   "s5_h": "Invändningar",
@@ -153,7 +154,7 @@
     ],
     [
       "Effekten är bara mätt upp till en viss mängd vind.",
-      "Det stämmer. Sambandet är mätt när SE4 hade upp till cirka [[sim#observed_se4_wind_max_mw|gw1]] GW vind. Med många byggda parker blir tillskottet mycket större, och då bygger siffran på att sambandet håller även där. Effekten kan avta, till exempel om ledningarna söderut också blir fulla."
+      "Det stämmer. Sambandet är skattat när SE4 hade upp till cirka [[wind-spread#sample_max_se4_wind_mw|gw1]] GW vind, och mer än [[wind-spread#history_max_se4_wind_mw|gw2]] GW har SE4 inte haft under höstarna [[wind-spread#source/first_year|year]]–[[wind-spread#source/last_year|year]]. Med många byggda parker blir tillskottet mycket större, och då bygger siffran på att sambandet håller även där. Tidigare höstar avtog effekten när det blåste mycket, så siffrorna för många byggda parker kan vara för höga. Under <a href=\"#method\">Så räknade vi</a> visar vi hur mycket det betyder."
     ],
     [
       "SE4 hade inte kunnat ta emot så mycket mer el.",
@@ -161,7 +162,7 @@
     ],
     [
       "Det är ett samband, inte ett experiment.",
-      "Ja. Effekten per MW är skattad ur data med hänsyn till bland annat vinden i Tyskland. Vinden i Danmark (DK2) är inte med i skattningen, och vi vet inte åt vilket håll det drar. Vi använder den centrala skattningen."
+      "Ja. Effekten per MW är skattad ur data med hänsyn till bland annat vinden i Tyskland och Danmark, där det ofta blåser samtidigt som i SE4. Utan Danmark i skattningen hade effekten sett större ut. Eftersom det ofta blåser samtidigt i Danmark och SE4 är det svårt att skilja effekterna åt, och osäkerheten är stor: från nära noll till nästan det dubbla ([[wind-spread#beta/per_100mw_eur_ci95/0|dec1]]–[[wind-spread#beta/per_100mw_eur_ci95/1|dec1]] € per 100 MW). Vi använder den centrala skattningen."
     ],
     [
       "Det fanns goda skäl att säga nej.",
@@ -172,9 +173,9 @@
   "method": [
     "<strong>Priser.</strong> Nord Pool day-ahead, kvart för kvart, [[sim#period/first_day_local|date_dm]]–[[sim#period/last_day_local|date]] ([[sim#period/n_qh|int]] kvartar, svensk tid). En kvart räknas som dyr när SE4 är mer än [[sim#expensive_threshold_eur_mwh|int]] €/MWh dyrare än SE3.",
     "<strong>Parkerna.</strong> Varje stoppad park har en datafil med källor. Produktionen räknas fram kvart för kvart ur vindprognoser vid parkens plats, med effektkurvor och förluster. Vinden kommer från en vädermodell, inte från mätningar.",
-    "<strong>Effekten.</strong> För varje kvart minskar skillnaden mellan SE4 och SE3 med den skattade effekten gånger den tillförda vindkraften, men aldrig under noll. SE4 kan alltså som bäst få samma pris som SE3. Effekten skattades när SE4 hade upp till cirka [[sim#observed_se4_wind_max_mw|gw1]] GW vind (ungefär 99:e percentilen av uppmätt SE4-vind; högsta uppmätta [[sim#baseline/max_proxy_mw|gw1]] GW). Beräkningen förlänger sambandet även till större tillskott. Det är ett antagande: effekten kan avta, till exempel om ledningarna söderut också blir fulla.",
+    "<strong>Effekten.</strong> För varje kvart minskar skillnaden mellan SE4 och SE3 med den skattade effekten gånger den tillförda vindkraften, men aldrig under noll. SE4 kan alltså som bäst få samma pris som SE3. Effekten är en regression på höstarna [[wind-spread#source/first_year|year]]–[[wind-spread#source/last_year|year]]: skillnaden mot uppmätt vindkraft i SE4, med hänsyn till vinden i övriga Sverige, Danmark och Tyskland, förbrukningen, timmen och året. Den bygger bara på kvartar då skillnaden samma kvart dygnet innan var mer än [[wind-spread#lag24_spread_gt_eur_mwh|int]] €/MWh. Under de kvartarna hade SE4 som mest [[wind-spread#sample_max_se4_wind_mw|gw1]] GW vind. Beräkningen förlänger sambandet även när SE4 får mer än cirka [[sim#observed_se4_wind_max_mw|gw1]] GW vind. Det är ett antagande: tidigare höstar avtog effekten när det blåste mycket, och den kan avta till exempel om ledningarna söderut också blir fulla.",
     "<strong>Slumpen.</strong> För varje andel byggda parker drar vi [[sim#k_draws|int]] slumpade urval av parker. För varje urval och dag tar vi dygnets högsta pris i SE4. Stapeln är medianen av de högsta priserna i alla urval: hälften av urvalen gav ett högre och hälften ett lägre högsta pris. När få parker byggs beror mycket på om en stor havspark kommer med. Medelpriset under reglaget är på samma sätt medianen av urvalens medelpriser.",
-    "<strong>Antagandena.</strong> Sidan visar en enda beräkning: den centrala skattningen av effekten, central produktion och utan Aurora, den havspark där det är osäkert om den hade anslutits i SE4. Med den lägre skattningen, låg produktion och effekt bara upp till cirka [[sim#observed_se4_wind_max_mw|gw1]] GW vind hade medelpriset vid [[sim#method_compare/pct|pctpt]] byggda blivit [[sim#method_compare/cautious_mean_price_se4|int]] €/MWh i stället för [[sim#method_compare/page_mean_price_se4|int]] €/MWh (i verkligheten [[sim#baseline/mean_price_se4_eur_mwh|int]] €/MWh)."
+    "<strong>Antagandena.</strong> Sidan visar en enda beräkning: den centrala skattningen av effekten, central produktion och utan Aurora, den havspark där det är osäkert om den hade anslutits i SE4. Om effekten i stället bara räknas tills SE4 har cirka [[sim#method_compare/cap_mw|gw1]] GW vind (vindkraften som fanns plus parkerna), och inte alls över det, hade medelpriset vid [[sim#method_compare/pct|pctpt]] byggda blivit [[sim#method_compare/capped_mean_price_se4|int]] €/MWh i stället för [[sim#method_compare/page_mean_price_se4|int]] €/MWh (i verkligheten [[sim#baseline/mean_price_se4_eur_mwh|int]] €/MWh). Med alla parker byggda hade det blivit [[sim#method_compare/capped_mean_price_se4_all|int]] €/MWh i stället för [[sim#method_compare/page_mean_price_se4_all|int]] €/MWh: där bygger det mesta av sänkningen på att effekten håller över cirka [[sim#method_compare/cap_mw|gw1]] GW."
   ],
   "thr_h": "Om gränsen för en dyr kvart vore en annan",
   "thr_cols": [

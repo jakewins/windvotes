@@ -3,8 +3,10 @@
 Usage:
     uv run --package export-site-data export-site-data [--final]
 
-Reads data/sim/site.json (step 6), data/market/*.pqt (step 5), data/wind-parks/*.toml and
-INDEX.md (step 2), data/vetoed-production-parks.csv (step 4). Writes into site/data/:
+Reads data/sim/site.json (step 6), data/market/*.pqt (step 5), data/market/beta_history.csv
+and data/market-history/q4_*.pqt (steps 8/9/11: beta and measured SE4 wind range),
+data/wind-parks/*.toml and INDEX.md (step 2), data/vetoed-production-parks.csv (step 4).
+Writes into site/data/:
 
     sim.json  market.json  wind-spread.json  parks.json  manifest.json
     downloads/parks.csv  downloads/sim-summary.csv  downloads/daily-max.csv
@@ -43,16 +45,19 @@ SITE_CONFIG = SITE / "site.config.json"
 SIM_JSON = ROOT / "data" / "sim" / "site.json"
 PRICES = ROOT / "data" / "market" / "prices.pqt"
 HEADROOM = ROOT / "data" / "market" / "headroom.pqt"
-HEADROOM_ALT = ROOT / "data" / "market" / "headroom_alt.pqt"
+# beta source (step 11, user decision 2026-12-14): tools/calibrate-headroom/history_beta.py
+BETA_HISTORY = ROOT / "data" / "market" / "beta_history.csv"
+HISTORY_DIR = ROOT / "data" / "market-history"     # q4_<YYYY>.pqt, eSett actual SE4 wind
 PARKS_DIR = ROOT / "data" / "wind-parks"
 INDEX_MD = PARKS_DIR / "INDEX.md"
 PROD_PARKS_CSV = ROOT / "data" / "vetoed-production-parks.csv"
 PRODUCTION = ROOT / "data" / "vetoed-production.pqt"
 
 TZ = ZoneInfo("Europe/Stockholm")
-# Export config (plan 2.1): the betas the site offers, in order low / central / high.
-BETAS = ("0.020", "0.0285", "0.040")
-BETA_CENTRAL = "0.0285"
+# Export config (plan 2.1): the beta sweep in order low / central / high (step 11, user
+# decision 2026-12-14). The export stops if step 6 ran another sweep.
+BETAS = ("0.010", "0.016", "0.022")
+BETA_CENTRAL = "0.016"
 CASES = ("low", "central", "high")
 THRESHOLDS = ("5", "10", "20")
 # A day counts as "lower" on the page only if its bar is at least this much below the actual
@@ -126,36 +131,25 @@ def period_block(start_utc: str, end_utc: str, n_qh: int) -> dict:
 # ---- sim.json -----------------------------------------------------------------------------
 def build_sim(src: dict) -> dict:
     """Map step 6's data/sim/site.json onto the site-facing shape (plan 2.1)."""
-    heads = req(src, "headlines")
-    caut = req(src, "headlines", "cautious")
-    cent = req(src, "headlines", "central")
+    if tuple(req(src, "betas")) != BETAS or req(src, "beta_central") != BETA_CENTRAL:
+        die(f"step 6 betas {req(src, 'betas')} / central {req(src, 'beta_central')} are not the "
+            f"export's {BETAS} / {BETA_CENTRAL}")
 
-    def rule_of(h, name):
-        if "rule" in h:
-            return h["rule"]
-        return req(src, "headlines", name, "beta")   # older step 6 shape
-
-    caut_rule = rule_of(caut, "cautious")
-    cap_rule = None
-    if caut_rule.endswith("_cap"):
-        cap_rule = caut_rule
-        caut_beta = rule_of(req(src, "headlines", "cautious_uncapped"), "cautious_uncapped")
-    else:
-        caut_beta = caut_rule
-    if caut_beta not in BETAS:
-        die(f"headlines.cautious beta {caut_beta!r} not in export BETAS {BETAS}")
-    headline = {"case": req(src, "headlines", "cautious", "production_case"),
-                "variant": req(src, "headlines", "cautious", "variant"),
-                "beta": caut_beta, "cap_rule": cap_rule}
-    central = {"case": req(src, "headlines", "central", "production_case"),
-               "variant": req(src, "headlines", "central", "variant"),
-               "beta": rule_of(cent, "central")}
-    # the hero's "om sambandet håller" figure (lead 2026-12-14): central beta and production,
-    # same park set as the cautious headline
-    hero_central = {"case": req(src, "headlines", "central_excl", "production_case"),
-                    "variant": req(src, "headlines", "central_excl", "variant"),
-                    "beta": req(src, "headlines", "central_excl", "rule")}
-    del heads
+    def head(name):
+        return {"case": req(src, "headlines", name, "production_case"),
+                "variant": req(src, "headlines", name, "variant"),
+                "beta": req(src, "headlines", name, "rule")}
+    central = head("central")
+    # the page's single model (step 7e): central beta and production, without Aurora, uncapped
+    hero_central = head("central_excl")
+    if hero_central["beta"] != BETA_CENTRAL:
+        die(f"headlines.central_excl rule {hero_central['beta']!r} is not {BETA_CENTRAL}")
+    # the method section's one capped comparison (step 11): same setup, cap on total SE4 wind
+    capped = head("capped")
+    cap_rule = capped["beta"]
+    if (capped["case"], capped["variant"]) != (hero_central["case"], hero_central["variant"]):
+        die(f"headlines.capped {capped} is not the page's setup {hero_central}")
+    capped["cap_mw"] = r(req(src, "cap_levels", cap_rule), 0)
 
     pct = req(src, "pct")
     P = len(pct)
@@ -174,11 +168,10 @@ def build_sim(src: dict) -> dict:
         "observed_se4_wind_max_mw": r(req(src, "observed_se4_wind_max_mw"), 0),
         "pct": pct,
         "betas": list(BETAS),
-        "beta_cautious": caut_beta,
         "beta_central": BETA_CENTRAL,
         "cases": list(CASES),
         "production_cases": req(src, "production_cases"),
-        "headline": headline,
+        "capped": capped,
         "central": central,
         "hero_central": hero_central,
         "baseline": {
@@ -188,8 +181,8 @@ def build_sim(src: dict) -> dict:
             "mean_price_se4_eur_mwh": r(req(src, "baseline", "mean_price_se4"), 1),
             "mean_price_se3_eur_mwh": r(req(src, "baseline", "mean_price_se3"), 1),
             "mean_spread_eur_mwh": r(req(src, "baseline", "mean_spread"), 1),
-            "max_proxy_mw": r(req(src, "baseline", "max_proxy_mw"), 0),
-            "p99_proxy_mw": r(req(src, "baseline", "p99_proxy_mw"), 0),
+            "max_base_wind_mw": r(req(src, "baseline", "max_base_wind_mw"), 0),
+            "p99_base_wind_mw": r(req(src, "baseline", "p99_base_wind_mw"), 0),
         },
         "variants": {},
     }
@@ -215,11 +208,9 @@ def build_sim(src: dict) -> dict:
                     rl(req(cs, "share_qh_total_beyond_observed", src=where), 3),
                 "rules": {},
             }
-            rules = list(BETAS)
-            if cap_rule:
-                rules.append(cap_rule)
-            # binary / binary_step5 are not exported: "binary" is algebraically the beta
-            # 0.0285 rule, so it is no check (review 6 H2, lead 2026-12-14).
+            rules = list(BETAS) + [cap_rule]
+            # binary / binary_step5 and the previous-estimate 0.0285 rule are not exported:
+            # "binary" is algebraically the 0.0285 rule, so it is no check (review 6 H2).
             for b in rules:
                 rs = req(src, "variants", v, "cases", c, "rules", b)
                 w = f"{where}.rules.{b}"
@@ -241,7 +232,7 @@ def build_sim(src: dict) -> dict:
                 if len(cd[k]) != P:
                     die(f"{where}.{k} has length {len(cd[k])}, expected {P}")
     del variants
-    for h in (headline, central, hero_central):
+    for h in (capped, central, hero_central):
         if h["variant"] not in out["variants"] or h["case"] not in CASES:
             die(f"headline {h} names a variant/case that is not exported")
 
@@ -262,24 +253,20 @@ def build_sim(src: dict) -> dict:
     out["threshold_table"] = {"variant": tv, "beta": tb, "case": "central",
                               "rows": table}
 
-    # cap-level sensitivity (review 6 M2): the cautious setup with each cap level
-    if cap_rule:
-        hc, hv = headline["case"], headline["variant"]
-        if not any(x.get("production_case") == hc and x.get("variant") == hv
-                   for x in req(src, "cap_sensitivity_for")):
-            die(f"cap_sensitivity_for lacks the headline setup ({hc}, {hv})")
-        levels = req(src, "cap_levels")
-        if cap_rule not in levels:
-            die(f"cap_levels lacks the headline cap rule {cap_rule!r}")
-        crows = []
-        for lbl, mw in sorted(levels.items(), key=lambda kv: kv[1]):
-            w = f"site.json variants.{hv}.cases.{hc}.rules.{lbl}"
-            rs = req(src, "variants", hv, "cases", hc, "rules", lbl)
-            sr = req(rs, "share_removed", src=w)
-            crows.append({"rule": lbl, "cap_mw": r(mw, 0), "is_headline": lbl == cap_rule,
-                          "removed_pct25": r(sr[25], 3), "removed_pct50": r(sr[50], 3),
-                          "removed_pct100": r(sr[100], 3)})
-        out["cap_table"] = {"case": hc, "variant": hv, "rows": crows}
+    # cap-level sensitivity (step 11): the page's setup with each cap level (not on the page)
+    hc, hv = capped["case"], capped["variant"]
+    if not any(x.get("production_case") == hc and x.get("variant") == hv
+               for x in req(src, "cap_sensitivity_for")):
+        die(f"cap_sensitivity_for lacks the capped setup ({hc}, {hv})")
+    crows = []
+    for lbl, mw in sorted(req(src, "cap_levels").items(), key=lambda kv: kv[1]):
+        w = f"site.json variants.{hv}.cases.{hc}.rules.{lbl}"
+        rs = req(src, "variants", hv, "cases", hc, "rules", lbl)
+        sr, mp = req(rs, "share_removed", src=w), req(rs, "mean_price_se4_median", src=w)
+        crows.append({"rule": lbl, "cap_mw": r(mw, 0), "is_method": lbl == cap_rule,
+                      "removed_pct25": r(sr[25], 3), "removed_pct50": r(sr[50], 3),
+                      "removed_pct100": r(sr[100], 3), "mean_price_se4_median_pct50": r(mp[50], 1)})
+    out["cap_table"] = {"case": hc, "variant": hv, "rows": crows}
 
     # who refused (review 6 H1; step 7e review M3): pct = 100 of each refuser group without
     # the uncertain-zone park, under the page's model; the total is the page's own 100 % row
@@ -319,14 +306,17 @@ def build_sim(src: dict) -> dict:
     if (page["share_removed"][100] != out["by_refuser"]["all"]["central"]
             or page["mean_price_se4_median"][100] != out["by_refuser"]["all"]["central_mean_price_se4"]):
         die("Vems nej? total differs from the page's model at 100 %")
-    # one-sentence comparison in the method section (step 7e review L4): the old cautious
-    # setup's period-mean price at 50 % (median over draws), next to the page model's
-    cc, cv = headline["case"], headline["variant"]
-    crule = cap_rule or caut_beta
+    # one-sentence comparison in the method section (step 7e review L4, step 11): the capped
+    # rule's period-mean price at 50 % (median over draws), next to the page model's
+    cc, cv = capped["case"], capped["variant"]
     out["method_compare"] = {
-        "pct": 50, "case": cc, "variant": cv, "rule": crule,
-        "cautious_mean_price_se4": out["variants"][cv]["cases"][cc]["rules"][crule]["mean_price_se4_median"][50],
-        "page_mean_price_se4": page["mean_price_se4_median"][50]}
+        "pct": 50, "case": cc, "variant": cv, "rule": cap_rule, "cap_mw": capped["cap_mw"],
+        "capped_mean_price_se4": out["variants"][cv]["cases"][cc]["rules"][cap_rule]["mean_price_se4_median"][50],
+        "page_mean_price_se4": page["mean_price_se4_median"][50],
+        # all parks built (review-11 M2: at 100 % the uncapped result is mostly extrapolation)
+        "pct_all": 100,
+        "capped_mean_price_se4_all": out["variants"][cv]["cases"][cc]["rules"][cap_rule]["mean_price_se4_median"][100],
+        "page_mean_price_se4_all": page["mean_price_se4_median"][100]}
     out["daily_max"] = build_daily_max(src, hero_central, out["period"])
     return out
 
@@ -429,28 +419,50 @@ def build_market() -> dict:
     }
 
 
-# ---- wind-spread.json (7d-1: beta only; the bins come in 7d-2) ----------------------------
-def build_wind_spread(sim: dict) -> dict:
-    a = pl.read_parquet(HEADROOM_ALT, columns=["spread_beta_eur_mwh_per_mw",
-                                               "spread_beta_lo_eur_mwh_per_mw",
-                                               "spread_beta_hi_eur_mwh_per_mw"])
-    vals = {}
-    for k, col in (("central", "spread_beta_eur_mwh_per_mw"),
-                   ("lo", "spread_beta_lo_eur_mwh_per_mw"),
-                   ("hi", "spread_beta_hi_eur_mwh_per_mw")):
-        u = a[col].unique()
-        if len(u) != 1:
-            die(f"headroom_alt.pqt {col} is not a single constant ({len(u)} values)")
-        vals[k] = float(u[0])
-    # the sim's beta labels must be the rounded estimates
-    for lbl, v in zip(BETAS, (vals["lo"], vals["central"], vals["hi"])):
-        if abs(float(lbl) - v) > 0.0005:
-            warn(f"sim beta {lbl} differs from headroom_alt estimate {v:.5f}")
+# ---- wind-spread.json (step 11: beta from history with DK controls; the bins come in 7d-2) --
+def build_wind_spread(sim: dict, src: dict) -> dict:
+    """The page's beta and its CI: the beta_history.csv row named by step 6's beta_source
+    (spec c, QHs whose spread 24 h earlier was > 30 EUR, pooled Q4 2021-2026 with year FE). Plus
+    the measured SE4 wind range: on that sample, and over all Q4 2021-2026 in data/market-history
+    (eSett actuals; measured quantities only, review-8 H2)."""
+    bs = req(src, "beta_source")
+    w = "data/market/beta_history.csv"
+    rows = pl.read_csv(BETA_HISTORY).filter(
+        (pl.col("sample") == req(bs, "sample")) & (pl.col("filter") == req(bs, "filter"))
+        & (pl.col("spec") == req(bs, "spec")))
+    if rows.height != 1:
+        die(f"{w}: {rows.height} rows for {bs}")
+    row = rows.row(0, named=True)
+    m = re.fullmatch(r"lag24_spread_gt(\d+)", row["filter"])
+    if not m:   # review-11 L4: the page's "> N €/MWh" comes from the filter, not a constant
+        die(f"{w}: filter {row['filter']!r} is not lag24_spread_gt<N>; update the copy and export")
+    lag_thr = int(m.group(1))
+    c, lo, hi = (row["beta_eur_mwh_per_mw"], row["beta_lo_eur_mwh_per_mw"],
+                 row["beta_hi_eur_mwh_per_mw"])
+    if abs(float(BETA_CENTRAL) - c) > 0.0005:
+        warn(f"sim beta {BETA_CENTRAL} differs from the {w} estimate {c:.5f}")
+    if not lo < float(BETAS[0]) < c < float(BETAS[-1]) < hi:
+        warn(f"beta sweep {BETAS} is not inside the {w} CI [{lo:.4f}, {hi:.4f}]")
+    hist = [pl.read_parquet(f, columns=["se4_wind_mw"])["se4_wind_mw"]
+            for f in sorted(HISTORY_DIR.glob("q4_*.pqt"))]
+    years = sorted(f.stem[3:] for f in HISTORY_DIR.glob("q4_*.pqt"))
+    if not hist:
+        die(f"no {HISTORY_DIR.relative_to(ROOT)}/q4_*.pqt")
+    hmax = max(float(h.max()) for h in hist if h.drop_nulls().len())
     return {
         "schema_version": 1,
-        "beta": {"central": r(vals["central"], 5), "ci95": [r(vals["lo"], 5), r(vals["hi"], 5)],
-                 "per_100mw_eur": r(vals["central"] * 100, 2),
-                 "per_100mw_eur_ci95": [r(vals["lo"] * 100, 2), r(vals["hi"] * 100, 2)]},
+        "beta": {"central": r(c, 5), "ci95": [r(lo, 5), r(hi, 5)],
+                 "ci95_3day": [r(row["beta_lo_3day_eur_mwh_per_mw"], 5),
+                               r(row["beta_hi_3day_eur_mwh_per_mw"], 5)],
+                 "per_100mw_eur": r(c * 100, 2),
+                 "per_100mw_eur_ci95": [r(lo * 100, 2), r(hi * 100, 2)]},
+        "source": {"file": w, "sample": row["sample"], "filter": row["filter"], "spec": row["spec"],
+                   "n_qh": row["n_qh"], "n_days": row["n_days"],
+                   "first_year": int(years[0]), "last_year": int(years[-1])},
+        "lag24_spread_gt_eur_mwh": lag_thr,
+        "sample_max_se4_wind_mw": r(row["max_se4_wind_mw"], 0),
+        "sample_p99_se4_wind_mw": r(row["p99_se4_wind_mw"], 0),
+        "history_max_se4_wind_mw": r(hmax, 0),
         "observed_se4_wind_max_mw": sim["observed_se4_wind_max_mw"],   # one constant (M11)
     }
 
@@ -709,7 +721,7 @@ def main() -> None:
         warn(f"market ({market['n_expensive_qh']}/{market['period']['n_qh']} expensive QH) and "
              f"sim ({sim['baseline']['n_expensive_qh']}/{sim['period']['n_qh']}) disagree: "
              "re-run step 6 on the current market data")
-    wind = build_wind_spread(sim)
+    wind = build_wind_spread(sim, json.loads(SIM_JSON.read_text()))
     parks, park_inputs = build_parks(sim_full, repo_url)
 
     prod_meta = pq.read_schema(PRODUCTION).metadata or {}
@@ -725,7 +737,8 @@ def main() -> None:
         dump(name, obj)
     write_downloads(sim_full, parks)
 
-    inputs = [SIM_JSON, PRICES, HEADROOM, HEADROOM_ALT, PRODUCTION, *park_inputs]
+    inputs = [SIM_JSON, PRICES, HEADROOM, BETA_HISTORY,
+              *sorted(HISTORY_DIR.glob("q4_*.pqt")), PRODUCTION, *park_inputs]
     tracked = set(git("ls-files", "--", *[str(p.relative_to(ROOT)) for p in inputs]).splitlines())
     dirty = set(git("status", "--porcelain", "--", *[str(p.relative_to(ROOT)) for p in inputs])
                 .replace("?? ", "   ").split())

@@ -46,9 +46,25 @@ OUT = ROOT / "data" / "sim"
 # ---- configuration (documented in data/sim/README.md) -------------------------------------
 K = 2000                                  # draws per pct (review 6 M4: 500 was too noisy)
 SEED = 20261213                           # RNG seed; one stream of K build orders per variant
-BETAS = (0.020, 0.0285, 0.040)            # EUR/MWh per MW (95% CI low, central, high)
+# beta, EUR/MWh per MW (user decision 2026-12-14, step 11): spec (c) (baseline + DK1/DK2 wind)
+# on eSett actual SE4 wind, QHs whose spread 24 h earlier was > 30 EUR, pooled Q4 2021-2026
+# with year FE (tools/calibrate-headroom/history_beta.py -> data/market/beta_history.csv row
+# pooled_2021_2026 / lag24_spread_gt30 / c). Sweep low / central / high.
+BETAS = (0.010, 0.016, 0.022)
+BETA_CENTRAL = 0.016
+BETA_HISTORY = ROOT / "data" / "market" / "beta_history.csv"
+BETA_HISTORY_ROW = ("pooled_2021_2026", "lag24_spread_gt30", "c")
+# The previous (step 5) estimate, kept as a sensitivity row only where the binary cross-check
+# runs (central case, main variants): binary uses headroom_alt_to_10_mw = (spread-10)/0.0285.
+PREV_BETA = 0.0285
 EXPENSIVE_SPREAD_EUR_MWH = 10.0           # TASK.md "expensive QH": SE4 - SE3 > 10
-OBSERVED_SE4_WIND_MAX_MW = 2500.0         # range of SE4 wind that beta was estimated on
+# Observed range of total SE4 wind (step 11, review-8 H2/M4): actual SE4 wind never exceeded
+# ~2.15 GW in six Q4s; the beta sample's max is ~1.9-2.1 GW. 2000 MW is the extrapolation line.
+OBSERVED_SE4_WIND_MAX_MW = 2000.0
+# Actual SE4 base wind for the cap and the extrapolation flags (review-8 M4): eSett (step 8,
+# market-history, day-guarded), else Nord Pool SE4 actual wind, else the step-5 proxy.
+ESETT_HISTORY = ROOT / "data" / "market-history" / "q4_2026.pqt"
+NP_PRODCONS = ROOT / "data" / "market" / "se4_prodcons.pqt"
 # Parks whose SE4 connection is uncertain. Aurora: latest point Vackamo (SE4), but stages
 # could have gone to Ekhyddan/Gotland (SE3). Free-text bidding_zone_basis cannot be parsed
 # reliably, so this is an explicit list. Stora Middelgrund was removed (lead, 2026-12-14,
@@ -75,32 +91,31 @@ PRODUCTION_CASES = {
     "central": {"onshore": 1.0, "offshore": 1.171},
     "high": {"onshore": 1.15, "offshore": 1.25},
 }
-# Capped cautious rule (site-plan review 7c): trust beta only inside the observed SE4 wind
-# range, i.e. reduction = min(spread+, CAP_BETA * min(added, max(0, OBSERVED_MAX - proxy))).
-CAP_BETA = 0.020
-CAP_LABEL = "0.020_cap"
-# Cap-level sensitivity (lead, 2026-12-14, review 6 M2): the same rule with the observed
-# maximum at 2000 MW, 2500 MW (the headline cap, about the proxy's p99) and 3160 MW (about
-# the proxy's max). Run for these (case, variant) pairs only.
-CAP_LEVELS = {"0.020_cap2000": 2000.0, CAP_LABEL: OBSERVED_SE4_WIND_MAX_MW, "0.020_cap3160": 3160.0}
+# Capped rule (method section only, step 11): trust beta only while total SE4 wind (actual
+# base + added) stays inside the observed range:
+#   reduction = min(spread+, CAP_BETA * min(added, max(0, cap - base_wind))).
+CAP_BETA = BETA_CENTRAL
+CAP_LABEL = "0.016_cap2000"
+# Cap-level sensitivity: 2150 MW is the six-Q4 maximum of actual SE4 wind (2154 MW, 2025).
+# CAP_LABEL runs for every (case, variant); the other levels for CAP_SENS_FOR only.
+CAP_LEVELS = {CAP_LABEL: OBSERVED_SE4_WIND_MAX_MW, "0.016_cap2150": 2150.0}
 CAP_SENS_FOR = {("low", "excl_uncertain_zone"), ("low", "all"),
                 ("central", "excl_uncertain_zone"), ("central", "all")}
 # Per-QH pct files are written only for these (case, variant) -> rules, to keep data/sim small
 # and the run short (each (case, variant, rule) adds ~8 MB over the 101 files and a per-QH
 # median over K draws per distinct subset size). summary.csv / site.json have the full grid.
-PCT_FILE_RULES = {("central", "all"): ("0.0285", CAP_LABEL),
-                  ("low", "excl_uncertain_zone"): ("0.020", CAP_LABEL)}
+PCT_FILE_RULES = {("central", "excl_uncertain_zone"): ("0.016", CAP_LABEL),
+                  ("central", "all"): ("0.016",)}
 # Expensive-threshold sensitivity (summary only, central production case); --thresholds.
 DEFAULT_THRESHOLDS = (5.0, 10.0, 20.0)
-# Site headlines (lead, 2026-12-13; cautious = capped rule after the 7c review).
-# central_excl: the hero's "om sambandet håller" figure (central beta and production, without
-# the uncertain-zone park, as the review keeps the park set conservative).
-HEADLINES = {"cautious": ("low", "excl_uncertain_zone", CAP_LABEL),
-             "cautious_uncapped": ("low", "excl_uncertain_zone", "0.020"),
-             "central": ("central", "all", "0.0285"),
-             "central_excl": ("central", "excl_uncertain_zone", "0.0285")}
+# Site headlines (step 11). central_excl is the page's single model (central beta and
+# production, without the uncertain-zone park, uncapped); capped is the method section's one
+# comparison (same setup, cap 2000 MW).
+HEADLINES = {"central": ("central", "all", "0.016"),
+             "central_excl": ("central", "excl_uncertain_zone", "0.016"),
+             "capped": ("central", "excl_uncertain_zone", CAP_LABEL)}
 # "Built all of X" table (pct = 100 of each refuser variant) under these setups.
-BUILT_ALL_SETUPS = {"cautious": ("low", CAP_LABEL), "central": ("central", "0.0285")}
+BUILT_ALL_SETUPS = {"central": ("central", "0.016"), "capped": ("central", CAP_LABEL)}
 # Daily maximum SE4 price (user decision 2026-12-14, step 7e: the page's centrepiece chart).
 # One setup only, the hero's "optimistic" model (= HEADLINES["central_excl"]). Statistic: per
 # draw, the max of the simulated SE4 price over each local calendar day; then p5/p50/p95 of
@@ -189,6 +204,48 @@ def read_parks() -> tuple[list[Park], list[str]]:
                  f"({', '.join(p.slug for p in parks if p.source == 'toml')}), "
                  f"{len(parks) - n_t} from INDEX.md")
     return parks, notes
+
+
+def load_base_wind(df: pl.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    """Actual SE4 wind per QH of df (sorted ts_utc, has se4_wind_proxy_mw): eSett
+    (market-history q4_2026.pqt, nulled on bad days), else Nord Pool prod_wind_mw
+    (se4_prodcons.pqt), else the step-5 proxy (only where neither covers, e.g. the last day).
+    Returns (MW, source label per QH)."""
+    es = pl.read_parquet(ESETT_HISTORY).select("ts_utc", es_mw="se4_wind_mw")
+    npw = pl.read_parquet(NP_PRODCONS).select("ts_utc", np_mw="prod_wind_mw")
+    j = (df.select("ts_utc", "se4_wind_proxy_mw").join(es, on="ts_utc", how="left")
+         .join(npw, on="ts_utc", how="left").sort("ts_utc"))
+    if j.height != df.height or not j["ts_utc"].equals(df["ts_utc"]):
+        sys.exit("CHECK FAILED: base wind join changed the QH grid")
+    src = (j.select(pl.when(pl.col("es_mw").is_not_null()).then(pl.lit("esett"))
+                    .when(pl.col("np_mw").is_not_null()).then(pl.lit("nordpool"))
+                    .otherwise(pl.lit("proxy")).alias("s"))["s"].to_numpy())
+    mw = j.select(pl.coalesce("es_mw", "np_mw", "se4_wind_proxy_mw"))[:, 0].to_numpy().astype(float)
+    if not np.isfinite(mw).all() or (mw < -1e-9).any():
+        sys.exit("CHECK FAILED: actual SE4 base wind has non-finite or negative values")
+    return mw, src
+
+
+def beta_history_check() -> str:
+    """BETA_CENTRAL must be the rounded central estimate in data/market/beta_history.csv."""
+    if not BETA_HISTORY.exists():
+        sys.exit(f"{BETA_HISTORY} missing: run `dk-history-beta` (tools/calibrate-headroom)")
+    s, f, c = BETA_HISTORY_ROW
+    row = pl.read_csv(BETA_HISTORY).filter((pl.col("sample") == s) & (pl.col("filter") == f)
+                                           & (pl.col("spec") == c))
+    if row.height != 1:
+        sys.exit(f"CHECK FAILED: beta_history.csv has {row.height} rows for {BETA_HISTORY_ROW}")
+    r = row.row(0, named=True)
+    b = r["beta_eur_mwh_per_mw"]
+    if abs(b - BETA_CENTRAL) > 0.001:
+        sys.exit(f"CHECK FAILED: beta_history central {b:.4f} is not ~{BETA_CENTRAL} (re-decide beta)")
+    if sorted(BETAS) != list(BETAS) or BETA_CENTRAL not in BETAS:
+        sys.exit("CHECK FAILED: BETAS must be ascending and contain BETA_CENTRAL")
+    return (f"check ok: BETA_CENTRAL {BETA_CENTRAL} = beta_history.csv {'/'.join(BETA_HISTORY_ROW)} "
+            f"{b:.4f} [{r['beta_lo_eur_mwh_per_mw']:.4f}, {r['beta_hi_eur_mwh_per_mw']:.4f}] "
+            f"(1-day blocks; 3-day [{r['beta_lo_3day_eur_mwh_per_mw']:.4f}, "
+            f"{r['beta_hi_3day_eur_mwh_per_mw']:.4f}]), {r['n_qh']} QH / {r['n_days']} days, "
+            f"max actual SE4 wind on the sample {r['max_se4_wind_mw']:.0f} MW")
 
 
 def sha256(p: Path) -> str:
@@ -290,7 +347,9 @@ def main() -> None:
         sys.exit("headroom_alt spread does not match prices.pqt")
     h10 = df["headroom_alt_to_10_mw"].to_numpy().astype(float)
     proxy = df["se4_wind_proxy_mw"].to_numpy().astype(float)
-    room = np.maximum(0.0, OBSERVED_SE4_WIND_MAX_MW - proxy)   # MW of added wind beta covers
+    base_wind, base_src = load_base_wind(df)          # actual SE4 wind (step 11, review-8 M4)
+    beta_note = beta_history_check()
+    log(beta_note)
     h5 = df["headroom_mw"].to_numpy().astype(float)
     P_all = np.vstack([df[s].to_numpy().astype(float) for s in slugs])   # parks x T
     T = len(ts)
@@ -319,7 +378,7 @@ def main() -> None:
     pct_frames: dict[int, list[pl.DataFrame]] = {pct: [] for pct in PCTS}
     var_info = {}
     n_exp = {thr: int((spread > thr).sum()) for thr in thresholds_central}
-    rooms = {lbl: np.maximum(0.0, lvl - proxy) for lbl, lvl in CAP_LEVELS.items()}
+    rooms = {lbl: np.maximum(0.0, lvl - base_wind) for lbl, lvl in CAP_LEVELS.items()}
     for vi, variant in enumerate(VARIANTS):
         if variant in REFUSER_VARIANTS:
             idx = [i for i, p in enumerate(in_scope)
@@ -379,7 +438,7 @@ def main() -> None:
                         "share_qh_beyond_observed":
                             float((A > OBSERVED_SE4_WIND_MAX_MW).mean()),
                         "share_qh_total_beyond_observed":
-                            float((A + proxy > OBSERVED_SE4_WIND_MAX_MW).mean())}
+                            float((A + base_wind > OBSERVED_SE4_WIND_MAX_MW).mean())}
                 added_median = None
 
                 def summarise(label: str, price_new: np.ndarray, thrs) -> None:
@@ -399,8 +458,9 @@ def main() -> None:
                             "mean_price_se4_p5": q(mp, .05), "mean_price_se4_p95": q(mp, .95),
                             "mean_spread": float(sp_new.mean())})
 
+                betas = BETAS + ((PREV_BETA,) if binary else ())
                 partial = [(beta_label(b), lambda b=b: se4 - reduction(spread, A, b))
-                           for b in BETAS]
+                           for b in betas]
                 partial += [(lbl, lambda lbl=lbl: se4 - reduction(
                     spread, np.minimum(A, rooms[lbl]), CAP_BETA)) for lbl in caps]
                 for label, fn in partial:
@@ -475,11 +535,20 @@ def main() -> None:
                 "mean_price_se4": float(se4.mean()), "mean_price_se3": float(se3.mean()),
                 "mean_spread": float(spread.mean()),
                 "n_expensive_by_threshold": {f"{t:g}": n for t, n in n_exp.items()},
-                "share_qh_proxy_beyond_observed": float((proxy > OBSERVED_SE4_WIND_MAX_MW).mean()),
+                "share_qh_base_beyond_observed": float((base_wind > OBSERVED_SE4_WIND_MAX_MW).mean()),
+                "mean_base_wind_mw": float(base_wind.mean()), "max_base_wind_mw": float(base_wind.max()),
+                "p99_base_wind_mw": float(np.quantile(base_wind, 0.99)),
+                "n_qh_base_wind_by_source": {s_: int((base_src == s_).sum())
+                                             for s_ in ("esett", "nordpool", "proxy")},
+                "days_base_wind_nordpool": sorted({str(day_local[i]) for i in
+                                                   np.flatnonzero(base_src == "nordpool")}),
+                "days_base_wind_proxy": sorted({str(day_local[i]) for i in
+                                                np.flatnonzero(base_src == "proxy")}),
                 "mean_proxy_mw": float(proxy.mean()), "max_proxy_mw": float(proxy.max()),
                 "p99_proxy_mw": float(np.quantile(proxy, 0.99)),
                 "period_start_utc": str(ts[0]), "period_end_utc": str(ts[-1] + dt.timedelta(minutes=15))}
-    checks = [partition_note] + sanity_checks(summary, pct_frames[0], se4) + daily_notes
+    checks = ([beta_note, partition_note] + sanity_checks(summary, pct_frames[0], se4)
+              + daily_notes)
     for c in checks:
         log(c)
     daily_site = daily_site_block(daily, days, day_n_qh, actual_dmax_se4, actual_dmax_se3)
@@ -549,27 +618,43 @@ def sanity_checks(summary: pl.DataFrame, pct0: list[pl.DataFrame], se4: np.ndarr
     out.append("check ok: share removed (mean) is non-decreasing in pct for every case/variant/"
                "threshold/rule; with nested subsets this holds per draw, not only in expectation")
 
-    labels = [beta_label(b) for b in BETAS]
     groups = sorted(summary.group_by(keys[:3], maintain_order=True),
                     key=lambda kg: (VARIANTS.index(kg[0][1]), list(PRODUCTION_CASES).index(kg[0][0]),
                                     kg[0][2]))
     caps_sorted = sorted(CAP_LEVELS, key=CAP_LEVELS.get)
+    n_cap_bind = 0
     for (case, v, thr), g in groups:
         w = g.pivot(on="beta", index="pct", values="share_expensive_qh_removed").sort("pct")
         mp = g.pivot(on="beta", index="pct", values="mean_price_se4").sort("pct")
+        mpm = g.pivot(on="beta", index="pct", values="mean_price_se4_median").sort("pct")
+        labels = [beta_label(b) for b in sorted(BETAS + (PREV_BETA,))
+                  if beta_label(b) in w.columns]
+        if [x for x in labels if x != beta_label(PREV_BETA)] != [beta_label(b) for b in BETAS]:
+            sys.exit(f"CHECK FAILED: missing beta rules ({case}, {v}, {thr}): {labels}")
         for lo, hi in zip(labels, labels[1:]):
-            if (w[lo] > w[hi] + 1e-12).any() or (mp[lo] < mp[hi] - 1e-9).any():
+            if ((w[lo] > w[hi] + 1e-12).any() or (mp[lo] < mp[hi] - 1e-9).any()
+                    or (mpm[lo] < mpm[hi] - 1e-9).any()):
                 sys.exit(f"CHECK FAILED: beta ordering {lo} vs {hi} ({case}, {v}, {thr})")
         if "binary" in w.columns:
-            d = (w["binary"] - w[beta_label(0.0285)]).abs().max()
+            d = (w["binary"] - w[beta_label(PREV_BETA)]).abs().max()
             out.append(f"check ok ({case}, {v}): beta ordering holds at every pct; "
-                       f"binary(headroom_alt_to_10) vs beta 0.0285 share removed max |diff| = {d:.4f}")
+                       f"binary(headroom_alt_to_10) vs beta {beta_label(PREV_BETA)} (previous "
+                       f"estimate) share removed max |diff| = {d:.4f}")
         present = [c for c in caps_sorted if c in w.columns]
-        for lo, hi in zip(present, present[1:] + ["0.020"]):
-            if (w[lo] > w[hi] + 1e-12).any() or (mp[lo] < mp[hi] - 1e-9).any():
+        if CAP_LABEL not in present:
+            sys.exit(f"CHECK FAILED: {CAP_LABEL} missing ({case}, {v}, {thr})")
+        # caps ordered by level; the highest cap never beats the uncapped rule at the same beta
+        for lo, hi in zip(present, present[1:] + [beta_label(CAP_BETA)]):
+            if ((w[lo] > w[hi] + 1e-12).any() or (mp[lo] < mp[hi] - 1e-9).any()
+                    or (mpm[lo] < mpm[hi] - 1e-9).any()):
                 sys.exit(f"CHECK FAILED: cap ordering {lo} vs {hi} ({case}, {v}, {thr})")
-    out.append("check ok: beta ordering (share removed up, mean price down) at every threshold;"
-               " capped rules ordered by cap level and never beat beta 0.020")
+        n_cap_bind += int((w[CAP_LABEL] < w[beta_label(CAP_BETA)] - 1e-12).sum())
+    if n_cap_bind == 0:
+        sys.exit("CHECK FAILED: the cap never binds (cap rule identical to uncapped everywhere)")
+    out.append("check ok: beta ordering (share removed up, mean price and its median down) at "
+               f"every threshold over {', '.join(beta_label(b) for b in BETAS)} (+{beta_label(PREV_BETA)} "
+               "where run); capped rules ordered by cap level and never beat the uncapped beta "
+               f"{beta_label(CAP_BETA)} (the cap binds in {n_cap_bind} (group, pct) cells)")
     t10 = summary.filter((pl.col("expensive_threshold_eur_mwh") == EXPENSIVE_SPREAD_EUR_MWH)
                          & pl.col("beta").is_in([beta_label(b) for b in BETAS] + [CAP_LABEL]))
     cw = t10.pivot(on="production_case", index=["variant", "beta", "pct"],
@@ -582,6 +667,10 @@ def sanity_checks(summary: pl.DataFrame, pct0: list[pl.DataFrame], se4: np.ndarr
             > 1e-12):
         sys.exit("CHECK FAILED: pct=100 draws differ")
     out.append("check ok: pct=100 has a single subset (p5 == p95)")
+    if (summary["share_qh_total_beyond_observed"] < summary["share_qh_beyond_observed"] - 1e-12).any():
+        sys.exit("CHECK FAILED: base + added beyond observed is rarer than added alone")
+    out.append("check ok: share_qh_total_beyond_observed (actual base wind + added) >= "
+               "share_qh_beyond_observed (added alone) everywhere")
     return out
 
 
@@ -652,9 +741,15 @@ def write_site_json(summary: pl.DataFrame, baseline: dict, var_info: dict, provi
             "readme": "data/sim/README.md", "k_draws": K,
             "expensive_spread_eur_mwh": EXPENSIVE_SPREAD_EUR_MWH,
             "observed_se4_wind_max_mw": OBSERVED_SE4_WIND_MAX_MW,
+            "betas": [beta_label(b) for b in BETAS], "beta_central": beta_label(BETA_CENTRAL),
+            "beta_previous": beta_label(PREV_BETA),
+            "beta_source": {"file": str(BETA_HISTORY.relative_to(ROOT)),
+                            "sample": BETA_HISTORY_ROW[0], "filter": BETA_HISTORY_ROW[1],
+                            "spec": BETA_HISTORY_ROW[2]},
             "production_cases": PRODUCTION_CASES,
             "cap": {"rule": CAP_LABEL, "beta": CAP_BETA,
-                    "formula": "min(spread+, beta*min(added_mw, max(0, cap_mw - se4_wind_proxy_mw)))",
+                    "formula": "min(spread+, beta*min(added_mw, max(0, cap_mw - se4_base_wind_mw)))",
+                    "base_wind": "actual SE4 wind: eSett, else Nord Pool, else step-5 proxy",
                     "cap_mw": OBSERVED_SE4_WIND_MAX_MW},
             "cap_levels": CAP_LEVELS,
             "cap_sensitivity_for": [{"production_case": c, "variant": v}
@@ -668,8 +763,8 @@ def write_site_json(summary: pl.DataFrame, baseline: dict, var_info: dict, provi
             "built_all": {}, "daily_max": daily_site}
     for v in VARIANTS:
         vs = t10.filter(pl.col("variant") == v)
-        g0 = vs.filter((pl.col("beta") == "0.020") & (pl.col("production_case") == "central")
-                       ).sort("pct")
+        g0 = vs.filter((pl.col("beta") == beta_label(BETA_CENTRAL))
+                       & (pl.col("production_case") == "central")).sort("pct")
         vd = site["variants"][v] = {
             "n_parks": var_info[v]["n_parks"], "total_gw": round(var_info[v]["total_gw"], 3),
             "n_offshore": var_info[v]["n_offshore"],
@@ -678,14 +773,14 @@ def write_site_json(summary: pl.DataFrame, baseline: dict, var_info: dict, provi
             "mean_gw": r(g0["mean_counted_gw"], 3), "cases": {}}
         for case in PRODUCTION_CASES:
             cs = vs.filter(pl.col("production_case") == case)
-            g = cs.filter(pl.col("beta") == "0.020").sort("pct")
+            g = cs.filter(pl.col("beta") == beta_label(BETA_CENTRAL)).sort("pct")
             cd = vd["cases"][case] = {
                 "mean_added_mw": r(g["mean_added_mw"], 0),
                 "share_qh_beyond_observed": r(g["share_qh_beyond_observed"], 3),
                 "share_qh_total_beyond_observed": r(g["share_qh_total_beyond_observed"], 3),
                 "rules": {}}
             present = set(cs["beta"].unique())
-            rules = [x for x in [beta_label(x) for x in BETAS] + list(CAP_LEVELS)
+            rules = [x for x in [beta_label(x) for x in BETAS + (PREV_BETA,)] + list(CAP_LEVELS)
                      + ["binary", "binary_step5"] if x in present]
             for b in rules:
                 s_ = cs.filter(pl.col("beta") == b).sort("pct")
@@ -727,8 +822,8 @@ def write_site_json(summary: pl.DataFrame, baseline: dict, var_info: dict, provi
 
 def headline(summary: pl.DataFrame, pcts=(10, 25, 50, 100)) -> str:
     lines = ["| case | variant | rule (beta) | thr € | pct | parks | mean GW | expensive QH removed: "
-             "mean [p5–p95] | median | mean SE4 €/MWh [p5–p95] | mean added MW | added > 2.5 GW "
-             "| proxy + added > 2.5 GW |",
+             "mean [p5–p95] | median | mean SE4 €/MWh [p5–p95] (median) | mean added MW | "
+             f"added > {OBSERVED_SE4_WIND_MAX_MW/1000:g} GW | actual + added > {OBSERVED_SE4_WIND_MAX_MW/1000:g} GW |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     s = summary.filter(pl.col("pct").is_in(list(pcts)))
     for r in s.iter_rows(named=True):
@@ -738,9 +833,10 @@ def headline(summary: pl.DataFrame, pcts=(10, 25, 50, 100)) -> str:
             f"{r['mean_counted_gw']:.2f} | {r['share_expensive_qh_removed']:.1%} "
             f"[{r['share_expensive_qh_removed_p5']:.1%}–{r['share_expensive_qh_removed_p95']:.1%}] | "
             f"{r['share_expensive_qh_removed_median']:.1%} | "
-            f"{r['mean_price_se4']:.1f} [{r['mean_price_se4_p5']:.1f}–{r['mean_price_se4_p95']:.1f}] | "
-            f"{r['mean_added_mw']:.0f} | {r['share_qh_beyond_observed']:.0%} | "
-            f"{r['share_qh_total_beyond_observed']:.0%} |")
+            f"{r['mean_price_se4']:.1f} [{r['mean_price_se4_p5']:.1f}–{r['mean_price_se4_p95']:.1f}] "
+            f"({r['mean_price_se4_median']:.1f}) | "
+            f"{r['mean_added_mw']:.0f} | {r['share_qh_beyond_observed']:.1%} | "
+            f"{r['share_qh_total_beyond_observed']:.1%} |")
     return "\n".join(lines)
 
 
@@ -767,24 +863,27 @@ def headline_tables(summary: pl.DataFrame) -> str:
     parts.append("### Built all of each group (pct = 100; refuser variants include Aurora)\n\n"
                  + "\n".join(rows))
     caps = sorted(CAP_LEVELS, key=CAP_LEVELS.get)
-    rows = ["| case | variant | pct | " + " | ".join(f"{c} ({CAP_LEVELS[c]:.0f} MW): mean (median)"
-                                                  for c in caps) + " |",
-            "|---|---|---|" + "---|" * len(caps)]
+    ub = beta_label(CAP_BETA)
+    rows = ["| case | variant | pct | " + " | ".join(f"{c} ({CAP_LEVELS[c]:.0f} MW): removed mean "
+                                                  "(median) / mean SE4 median €" for c in caps)
+            + f" | uncapped {ub} |", "|---|---|---|" + "---|" * (len(caps) + 1)]
     for c, v in sorted(CAP_SENS_FOR):
         for pct in (10, 25, 50, 100):
             cells = []
-            for lbl in caps:
+            for lbl in caps + [ub]:
                 r_ = t10.filter((pl.col("variant") == v) & (pl.col("production_case") == c)
                                 & (pl.col("beta") == lbl) & (pl.col("pct") == pct)).row(0, named=True)
                 cells.append(f"{r_['share_expensive_qh_removed']:.1%} "
-                             f"({r_['share_expensive_qh_removed_median']:.1%})")
+                             f"({r_['share_expensive_qh_removed_median']:.1%}) / "
+                             f"{r_['mean_price_se4_median']:.1f}")
             rows.append(f"| {c} | {v} | {pct} | " + " | ".join(cells) + " |")
-    parts.append("### Cap-level sensitivity (rule 0.020 capped at each level)\n\n" + "\n".join(rows))
+    parts.append(f"### Cap-level sensitivity (beta {ub} capped at each level of total SE4 wind)\n\n"
+                 + "\n".join(rows))
     parts.append("### Central production case, all rules, main variants\n\n" + headline(
         t10.filter((pl.col("production_case") == "central")
                    & pl.col("variant").is_in(list(MAIN_VARIANTS))).sort("variant", "beta", "pct")))
-    parts.append("### Production-case sensitivity (variant all, beta 0.0285)\n\n" + headline(
-        t10.filter((pl.col("variant") == "all") & (pl.col("beta") == "0.0285"))
+    parts.append(f"### Production-case sensitivity (variant all, beta {beta_label(BETA_CENTRAL)})\n\n" + headline(
+        t10.filter((pl.col("variant") == "all") & (pl.col("beta") == beta_label(BETA_CENTRAL)))
         .sort("production_case", "pct")))
     parts.append("### Expensive-threshold sensitivity (central case, variant all)\n\n" + headline(
         summary.filter((pl.col("production_case") == "central") & (pl.col("variant") == "all")
@@ -808,7 +907,8 @@ def daily_table(ds: dict, pcts=(0, 10, 25, 50, 75, 100)) -> str:
 
 def write_readme(summary, baseline, var_info, notes, checks, provisional, n_dropped, runtime,
                  thresholds_central, ds):
-    inputs = [PRICES, HEADROOM_ALT, HEADROOM_STEP5, PRODUCTION, PARKS_CSV, PARKS_DIR / "INDEX.md",
+    inputs = [PRICES, HEADROOM_ALT, HEADROOM_STEP5, ESETT_HISTORY, NP_PRODCONS, BETA_HISTORY,
+              PRODUCTION, PARKS_CSV, PARKS_DIR / "INDEX.md",
               *sorted(PARKS_DIR.glob("*.toml"))]
     inp = "\n".join(
         f"| `{p.relative_to(ROOT)}` | {dt.datetime.fromtimestamp(p.stat().st_mtime):%Y-%m-%d %H:%M} "
@@ -832,6 +932,12 @@ independently. The lead's decisions on that review (JOURNAL.md 2026-12-14) are a
 K = 2000, refuser variants and the "built all of X" table, Aurora as the only uncertain-zone
 park, the cap-level sensitivity and the median across draws. The daily-max output (method 7,
 `daily_max.pqt`, step 7e) was added afterwards and has not been reviewed adversarially yet.
+**Step 11 (user decision 2026-12-14):** beta is now {{{', '.join(beta_label(b) for b in BETAS)}}}
+(central {beta_label(BETA_CENTRAL)}, from history with DK controls; method 4), and the cap and the
+extrapolation flags use actual SE4 wind with the line at {OBSERVED_SE4_WIND_MAX_MW:.0f} MW
+(method 4b). The step 11 changes were reviewed adversarially on 2026-12-14
+(research/review-11-beta-adoption.md, ok_with_fixes; every number reproduced; the fixes were copy
+and docs).
 
 ## Inputs (last run; git HEAD {git_head()})
 
@@ -879,20 +985,33 @@ park, the cap-level sensitivity and the median across draws. The daily-max outpu
    are left unchanged — the rule is about closing a positive spread), and
    `price_se4_new = price_se3 + spread_new`. It is computed as
    `price_se4 − min(spread⁺, beta·added_mw)` so that added = 0 gives back `price_se4` bit for
-   bit. beta ∈ {{{', '.join(beta_label(b) for b in BETAS)}}} EUR/MWh per MW (step 5 review: 95%
-   CI and central).
-4b. **Capped cautious rule `{CAP_LABEL}`** (site-plan review 7c): beta = {CAP_BETA} is applied
-   only to the part of the added wind that keeps total SE4 wind inside the observed range:
-   `reduction = min(spread⁺, {CAP_BETA}·min(added_mw, max(0, {OBSERVED_SE4_WIND_MAX_MW:.0f} − se4_wind_proxy_mw)))`,
-   with `se4_wind_proxy_mw` from `data/market/headroom_alt.pqt` (step 5 review: Open-Meteo
-   100 m wind at 8 points, generic curve, linear fit to Nord Pool SE4 actuals; mean
-   {baseline['mean_proxy_mw']:.0f} MW, max {baseline['max_proxy_mw']:.0f} MW; the proxy is itself above
-   {OBSERVED_SE4_WIND_MAX_MW:.0f} MW in {baseline['share_qh_proxy_beyond_observed']:.1%} of QH, where the cap
-   gives no reduction). Wind beyond the observed range is credited with **zero** effect, which is
-   deliberately pessimistic. **This is the site's cautious ("försiktigt") headline.**
-   The cap level is a judgement value: {OBSERVED_SE4_WIND_MAX_MW:.0f} MW is about the proxy's
-   99th percentile ({baseline['p99_proxy_mw']:.0f} MW); the proxy's maximum is
-   {baseline['max_proxy_mw']:.0f} MW. Cap-level sensitivity: the same rule with the cap at
+   bit. beta ∈ {{{', '.join(beta_label(b) for b in BETAS)}}} EUR/MWh per MW, central
+   **{beta_label(BETA_CENTRAL)}** (user decision 2026-12-14, step 11). Source:
+   `{BETA_HISTORY.relative_to(ROOT)}` row `{'/'.join(BETA_HISTORY_ROW)}`
+   (tools/calibrate-headroom/history_beta.py): OLS of the SE4−SE3 spread on actual SE4 wind
+   (eSett; Nord Pool on 2026-12-12..13) with rest-of-SE wind, DE wind, DE load, SE load, DK1 and
+   DK2 wind, hour and year fixed effects, on the QHs of Q4 2021–2026 whose spread 24 h earlier
+   was > €30 (a state known before the auction; research/review-8-history.md Q3), with a
+   day-block bootstrap (see the run log for the CI). The sweep 0.010 / 0.022 is a judgement
+   band inside that CI (0.010 is also the step 9 judgment floor). The previous estimate
+   {beta_label(PREV_BETA)} (step 5, proxy wind, no DK controls) is kept as a sensitivity rule
+   only for the central case of `all` and `excl_uncertain_zone`, next to the binary cross-check.
+4b. **Capped rule `{CAP_LABEL}`** (method section only): beta = {beta_label(CAP_BETA)} is
+   applied only to the part of the added wind that keeps **total** SE4 wind inside the observed
+   range: `reduction = min(spread⁺, {beta_label(CAP_BETA)}·min(added_mw, max(0, {OBSERVED_SE4_WIND_MAX_MW:.0f} − base_wind_mw)))`.
+   `base_wind_mw` is **actual** SE4 wind (step 11, review-8 M4): eSett
+   (`{ESETT_HISTORY.relative_to(ROOT)}`, day-guarded) for {baseline['n_qh_base_wind_by_source']['esett']} QH,
+   Nord Pool SE4 actual wind (`{NP_PRODCONS.relative_to(ROOT)}`) for
+   {baseline['n_qh_base_wind_by_source']['nordpool']} QH ({', '.join(baseline['days_base_wind_nordpool']) or 'none'}),
+   and the step-5 Open-Meteo proxy only for the {baseline['n_qh_base_wind_by_source']['proxy']} QH that
+   neither covers ({', '.join(baseline['days_base_wind_proxy']) or 'none'}). Base wind: mean
+   {baseline['mean_base_wind_mw']:.0f} MW, p99 {baseline['p99_base_wind_mw']:.0f} MW, max
+   {baseline['max_base_wind_mw']:.0f} MW; above {OBSERVED_SE4_WIND_MAX_MW:.0f} MW in
+   {baseline['share_qh_base_beyond_observed']:.1%} of QH. (The proxy, used before step 11, has max
+   {baseline['max_proxy_mw']:.0f} MW and p99 {baseline['p99_proxy_mw']:.0f} MW: its high tail is about
+   1 GW too high.) Wind beyond the line is credited with **zero** effect, which is deliberately
+   pessimistic. The line: actual SE4 wind has never exceeded 2154 MW in six Q4s (2025); the
+   beta sample's maximum is in the run log. Cap-level sensitivity:
    {', '.join(f"{v:.0f} MW (`{k}`)" for k, v in sorted(CAP_LEVELS.items(), key=lambda kv: kv[1]))},
    for {', '.join(f"{c} × {v}" for c, v in sorted(CAP_SENS_FOR))} (table below).
 5. **Expensive QH:** `spread > {EXPENSIVE_SPREAD_EUR_MWH:g}` EUR/MWh (strict). Baseline:
@@ -906,9 +1025,9 @@ park, the cap-level sensitivity and the median across draws. The daily-max outpu
 6. **Cross-checks (summary only, `beta` column; central production case of `all` and
    `excl_uncertain_zone` only; not shown on the page, lead 2026-12-14):**
    - `binary`: in an expensive QH, SE4 gets the SE3 price if `added_mw ≥ headroom_alt_to_10_mw`
-     (`(spread − 10)/β_central`, step 5 review), otherwise unchanged. **This is not an
-     independent check**: with β_central = 0.028477 the "stops being expensive" condition is
-     the same as for the beta = 0.0285 rule, so its share removed matches that rule up to
+     (`(spread − 10)/β_step5`, step 5 review), otherwise unchanged. **This is not an
+     independent check**: with β_step5 = 0.028477 the "stops being expensive" condition is
+     the same as for the previous-estimate beta = 0.0285 rule, so its share removed matches that rule up to
      the β rounding. It differs in price (all-or-nothing to SE3), so its mean price is lower.
      It is only reported at the €10 threshold.
    - `binary_step5`: SE4 gets the SE3 price if `headroom_mw > 0` and `added_mw ≥ headroom_mw`
@@ -952,7 +1071,7 @@ Variants:
 | file | content |
 |---|---|
 | `pct_NNN.pqt` (101 files) | one row per (production_case, variant, QH, beta): `production_case`, `variant`, `ts_utc`, `beta` (rule label, string as in the summary), `price_se4_min/median/mean/max_eur_mwh` across the K draws (rounded to 0.01 €), `share_draws_expensive` (threshold €10), `added_mw_median` (rounded to 1 MW). Float32. Partial rule only, and only for the pairs {', '.join(f"{c} × {v} × {'/'.join(bs)}" for (c, v), bs in PCT_FILE_RULES.items())} (to keep the folder small). |
-| `summary.pqt`, `summary.csv` | one row per (production_case, variant, expensive_threshold_eur_mwh, pct, beta); thresholds other than €10 only for the central case. beta is a string (`"0.020"`, `"0.0285"`, `"0.040"`, the cap rules {', '.join(f"`{c}`" for c in CAP_LEVELS)} (all but `{CAP_LABEL}` only for the cap-sensitivity pairs), `"binary"`, `"binary_step5"` (central case of the main variants)). Columns: `n_parks` (drawn), `n_counted`, `mean_counted_gw` and `counted_gw_p5/p95` (nameplate of the drawn subsets), `share_expensive_qh_removed` = mean over draws of 1 − expensive_after/expensive_before, with `_median` and `_p5/_p95` across draws; `mean_price_se4` (mean over QH, then over draws) with `_median` (median over draws of each draw's period mean; the page uses this, step 7e review M2) and `_p5/_p95`; `mean_spread`; `mean_added_mw`; `share_qh_beyond_observed` = share of (draw, QH) with added_mw > {OBSERVED_SE4_WIND_MAX_MW:.0f} MW; `share_qh_total_beyond_observed` = share of (draw, QH) with se4_wind_proxy_mw + added_mw > {OBSERVED_SE4_WIND_MAX_MW:.0f} MW (the relevant one: beta was fitted on total SE4 wind). |
+| `summary.pqt`, `summary.csv` | one row per (production_case, variant, expensive_threshold_eur_mwh, pct, beta); thresholds other than €10 only for the central case. beta is a string ({', '.join(f'`"{beta_label(b)}"`' for b in BETAS)}, `"{beta_label(PREV_BETA)}"` (previous estimate; central case of the main variants only), the cap rules {', '.join(f"`{c}`" for c in CAP_LEVELS)} (all but `{CAP_LABEL}` only for the cap-sensitivity pairs), `"binary"`, `"binary_step5"` (central case of the main variants)). Columns: `n_parks` (drawn), `n_counted`, `mean_counted_gw` and `counted_gw_p5/p95` (nameplate of the drawn subsets), `share_expensive_qh_removed` = mean over draws of 1 − expensive_after/expensive_before, with `_median` and `_p5/_p95` across draws; `mean_price_se4` (mean over QH, then over draws) with `_median` (median over draws of each draw's period mean; the page uses this, step 7e review M2) and `_p5/_p95`; `mean_spread`; `mean_added_mw`; `share_qh_beyond_observed` = share of (draw, QH) with added_mw > {OBSERVED_SE4_WIND_MAX_MW:.0f} MW; `share_qh_total_beyond_observed` = share of (draw, QH) with actual base wind (method 4b) + added_mw > {OBSERVED_SE4_WIND_MAX_MW:.0f} MW (the relevant one: beta was fitted on total SE4 wind). |
 | `daily_max.pqt` | one row per (pct, local day) for the single daily-max setup (method 7): `production_case`, `variant`, `beta`, `pct`, `day_local` (date, {ds['tz']}), `n_qh`, `price_se4_actual_max_eur_mwh`, `price_se3_actual_max_eur_mwh`, `price_se4_max_p5/p50/p95_eur_mwh` (quantiles across draws of each draw's daily max). Float64, not rounded. |
 | `site.json` | for the website (shape below). |
 
@@ -961,9 +1080,9 @@ Parquet files carry key-value metadata `provisional`, `made_by`, `readme`.
 ### `site.json` shape
 
 All arrays are indexed like `pct` (101 entries, pct = 0..100). Shares are fractions (0..1),
-prices EUR/MWh, power MW unless the key says GW. `<rule>` is one of `"0.020"`, `"0.0285"`,
-`"0.040"`, `"{CAP_LABEL}"` (every case and variant), the other cap levels (cap-sensitivity
-pairs only) and `"binary"`, `"binary_step5"` (central case of `all`/`excl_uncertain_zone` only).
+prices EUR/MWh, power MW unless the key says GW. `<rule>` is one of {', '.join(f'`"{beta_label(b)}"`' for b in BETAS)},
+`"{CAP_LABEL}"` (every case and variant), the other cap levels (cap-sensitivity
+pairs only), and `"{beta_label(PREV_BETA)}"`, `"binary"`, `"binary_step5"` (central case of `all`/`excl_uncertain_zone` only).
 
 ```
 {{
@@ -971,15 +1090,19 @@ pairs only) and `"binary"`, `"binary_step5"` (central case of `all`/`excl_uncert
   generated_by, readme: str,
   k_draws: int,                      # K
   expensive_spread_eur_mwh: 10,      # threshold used everywhere except threshold_sensitivity
-  observed_se4_wind_max_mw: 2500,
+  observed_se4_wind_max_mw: {OBSERVED_SE4_WIND_MAX_MW:.0f},   # extrapolation line, total actual SE4 wind
+  betas: [{', '.join(f'"{beta_label(b)}"' for b in BETAS)}], beta_central: "{beta_label(BETA_CENTRAL)}", beta_previous: "{beta_label(PREV_BETA)}",
+  beta_source: {{file, sample, filter, spec}},       # the beta_history.csv row of the central beta
   production_cases: {{low|central|high: {{onshore: mult, offshore: mult}}}},
-  cap: {{rule: "{CAP_LABEL}", beta: {CAP_BETA}, formula: str, cap_mw: {OBSERVED_SE4_WIND_MAX_MW:.0f}}},
+  cap: {{rule: "{CAP_LABEL}", beta: {CAP_BETA}, formula: str, base_wind: str, cap_mw: {OBSERVED_SE4_WIND_MAX_MW:.0f}}},
   cap_levels: {{<cap rule>: cap_mw}},              # cap-level sensitivity
   cap_sensitivity_for: [{{production_case, variant}}],  # where all cap levels were run
   headlines: {{{'|'.join(HEADLINES)}: {{production_case, variant, rule}}}},
   baseline: {{n_qh, n_expensive, share_expensive, mean_price_se4, mean_price_se3, mean_spread,
              period_start_utc, period_end_utc (exclusive), n_expensive_by_threshold: {{"5": n, ...}},
-             share_qh_proxy_beyond_observed, mean_proxy_mw, max_proxy_mw, p99_proxy_mw}},
+             share_qh_base_beyond_observed, mean_base_wind_mw, max_base_wind_mw, p99_base_wind_mw,
+             n_qh_base_wind_by_source: {{esett, nordpool, proxy}}, days_base_wind_nordpool,
+             days_base_wind_proxy, mean_proxy_mw, max_proxy_mw, p99_proxy_mw}},
   pct: [0..100],
   variants: {{
     {'|'.join(VARIANTS)}: {{
@@ -991,8 +1114,8 @@ pairs only) and `"binary"`, `"binary_step5"` (central case of `all`/`excl_uncert
       cases: {{
         low|central|high: {{
           mean_added_mw: [float],
-          share_qh_beyond_observed: [float],       # added > 2500 MW
-          share_qh_total_beyond_observed: [float], # proxy + added > 2500 MW
+          share_qh_beyond_observed: [float],       # added > {OBSERVED_SE4_WIND_MAX_MW:.0f} MW
+          share_qh_total_beyond_observed: [float], # actual base wind + added > {OBSERVED_SE4_WIND_MAX_MW:.0f} MW
           rules: {{ <rule>: {{share_removed, share_removed_median, share_removed_p5, share_removed_p95,
                               mean_price_se4, mean_price_se4_median (median over draws of the
                               draw's period-mean price), mean_price_se4_p5, mean_price_se4_p95: [float]}} }}
@@ -1002,7 +1125,7 @@ pairs only) and `"binary"`, `"binary_step5"` (central case of `all`/`excl_uncert
   }},
   threshold_sensitivity: {{           # central production case, main variants only
     all|excl_uncertain_zone: {{ "<thr>": {{n_expensive_before: int,
-                                         "0.020"|"0.0285"|"0.040": [share_removed]}} }}
+                                         {'|'.join(f'"{beta_label(b)}"' for b in BETAS)}: [share_removed]}} }}
   }},
   refuser_variants: {{<variant>: [decided_by values]}},
   built_all_setups: {{{'|'.join(BUILT_ALL_SETUPS)}: {{production_case, rule}}}},
@@ -1037,19 +1160,23 @@ The "p5–p95" column is the mean over days of each day's p5 and p95 across draw
 
 ## Assumptions and caveats
 
-- **Extrapolation.** beta was estimated on observed SE4 wind of about 0–{OBSERVED_SE4_WIND_MAX_MW/1000:g}
-  GW. The column `share_qh_beyond_observed` shows how often the added MW alone goes beyond
-  that range; `share_qh_total_beyond_observed` (real SE4 wind proxy + added) is the relevant
+- **Extrapolation.** beta was estimated on actual SE4 wind of about 0–{OBSERVED_SE4_WIND_MAX_MW/1000:g}
+  GW (six Q4s never exceeded 2.15 GW). The column `share_qh_beyond_observed` shows how often the added MW alone goes beyond
+  that range; `share_qh_total_beyond_observed` (actual SE4 wind + added) is the relevant
   one, because beta was fitted on total SE4 wind, and it is always the larger of the two. It
   grows quickly with pct, driven by the large offshore parks (see the headline tables). A linear spread response far outside the observed range
   is an assumption, not a finding; the true response may saturate (export limits, SE3→SE4
-  flow reversal) or steepen.
+  flow reversal) or steepen. History (step 8 review M3) shows the per-MW effect flattening
+  above ~1.5 GW of total SE4 wind, and the state-dependent beta is lower (~0.009–0.012) in
+  low-spread states, so a constant beta tends to overstate the reduction as added wind pulls
+  a QH towards the SE3 price.
 - **Floor at the SE3 price.** More wind cannot take SE4 below SE3 in this model. In reality
   a large SE4 surplus could push SE4 below SE3 or make SE3 cheaper too; ignored.
 - **No second-order effects.** DE/DK2/LT/PL and SE3 prices are held at their actual values;
   flows, flow-based domains, hydro scheduling and grid reinforcements do not respond.
 - **Co-movement, not structure.** beta is a regression slope of the spread on SE4 wind with
-  controls (research/review-5-market.md), not a market model.
+  controls (DE and DK1/DK2 wind among them; research/9-dk-controls.md, research/review-8-history.md),
+  not a market model.
 - **"As if built".** All drawn parks run with Q4 2026 weather at modern turbines; refused
   parks would not all exist by 2026 even if approved (TASK.md caveats).
 - **By count, not capacity.** The counted set is dominated in GW by a few offshore parks
@@ -1061,9 +1188,8 @@ The "p5–p95" column is the mean over days of each day's p5 and p95 across draw
   error of about ±1.5–2 points on the mean and several points on p5/p95; with K = {K} that
   is roughly halved (±1 point on the mean). The median is reported next to the mean because
   at low pct they differ a lot.
-- **Cap level.** The `{CAP_LABEL}` headline depends on the chosen observed maximum
-  ({OBSERVED_SE4_WIND_MAX_MW:.0f} MW, about the proxy's p99); a lower or higher cap moves it
-  by several points (see the cap-level sensitivity table).
+- **Cap level.** The `{CAP_LABEL}` comparison depends on the chosen line
+  ({OBSERVED_SE4_WIND_MAX_MW:.0f} MW of total actual SE4 wind); see the cap-level sensitivity table.
 - **Who refused.** Most of the GW are offshore parks refused by the government (see the
   "built all of each group" table); the municipal vetoes alone are a much smaller effect.
 - **Inputs.** {'Inputs are flagged provisional: re-run when they change.' if provisional else 'Park TOMLs (step 2b) and production (step 4) are final and reviewed.'}

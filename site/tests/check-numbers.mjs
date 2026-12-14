@@ -20,7 +20,7 @@ const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&
 // copy that may contain digits without a data key: zone names, the "N av 10" frame, the
 // "per 100 MW" unit, the TASK.md scope start year, and the percentile definitions.
 const WHITELIST = [/\bSE[1-4]\b/g, /\bDK2\b/g, /av 10 kvartar/g, /per 100 MW/g, /Sedan 2014/g,
-  /de 5 % lägsta och 5 % högsta/g, /99:e percentilen/g];
+  /de 5 % lägsta och 5 % högsta/g];
 // Guardrails (plan §0, review 6, lead 2026-12-14): no floor claims or SEK figures; no
 // "Kontroll" (binary is not a check); the cap is the p99, not "the largest we could measure";
 // mechanism wording (review-5 B4); Stora Middelgrund is no longer an uncertain-zone park;
@@ -30,7 +30,9 @@ const FORBIDDEN = [/(^|\s)minst(\s|$)/i, /(^|\s)golv/i, /billigare än SE3/i, /(
   /Stora Middelgrund[^.]{0,120}osäker/i, /\bskuld/i, /skyldig/i, /sabotera/i, /\bbov(en|ar|arna)?\b/i,
   /\bblockera/i, /\bsvek/i, /\bfel beslut/i, /\bslog undan/i,
   // step 7e (user 2026-12-14): one model on the page, no cautious-vs-central dual framing
-  /försiktigt räknat/i, /om sambandet håller/i, /huvudsiffran/i];
+  /försiktigt räknat/i, /om sambandet håller/i, /huvudsiffran/i,
+  // step 11 (review-8 H2): the proxy-based "observed range" copy is gone; DK is now controlled
+  /percentil/i, /högsta uppmätta/i, /DK2\) är inte med/i];
 
 for (const page of PAGES) {
   const html = fs.readFileSync(new URL(page, ROOT), "utf8");
@@ -96,10 +98,22 @@ if (br.all.n_parks !== data.sim.variants[hm.variant].n_parks) fail("by_refuser t
 if (br.all.central !== pr.share_removed[100]) fail("by_refuser total share removed differs from the slider at 100 %");
 if (br.all.central_mean_price_se4 !== pr.mean_price_se4_median[100]) fail("by_refuser total mean price differs from the slider at 100 %");
 for (const g of br.order) if ("cautious" in br.groups[g]) fail(`by_refuser ${g} still carries the cautious figure`);
-// method comparison (review 7e L4): the cautious setup lowers the price less than the page model
+// method comparison (review 7e L4, step 11): the capped rule lowers the price less than the
+// uncapped page model, and its cap is the page's extrapolation line
 const mc = data.sim.method_compare;
-if (!(mc.cautious_mean_price_se4 > mc.page_mean_price_se4 && mc.cautious_mean_price_se4 < data.sim.baseline.mean_price_se4_eur_mwh)) fail("method_compare is not between the page model and the actual");
+if (!(mc.capped_mean_price_se4 > mc.page_mean_price_se4 && mc.capped_mean_price_se4 < data.sim.baseline.mean_price_se4_eur_mwh)) fail("method_compare is not between the page model and the actual");
 if (mc.page_mean_price_se4 !== pr.mean_price_se4_median[mc.pct]) fail("method_compare page price differs from the page model");
+// review-11 M2: the capped figure with all parks built, next to the page model at 100 %
+if (!(mc.capped_mean_price_se4_all > mc.page_mean_price_se4_all && mc.capped_mean_price_se4_all < data.sim.baseline.mean_price_se4_eur_mwh)) fail("method_compare (all built) is not between the page model and the actual");
+if (mc.page_mean_price_se4_all !== pr.mean_price_se4_median[mc.pct_all] || mc.pct_all !== 100) fail("method_compare all-built page price differs from the page model at 100 %");
+if (mc.cap_mw !== data.sim.observed_se4_wind_max_mw) fail(`method_compare cap ${mc.cap_mw} MW is not the observed line ${data.sim.observed_se4_wind_max_mw} MW`);
+if (hm.beta !== "0.016") fail(`page model beta is ${hm.beta}, the decided central beta is 0.016`);
+// beta and the measured wind range (step 11): beta from history, CI around it, ranges ordered
+const ws = data["wind-spread"];
+if (Math.abs(ws.beta.central - Number(hm.beta)) > 0.0005) fail(`wind-spread beta ${ws.beta.central} is not the page model's ${hm.beta}`);
+if (!(ws.beta.ci95[0] < ws.beta.central && ws.beta.central < ws.beta.ci95[1])) fail("wind-spread beta is outside its CI");
+if (ws.observed_se4_wind_max_mw !== data.sim.observed_se4_wind_max_mw) fail("wind-spread and sim disagree on the observed line");
+if (!(ws.sample_max_se4_wind_mw <= ws.history_max_se4_wind_mw && ws.history_max_se4_wind_mw < 2500)) fail("measured SE4 wind range is implausible (proxy values?)");
 if (JSON.stringify(data.sim).includes('"binary')) fail("sim.json still carries the binary cross-check");
 for (const [v, vd] of Object.entries(data.sim.variants)) {
   for (const [cn, cd] of Object.entries(vd.cases)) {

@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "generated_by": "tools/export-site-data",
- "git_head": "624bf5d3ba595e0888d764bd019b8b62012fe749",
+ "git_head": "2553bb9384282aaf33352b5a8e07a43547d192a8",
  "provisional": {
   "sim": false,
   "parks": false,
@@ -12,7 +12,7 @@
  "inputs": [
   {
    "path": "data/sim/site.json",
-   "sha256": "ee12e13418ab31c429b0883058723ac5515bbb3ae72e7979c5fbfb78a20d6181",
+   "sha256": "25df5f1c499f52bc2de091148ba45c612f61193bdd7cef606f3137285cf4c076",
    "committed": false
   },
   {
@@ -26,8 +26,38 @@
    "committed": true
   },
   {
-   "path": "data/market/headroom_alt.pqt",
-   "sha256": "cdddc6063c1c0a579bb82e4d4abd00db8e9a299091d051c91ae71ff9a99a3cec",
+   "path": "data/market/beta_history.csv",
+   "sha256": "fc3a2fafaea29af5d2a648a2763f80c17acaa2620873042d4fc2a8ea5cd55154",
+   "committed": false
+  },
+  {
+   "path": "data/market-history/q4_2021.pqt",
+   "sha256": "48b483ac46e8e38bec9c03e5806f3e9a1ab390fd5011e168eafe49b01b44e79a",
+   "committed": true
+  },
+  {
+   "path": "data/market-history/q4_2022.pqt",
+   "sha256": "5400bf3b90fce94c3a810e3ac24c33420af935a32f63ead31ce1179887ff6d0b",
+   "committed": true
+  },
+  {
+   "path": "data/market-history/q4_2023.pqt",
+   "sha256": "24da7616a25358237cf905795b624e1460ae7824af5cf543811ed5a656e7734f",
+   "committed": true
+  },
+  {
+   "path": "data/market-history/q4_2024.pqt",
+   "sha256": "db62910f693e12596a7fec482bc67224cfb0f468c7ea5e5b3e1bb2da9cd9e267",
+   "committed": true
+  },
+  {
+   "path": "data/market-history/q4_2025.pqt",
+   "sha256": "600212ef204a6d992e0a280d82b53c60e01b5433a70b3b31885e8c111b247b66",
+   "committed": true
+  },
+  {
+   "path": "data/market-history/q4_2026.pqt",
+   "sha256": "5a373c2dd57d3129d07a6543a6aed3ada144d859af68d24491deb434adf9b51c",
    "committed": true
   },
   {

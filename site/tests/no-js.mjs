@@ -74,6 +74,7 @@ for (const k of ["sim#daily_max/lower_by_eur_mwh", "sim#daily_max/mean_drop/50",
   if (!reactive.includes(`data-k="${k}"`)) fail(`slider sentence lacks ${k}`);
 }
 if (/rules\/[^/]+\/mean_price_se4\//.test(html)) fail("the page shows a mean-over-draws price (use the median)");
+if (!vems.includes('href="#method"') || !vems.includes(`data-k="sim#variants/${hc.variant}/cases/${hc.case}/share_qh_total_beyond_observed/100"`)) fail("Vems nej? lacks the 2 GW extrapolation caveat (review-11 M2)");
 if (!/Aurora inte med/.test(vems)) fail("Vems nej? must say Aurora is left out, like the slider");
 
 // parks table: all rows present in the HTML (hidden only by JS-dependent CSS)

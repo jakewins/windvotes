@@ -818,3 +818,130 @@ findings here, and authors log how each finding was resolved.
   method section. The proxy-based 2.5/3.16 GW caps and "uppmätt 3,2 GW" copy are dropped (review-8 H2, M4).
 - Steps 8 and 9 committed with review fixes applied. Next: step 11 (adopt β, re-base cap on
   actual wind, re-run sim/site), then step 10 (SE3 response; keep/revert test).
+
+## 2026-12-14 — agent: step 11 (adopt β 0.016)
+- Applies the lead/user β decision above. Not committed; the step 11 changes are not reviewed
+  adversarially yet.
+- **β reproduced in the repo.** `history_beta.py` (`dk-history-beta`) has a new filter,
+  `lag24_spread_gt30`: the spread in the same QH 24 h earlier (UTC) is > €30. It runs per year,
+  pooled 2021–25 and pooled 2021–26, for specs (a) and (c). eSett is null on 2026-12-12..13, so
+  those days use Nord Pool SE4 actual wind (149 QH in the central sample). There are new columns
+  `n_qh_nordpool_wind`, `max_se4_wind_mw` and `p99_se4_wind_mw`. Bootstrap: 2000 draws, 1-day
+  and 3-day blocks.
+  - Central row (pooled 2021–26, lag24 > €30, spec c): **0.0164 [0.0043, 0.0279]**. With
+    3-day blocks the CI is [0.0017, 0.0299]. 9536 QH, 202 days. This matches the reviewer's
+    0.016 [0.005, 0.028].
+  - Same sample, spec (a): 0.0266 [0.018, 0.036]. Pooled 2021–25 (c): 0.0179. 2026 alone (c):
+    0.0164 [−0.001, 0.033].
+  - Actual SE4 wind on the central sample: max 2058 MW, p99 1812 MW. The decision note said
+    1.94 GW, which is the step-5 sample's max. Over six Q4s the max is 2154 MW.
+  - Side effect: the earlier 2026 and pooled 2021–26 rows had used eSett's zeros on 12-12/13,
+    because they were computed before the H1 guard. With Nord Pool wind on those days they move
+    slightly: 2026 all (c) 0.0199 → 0.0202; pooled 2021–26 all (c) 0.0101 → 0.0105.
+- **Sim** (`simulate_parks_built.py`, run 508 s):
+  - β ∈ {0.010, 0.016, 0.022}. 0.0285 stays as a "previous estimate" rule only where the
+    binary cross-check runs: the central case of `all` and `excl_uncertain_zone`. Nothing on
+    the page uses it.
+  - The cap and the extrapolation flags now use **actual SE4 base wind**: eSett for 5860 QH,
+    Nord Pool for 192 QH (12-12/13) and the proxy only for the 96 QH of 12-14 (neither source
+    covers it). Base wind: max 1940 MW, p99 1770 MW (the proxy's are 3159 and 2432).
+  - Observed line 2000 MW. Cap rules `0.016_cap2000` (all cases and variants) and
+    `0.016_cap2150` (sensitivity pairs).
+  - Headlines are now `central`, `central_excl` (the page) and `capped`. `built_all_setups`:
+    central and capped.
+  - New checks: the central β is within 0.001 of the beta_history row, and the sweep is
+    ascending. β ordering now also covers the median mean price. Caps are ordered by level, and
+    the highest cap never beats the uncapped 0.016. The cap binds somewhere (2660 cells). Total
+    ≥ added-alone beyond-observed share. Base wind is finite and ≥ 0.
+  - All old checks pass, including daily-max and the partition.
+- **Page model** (central production, without Aurora, β 0.016, uncapped, p50). Actual: mean
+  daily max 301, mean price 212 €/MWh.
+
+  | built | mean daily max (p50) | mean price (p50) | days lower by ≥ €5 | QH beyond 2 GW |
+  |---|---|---|---|---|
+  | 25 % | 283 | 193.1 | 52 / 64 | 44 % |
+  | 50 % | 268 | 179.6 | 60 / 64 | 68 % |
+  | 100 % | 249 | 164.7 | 60 / 64 | 86 % |
+
+  At 0.0285 the 50 % figures were 253 and 167.
+- **Vems nej?** at 100 % (mean price; share of expensive QH removed):
+  - municipalities: 34 parks, 2.48 GW, 199.3 €/MWh, 10 %
+  - courts/county boards: 10 parks, 0.42 GW, 209.5 €/MWh, 1 %
+  - government without Aurora: 6 parks, 8.62 GW, 168.6 €/MWh, 57 %
+  - all: 50 parks, 11.51 GW, 164.7 €/MWh, 63 %
+- **Capped comparison at 50 %** (cap of 2.0 GW total): mean price 196.7 €/MWh, against 179.6
+  uncapped (actual 211.5); share removed 10.5 % against 35.5 %. With a 2.15 GW cap: 195.2 and
+  12.5 %.
+- **Export:**
+  - `wind-spread.json` now reads β from `beta_history.csv`: 1.64 €/MWh per 100 MW
+    [0.43, 2.79]. It also gives the measured wind range: sample max 2058 MW, p99 1812 MW, and a
+    history max of 2154 MW from all `q4_*.pqt` files. `headroom_alt.pqt` is no longer an export
+    input.
+  - `sim.json` has `capped` in place of the cautious `headline`. `method_compare` now carries
+    `capped_mean_price_se4` and `cap_mw`. `cap_table` is the capped setup at 2000 and 2150 MW.
+    The proxy fields in `baseline` are replaced by `max/p99_base_wind_mw`.
+  - `--final`: 0 warnings.
+- **Copy** (sv.json; all changed keys are in `_todo_proofread`):
+  - hero_assume: "mer än cirka 2,0 GW … som mest 2,2 GW under höstarna 2021–2026".
+  - s2: β, CI, sample, the lag-24 state and the sample max of 2,1 GW.
+  - source_beta: eSett, Nord Pool, Energinet, Energy-Charts.
+  - objections: the range objection; the DK objection, since DK is now controlled.
+  - method: Effekten, and Antagandena, which has the single capped sentence at 2,0 GW.
+  - H2 is fixed: no "percentil" or "högsta uppmätta" remains. "uppmätt" is used only for
+    eSett-measured SE4 wind. The capped sentence says "vindkraften som fanns", because base wind
+    on 12-14 is the proxy.
+- **Tests:**
+  - check-numbers now bans "percentil", "högsta uppmätta" and the old DK2 sentence. It checks
+    that the page β is 0.016, that the capped cap equals the observed line, that the capped price
+    lies between the page price and the actual, and that the wind-spread β sits inside its CI and
+    matches the page. It also checks that the measured ranges are ordered and below 2.5 GW.
+  - `npm test` passes: 486 spans, no-js and client-smoke.
+- **Docs** updated: TASK.md step 6, data/market/README.md (beta_history step 11), the generated
+  data/sim/README.md, tools/export-site-data/README.md and site/README.md.
+- **Open:**
+  - The step 11 changes need an adversarial review.
+  - SE3 prices from energy-charts carry the "private and internal use" label (step 8). The β
+    estimation uses them, but only the coefficient is published.
+  - 12-14 base wind is the proxy, a single day. It does not touch the 2 GW line: base max is
+    1940 MW.
+
+## 2026-12-14 — agent: step 11 review fixes
+- Applied research/review-11-beta-adoption.md (ok_with_fixes; every number reproduced
+  independently). Not committed.
+- **M1** (DK objection): the reply now says that DK and SE4 wind are hard to separate and that the
+  uncertainty runs "från nära noll till nästan det dubbla". The range is given as wind-spread CI
+  tokens: 0,4–2,8 € per 100 MW.
+- **M2:**
+  - `vems_note` now says the figures assume the effect holds above ~2,0 GW. It gives the
+    all-built share beyond the line as a token (86 %) and links to #method.
+  - The export's `method_compare` gains `pct_all`, `capped_mean_price_se4_all` (194.8) and
+    `page_mean_price_se4_all` (164.7).
+  - The method's capped sentence adds the all-built figure, 195 vs 165 €/MWh, with "det mesta av
+    sänkningen" resting on the effect above 2,0 GW. ("Nästan hela" would overstate it: about
+    two-thirds of the drop from 212 depends on the extrapolation.)
+  - The hero and the slider still show the one model.
+- **L1:**
+  - New `gw2` format in core.js. The six-Q4 max now reads "2,15 GW" in the hero and in the range
+    objection.
+  - Hero wording "inte mätt" → "knappt mätt".
+- **L2:** the s0-hero.njk comment now says β 0.016.
+- **L3:**
+  - export README: removed the stale `by_refuser` sentence.
+  - It now says `capped` and `cap_table` are built for checks and `method_compare` but are not
+    written to the page's sim.json.
+  - It documents `pct_all` and the parsed lag threshold.
+- **L4:** `lag24_spread_gt_eur_mwh` is now parsed from the beta_history filter name. The export
+  stops if it does not parse.
+- **L5:** the review status is updated in the data/sim/README.md template and in the generated file.
+  The sim was not re-run because the sim's outputs are unchanged.
+- **Optional items, also done:**
+  - TASK.md step 6 says the binary rule is not an independent check.
+  - data/market/README notes the 2026 weight (57 % of QH, 36 % of days) and the LOYO range
+    0.0146–0.0179.
+- **Tests:**
+  - check-numbers checks the all-built capped figure: it lies between the page and the actual, and
+    the page figure equals the slider at 100 %.
+  - no-js checks that Vems nej? has the caveat token and the #method link.
+  - `export-site-data --final`: 0 warnings. `npm run build && npm test` pass (493 spans, no-js,
+    client-smoke).
+- Changed keys added to `_todo_proofread`: hero_assume, objections, method, vems_note.

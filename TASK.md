@@ -166,14 +166,19 @@ notes = "..."
    and QH, add the parks' production to SE4 and apply the **partial-decoupling
    rule** (decided 2026-12-13 after research/review-5-market.md):
    `spread_new = max(0, spread - beta * added_mw)`, `price_se4_new = price_se3 + spread_new`,
-   with `beta` (EUR/MWh per MW) ∈ {0.020, 0.0285, 0.040} (empirical 95% CI and
-   central). Output: one row per QH per pct per beta with
+   with `beta` (EUR/MWh per MW) ∈ {0.010, 0.016, 0.022}, central 0.016 (user
+   decision 2026-12-14, step 11; was {0.020, 0.0285, 0.040}). The central value is
+   spec (c) (baseline + DK1/DK2 wind) on eSett actual SE4 wind, on QHs whose spread
+   24 h earlier was > €30, pooled Q4 2021–2026 with year FE
+   (`data/market/beta_history.csv`). Output: one row per QH per pct per beta with
    `price_se4_min/median/mean/max` across draws, and `share_draws_expensive`. Also
    write a summary table: pct × beta → share of expensive QHs removed, mean SE4
-   price, and mean added MW. The site quotes the low-beta (0.020) result as the
-   cautious figure. Cross-check: the binary rule using
-   `headroom_alt_to_10_mw` (from tools/calibrate-headroom). Flag any QH where
-   added MW goes far beyond the observed SE4-wind range (extrapolation).
+   price, and mean added MW. The site shows one model (central beta, uncapped,
+   step 7e). The binary rule using `headroom_alt_to_10_mw` (from
+   tools/calibrate-headroom) is reported but is not an independent check: it equals the
+   0.0285 rule. Flag any QH where
+   actual SE4 wind plus added MW goes beyond the observed range (2.0 GW; the capped
+   comparison uses 2.0 GW, sensitivity 2.15 GW).
 
 ### 7. Website
 - 7a. Research successful explainer one-pagers on complex topics (what makes them

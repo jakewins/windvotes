@@ -1,10 +1,25 @@
 {
  "schema_version": 1,
  "beta": {
-  "central": 0.02848,
-  "ci95": [0.01992,0.03993],
-  "per_100mw_eur": 2.85,
-  "per_100mw_eur_ci95": [1.99,3.99]
+  "central": 0.01636,
+  "ci95": [0.00425,0.02794],
+  "ci95_3day": [0.00173,0.02993],
+  "per_100mw_eur": 1.64,
+  "per_100mw_eur_ci95": [0.43,2.79]
  },
- "observed_se4_wind_max_mw": 2500
+ "source": {
+  "file": "data/market/beta_history.csv",
+  "sample": "pooled_2021_2026",
+  "filter": "lag24_spread_gt30",
+  "spec": "c",
+  "n_qh": 9536,
+  "n_days": 202,
+  "first_year": 2021,
+  "last_year": 2026
+ },
+ "lag24_spread_gt_eur_mwh": 30,
+ "sample_max_se4_wind_mw": 2058,
+ "sample_p99_se4_wind_mw": 1812,
+ "history_max_se4_wind_mw": 2154,
+ "observed_se4_wind_max_mw": 2000
 }

@@ -9,6 +9,16 @@ Per year, pooled 2021-2025 and pooled 2021-2026 (pooled adds year fixed effects;
 dummies are common). Variants restricted to QH whose PREVIOUS spread is > 0 EUR/MWh (lag 1 QH,
 and lag 4 QH = previous hour). These select on a lag of the outcome and are a floor check only.
 
+State-conditioned variant (step 11, adopted 2026-12-14; research/review-8-history.md Q3):
+`lag24_spread_gt30` keeps QH whose spread in the same QH 24 h earlier (UTC; the same local QH on
+the previous day except across DST) was > 30 EUR/MWh. That state is known before the auction, so
+it does not select on the outcome. Row (pooled_2021_2026, lag24_spread_gt30, c) is the page's
+central beta.
+
+SE4 wind 2026: eSett is nulled on 2026-12-12..13 (market-history day guard, review-8 H1). Those
+days are filled with Nord Pool SE4 actual wind (data/market/se4_prodcons.pqt `prod_wind_mw`);
+column `se4_wind_source`. Later days have neither and drop out.
+
 CI: block bootstrap over local days (1-day and 3-day blocks), 2000 draws, seed 0, computed
 from per-block X'X and X'y sums (exact OLS per draw, fast).
 
@@ -26,6 +36,7 @@ import polars as pl
 ROOT = Path(__file__).resolve().parents[2]
 HIST = ROOT / "data/market-history"
 OUT = ROOT / "data/market/beta_history.csv"
+NP_PRODCONS = ROOT / "data/market/se4_prodcons.pqt"  # Nord Pool SE4 actuals, 2026-12-06..13
 YEARS = [2021, 2022, 2023, 2024, 2025, 2026]
 BOOT = 2000
 SEED = 0
@@ -42,6 +53,16 @@ def load(year: int) -> pl.DataFrame | None:
         return None
     d = pl.read_parquet(q).join(
         pl.read_parquet(k).select("ts_utc", "dk1_wind_mw", "dk2_wind_mw"), on="ts_utc", how="left")
+    d = d.with_columns(se4_wind_source=pl.when(pl.col("se4_wind_mw").is_not_null())
+                       .then(pl.lit("esett")).otherwise(None))
+    if year == 2026 and NP_PRODCONS.exists():
+        npw = pl.read_parquet(NP_PRODCONS).select("ts_utc", np_wind_mw="prod_wind_mw")
+        d = d.join(npw, on="ts_utc", how="left").with_columns(
+            se4_wind_source=pl.when(pl.col("se4_wind_mw").is_null() & pl.col("np_wind_mw").is_not_null())
+            .then(pl.lit("nordpool")).otherwise(pl.col("se4_wind_source")),
+            se4_wind_mw=pl.coalesce("se4_wind_mw", "np_wind_mw")).drop("np_wind_mw")
+    lag24 = d.select(ts_utc=pl.col("ts_utc") + pl.duration(hours=24), spread_lag24=pl.col(Y))
+    d = d.join(lag24, on="ts_utc", how="left")
     local = pl.col("ts_utc").dt.convert_time_zone("Europe/Stockholm")
     d = d.sort("ts_utc").with_columns(
         hour=local.dt.hour(), day=local.dt.date(), year=pl.lit(year),
@@ -102,11 +123,15 @@ def main() -> None:
         df0 = df0.drop_nulls(C + [Y])
         pooled = len(ys) > 1
         for filt, cond in (("all", None), ("prev_qh_spread_gt0", pl.col("spread_lag1") > 0),
-                           ("prev_hour_spread_gt0", pl.col("spread_lag4") > 0)):
+                           ("prev_hour_spread_gt0", pl.col("spread_lag4") > 0),
+                           ("lag24_spread_gt30", pl.col("spread_lag24") > 30)):
             df = df0 if cond is None else df0.filter(cond)
             for spec, xs in (("a", A), ("c", C)):
                 r = {"sample": lab, "filter": filt, "spec": spec, "n_qh": df.height,
                      "n_days": df["day"].n_unique(),
+                     "n_qh_nordpool_wind": int((df["se4_wind_source"] == "nordpool").sum()),
+                     "max_se4_wind_mw": float(df["se4_wind_mw"].max()),
+                     "p99_se4_wind_mw": float(df["se4_wind_mw"].quantile(0.99)),
                      "mean_spread_eur_mwh": float(df[Y].mean()),
                      "share_spread_le_1": float((df[Y] <= 1).mean()),
                      "corr_se4_dk2_wind": float(np.corrcoef(df["se4_wind_mw"].to_numpy(),

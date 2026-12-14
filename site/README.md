@@ -43,7 +43,8 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
   `(sim, opts) → SVG string`) run both at build time and in the browser.
 - **One model, prices (step 7e, user decision 2026-12-14).** The page shows only the
   "optimistic" model, `sim.hero_central` (step 6 `headlines.central_excl`): central production,
-  without Aurora, β 0.0285, uncapped. The cautious-vs-central dual presentation, the
+  without Aurora, β 0.016, uncapped (step 11, user decision 2026-12-14; was 0.0285). The
+  cautious-vs-central dual presentation, the
   "Ändra antaganden" panel (β, production, Aurora), the share-removed band chart and the cap
   table are gone from the page (the data stays in `sim.json`). The prerendered state is 50 %.
 - **Centrepiece chart** (`charts/daily.js`, `sim.daily_max`): one bar per local
@@ -55,8 +56,17 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
   `<details>` table under the chart ("Visa siffrorna per dag") is the accessible / no-JS
   fallback and follows the slider. Hero: the mean over days of the bars at 50 % vs the real
   mean daily max, one line on who refused, and one line (near the chart) saying the result
-  assumes the measured wind effect continues beyond the observed ~2.5 GW, with the share of QH
-  where that applies, linking to "Så räknade vi". A fuller method section comes later.
+  assumes the wind effect continues above ~2.0 GW of SE4 wind (`sim.observed_se4_wind_max_mw`;
+  measured SE4 wind has peaked at 2.15 GW in six Q4s, `wind-spread.history_max_se4_wind_mw`),
+  with the share of QH where actual + added wind exceeds it, linking to "Så räknade vi". A
+  fuller method section comes later.
+- **β and the observed range (step 11).** `wind-spread.json` carries β 0.0164 [0.004, 0.028]
+  from `data/market/beta_history.csv` (spec c with DK1/DK2 wind, eSett actual SE4 wind, QHs
+  whose spread 24 h earlier was > €30, pooled Q4 2021–2026) and the measured SE4 wind range.
+  The proxy-based 2.5 / 3.2 GW figures and the "99:e percentilen … högsta uppmätta" copy are
+  gone (review-8 H2); `check-numbers` bans them. "Så räknade vi" has one capped comparison:
+  the same model with the effect counted only up to 2.0 GW of total SE4 wind
+  (`sim.method_compare`).
 - **Vems nej?** (`s0b-refusers.njk`): for municipalities, courts and county boards, and the
   government, the number of parks, GW, mean SE4 price and share of expensive QH removed if all
   of that group's parks had been built, with the page's model (central), from
@@ -74,7 +84,9 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
     src/css/site.css          palette tokens (plan §4), dark mode, layout
     tests/check-numbers.mjs   every data-k matches its data; no bare digits in copy; banned words
                               (floor claims, SEK, "Kontroll", the old cap wording, blame words,
-                              Stora Middelgrund as uncertain, the dual-framing phrases);
+                              Stora Middelgrund as uncertain, the dual-framing phrases, the
+                              proxy "percentil"/"högsta uppmätta" copy); β 0.016 and the capped
+                              comparison; wind-spread β/range sanity;
                               by_refuser sanity; daily_max: pct 0 = actual, p50 non-increasing in
                               pct, means/counts match the arrays, days span the period
     tests/no-js.mjs           prerendered daily chart (byte-equal to dailyChart at 50 %, one
