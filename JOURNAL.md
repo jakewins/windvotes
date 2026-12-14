@@ -1122,3 +1122,28 @@ step 12. One author agent, then an adversarial reviewer, then commit.
   except manifest.json.
 - **Tests.** `export-site-data --final` gives 0 warnings. `npm run build && npm test` pass:
   check-numbers ok (507 spans), no-js ok, client-smoke ok.
+
+## 2026-12-14 — reviewer: step 12 household bill
+- Review in research/review-12-household-bill.md. No page number changed.
+- **Verified:**
+  - The actual bill, recomputed independently on the Stockholm-month QH grid, is 5 149.83 kr.
+  - Per-draw cost, then the median, is what the code does; it matches bill.csv exactly.
+  - Riksbank 11.10174, confirmed live.
+  - Energy tax 36.0 öre (Skatteverket).
+  - Energimyndigheten EN0102_13/6/5 values are confirmed.
+  - Ruhnau formulas are confirmed.
+  - VAT handling: no double count.
+  - Outputs reproduce byte for byte.
+- **Fixed:**
+  - The hero line now says "om X % av parkerna" (M1).
+  - The bill line now says what is excluded (M2).
+  - The GSHP-in-combination sensitivity used the 2023 house count: now 15 587 kWh (L1).
+  - The check-numbers kr guard is tightened (catches "kr:", "kr)", "krona/kronan") and was
+    mutation-tested (L2).
+  - README notes on the Vattenfall markup and the SE4 regional cross-check.
+- **For the lead:**
+  - M3: the national kWh is ~3–5 % high for SE4 (Skåne −6 % vs Riket, from EM-14). Keep it
+    or scale it.
+  - M4: ERA5 shallow soil makes autumn GSHP COP optimistic.
+  - L6: commit the weighted temperatures.
+  - E.ON prices still need the human browser check.

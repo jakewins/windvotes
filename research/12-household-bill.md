@@ -93,7 +93,7 @@ sources: `data/household/README.md` (parameters in `data/household/params.toml`)
 | air-to-water heat pump | 1 704 | 5 808 | 5 090 | −12.4 % | −16.6 % |
 | GSHP, floor heating | 1 492 | 5 096 | 4 469 | −12.3 % | −16.6 % |
 | annual 12 000 kWh (milder SE4, assumption) | 1 220 | 4 179 | 3 666 | −12.3 % | −16.5 % |
-| annual 15 770 kWh (GSHP in combination) | 1 663 | 5 663 | 4 961 | −12.4 % | −16.7 % |
+| annual 15 587 kWh (GSHP in combination; review 12: was 15 770 from the 2023 house count) | 1 641 | 5 591 | 4 898 | −12.4 % | −16.6 % |
 | hushållsel 5 654 kWh | 1 499 | 5 120 | 4 488 | −12.3 % | −16.6 % |
 | flat household shape | 1 510 | 5 075 | 4 441 | −12.5 % | −16.8 % |
 | heat from daily-mean temperature | 1 535 | 5 252 | 4 605 | −12.3 % | −16.5 % |

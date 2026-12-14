@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "generated_by": "tools/export-site-data",
- "git_head": "76e29c9ee779330057cd239990b229f5c159bce3",
+ "git_head": "9a01c0ee790c6a7661e7d935111e7bc1671c2bd5",
  "provisional": {
   "sim": false,
   "parks": false,
@@ -68,11 +68,11 @@
   {
    "path": "data/household/site.json",
    "sha256": "604cb9fb41c34138e5b29722888b31d20d2768ba32da3d3a7a23c45d26e1464f",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/household/params.toml",
-   "sha256": "7e316af451e3a477af9dab1efb4c07587200a5222ef021d32e3a8b4c0016baca",
+   "sha256": "0d994b5d4e8c6cb4980d8b618d8b25d1e0d45111e61edca1a52de7c7e108de8b",
    "committed": false
   },
   {

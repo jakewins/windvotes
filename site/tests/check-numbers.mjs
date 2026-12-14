@@ -26,7 +26,7 @@ const WHITELIST = [/\bSE[1-4]\b/g, /\bDK2\b/g, /av 10 kvartar/g, /per 100 MW/g, 
 // mechanism wording (review-5 B4); Stora Middelgrund is no longer an uncertain-zone park;
 // neutral wording about who refused (no blame). Step 12 (user decision 2026-12-14): "kr" is
 // allowed only right after a household# number span (the model villa's bill); SEK/kronor stay out.
-const FORBIDDEN = [/(^|\s)minst(\s|$)/i, /(^|\s)golv/i, /billigare än SE3/i, /(^|\s)kr[\s.]/i, /\bSEK\b/, /kronor/i,
+const FORBIDDEN = [/(^|\s)minst(\s|$)/i, /(^|\s)golv/i, /billigare än SE3/i, /(^|[^\p{L}\p{N}])kr(?![\p{L}])/iu, /\d\s*kr(?![\p{L}])/iu, /\bSEK\b/, /\bkron(a|an|or|orna)\b/i,
   /\bKontroll\b/, /kunnat mäta/i, /största vindmängd vi har mätt/i, /kabeln mellan SE3 och SE4/i,
   /Stora Middelgrund[^.]{0,120}osäker/i, /\bskuld/i, /skyldig/i, /sabotera/i, /\bbov(en|ar|arna)?\b/i,
   /\bblockera/i, /\bsvek/i, /\bfel beslut/i, /\bslog undan/i,

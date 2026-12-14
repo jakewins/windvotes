@@ -34,6 +34,12 @@ in total, of which **5 357 kWh household electricity** and 9 109 kWh for heat an
 no table splits heating systems by region [EM-14], so for milder SE4 it is probably somewhat
 high (sensitivity 12 000 kWh, an assumption). The 2024 values are model estimates carried
 forward from the 2022 survey [EM-5 note].
+Review 12 cross-check (EM-14 with EN0102_11 house counts, all heating systems, excl.
+hushållsel): Skåne 13.3 MWh per house vs 14.2 for Riket (−6 %), Blekinge 9.9, Halland 11.5,
+Kronoberg 14.8, Kalmar 15.7. So the SE4 heat part is likely a few to ~10 % below the national
+figure, i.e. a total nearer 13 500–14 000 kWh than 12 000; the 12 000 sensitivity is a generous
+lower bound. EN0102_13 has no year variable in the API; its release (2025-06-10) is the 2024
+one, consistent with EN0102_6.
 
 **Temperature.** Hourly ERA5 2 m air temperature and soil temperature (100–255 cm) from the
 Open-Meteo archive API (`models=era5`) at eight SE4 towns, weighted by kommun population (SCB
@@ -86,6 +92,10 @@ and Ei describes "kvartsprisavtal som ändras var 15:e minut" [EI-KVART]):
   2.55 öre (Öresundskraft [OK-MARKUP]) and 12.5 öre (Tibber SE4: 7.5 öre markup + 5.0 öre
   variable fees in November [BOIO-TIBBER], secondary source). The markup adds the same kr to
   both bills, so the saving in kr does not depend on it.
+  - Review 12: Vattenfall's 7.00 öre is for its *månadspris* product, and Vattenfall adds a
+    profile cost, an elcertifikat fee and a fixed annual fee on top, so its all-in markup is
+    higher; the 12.5 öre sensitivity covers this. The supplier fee (49 kr, Tibber) and the
+    markup (Vattenfall) come from different suppliers.
 - VAT 25 % [SKV-MOMS].
 - **Whole bill** (secondary line; does not change with the counterfactual): energy tax
   **36.0 öre/kWh** excl. VAT from 1 Jan 2026 [SKV-EL2026] (no northern reduction in SE4); E.ON
@@ -120,10 +130,10 @@ model's known weak point (data/sim/README.md method 4b).
 | id | publisher | url | quote / value |
 |---|---|---|---|
 | EM-13 | Energimyndigheten (statistikdatabas, PxWeb) | https://pxexternal.energimyndigheten.se/pxweb/sv/Energimyndighetens_statistikdatabas/Energimyndighetens_statistikdatabas__Officiell_energistatistik__Bostader_och_lokaler__Smahus/EN0102_13.px | "Småhus: Total energianvändning för värme och varmvatten uppdelat på uppvärmningssätt och energimängd", 2024, GWh: "Enbart Berg/jord/sjöv.pump" El (inkl. hushållsel) 3521, El (exkl. hushållsel) 2217; "Berg/jord/sjöv.pump i kombination" 3705 / 2446 |
-| EM-6 | Energimyndigheten | same database, table EN0102_6 | "Uppvärmningssätt antal och andel (%) 2014-", 2024, tusental: "Enbart Berg/jord/sjöv.pump" 243.4; "Berg/jord/sjöv.pump i kombination" 234.9 |
+| EM-6 | Energimyndigheten | same database, table EN0102_6 | "Uppvärmningssätt antal och andel (%) 2014-", 2024, tusental: "Enbart Berg/jord/sjöv.pump" 243.4; "Berg/jord/sjöv.pump i kombination" 237.7 (2023: 234.9) |
 | EM-5 | Energimyndigheten | same database, table EN0102_5 | "Småhus: Användning av hushållsel 1970-", 2024: 5654 kWh/hus; note: "Inga undersökningar har genomförts avseende år 2015, 2017, 2019, 2020,2021,2023 och 2024 istället har energianvändningen modellskattats utifrån föregående års resultat." |
 | EM-14 | Energimyndigheten | same database, table EN0102_14 | electricity by län (Skåne 3009 GWh incl. hushållsel, 2024), no split by heating system |
-| RUHNAU | Ruhnau, Hirth, Praktiknjo, Sci Data 6:189 (2019), doi 10.1038/s41597-019-0199-y (open access, read via Europe PMC PMC6773861) | https://europepmc.org/article/PMC/PMC6773861 | ASHP "6.08 − 0.09ΔT + 0.0005ΔT²", GSHP "10.29 − 0.21ΔT + 0.0012ΔT²"; radiators "40 °C − 1.0·T"; floor "30 °C − 0.5·T"; "a constant heat sink temperature of 50 °C is assumed"; "a temperature difference of 5 K is subtracted from the ERA-Interim ground temperature"; "The magnitude of the correction factor is set to 0.85"; "the average heating threshold of approximately 15 °C"; "a portfolio of around 20% water heating and 80% space heating" |
+| RUHNAU | Ruhnau, Hirth, Praktiknjo, Sci Data 6:189 (2019), doi 10.1038/s41597-019-0199-y (open access, read via Europe PMC PMC6773861; review 12 re-read it at https://pmc.ncbi.nlm.nih.gov/articles/PMC6773861/, Europe PMC returns 403 to fetch tools) | https://europepmc.org/article/PMC/PMC6773861 | ASHP "6.08 − 0.09ΔT + 0.0005ΔT²", GSHP "10.29 − 0.21ΔT + 0.0012ΔT²"; radiators "40 °C − 1.0·T"; floor "30 °C − 0.5·T"; "a constant heat sink temperature of 50 °C is assumed"; "a temperature difference of 5 K is subtracted from the ERA-Interim ground temperature"; "The magnitude of the correction factor is set to 0.85"; "the average heating threshold of approximately 15 °C"; "a portfolio of around 20% water heating and 80% space heating" |
 | SMHI-GD | SMHI | https://www.smhi.se/professionella-tjanster/hallbara-stader/smhi-energi-index-och-graddagar---normalarskorrigering-varme | "Graddagar – Balanstemperatur +17°C" |
 | ENERTECH | Zimmermann (Enertech) for Energimyndigheten, 2009 | https://www.energimyndigheten.se/globalassets/statistik/festis/elmatning-i-bostader/final_report.pdf | "The 10 minute values are merged per hour in order to obtain 24 values (one per hour) given in Watt." (charts only; not used numerically) |
 | SCB-ELEO | SCB, Månatlig elstatistik, ElEO | https://api.scb.se/OV0104/v1/doris/sv/ssd/EN/EN0108/EN0108A/ElEO | SE4 "övrigt (bostäder, service m.m.)" GWh per month; November share 2021–2025: 8.9, 8.3, 10.2, 9.3, 9.8 % (our computation) |
@@ -149,7 +159,7 @@ extraction); RB-FX, SCB-POP and the ERA5 data are fetched by the tool itself.
 
 <!-- results:start (written by tools/household-bill) -->
 
-Last run: 2026-12-14 (26 s). Population weights (SCB 2024):
+Last run: 2026-12-14 (30 s). Population weights (SCB 2024):
 Malmo 365 644, Helsingborg 152 091, Lund 131 590, Kristianstad 86 379, Karlskrona 66 301, Vaxjo 98 334, Halmstad 106 084, Kalmar 72 704.
 
 ### November 2026 bill (page model: central production, without Aurora, β 0.016, uncapped; median over 2000 draws)
@@ -198,7 +208,7 @@ seasonal performance (heat / heat-pump electricity) 3.46.
 | heat_pump_air_water_radiator | 10.1 % | 3.01 | 1704 | 5 808 | 5 090 | -12.4 % | -16.6 % |
 | heat_pump_ground_floor_heating | 9.1 % | 4.11 | 1492 | 5 096 | 4 469 | -12.3 % | -16.6 % |
 | total_12000_kwh | 8.9 % | 3.46 | 1220 | 4 179 | 3 666 | -12.3 % | -16.5 % |
-| total_15770_kwh | 9.1 % | 3.46 | 1663 | 5 663 | 4 961 | -12.4 % | -16.7 % |
+| total_15587_kwh | 9.1 % | 3.46 | 1641 | 5 591 | 4 898 | -12.4 % | -16.6 % |
 | household_5654_kwh | 9.0 % | 3.46 | 1499 | 5 120 | 4 488 | -12.3 % | -16.6 % |
 | flat_household_shape | 9.0 % | 3.46 | 1510 | 5 075 | 4 441 | -12.5 % | -16.8 % |
 | daily_mean_temperature | 9.1 % | 3.46 | 1535 | 5 252 | 4 605 | -12.3 % | -16.5 % |

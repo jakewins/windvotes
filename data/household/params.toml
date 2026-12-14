@@ -72,9 +72,10 @@ supplier_fee_sek_month = 39.2
 [sensitivity]
 balance_temp_c = [13.0, 17.0]
 dhw_share_of_heat = [0.15, 0.30]
-# 15 770: "Berg/jord/sjöv.pump i kombination" 3705 GWh / 234.9 thousand [EM-13, EM-6].
+# 15 587: "Berg/jord/sjöv.pump i kombination" 3705 GWh / 237.7 thousand (2024) [EM-13, EM-6].
+# (Review 12: was 15 770 from the 2023 house count 234.9.)
 # 12 000: ASSUMPTION, a milder-climate SE4 house (no regional source).
-total_kwh_year = [12000.0, 15770.0]
+total_kwh_year = [12000.0, 15587.0]
 # 5 654 kWh/hus: Energimyndigheten EN0102_5 hushållsel 2024 [EM-5].
 household_kwh_year = [5654.0]
 markup_ore_kwh = [2.55, 12.5]
