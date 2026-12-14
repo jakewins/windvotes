@@ -1227,3 +1227,15 @@ one exists. Author agent, then adversarial review. The SE4-vs-national scaling q
   byte-identical across reruns.
 - **Open.** Human check of a post-2016 source for the air-to-water → elvärme (v)
   classification. SE4 scaling (M3) still with the user. E.ON browser check.
+
+## 2026-12-14 — lead: step 12b accepted
+
+Accepted review-12b's central case: an air-to-water villa with heat demand per m² from
+Energimyndigheten's ground-source houses, scaled to the average småhus of 157.3 m². That
+gives 1 666 kWh in November 2026 and 5 680 → 4 980 kr at 50 % built. It agrees with the
+direct "Enbart elvärme (v)" bracket to within 2 %. Heat MWh and SPFs stay off the page.
+Still open:
+- **User decision:** SE4 vs national scaling (review-12 M3).
+- **Human browser checks:** eon.se grid prices, and a post-2016 confirmation that
+  Energimyndigheten still classes air-to-water as elvärme (v).
+- **Proofreading:** `hero_bill` and `method`.
