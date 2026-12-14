@@ -1147,3 +1147,15 @@ step 12. One author agent, then an adversarial reviewer, then commit.
   - M4: ERA5 shallow soil makes autumn GSHP COP optimistic.
   - L6: commit the weighted temperatures.
   - E.ON prices still need the human browser check.
+
+## 2026-12-14 — lead: step 12b, the model house uses an air-to-water heat pump
+
+User correction: the model villa should have an **air-to-water** heat pump (luft/vatten),
+not ground-source. Step 12 was built and reviewed (9ee402e) with ground-source as central
+and air-to-water only as a sensitivity. That sensitivity kept the annual total fixed at the
+ground-source statistic (14 466 kWh), which is wrong when the pump is swapped: the same
+house with a less efficient pump uses more electricity. Step 12b makes air-to-water
+central, calibrates the house's *heat* demand from an Energimyndigheten statistic and
+derives electricity through the air-source COP, or uses a direct air-to-water statistic if
+one exists. Author agent, then adversarial review. The SE4-vs-national scaling question
+(review-12 M3) is still with the user and is not part of 12b.
