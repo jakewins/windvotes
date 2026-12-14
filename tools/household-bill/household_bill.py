@@ -6,10 +6,12 @@ SE4 prices vs. the page's counterfactual (N % of the refused parks built).
 2. Load per QH = household electricity (annual figure x hour-of-day shape)
    + heat-pump electricity = space heat (degree-hours below a balance temperature) / COP(T)
    + hot water (flat) / COP_dhw(T). COP falls with outdoor temperature (Ruhnau et al. 2019).
-   The two heat coefficients are scaled so that the model's total over the reference year
-   (the year the sourced annual statistic refers to, with that year's temperatures) equals
-   the sourced annual electricity use, with the sourced household/heat-pump split and hot-water
-   share.
+   The house has an air-to-water heat pump (step 12b, user correction). No statistic covers
+   air-to-water houses alone, so the house's HEAT demand is calibrated from the ground-source
+   statistic: the two heat coefficients are scaled so that a ground-source pump in the house,
+   run on the reference year's temperatures, uses the sourced electricity (with the sourced
+   household split and the hot-water share). The air-to-water electricity then follows from
+   the same heat through the air-source COP. Pump swaps in the sensitivities keep the heat.
 3. Bill (headline, user decision 2026-12-14): sum over November QH of load x (spot SE4 +
    supplier markup), + 25 % VAT, SEK at the Riksbank November 2026 average EUR/SEK.
    Whole-bill line adds energy tax and a grid fee (unchanged by the counterfactual).
@@ -166,20 +168,21 @@ def fx_check(b: dict, no_fetch: bool) -> str:
 def cop(temp_c: np.ndarray, soil_c: np.ndarray, sink_c: np.ndarray, hp: dict) -> np.ndarray:
     """Ruhnau et al. (2019) COP regression on dT = sink - source. Source = outdoor air (ASHP)
     or ERA5 ground temperature minus hp.ground_dt_k (GSHP, as in the paper); dT is floored at
-    hp.dt_min_k (0 = no floor)."""
+    hp.dt_min_k (the paper: 15 K)."""
     src = temp_c if hp["source"] == "air" else soil_c - hp["ground_dt_k"]
     d = np.maximum(sink_c - src, hp["dt_min_k"])
     a, b, c = hp["cop_coeffs"]
     return hp["correction_factor"] * (a + b * d + c * d * d)
 
 
-def heat_parts(temp_c: np.ndarray, soil_c: np.ndarray, m: dict):
-    """Per QH: degree-hours of space heat demand and the two COPs."""
-    hp = m["heat_pump"]
+def heat_parts(temp_c: np.ndarray, soil_c: np.ndarray, m: dict, hp: dict):
+    """Per QH: degree-hours of space heat demand and the two COPs of heat pump `hp`."""
     dh = np.maximum(0.0, m["balance_temp_c"] - temp_c) * 0.25          # K*h per QH
     sink_sh = hp["sink_sh_c"][0] + hp["sink_sh_c"][1] * temp_c
     cop_sh = cop(temp_c, soil_c, sink_sh, hp)
     cop_dhw = cop(temp_c, soil_c, np.full_like(temp_c, hp["sink_dhw_c"]), hp)
+    if (cop_sh < 1).any() or (cop_dhw < 1).any():
+        die("a COP below 1: the regression is outside its range")
     return dh, cop_sh, cop_dhw
 
 
@@ -190,16 +193,23 @@ def hour_shape(ts: pl.Series, shape24: list[float]) -> np.ndarray:
 
 
 def calibrate(temp_ref: np.ndarray, soil_ref: np.ndarray, ts_ref: pl.Series, m: dict) -> dict:
-    """Coefficients so that the reference year reproduces the sourced annual figures.
+    """Heat coefficients from the sourced statistic (m.calibration): the house's heat demand
+    is set so that the CALIBRATION heat pump (step 12b: ground source, the one heat-pump
+    category with its own statistic) uses the statistic's electricity on the reference year.
+    The house is then run with m.heat_pump (central: air-to-water) on the same heat demand.
     Unknowns: c (kWh heat per K*h of space heat demand) and d (kWh heat of hot water per QH).
     Hot water is share s of total heat:  d*N = s/(1-s) * c*HDH.
-    Heat-pump electricity:  c*sum(dh/cop_sh) + d*sum(1/cop_dhw) = E_hp."""
+    Calibration pump electricity:  c*sum(dh/cop_sh) + d*sum(1/cop_dhw) = E_total - E_household.
+    (The calibration pump has no backup heater.)"""
     n = len(temp_ref)
     if np.isnan(temp_ref).any() or np.isnan(soil_ref).any():
         die("reference-year temperature has gaps")
-    dh, cop_sh, cop_dhw = heat_parts(temp_ref, soil_ref, m)
+    hpc = m["calibration"]["heat_pump"]
+    if hpc.get("bivalent_temp_c") is not None:
+        die("the calibration heat pump must not have a backup heater")
+    dh, cop_sh, cop_dhw = heat_parts(temp_ref, soil_ref, m, hpc)
     e_hh = m["household_kwh_year"]
-    e_hp = m["total_kwh_year"] - e_hh
+    e_hp = m["calibration"]["total_kwh_year"] - e_hh
     s = m["dhw_share_of_heat"]
     hdh = dh.sum()
     k = s / (1 - s) * hdh / n                    # d = k * c
@@ -207,28 +217,45 @@ def calibrate(temp_ref: np.ndarray, soil_ref: np.ndarray, ts_ref: pl.Series, m: 
     d = k * c
     hh_shape = hour_shape(ts_ref, m["household_hour_shape"])
     hh_per_qh = e_hh / hh_shape.sum()            # kWh per QH at shape 1
+    heat = c * hdh + d * n
     return {"c_kwh_per_kh": c, "d_kwh_heat_per_qh": d, "hh_kwh_per_qh": hh_per_qh,
-            "ref_hdh_kh": hdh, "ref_n_qh": n,
-            "ref_heat_kwh": c * hdh + d * n, "ref_spf": (c * hdh + d * n) / e_hp}
+            "ref_hdh_kh": hdh, "ref_n_qh": n, "ref_heat_kwh": heat,
+            "calib_hp_kwh": e_hp, "calib_spf": heat / e_hp}
 
 
-def load_kwh(temp_c, soil_c, ts: pl.Series, m: dict, cal: dict) -> dict[str, np.ndarray]:
-    dh, cop_sh, cop_dhw = heat_parts(temp_c, soil_c, m)
+def load_kwh(temp_c, soil_c, ts: pl.Series, m: dict, cal: dict, hp: dict | None = None
+             ) -> dict[str, np.ndarray]:
+    """Per-QH load of the house run with heat pump `hp` (default m.heat_pump). With
+    hp.bivalent_temp_c set, the pump's space heat is capped at what it delivers at that
+    temperature and an electric backup heater (COP 1) covers the rest."""
+    hp = m["heat_pump"] if hp is None else hp
+    dh, cop_sh, cop_dhw = heat_parts(temp_c, soil_c, m, hp)
     sh_heat = cal["c_kwh_per_kh"] * dh
     dhw_heat = np.full_like(temp_c, cal["d_kwh_heat_per_qh"])
-    hp_el = sh_heat / cop_sh + dhw_heat / cop_dhw
+    if hp.get("bivalent_temp_c") is not None:
+        cap = cal["c_kwh_per_kh"] * max(0.0, m["balance_temp_c"] - hp["bivalent_temp_c"]) * 0.25
+        backup = np.maximum(0.0, sh_heat - cap)
+    else:
+        backup = np.zeros_like(sh_heat)
+    hp_el = (sh_heat - backup) / cop_sh + backup + dhw_heat / cop_dhw
     hh = cal["hh_kwh_per_qh"] * hour_shape(ts, m["household_hour_shape"])
     return {"household_kwh": hh, "heat_pump_kwh": hp_el, "load_kwh": hh + hp_el,
-            "heat_kwh": sh_heat + dhw_heat, "cop_space_heat": cop_sh}
+            "heat_kwh": sh_heat + dhw_heat, "backup_heat_kwh": backup, "cop_space_heat": cop_sh}
 
 
-def model_variant(base: dict, **over) -> dict:
+def resolve_model(base: dict, pumps: dict, **over) -> dict:
+    """A copy of the [model] table with overrides; heat-pump names resolved to their tables."""
     m = json.loads(json.dumps(base))
     for k, v in over.items():
-        if k.startswith("hp_"):
-            m["heat_pump"] = json.loads(json.dumps(v))
+        if k == "calibration":
+            m["calibration"] = m["calibration"] | v
         else:
             m[k] = v
+    for t in (m, m["calibration"]):
+        if isinstance(t["heat_pump"], str):
+            if t["heat_pump"] not in pumps:
+                die(f"unknown heat pump {t['heat_pump']}")
+            t["heat_pump"] = pumps[t["heat_pump"]] | {"name": t["heat_pump"]}
     return m
 
 
@@ -361,6 +388,7 @@ def main() -> None:
     t0 = time.time()
     P = tomllib.loads(PARAMS.read_text())
     m0 = P["model"]
+    pumps = P["heat_pumps"]
     b = P["bill"]
     points = P["temperature"]["points"]
     pop = population(points, P["temperature"]["population_year"], args.no_fetch)
@@ -388,18 +416,21 @@ def main() -> None:
     temp_ref = fill(temp_ref)
     soil_ref = fill(to_qh(t_ref_h, ts_ref, "soil_c"))
 
-    # sensitivity grid: (label, model overrides)
+    # sensitivity grid: (label, model overrides). The heat demand is always re-calibrated.
+    S = P["sensitivity"]
     sens_models = [("central", {})]
-    for bt in P["sensitivity"]["balance_temp_c"]:
+    for bt in S["balance_temp_c"]:
         sens_models.append((f"balance_temp_{bt:g}C", {"balance_temp_c": bt}))
-    for s in P["sensitivity"]["dhw_share_of_heat"]:
+    for s in S["dhw_share_of_heat"]:
         sens_models.append((f"dhw_share_{s:g}", {"dhw_share_of_heat": s}))
-    for name, hp in P["sensitivity"]["heat_pumps"].items():
-        sens_models.append((f"heat_pump_{name}", {"hp_": hp}))
-    for tot in P["sensitivity"]["total_kwh_year"]:
-        sens_models.append((f"total_{tot:g}_kwh", {"total_kwh_year": tot}))
-    for hh in P["sensitivity"]["household_kwh_year"]:
+    for name in S["heat_pumps"]:
+        sens_models.append((f"heat_pump_{name}", {"heat_pump": name}))
+    for tot in S["calibration_total_kwh_year"]:
+        sens_models.append((f"calibration_total_{tot:g}_kwh",
+                            {"calibration": {"total_kwh_year": tot}}))
+    for hh in S["household_kwh_year"]:
         sens_models.append((f"household_{hh:g}_kwh", {"household_kwh_year": hh}))
+    sens_models.append(("elvarme_v_direct", json.loads(json.dumps(S["elvarme_v_direct"]))))
     sens_models.append(("flat_household_shape", {"household_hour_shape": [1.0] * 24}))
     sens_models.append(("daily_mean_temperature", {"_daily_mean": True}))
 
@@ -428,18 +459,29 @@ def main() -> None:
     cals: dict[str, dict] = {}
     for label, over in sens_models:
         daily_mean = over.pop("_daily_mean", False)
-        mm = model_variant(m0, **over)
+        mm = resolve_model(m0, pumps, **over)
         tr, tn = (temp_ref_daily, temp_daily) if daily_mean else (temp_ref, temp)
         cal = calibrate(tr, soil_ref, ts_ref, mm)
+        # calibration identity: the calibration pump reproduces the statistic exactly
+        ref_c = load_kwh(tr, soil_ref, ts_ref, mm, cal, mm["calibration"]["heat_pump"])
+        tot_c = mm["calibration"]["total_kwh_year"]
+        if abs(float(ref_c["load_kwh"].sum()) - tot_c) > 1e-6 * tot_c:
+            die(f"calibration failed for {label}")
         ld = load_kwh(np.nan_to_num(tn, nan=0.0), np.nan_to_num(soil, nan=0.0), ts, mm, cal)
         for k in ld:
             ld[k] = np.where(np.isnan(tn), np.nan, ld[k])
         ref = load_kwh(tr, soil_ref, ts_ref, mm, cal)
+        cal["heat_pump"] = mm["heat_pump"]["name"]
+        cal["calib_heat_pump"] = mm["calibration"]["heat_pump"]["name"]
+        cal["calib_total_kwh"] = tot_c
+        cal["household_kwh_year"] = mm["household_kwh_year"]
         cal["ref_total_kwh"] = float(ref["load_kwh"].sum())
+        cal["ref_hp_kwh"] = float(ref["heat_pump_kwh"].sum())
+        cal["ref_spf"] = cal["ref_heat_kwh"] / cal["ref_hp_kwh"]
+        cal["ref_backup_share_of_heat"] = float(ref["backup_heat_kwh"].sum()) / cal["ref_heat_kwh"]
         cal["ref_month_share"] = monthly_shares(ts_ref, ref["load_kwh"])
+        cal["nov_backup_heat_kwh"] = float(np.nansum(np.where(in_month, ld["backup_heat_kwh"], 0)))
         loads[label], cals[label] = ld, cal
-        if abs(cal["ref_total_kwh"] - mm["total_kwh_year"]) > 1e-6 * mm["total_kwh_year"]:
-            die(f"calibration failed for {label}")
 
     central = loads["central"]
     w_central = np.where(in_month, central["load_kwh"], 0.0)
@@ -540,9 +582,15 @@ def main() -> None:
         key = "load" if label == "central" else f"load:{label}"
         kwh_l = float(weights[key].sum())
         row = {"kind": "load_model", "variant": label, "nov_kwh": kwh_l,
+               "heat_pump": cals[label]["heat_pump"],
+               "calibration": f"{cals[label]['calib_heat_pump']} "
+                              f"{cals[label]['calib_total_kwh']:.0f} kWh",
+               "ref_year_heat_kwh": cals[label]["ref_heat_kwh"],
                "ref_year_total_kwh": cals[label]["ref_total_kwh"],
                "ref_year_nov_share": cals[label]["ref_month_share"][11],
-               "ref_year_spf": cals[label]["ref_spf"]}
+               "ref_year_spf": cals[label]["ref_spf"],
+               "ref_year_backup_share_of_heat": cals[label]["ref_backup_share_of_heat"],
+               "nov_backup_heat_kwh": cals[label]["nov_backup_heat_kwh"]}
         for pct in (0, 25, 50, 100):
             c = float(np.median(electricity_cost_sek(res_page[pct][key], kwh_l, b)))
             row[f"cost_sek_pct{pct:03d}"] = c
@@ -577,7 +625,16 @@ def main() -> None:
            "params": {k: b[k] for k in ("eur_sek", "markup_ore_kwh", "vat", "energy_tax_ore_kwh",
                                        "grid_fixed_sek_month", "grid_transfer_ore_kwh",
                                        "supplier_fee_sek_month")}
-           | {"total_kwh_year": m0["total_kwh_year"], "household_kwh_year": m0["household_kwh_year"],
+           | {"heat_pump": cals["central"]["heat_pump"],
+              # the air-to-water house's modelled electricity on the reference year
+              "total_kwh_year": cals["central"]["ref_total_kwh"],
+              "household_kwh_year": m0["household_kwh_year"],
+              "heat_kwh_year": cals["central"]["ref_heat_kwh"],
+              "spf": cals["central"]["ref_spf"],
+              "calibration_statistic": m0["calibration"]["statistic"],
+              "calibration_heat_pump": cals["central"]["calib_heat_pump"],
+              "calibration_total_kwh_year": m0["calibration"]["total_kwh_year"],
+              "calibration_spf": cals["central"]["calib_spf"],
               "reference_year": yr, "balance_temp_c": m0["balance_temp_c"]},
            "other_costs": other,
            "pct": list(sim.PCTS),
@@ -650,12 +707,16 @@ def write_readme(P, out, bill, sens_df, cal, central, ts, in_month, weights, pop
     shares = md_table(["month"] + [str(k) for k in range(1, 13)],
                       [["share of the reference-year total"] + [f"{sh[k] * 100:.1f} %" for k in range(1, 13)]])
     lm = sens_df.filter(pl.col("kind") == "load_model")
-    srows = [[r["variant"], f"{r['ref_year_nov_share'] * 100:.1f} %", f"{r['ref_year_spf']:.2f}",
+    srows = [[r["variant"], r["heat_pump"], r["calibration"], f"{r['ref_year_heat_kwh']:.0f}",
+              f"{r['ref_year_total_kwh']:.0f}",
+              f"{r['ref_year_nov_share'] * 100:.1f} %", f"{r['ref_year_spf']:.2f}",
               f"{r['nov_kwh']:.0f}", kr(r["cost_sek_pct000"]), kr(r["cost_sek_pct050"]),
               f"{(r['cost_sek_pct050'] / r['cost_sek_pct000'] - 1) * 100:+.1f} %",
               f"{(r['cost_sek_pct100'] / r['cost_sek_pct000'] - 1) * 100:+.1f} %"]
              for r in lm.iter_rows(named=True)]
-    sens = md_table(["load model", f"Nov share of {m0['reference_year']}", "SPF (heat/el)",
+    sens = md_table(["load model", "heat pump", "heat calibrated from", f"heat {m0['reference_year']} kWh",
+                     f"el {m0['reference_year']} kWh", f"Nov share of {m0['reference_year']}",
+                     "SPF (heat/el)",
                      "Nov 2026 kWh", "cost 0 % kr", "cost 50 % kr", "50 % vs 0 %",
                      "100 % vs 0 %"], srows)
     crows = []
@@ -691,15 +752,22 @@ Last run: {dt.date.today()} ({runtime:.0f} s). Population weights (SCB {P['tempe
 
 {other}
 
-### Reference year {m0['reference_year']}: monthly shares of the calibrated model
+### Reference year {m0['reference_year']}: calibration and monthly shares of the central (air-to-water) house
 
 {shares}
 
-Space heat coefficient {cal['c_kwh_per_kh']:.4f} kWh heat per K·h, hot water
-{cal['d_kwh_heat_per_qh'] * 4 * 8760:.0f} kWh heat per year, total heat {cal['ref_heat_kwh']:.0f} kWh,
-seasonal performance (heat / heat-pump electricity) {cal['ref_spf']:.2f}.
+Calibration: a {cal['calib_heat_pump']} heat pump in this house uses {cal['calib_total_kwh']:.0f} kWh
+({m0['calibration']['statistic']}), of which {cal['calib_hp_kwh']:.0f} kWh heat pump and
+{cal['household_kwh_year']:.0f} kWh hushållsel; its seasonal performance factor is {cal['calib_spf']:.2f}.
+That gives the house's heat demand: space heat coefficient {cal['c_kwh_per_kh']:.4f} kWh heat per K·h,
+hot water {cal['d_kwh_heat_per_qh'] * cal['ref_n_qh']:.0f} kWh heat per year, total heat {cal['ref_heat_kwh']:.0f} kWh.
 
-### Sensitivity: load model (page model; each variant re-calibrated to its annual total)
+The same heat with the {cal['heat_pump']} pump (central): heat-pump electricity {cal['ref_hp_kwh']:.0f} kWh,
+seasonal performance factor (heat / heat-pump electricity) **{cal['ref_spf']:.2f}**, annual total
+**{cal['ref_total_kwh']:.0f} kWh** incl. hushållsel ({cal['ref_total_kwh'] / cal['calib_total_kwh'] * 100 - 100:+.1f} % vs the
+ground-source house).
+
+### Sensitivity: load model (page model; heat demand re-calibrated per variant; pump swaps keep the heat demand)
 
 {sens}
 

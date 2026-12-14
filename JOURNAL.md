@@ -1159,3 +1159,43 @@ central, calibrates the house's *heat* demand from an Energimyndigheten statisti
 derives electricity through the air-source COP, or uses a direct air-to-water statistic if
 one exists. Author agent, then adversarial review. The SE4-vs-national scaling question
 (review-12 M3) is still with the user and is not part of 12b.
+
+## 2026-12-14 — agent: step 12b, air-to-water heat pump as central (unreviewed)
+- **No direct statistic.** Energimyndigheten's småhus tables have no air-to-water category.
+  Air-to-water and exhaust-air pumps are counted as "Enbart elvärme (v)" (Energistatistik för
+  småhus 2016). The per-type rows in EN0102_7 are blank for every year. "Enbart elvärme (v)"
+  (14 437 kWh/house in 2024) also holds about 50 k boiler-only houses of 287 k, so it is used
+  only as a bracket. PxWeb was read with GlobalSign's intermediate CA added to the trust
+  store; verification stayed on.
+- **Calibration through heat.** The model's ground-source pump must use the ground-source
+  statistic's 9 109 kWh on 2024 temperatures (SPF 3.46), which gives heat 31 546 kWh/yr. The
+  same heat through the Ruhnau air-source COP gives SPF 3.01 and 15 834 kWh/yr incl.
+  hushållsel (+9.5 %). Pump swaps in the sensitivities now keep the heat fixed, not the
+  electricity. Ruhnau's 15 K minimum ΔT is now applied (no effect on ground source).
+- **November 2026:** 1 893 kWh (was 1 510). Electricity cost 6 444 kr actual, 5 965 / 5 645 /
+  5 370 kr at 25 / 50 / 100 % (−7.4 / −12.4 / −16.7 %). Page: 6 440 → 5 650 kr (790 kr less)
+  at 50 %. Whole bill 8 790 → 7 990 kr. Capped 2.0 GW: 6 058 kr at 50 %.
+- **Sanity checks.**
+  - SPF 3.01: Energimyndigheten's 2006–2011 air-to-water tests say "normal årsvärmefaktor
+    ca 2-3" (VVS Företagen/SBUF). Fraunhofer ISE's 2025 field study gives 3.4.
+  - Ground/air SPF ratio: 1.15 in the model, about 1.26 in the field data and in the
+    statistic's kWh/m².
+  - November 2024 share: 10.2 %, at the top of SCB's range.
+  - Elpatron below −6 °C (sensitivity): 0.4 % of 2024 heat, 0 kWh in November 2026.
+  - Ruhnau does not say whether defrost is included.
+- **Ground source** is the `heat_pump_ground_radiator` sensitivity and reproduces step 12
+  exactly. New sensitivities: `air_water_floor`, `air_water_radiator_backup`,
+  `elvarme_v_direct`.
+- **Weak point for the review:** the heat demand (31.5 MWh) looks high next to
+  "genomsnittshuset" (18 MWh) and district-heated houses' kWh/m². It rests on the model's
+  ground-source SPF, and an autumn-optimistic ground COP (review 12 M4) passes into the
+  air-to-water kWh.
+- **Unchanged:** β, the page model, the sim, the markup, taxes and the grid fee. The
+  SE4-vs-national scaling (M3) is still with the user.
+- **Site.**
+  - The hero line says "villa med luft/vattenvärmepump".
+  - The method paragraph explains the heat calibration. New tokens:
+    `household#calibration_total_kwh_year`, `heat_kwh_year`, `spf` and `calibration_spf`.
+  - `hero_bill` and `method` are still in `_todo_proofread`.
+- **Tests.** `export-site-data --final` gives 0 warnings. `npm run build && npm test` pass
+  (509 spans). The tool's checks pass: summary.pqt match, pct 0 exact, monotone.

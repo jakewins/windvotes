@@ -425,8 +425,14 @@ def build_household(sim: dict) -> dict:
         "other_costs_kr": rnd(other, KR_STEP),
         "actual_load_weighted_price_eur_mwh": r(req(src, "actual_load_weighted_price_eur_mwh", src=w), 1),
         "actual_mean_price_eur_mwh": r(req(src, "actual_mean_price_eur_mwh", src=w), 1),
+        # step 12b: the air-to-water house's modelled electricity (reference year), and the
+        # ground-source statistic its heat demand is calibrated from
         "total_kwh_year": rnd(par["total_kwh_year"], 100),
         "household_kwh_year": rnd(par["household_kwh_year"], 100),
+        "calibration_total_kwh_year": rnd(par["calibration_total_kwh_year"], 100),
+        "heat_kwh_year": rnd(par["heat_kwh_year"], 1000),
+        "spf": r(par["spf"], 1),
+        "calibration_spf": r(par["calibration_spf"], 1),
         "reference_year": par["reference_year"],
         "eur_sek": r(par["eur_sek"], 2),
         "markup_ore_kwh": r(par["markup_ore_kwh"], 1),

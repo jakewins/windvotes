@@ -2,14 +2,18 @@
 # ASSUMPTION. Read by tools/household-bill. Access date for all web sources: 2026-12-14.
 
 [model]
-# Energimyndigheten, Energistatistik för småhus, reference year 2024 [EM-13, EM-6]:
-# "Enbart Berg/jord/sjöv.pump": El inkl. hushållsel 3521 GWh, exkl. hushållsel 2217 GWh,
-# 243.4 thousand houses -> 3521e6 / 243.4e3 = 14 466 kWh per house; hushållsel
-# (3521 - 2217)e6 / 243.4e3 = 5 357 kWh. National figures (no regional split by heating
-# system exists, EM-14): likely somewhat high for SE4's milder climate (sensitivity below).
+# Step 12b (user correction 2026-12-14): the model villa has an AIR-TO-WATER heat pump
+# (luft/vattenvärmepump) with radiators. Energimyndigheten publishes no electricity figure
+# for air-to-water houses: they are counted inside "Enbart elvärme (v)" together with
+# exhaust-air heat pumps and plain electric boilers [EM-2016 "Luftvärmepumpar"; EM-7: of
+# 287k "El (v)" houses 227k have a heat pump, 50k none]. So the house's HEAT demand is
+# calibrated from the ground-source statistic (below), and the air-to-water electricity
+# follows from that heat through the air-source COP (heat_pump below).
 reference_year = 2024
-total_kwh_year = 14466
+# hushållsel of the ground-source houses: (3521 - 2217)e6 / 243.4e3 = 5 357 kWh [EM-13, EM-6].
 household_kwh_year = 5357
+# The heat pump that runs the house (central): see [heat_pumps].
+heat_pump = "air_water_radiator"
 # Heating threshold ~15 °C [RUHNAU]; SMHI uses +17 °C [SMHI-GD] (sensitivity).
 balance_temp_c = 15.0
 # Hot-water share of heat demand: 20 % [RUHNAU, German field data]; no Swedish source found.
@@ -20,17 +24,69 @@ dhw_share_of_heat = 0.20
 household_hour_shape = [0.6, 0.5, 0.5, 0.5, 0.5, 0.6, 0.9, 1.2, 1.2, 1.0, 0.9, 0.9,
                         0.9, 0.9, 0.9, 1.0, 1.2, 1.5, 1.7, 1.7, 1.6, 1.4, 1.1, 0.8]
 
-[model.heat_pump]
-# Central: ground-source heat pump with radiators [RUHNAU]: COP = 0.85 * (10.29 - 0.21 dT
-# + 0.0012 dT^2), dT = sink - source; radiator sink 40 - 1.0 * T_amb, hot water sink 50 °C;
-# source = ground temperature - 5 K (ERA5 soil temperature 100-255 cm here).
+[model.calibration]
+# Heat demand: the coefficients are solved so that a GROUND-SOURCE heat pump in this house,
+# run on the reference year's temperatures, uses the sourced electricity. Energimyndigheten,
+# Energistatistik för småhus, reference year 2024 [EM-13, EM-6]: "Enbart Berg/jord/sjöv.pump":
+# El inkl. hushållsel 3521 GWh, exkl. hushållsel 2217 GWh, 243.4 thousand houses
+# -> 3521e6 / 243.4e3 = 14 466 kWh per house incl. hushållsel. National figure (no regional
+# split by heating system exists, EM-14): likely a few % high for SE4 (review 12 M3,
+# pending user decision; not changed in 12b).
+statistic = "Energimyndigheten EN0102_13 2024, Enbart Berg/jord/sjöv.pump"
+total_kwh_year = 14466
+heat_pump = "ground_radiator"
+
+[heat_pumps]
+# COP regressions from Ruhnau et al. (2019) [RUHNAU]: COP = 0.85 * (a + b dT + c dT^2),
+# dT = sink - source, floored at 15 K ("a minimum temperature difference of 15 K is
+# introduced"; step 12 used no floor). Radiator sink 40 - 1.0 * T_amb, floor 30 - 0.5 * T_amb,
+# hot water 50 °C. Air source = outdoor air; ground source = ERA5 soil 100-255 cm - 5 K.
+# The air regression is fitted to manufacturer data (on-off units); the paper does not
+# say whether defrosting is included, and its 0.85 field correction covers real-world
+# losses in general. No capacity limit and no backup heater unless bivalent_temp_c is set.
+
+[heat_pumps.air_water_radiator]
+source = "air"
+cop_coeffs = [6.08, -0.09, 0.0005]
+sink_sh_c = [40.0, -1.0]
+sink_dhw_c = 50.0
+ground_dt_k = 5.0
+correction_factor = 0.85
+dt_min_k = 15.0
+
+[heat_pumps.ground_radiator]
 source = "ground"
 cop_coeffs = [10.29, -0.21, 0.0012]
 sink_sh_c = [40.0, -1.0]
 sink_dhw_c = 50.0
 ground_dt_k = 5.0
 correction_factor = 0.85
-dt_min_k = 0.0
+dt_min_k = 15.0
+
+[heat_pumps.air_water_floor]
+source = "air"
+cop_coeffs = [6.08, -0.09, 0.0005]
+sink_sh_c = [30.0, -0.5]
+sink_dhw_c = 50.0
+ground_dt_k = 5.0
+correction_factor = 0.85
+dt_min_k = 15.0
+
+[heat_pumps.air_water_radiator_backup]
+# As air_water_radiator, plus an electric backup heater (elpatron, COP 1): below the
+# bivalent temperature the heat pump delivers only the space heat it delivers at that
+# temperature, and the elpatron the rest. ASSUMPTION -6 °C: SBUF/VVS Företagen's sizing
+# example "dimensioneras för att täcka 80 % av husets effektbehov" [SBUF-LV]; with the
+# 15 °C balance temperature and a design outdoor temperature of about -12 °C for southern
+# Sweden (ASSUMPTION), 80 % of (15 + 12) K is reached at about -6.6 °C; rounded to -6 °C.
+source = "air"
+cop_coeffs = [6.08, -0.09, 0.0005]
+sink_sh_c = [40.0, -1.0]
+sink_dhw_c = 50.0
+ground_dt_k = 5.0
+correction_factor = 0.85
+dt_min_k = 15.0
+bivalent_temp_c = -6.0
 
 [temperature]
 # Population-weighted ERA5 2 m temperature (Open-Meteo archive, models=era5). Towns in SE4:
@@ -70,30 +126,27 @@ grid_transfer_ore_kwh = 25.84
 supplier_fee_sek_month = 39.2
 
 [sensitivity]
+# Each variant changes one input; the heat demand is re-calibrated from the ground-source
+# statistic (unless the variant changes the calibration itself) and the house is run with
+# the central air-to-water pump (unless the variant swaps the pump).
 balance_temp_c = [13.0, 17.0]
 dhw_share_of_heat = [0.15, 0.30]
+# Pump swaps: same heat demand, different pump.
+heat_pumps = ["ground_radiator", "air_water_floor", "air_water_radiator_backup"]
+# Calibration total (ground-source house incl. hushållsel):
 # 15 587: "Berg/jord/sjöv.pump i kombination" 3705 GWh / 237.7 thousand (2024) [EM-13, EM-6].
-# (Review 12: was 15 770 from the 2023 house count 234.9.)
 # 12 000: ASSUMPTION, a milder-climate SE4 house (no regional source).
-total_kwh_year = [12000.0, 15587.0]
-# 5 654 kWh/hus: Energimyndigheten EN0102_5 hushållsel 2024 [EM-5].
+calibration_total_kwh_year = [12000.0, 15587.0]
+# 5 654 kWh/hus: Energimyndigheten EN0102_5 hushållsel 2024 [EM-5] (calibration total fixed,
+# so the ground-source heat electricity and hence the heat demand shrink).
 household_kwh_year = [5654.0]
 markup_ore_kwh = [2.55, 12.5]
 
-[sensitivity.heat_pumps.air_water_radiator]
-source = "air"
-cop_coeffs = [6.08, -0.09, 0.0005]
-sink_sh_c = [40.0, -1.0]
-sink_dhw_c = 50.0
-ground_dt_k = 5.0
-correction_factor = 0.85
-dt_min_k = 0.0
-
-[sensitivity.heat_pumps.ground_floor_heating]
-source = "ground"
-cop_coeffs = [10.29, -0.21, 0.0012]
-sink_sh_c = [30.0, -0.5]
-sink_dhw_c = 50.0
-ground_dt_k = 5.0
-correction_factor = 0.85
-dt_min_k = 0.0
+# Direct calibration of the air-to-water house to "Enbart elvärme (v)" 2024 [EM-13, EM-6]:
+# 4145 GWh incl. hushållsel, 2620 GWh excl., 287.1 thousand houses -> 14 437 kWh/house,
+# hushållsel 5 312 kWh. The category holds air-to-water AND exhaust-air heat pumps AND
+# electric boilers without a heat pump (about 50k of 287k [EM-7]), in smaller houses
+# (62 vs 49 kWh/m2 excl. hushållsel [EM-9]): a bracket, not a direct statistic.
+[sensitivity.elvarme_v_direct]
+household_kwh_year = 5312
+calibration = { statistic = "Energimyndigheten EN0102_13 2024, Enbart elvärme (v)", total_kwh_year = 14437, heat_pump = "air_water_radiator" }
