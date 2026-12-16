@@ -41,6 +41,23 @@ pooled_2021_2026 / lag24_spread_gt30: c_dayfe (day FE), c_eqdk2 (beta_SE4 = beta
 one regressor SE4 + DK2 wind, year FE) and c_eqdk2_dayfe (the same with day FE; the data
 behind the cautious beta 0.010).
 
+Step 13a (SE3 scoping; research/13a-se3-beta.md): SE3 wind as its own regressor. eSett actual
+wind for SE1, SE2, SE3 and the energy-charts SE2 price come from
+data/market-history/se_zones_q4_<YYYY>.pqt (`fetch-market-history --se-zones`). Spec (c13):
+SE4 wind, SE3 wind, SE1+SE2 wind (all eSett), DK1, DK2, DE wind, DE load, SE load, hour FE, year FE
+(pooled). Outcomes: SE2, SE3, SE4 price levels, the SE4-SE3 spread (`spread`) and the SE3-SE2
+spread (`se3_minus_se2`). Filters: lag24_se3se2_gt30 / lag24_se3se2_gt10 (SE3-SE2 spread 24 h
+earlier > 30 / > 10 EUR/MWh), all, and the step-6 lag24_spread_gt30. One row per coefficient:
+spec `c13:<regressor>` (beta = MINUS that regressor's coefficient, so > 0 means more of that wind
+lowers the outcome). `c13:se3_minus_se4_wind` is beta(SE3 wind) - beta(SE4 wind) from the same
+draws (sanity check, review-10 H1). `c13_restpooled` pools SE1+SE2+SE3 eSett wind into one
+regressor (spec (c) structure on eSett data); `c13_nose3` keeps SE1+SE2 and omits SE3 wind. Also
+per-year rows and leave-one-year-out pools (`pooled_2021_2026_excl_<Y>`), week-FE and
+day-FE variants (`c13_weekfe:..`, `c13_dayfe:..`) for the key outcomes, and spec (c) refitted on
+the c13 sample (`c_13asample`) so the effect of adding SE3 wind is not confounded with the
+sample change (SE1-SE3 eSett is null on 2026-12-12..14, where SE4 used Nord Pool). The step-13a
+rows are appended after all earlier rows, which stay byte-identical.
+
 CI: block bootstrap over local days (1-day and 3-day blocks), 2000 draws, seed 0, computed
 from per-block X'X and X'y sums (exact OLS per draw, fast).
 
@@ -302,6 +319,188 @@ def dayfe_rows(data: dict[int, pl.DataFrame]) -> list[dict]:
     return rows
 
 
+# ---- step 13a: SE3 wind as its own regressor (research/13a-se3-beta.md) --------------------
+SE3SE2 = "price_se3_minus_se2_eur_mwh"
+C13 = ["se4_wind_mw", "se3_wind_mw", "se12_wind_mw", "dk1_wind_mw", "dk2_wind_mw",
+       "de_wind_mw", "de_load_mw", "se_load_mw"]
+DIFF34 = "se3_minus_se4_wind"   # pseudo-regressor: beta(SE3 wind) - beta(SE4 wind)
+SE3P12 = "se123_wind_mw"         # SE1+SE2+SE3 eSett wind: spec c13_restpooled (c on eSett data)
+C13_NAMES = {SE3P12: "se4_wind_vs_rest_pooled", "se4_wind_mw": "se4_wind", "se3_wind_mw": "se3_wind", "se12_wind_mw": "se12_wind",
+             "dk1_wind_mw": "dk1_wind", "dk2_wind_mw": "dk2_wind", "de_wind_mw": "de_wind",
+             "de_load_mw": "de_load", "se_load_mw": "se_load"}
+OUT13 = {"se2": "price_se2_eur_mwh", "se3": "price_se3_eur_mwh", "se4": "price_se4_eur_mwh",
+         "spread": Y, "se3_minus_se2": SE3SE2}
+FILT13 = {"lag24_se3se2_gt30": pl.col("se3se2_lag24") > 30,
+          "lag24_se3se2_gt10": pl.col("se3se2_lag24") > 10,
+          "all": None,
+          "lag24_spread_gt30": pl.col("spread_lag24") > 30}
+
+
+def load13(data: dict[int, pl.DataFrame]) -> pl.DataFrame | None:
+    parts = []
+    for y, d in data.items():
+        f = HIST / f"se_zones_q4_{y}.pqt"
+        if not f.exists():
+            return None
+        z = pl.read_parquet(f).select("ts_utc", "price_se2_eur_mwh", "se1_wind_mw", "se2_wind_mw",
+                                      "se3_wind_mw")
+        d = d.join(z, on="ts_utc", how="left").with_columns(
+            se12_wind_mw=pl.col("se1_wind_mw") + pl.col("se2_wind_mw"),
+            se123_wind_mw=pl.col("se1_wind_mw") + pl.col("se2_wind_mw") + pl.col("se3_wind_mw"),
+            **{SE3SE2: pl.col("price_se3_eur_mwh") - pl.col("price_se2_eur_mwh")})
+        lag = d.select(ts_utc=pl.col("ts_utc") + pl.duration(hours=24), se3se2_lag24=pl.col(SE3SE2))
+        parts.append(d.join(lag, on="ts_utc", how="left"))
+    # also C, so spec (c) can be refitted on exactly the same QH (c_13asample)
+    return pl.concat(parts, how="diagonal_relaxed").drop_nulls(
+        list(dict.fromkeys(C13 + C + list(OUT13.values()))))
+
+
+def fit13(df: pl.DataFrame, xs: list[str], outs: dict[str, str], fe: str) -> dict:
+    """OLS of several outcomes on the same design; returns {(outcome, regressor): stats} for every
+    regressor in xs. fe: 'year' (year FE if pooled), 'week' (year-week FE) or 'day' (within
+    transform by local day, exact per bootstrap draw since days nest in blocks). Bootstrap as
+    fit(): 2000 draws, seed 0, 1-day and 3-day blocks of local days."""
+    pooled = df["year"].n_unique() > 1
+    X = design(df, xs, year_fe=pooled and fe == "year", week_fe=fe == "week")
+    Ys = np.column_stack([df[c].to_numpy().astype(float) for c in outs.values()])
+    days = df["day"].to_numpy()
+    ud = np.unique(days)
+    di = np.searchsorted(ud, days)
+    if fe == "day":
+        cnt = np.bincount(di).astype(float)
+        dm = lambda M: M - (np.stack([np.bincount(di, weights=M[:, j]) for j in range(M.shape[1])], 1)
+                            / cnt[:, None])[di]
+        X, Ys = dm(X), dm(Ys)
+        X = X[:, np.abs(X).max(axis=0) > 1e-9]
+    nx = len(xs)
+    b = np.linalg.lstsq(X, Ys, rcond=None)[0][:nx]           # nx x outcomes
+    # pseudo-regressor: beta(SE3 wind) - beta(SE4 wind), from the same draws (sanity check H1)
+    dpair = ((xs.index("se3_wind_mw"), xs.index("se4_wind_mw"))
+             if {"se3_wind_mw", "se4_wind_mw"} <= set(xs) else None)
+    res = {(o, x): {"beta_eur_mwh_per_mw": -float(b[j, i])}
+           for i, o in enumerate(outs) for j, x in enumerate(xs)}
+    if dpair:
+        for i, o in enumerate(outs):
+            res[(o, DIFF34)] = {"beta_eur_mwh_per_mw": -float(b[dpair[0], i] - b[dpair[1], i])}
+    for bl in (1, 3):
+        g = di // bl
+        G = g.max() + 1
+        k = X.shape[1]
+        XtX = np.zeros((G, k, k))
+        XtY = np.zeros((G, k, Ys.shape[1]))
+        for j in range(G):
+            m = g == j
+            XtX[j] = X[m].T @ X[m]
+            XtY[j] = X[m].T @ Ys[m]
+        rng = np.random.default_rng(SEED)
+        bs = np.empty((BOOT, nx, Ys.shape[1]))
+        for t in range(BOOT):
+            s_ = rng.integers(0, G, G)
+            c_ = np.bincount(s_, minlength=G).astype(float)
+            bs[t] = np.linalg.lstsq(np.tensordot(c_, XtX, 1), np.tensordot(c_, XtY, 1),
+                                    rcond=None)[0][:nx]
+        bs = -bs
+        sfx = "" if bl == 1 else "_3day"
+        for i, o in enumerate(outs):
+            for j, x in enumerate(xs):
+                res[(o, x)][f"beta_lo{sfx}_eur_mwh_per_mw"] = float(np.percentile(bs[:, j, i], 2.5))
+                res[(o, x)][f"beta_hi{sfx}_eur_mwh_per_mw"] = float(np.percentile(bs[:, j, i], 97.5))
+            if dpair:
+                dd = bs[:, dpair[0], i] - bs[:, dpair[1], i]
+                res[(o, DIFF34)][f"beta_lo{sfx}_eur_mwh_per_mw"] = float(np.percentile(dd, 2.5))
+                res[(o, DIFF34)][f"beta_hi{sfx}_eur_mwh_per_mw"] = float(np.percentile(dd, 97.5))
+    # identities: SE4 = SE3 + spread, SE3 - SE2 = se3_minus_se2 (point estimates)
+    oi = list(outs)
+    if {"se2", "se3", "se4", "spread", "se3_minus_se2"} <= set(oi):
+        bb = {o: b[:, oi.index(o)] for o in oi}
+        dev = max(np.abs(bb["se4"] - bb["se3"] - bb["spread"]).max(),
+                  np.abs(bb["se3"] - bb["se2"] - bb["se3_minus_se2"]).max())
+        if dev > 1e-9:
+            raise SystemExit(f"CHECK FAILED: step 13a outcome identities (max |diff| {dev:.2e})")
+    return res
+
+
+def rows13_from(df: pl.DataFrame, lab: str, filt: str, spec: str, res: dict,
+                keep: set | None = None) -> list[dict]:
+    base = {"n_qh": df.height, "n_days": df["day"].n_unique(),
+            "n_qh_nordpool_wind": int((df["se4_wind_source"] == "nordpool").sum()),
+            "max_se4_wind_mw": float(df["se4_wind_mw"].max()),
+            "p99_se4_wind_mw": float(df["se4_wind_mw"].quantile(0.99)),
+            "mean_spread_eur_mwh": float(df[Y].mean()),
+            "share_spread_le_1": float((df[Y] <= 1).mean()),
+            "corr_se4_dk2_wind": float(np.corrcoef(df["se4_wind_mw"].to_numpy(),
+                                                   df["dk2_wind_mw"].to_numpy())[0, 1])}
+    out = []
+    for (o, x), r in res.items():
+        if keep is not None and (o, x) not in keep:
+            continue
+        nm = C13_NAMES.get(x, x)
+        if spec.startswith("c13_restpooled"):
+            nm = "se4_wind" if x == "se4_wind_mw" else nm
+        sp = spec if spec == "c_13asample" else f"{spec}:{nm}"
+        out.append({"sample": lab, "filter": filt, "spec": sp, "outcome": o, **base,
+                    "mean_outcome_eur_mwh": float(df[OUT13[o]].mean()), **r})
+    return out
+
+
+def step13a_rows(data: dict[int, pl.DataFrame]) -> list[dict]:
+    d13 = load13(data)
+    if d13 is None:
+        print("step 13a: se_zones_q4_<YYYY>.pqt missing; skipped")
+        return []
+    rows = []
+    key_se3se2 = {("se3_minus_se2", "se3_wind_mw"), ("se3_minus_se2", "se4_wind_mw"),
+                  ("se3_minus_se2", "se12_wind_mw")}
+    key_step6 = {("se3", "se4_wind_mw"), ("se3", "se3_wind_mw"), ("spread", "se4_wind_mw"),
+                 ("spread", "se3_wind_mw")}
+    for filt, cond in FILT13.items():
+        df = d13 if cond is None else d13.filter(cond)
+        print(f"step 13a pooled {filt}: n {df.height}/{df['day'].n_unique()}d  max SE3 wind "
+              f"{df['se3_wind_mw'].max():.0f} MW, p99 {df['se3_wind_mw'].quantile(0.99):.0f}, "
+              f"mean SE3-SE2 {df[SE3SE2].mean():.1f}")
+        cw = np.corrcoef(np.column_stack([df[x].to_numpy() for x in
+                                          ("se4_wind_mw", "se3_wind_mw", "se12_wind_mw", "dk2_wind_mw")]).T)
+        print(f"   corr SE4-SE3 {cw[0, 1]:.2f}  SE4-SE12 {cw[0, 2]:.2f}  SE3-SE12 {cw[1, 2]:.2f}  "
+              f"SE3-DK2 {cw[1, 3]:.2f}  SE4-DK2 {cw[0, 3]:.2f}")
+        res = fit13(df, C13, OUT13, "year")
+        rows += rows13_from(df, "pooled_2021_2026", filt, "c13", res)
+        for o in OUT13:
+            print("   " + o.ljust(14) + "  ".join(
+                f"{C13_NAMES[x]} {res[(o, x)]['beta_eur_mwh_per_mw']:+.4f} "
+                f"[{res[(o, x)]['beta_lo_eur_mwh_per_mw']:+.4f},{res[(o, x)]['beta_hi_eur_mwh_per_mw']:+.4f}]"
+                for x in C13[:3]))
+        if filt in ("lag24_se3se2_gt30", "lag24_spread_gt30"):
+            keep = key_se3se2 | key_step6 | {("se3", DIFF34)}
+            # spec (c) structure on eSett data: SE1+SE2+SE3 pooled as one rest-of-SE regressor
+            xr = ["se4_wind_mw", SE3P12] + C13[3:]
+            r5 = fit13(df, xr, {o: OUT13[o] for o in ("se3", "spread")}, "year")
+            rows += rows13_from(df, "pooled_2021_2026", filt, "c13_restpooled", r5,
+                                {(o, "se4_wind_mw") for o in ("se3", "spread")})
+            # SE1+SE2 wind separate, SE3 wind omitted: shows which part of the split moves beta
+            xn = [x for x in C13 if x != "se3_wind_mw"]
+            r7 = fit13(df, xn, {o: OUT13[o] for o in ("se3", "spread")}, "year")
+            rows += rows13_from(df, "pooled_2021_2026", filt, "c13_nose3", r7,
+                                {(o, "se4_wind_mw") for o in ("se3", "spread")})
+            for y in sorted(data):                       # per year (no year FE)
+                dfy = df.filter(pl.col("year") == y)
+                r6 = fit13(dfy, C13, {o: OUT13[o] for o in ("se3", "spread", "se3_minus_se2")}, "year")
+                rows += rows13_from(dfy, str(y), filt, "c13", r6, keep)
+            for fe in ("week", "day"):
+                r2 = fit13(df, C13, {o: OUT13[o] for o in ("se3", "spread", "se3_minus_se2")}, fe)
+                rows += rows13_from(df, "pooled_2021_2026", filt, f"c13_{fe}fe", r2, keep)
+            for y in sorted(data):
+                dfy = df.filter(pl.col("year") != y)
+                r3 = fit13(dfy, C13, {o: OUT13[o] for o in ("se3", "spread", "se3_minus_se2")}, "year")
+                rows += rows13_from(dfy, f"pooled_2021_2026_excl_{y}", filt, "c13", r3, keep)
+        if filt == "lag24_spread_gt30":
+            # step-6 spec (c) on the same (c13) sample: isolates the effect of the SE3 control
+            r4 = fit13(df, C, {o: OUT13[o] for o in ("se3", "spread", "se4")}, "year")
+            rows += rows13_from(df, "pooled_2021_2026", filt, "c_13asample", r4,
+                                {(o, "se4_wind_mw") for o in ("se3", "spread", "se4")})
+    print(f"step 13a: {len(rows)} rows")
+    return rows
+
+
 def main() -> None:
     data = {y: d for y in YEARS if (d := load(y)) is not None}
     rows = []
@@ -338,6 +537,7 @@ def main() -> None:
     base = {(r["sample"], r["filter"], r["spec"]): r for r in rows}
     rows += level_rows(data, base)
     rows += dayfe_rows(data)
+    rows += step13a_rows(data)
     pl.DataFrame(rows).write_csv(OUT, float_precision=5)
     print(f"wrote {OUT}")
 

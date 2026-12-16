@@ -195,8 +195,41 @@ The analysis script prints all of these checks
     2025 values were 8% below the later settled values.
 - **Controls are national.** `se_wind_mw` includes SE4. Analyses subtract SE4 to get
   "rest of Sweden", as calibrate-headroom does. DK2 wind is not here (step 9).
-- **Licences:** the energy-charts SE3/LT price licence string forbids external use (see
-  Sources). eSett is CC0.
+- **Licences:** the energy-charts SE2/SE3/LT price licence string forbids external use (see
+  Sources and the `se_zones` section). eSett is CC0.
+
+## SE1–SE3 wind and SE2 price: `se_zones_q4_<YYYY>.pqt` (step 13a, 2026-12-16)
+
+Made by the same tool in a separate mode. It does not touch `q4_<YYYY>.pqt`:
+
+```
+uv run --package fetch-market-history fetch-market-history --se-zones --years 2021 2022 2023 2024 2025 2026
+```
+
+Same grid as `q4_<YYYY>.pqt` (8836 QH, `ts_utc` = QH start). Status: unreviewed. Used by
+`dk-history-beta` (step 13a rows of `data/market/beta_history.csv`, research/13a-se3-beta.md).
+
+| column | unit | source | meaning |
+|---|---|---|---|
+| `price_se2_eur_mwh` | EUR/MWh | energy-charts `/price?bzn=SE2` (raw `data/raw/energy-charts/history/price_SE2_<Y>.json`) | SE2 day-ahead price. **Licence string: "for private and internal use only … EPEX SPOT SE"** (as SE3/LT; verbatim in `licence_info.json`). Internal analysis only; do not republish. Equals Nord Pool `data/market/prices.pqt` SE2 in all 6148 QH of 2026 |
+| `se{1,2,3}_wind_mw` | MW | eSett EXP16, MBA SE1 `10Y1001A1001A44P`, SE2 `…45N`, SE3 `…46L` (raw `data/raw/esett/exp16_<SEn>_<YYYY-MM>.json`) | actual wind (`wind` + `windOffshore`), CC0. Same MWh-per-period → MW conversion as SE4 |
+| `se{1,2,3}_prod_total_mw` | MW | eSett EXP16 | total metered production (used by the guard) |
+| `se3_wind_native_resolution_min` | min | eSett | 60 (2021–2022) or 15 |
+
+**Day guard** (`build_se_zones`; nulls a zone's eSett columns for the local day):
+1. `ESETT_BAD_DAYS` (2026-12-12, -13), applied to every zone;
+2. ≥ 4 QH with the zone's total production exactly 0;
+3. SE1+SE2+SE3+SE4 eSett wind (day mean; SE4 from `q4_<Y>.pqt`, 0 where null) < 50 % of
+   energy-charts national wind, on days with national > 500 MW. The ratio is 0.62–1.22 per day in
+   2021–2026 (median ≈ 1.0), so this rule only fires when a zone is missing.
+
+Hits: none in 2021–2025; 2026-12-12/13 (list), 2026-12-14 (rule 3, SE2 and SE3), 2026-12-15
+(rule 2, all zones). Coverage: 1.0 in 2021–2025, 0.78 for the eSett columns in 2026 (to
+2026-12-11), 0.84 for the SE2 price (`se_zones_coverage.json`).
+
+**Validation:** the SE1+SE2+SE3+SE4 eSett wind sum against energy-charts national wind gives a
+mean ratio of 0.98–1.04 and r 0.986–0.992 in each year. SE3 wind max per Q4: 2833, 2985, 3337,
+3514, 3780, 3870 MW (2021…2026).
 
 ## DK wind, load and border flows: `dk_q4_<YYYY>.pqt` (step 9, 2026-12-14)
 

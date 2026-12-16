@@ -385,3 +385,25 @@ the same Nord Pool request (all 6148 QH, no nulls). Step 10 checked it against e
 private and internal use only" (as SE3 and LT); Nord Pool redistribution is the open M8 question.
 SE2 is used only as a floor inside the simulation and is not published. SE3 is below SE2 by
 more than €0.001 in 213 QH and equal (±€0.001) in 33 QH; on average SE3 is €95 above SE2.
+
+**Step 13a (2026-12-16, unreviewed): SE3 wind as its own regressor.** 415 more rows are appended
+after the rows above, which are byte-identical (checked with `cmp`). Inputs:
+`data/market-history/se_zones_q4_<YYYY>.pqt` (eSett SE1–SE3 wind, energy-charts SE2 price).
+- **Spec `c13`:** SE4, SE3 and SE1+SE2 wind (eSett), DK1, DK2, DE wind, DE load, SE load, hour FE
+  and year FE. Each row is one coefficient: spec `c13:<regressor>`, β = minus that coefficient.
+- **Outcomes:** `se2`, `se3`, `se4`, `spread`, `se3_minus_se2`.
+- **Filters:** `lag24_se3se2_gt30`, `lag24_se3se2_gt10`, `all`, `lag24_spread_gt30`.
+- **Variants:** `c13_weekfe:`, `c13_dayfe:`, `c13_restpooled:se4_wind`, `c13_nose3:se4_wind`,
+  `c_13asample` (spec c on the same sample), and `c13:se3_minus_se4_wind` (a paired difference).
+- **Samples:** pooled, leave-one-year-out (`pooled_2021_2026_excl_<Y>`) and single years.
+- **Column meanings:** `n_qh_nordpool_wind` is 0, because SE1–SE3 are null where SE4 used Nord
+  Pool. `max_se4_wind_mw`, `mean_spread_eur_mwh` and `corr_se4_dk2_wind` keep their SE4
+  meanings.
+
+Key rows:
+- `pooled_2021_2026 / lag24_se3se2_gt30 / c13:se3_wind / se3_minus_se2`: **0.0151
+  [0.0077, 0.0229]**.
+- With SE3 wind controlled, the step-6 sample's SE4-wind spread β is **0.0033 [−0.011, 0.018]**,
+  against 0.016 for spec (c). This is flagged in research/13a-se3-beta.md §5. The page and the sim
+  are unchanged.
+- Readers of the page β filter on spec `c`, so they are not affected.

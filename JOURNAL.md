@@ -1272,3 +1272,24 @@ step 13. Author, then adversarial review.
   - Several offshore quotes gathered by a research subagent and not re-fetched.
   - Browser checks: Mariestadstidningen, an Oskarshamn KF decision, the Gävle 26-turbine veto.
 - **Not done.** The 13a β is not yet applied; that waits for 13a.
+
+## 2026-12-16 — agent: step 13a, β for SE3 wind (unreviewed)
+- **Data.** `fetch-market-history --se-zones` writes `data/market-history/se_zones_q4_<Y>.pqt`
+  with eSett SE1/SE2/SE3 actual wind (CC0) and the energy-charts SE2 price ("private and internal
+  use only"; internal only). `q4_<Y>.pqt` is untouched. The day guard is kept (reviewed list,
+  zero-production rule) and extended: SE1–SE4 wind under 50 % of national nulls the day. Four-zone
+  sum vs national: ratio 0.98–1.04, r ≈ 0.99.
+- **β_SE3SE2 = 0.015 [0.008, 0.023]** per MW of SE3 wind (lag24 SE3−SE2 > €30, pooled, year FE,
+  19 756 QH / 366 days). Stability: €10 threshold 0.014, all QH 0.011, week FE 0.015, day FE
+  0.010, leave-one-year-out 0.012–0.017. SE3 wind lowers SE3 by 0.016, SE2 by 0.001 and SE4 by
+  0.016; the SE4−SE3 response is 0.
+- **Sanity (review-10 H1) holds on point estimates.** SE3 wind moves the SE3 price more than SE4
+  wind does in every pooled sample; the difference is significant only on all QH. β_SE3 for SE4
+  wind falls 0.031 → 0.012 [−0.006, 0.030].
+- **FLAG: page β.** With SE3 wind controlled, β_spread on the step-6 sample is 0.003
+  [−0.011, 0.018] (spec c on the same QH: 0.016). Cause: splitting rest-of-SE into SE1+SE2 and
+  SE3. Driver: Q4 2026; without 2026 it is 0.024. The CI still contains 0.016. Page and sim are
+  unchanged; decision for the lead.
+- **SE3 wind observed:** max 3 870 MW (Q4 2026), p99 ≈ 3.6 GW.
+- **Outputs.** 415 rows appended to `beta_history.csv`; the old rows are byte-identical (cmp).
+  Write-up: research/13a-se3-beta.md.

@@ -1,0 +1,62 @@
+{
+ "2021": {
+  "price_se2_eur_mwh": 1.0,
+  "se1_wind_mw": 1.0,
+  "se2_wind_mw": 1.0,
+  "se3_wind_mw": 1.0,
+  "se3_wind_native_resolution_min": 1.0,
+  "se1_prod_total_mw": 1.0,
+  "se2_prod_total_mw": 1.0,
+  "se3_prod_total_mw": 1.0
+ },
+ "2022": {
+  "price_se2_eur_mwh": 1.0,
+  "se1_wind_mw": 1.0,
+  "se2_wind_mw": 1.0,
+  "se3_wind_mw": 1.0,
+  "se3_wind_native_resolution_min": 1.0,
+  "se1_prod_total_mw": 1.0,
+  "se2_prod_total_mw": 1.0,
+  "se3_prod_total_mw": 1.0
+ },
+ "2023": {
+  "price_se2_eur_mwh": 1.0,
+  "se1_wind_mw": 1.0,
+  "se2_wind_mw": 1.0,
+  "se3_wind_mw": 1.0,
+  "se3_wind_native_resolution_min": 1.0,
+  "se1_prod_total_mw": 1.0,
+  "se2_prod_total_mw": 1.0,
+  "se3_prod_total_mw": 1.0
+ },
+ "2024": {
+  "price_se2_eur_mwh": 1.0,
+  "se1_wind_mw": 1.0,
+  "se2_wind_mw": 1.0,
+  "se3_wind_mw": 1.0,
+  "se3_wind_native_resolution_min": 1.0,
+  "se1_prod_total_mw": 1.0,
+  "se2_prod_total_mw": 1.0,
+  "se3_prod_total_mw": 1.0
+ },
+ "2025": {
+  "price_se2_eur_mwh": 1.0,
+  "se1_wind_mw": 1.0,
+  "se2_wind_mw": 1.0,
+  "se3_wind_mw": 1.0,
+  "se3_wind_native_resolution_min": 1.0,
+  "se1_prod_total_mw": 1.0,
+  "se2_prod_total_mw": 1.0,
+  "se3_prod_total_mw": 1.0
+ },
+ "2026": {
+  "price_se2_eur_mwh": 0.837,
+  "se1_wind_mw": 0.7827,
+  "se2_wind_mw": 0.7827,
+  "se3_wind_mw": 0.7827,
+  "se3_wind_native_resolution_min": 0.7827,
+  "se1_prod_total_mw": 0.7827,
+  "se2_prod_total_mw": 0.7827,
+  "se3_prod_total_mw": 0.7827
+ }
+}

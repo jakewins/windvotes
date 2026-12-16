@@ -15,8 +15,13 @@ Sources (free, no auth; raw cached under data/raw/, see data/market-history/READ
 - Open-Meteo historical-forecast: 100 m wind at the 8 SE4 proxy points used by
   tools/calibrate-headroom -> fleet-average power-curve capacity factor (proxy input).
 
+Step 13a (`--se-zones`): a sibling file per year, data/market-history/se_zones_q4_<YYYY>.pqt,
+with eSett EXP16 actual wind and total production for SE1, SE2 and SE3 (same method and day
+guard as SE4) and the energy-charts SE2 day-ahead price. The q4_<YYYY>.pqt files are not
+touched in this mode.
+
 Usage: uv run --package fetch-market-history fetch-market-history [--years 2021 2022 ..]
-       [--no-fetch] [--refetch]
+       [--no-fetch] [--refetch] [--se-zones]
 """
 
 from __future__ import annotations
@@ -60,6 +65,8 @@ ESETT_COLS = ("se4_wind_mw", "se4_prod_total_mw", "se4_consumption_mw")
 # (eSett wind 131 MW vs Nord Pool 815 MW, consumption 1153 vs 3063 MW).
 ESETT_BAD_DAYS = (date(2026, 12, 12), date(2026, 12, 13))
 ESETT_MIN_RATIO = 0.5
+# step 13a: the other Swedish MBAs (eSett EXP16; EIC codes as in the eSett MBA list)
+ESETT_SE_ZONES = {"SE1": "10Y1001A1001A44P", "SE2": "10Y1001A1001A45N", "SE3": "10Y1001A1001A46L"}
 # same points as tools/calibrate-headroom (OM_POINTS)
 OM_POINTS = [(55.45, 13.0), (55.55, 14.1), (56.0, 13.0), (56.1, 14.6),
              (56.25, 15.6), (56.45, 16.0), (56.5, 14.6), (56.55, 13.4)]
@@ -380,6 +387,131 @@ def coverage(df: pl.DataFrame) -> dict[str, float]:
             if c not in ("ts_utc", "q4_year", "regime")}
 
 
+# --------------------------------------------------------------------------- step 13a
+
+def fetch_se_zones(y: int, refetch: bool) -> None:
+    a, b = period(y)
+    _cache(RAW_EC / f"price_SE2_{y}.json", "https://api.energy-charts.info/price",
+           {"bzn": "SE2", "start": z(a), "end": z(b)},
+           lambda d: bool(d.get("unix_seconds")), refetch, b)
+    es = "https://api.opendata.esett.com"
+    for tag, ma, mb in months(y):
+        for zone, mba in ESETT_SE_ZONES.items():
+            _cache(RAW_ES / f"exp16_{zone}_{tag}.json", f"{es}/EXP16/Volumes",
+                   {"start": z(ma, True), "end": z(mb, True), "mba": mba},
+                   lambda d: isinstance(d, list) and len(d) > 0, refetch, mb)
+
+
+def build_se_zones(y: int, lic: dict) -> pl.DataFrame:
+    """One row per QH: SE2 price, eSett wind and total production for SE1-SE3. eSett values
+    are MWh per settlement period -> mean MW (x 60/period), as build_esett. Day guard (nulls the
+    zone's eSett columns for the local day):
+    (a) ESETT_BAD_DAYS (reviewed for SE4; applied to every zone),
+    (b) the zone has >= 4 QH with total production exactly 0,
+    (c) all zones: SE1+SE2+SE3 eSett wind + SE4 eSett wind (q4 file; 0 where null) has a day mean
+        below ESETT_MIN_RATIO x energy-charts national wind (`se_wind_mw`), on days whose national
+        mean is > 500 MW. In Q4 2021-2026 the four-zone sum / national ratio is 0.62-1.22 per day
+        (median ~1.0), so this rule only catches days with a missing zone."""
+    a, b = period(y)
+    g = _utc(pl.DataFrame({"ts_utc": pl.datetime_range(a, b - QH, "15m", time_zone="UTC",
+                                                       eager=True)}))
+    p = RAW_EC / f"price_SE2_{y}.json"
+    if p.exists():
+        d = json.loads(p.read_text())
+        lic[p.name] = d.get("license_info")
+        g = g.join(to_qh(_utc(pl.DataFrame({"ts_utc": _unix(d["unix_seconds"]),
+                                            "price_se2_eur_mwh": d["price"]},
+                                           schema_overrides={"price_se2_eur_mwh": pl.Float64}))),
+                   on="ts_utc", how="left")
+    else:
+        g = g.with_columns(price_se2_eur_mwh=pl.lit(None, pl.Float64))
+    q4 = pl.read_parquet(OUT / f"q4_{y}.pqt").select("ts_utc", "se_wind_mw")
+    g = g.join(q4, on="ts_utc", how="left")
+    day = pl.col("ts_utc").dt.convert_time_zone("Europe/Stockholm").dt.date()
+    for zone in ESETT_SE_ZONES:
+        zl = zone.lower()
+        rows = {}
+        for tag, *_ in months(y):
+            f = RAW_ES / f"exp16_{zone}_{tag}.json"
+            if f.exists():
+                for e in json.loads(f.read_text()):
+                    w = e.get("wind")
+                    rows[datetime.fromisoformat(e["timestampUTC"].replace("Z", "+00:00"))] = (
+                        None if w is None else w + (e.get("windOffshore") or 0.0), e.get("total"))
+        cols = (f"{zl}_wind_mw", f"{zl}_prod_total_mw")
+        if not rows:
+            g = g.with_columns(pl.lit(None, pl.Float64).alias(c) for c in cols)
+            continue
+        df = pl.DataFrame({"ts_utc": list(rows), cols[0]: [v[0] for v in rows.values()],
+                           cols[1]: [v[1] for v in rows.values()]},
+                          schema={"ts_utc": pl.Datetime("us", "UTC"), cols[0]: pl.Float64,
+                                  cols[1]: pl.Float64})
+        df = to_qh(_utc(df), "_res")
+        df = df.with_columns(pl.col(c) * (60.0 / pl.col("_res")) for c in cols)
+        if zone == "SE3":
+            df = df.rename({"_res": "se3_wind_native_resolution_min"})
+        else:
+            df = df.drop("_res")
+        g = g.join(df, on="ts_utc", how="left")
+    # day guard
+    q4w = pl.read_parquet(OUT / f"q4_{y}.pqt").select("ts_utc", "se4_wind_mw")
+    d = g.join(q4w, on="ts_utc", how="left").with_columns(day=day)
+    zs = [f"{z_.lower()}_wind_mw" for z_ in ESETT_SE_ZONES]
+    agg = d.group_by("day").agg(
+        *[(pl.col(f"{z_.lower()}_prod_total_mw") == 0).sum().alias(f"nz_{z_}") for z_ in ESETT_SE_ZONES],
+        four=(pl.sum_horizontal(zs) + pl.col("se4_wind_mw").fill_null(0.0)).mean(),
+        nat=pl.col("se_wind_mw").mean())
+    for zone in ESETT_SE_ZONES:
+        zl = zone.lower()
+        bad = {x: "reviewed list" for x in ESETT_BAD_DAYS}
+        for r in agg.iter_rows(named=True):
+            if r[f"nz_{zone}"] >= 4:
+                bad.setdefault(r["day"], f"{r[f'nz_{zone}']} QH with total production 0")
+            elif (r["four"] is not None and r["nat"] is not None and r["nat"] > 500
+                  and r["four"] < ESETT_MIN_RATIO * r["nat"]):
+                bad.setdefault(r["day"], f"SE1-SE4 eSett wind {r['four']:.0f} MW vs national "
+                                         f"{r['nat']:.0f} MW")
+        hit = {k: v for k, v in bad.items() if (d["day"] == k).any()}
+        for k, v in sorted(hit.items()):
+            print(f"  eSett guard {zone}: nulling {k} ({v})")
+        if hit:
+            m = pl.Series(d["day"].is_in(list(hit)).to_numpy())
+            cs = [f"{zl}_wind_mw", f"{zl}_prod_total_mw"] + (
+                ["se3_wind_native_resolution_min"] if zone == "SE3" else [])
+            g = g.with_columns(pl.when(m).then(None).otherwise(pl.col(c)).alias(c) for c in cs)
+    return g.select(SE_ZONE_COLS).sort("ts_utc")
+
+
+SE_ZONE_COLS = ["ts_utc", "price_se2_eur_mwh", "se1_wind_mw", "se2_wind_mw", "se3_wind_mw",
+                "se3_wind_native_resolution_min", "se1_prod_total_mw", "se2_prod_total_mw",
+                "se3_prod_total_mw"]
+
+
+def main_se_zones(years: list[int], fetch_: bool, refetch: bool) -> None:
+    cov, lics = {}, {}
+    for y in years:
+        if period(y)[0] > datetime.now(UTC):
+            continue
+        if fetch_:
+            print(f"fetching SE1-SE3 eSett + SE2 price, Q4 {y}")
+            fetch_se_zones(y, refetch)
+        df = build_se_zones(y, lics)
+        exp = int((period(y)[1] - period(y)[0]) / QH)
+        assert df.height == exp and df["ts_utc"].n_unique() == exp, (y, df.height, exp)
+        df.write_parquet(OUT / f"se_zones_q4_{y}.pqt")
+        cov[str(y)] = {c: round(1 - df[c].null_count() / df.height, 4) for c in SE_ZONE_COLS[1:]}
+        print(f"wrote data/market-history/se_zones_q4_{y}.pqt")
+    cp = OUT / "se_zones_coverage.json"
+    old = json.loads(cp.read_text()) if cp.exists() else {}
+    old.update(cov)
+    cp.write_text(json.dumps(dict(sorted(old.items())), indent=1) + "\n")
+    lp = OUT / "licence_info.json"
+    oldl = json.loads(lp.read_text()) if lp.exists() else {}
+    oldl.update(lics)
+    lp.write_text(json.dumps(dict(sorted(oldl.items())), indent=1) + "\n")
+    print(pl.DataFrame([{"year": k, **v} for k, v in sorted(old.items())]))
+
+
 def main() -> None:
     args = sys.argv[1:]
     years = YEARS
@@ -390,6 +522,9 @@ def main() -> None:
             years.append(int(args[i]))
             i += 1
     OUT.mkdir(parents=True, exist_ok=True)
+    if "--se-zones" in args:
+        main_se_zones(years, "--no-fetch" not in args, "--refetch" in args)
+        return
     cov, lics = {}, {}
     for y in years:
         if period(y)[0] > datetime.now(UTC):
