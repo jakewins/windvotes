@@ -70,7 +70,7 @@
    "in_sim": true,
    "refuser_group": "state",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/aurora.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/aurora.toml"
   },
   {
    "name": "Blekinge Offshore, Hanöbukten (1st application, 2010-2016)",
@@ -105,7 +105,7 @@
    "in_sim": true,
    "refuser_group": "state",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/blekinge-offshore-2016.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/blekinge-offshore-2016.toml"
   },
   {
    "name": "Cirrus",
@@ -140,7 +140,7 @@
    "in_sim": true,
    "refuser_group": "state",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/cirrus.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/cirrus.toml"
   },
   {
    "name": "Södra Victoria (RWE)",
@@ -175,7 +175,7 @@
    "in_sim": true,
    "refuser_group": "state",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/sodra-victoria.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/sodra-victoria.toml"
   },
   {
    "name": "Arkona (Eolus)",
@@ -210,7 +210,7 @@
    "in_sim": true,
    "refuser_group": "state",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/arkona.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/arkona.toml"
   },
   {
    "name": "Stora Middelgrund (Vattenfall)",
@@ -245,7 +245,7 @@
    "in_sim": true,
    "refuser_group": "state",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/stora-middelgrund.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/stora-middelgrund.toml"
   },
   {
    "name": "Sydkustens vind",
@@ -280,7 +280,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/sydkustens-vind.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/sydkustens-vind.toml"
   },
   {
    "name": "Sjollen vindkraftspark",
@@ -315,7 +315,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/sjollen.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/sjollen.toml"
   },
   {
    "name": "Valgrundet (Valgrundet Offshore)",
@@ -350,7 +350,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/valgrundet.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/valgrundet.toml"
   },
   {
    "name": "Ebbegärde (SR Energy)",
@@ -385,7 +385,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/ebbegarde.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/ebbegarde.toml"
   },
   {
    "name": "Vindpark Berg/Flöxhult (Berg 1:9 m.fl.)",
@@ -420,7 +420,7 @@
    "in_sim": true,
    "refuser_group": "court_county",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/berg-floxhult.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/berg-floxhult.toml"
   },
   {
    "name": "BivaTrygg (Tryggaröd & Bivaröd)",
@@ -455,7 +455,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/bivatrygg.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/bivatrygg.toml"
   },
   {
    "name": "Vindpark Skäckarp (SR Energy)",
@@ -490,7 +490,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/skackarp.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/skackarp.toml"
   },
   {
    "name": "Bostorp 1:10 (Uppvidinge Energi / Väktaren Vind)",
@@ -525,7 +525,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/bostorp-2017.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/bostorp-2017.toml"
   },
   {
    "name": "Aspelands vindkraftpark (Njordr)",
@@ -560,7 +560,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/aspeland.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/aspeland.toml"
   },
   {
    "name": "Tönshult (SR Energy)",
@@ -595,7 +595,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/tonshult.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/tonshult.toml"
   },
   {
    "name": "Bräkne-Hoby, along E22 (Eolus)",
@@ -630,7 +630,7 @@
    "in_sim": true,
    "refuser_group": "state",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/brakne-hoby.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/brakne-hoby.toml"
   },
   {
    "name": "Mösjöberg / Målilla (Dackevind)",
@@ -665,7 +665,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/mosjoberg.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/mosjoberg.toml"
   },
   {
    "name": "Vindpark Nycklemossen (Böle; Fred. Olsen Renewables)",
@@ -700,7 +700,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/nycklemossen.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/nycklemossen.toml"
   },
   {
    "name": "Simmarp 1:18 (Eolus)",
@@ -735,7 +735,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/simmarp.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/simmarp.toml"
   },
   {
    "name": "Vindkraft Trolleholm (EnBW)",
@@ -770,7 +770,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/trolleholm.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/trolleholm.toml"
   },
   {
    "name": "Grindtorpet (Eolus)",
@@ -805,7 +805,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/grindtorpet.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/grindtorpet.toml"
   },
   {
    "name": "Gräsgärde/Halltorp (Eurowind)",
@@ -840,7 +840,7 @@
    "in_sim": true,
    "refuser_group": "court_county",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/grasgarde.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/grasgarde.toml"
   },
   {
    "name": "Vindpark Högehult (Eurowind Energy)",
@@ -875,7 +875,7 @@
    "in_sim": true,
    "refuser_group": "court_county",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/hogehult.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/hogehult.toml"
   },
   {
    "name": "Boön-Kistiga vindkraftspark",
@@ -910,7 +910,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/boon-kistiga.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/boon-kistiga.toml"
   },
   {
    "name": "Vindpark Hånger (Hånger 1:18 m.fl., ENO Energy)",
@@ -945,7 +945,7 @@
    "in_sim": true,
    "refuser_group": "court_county",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/hanger.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/hanger.toml"
   },
   {
    "name": "Karsamåla/Björsamåla/Skåramåla (Billyvind)",
@@ -980,7 +980,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/karsamala.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/karsamala.toml"
   },
   {
    "name": "Gräshult (Hydro REIN/IOWN)",
@@ -1015,7 +1015,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/grashult.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/grashult.toml"
   },
   {
    "name": "Vimmelstorp (ENO Energy)",
@@ -1050,7 +1050,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/vimmelstorp.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/vimmelstorp.toml"
   },
   {
    "name": "Fallnaveka Vindpark",
@@ -1085,7 +1085,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/fallnaveka.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/fallnaveka.toml"
   },
   {
    "name": "Asmoarp m.fl. (Nävlingeåsen)",
@@ -1120,7 +1120,7 @@
    "in_sim": true,
    "refuser_group": "court_county",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/asmoarp-navlinge.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/asmoarp-navlinge.toml"
   },
   {
    "name": "Vindkraftpark Byholma (Byholma Vind AB)",
@@ -1155,7 +1155,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/byholma.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/byholma.toml"
   },
   {
    "name": "Ljunga (gruppstation Ljunga, Borsna 2:2 m.fl., Scanergy South)",
@@ -1190,7 +1190,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/ljunga.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/ljunga.toml"
   },
   {
    "name": "Vindpark Kärnebo (SR Energy)",
@@ -1225,7 +1225,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/karnebo.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/karnebo.toml"
   },
   {
    "name": "Vraneke 1:9 (Herråkra), Uppvidinge",
@@ -1260,7 +1260,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/herrakra-vraneke.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/herrakra-vraneke.toml"
   },
   {
    "name": "Skögle/Björkåkra/Åseda/Sjömåla",
@@ -1295,7 +1295,7 @@
    "in_sim": true,
    "refuser_group": "court_county",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/skogle.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/skogle.toml"
   },
   {
    "name": "Falkenbergsmotet (Tekniska verken)",
@@ -1330,7 +1330,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/falkenbergsmotet.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/falkenbergsmotet.toml"
   },
   {
    "name": "Kånna (Scanergy South)",
@@ -1365,7 +1365,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/kanna.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/kanna.toml"
   },
   {
    "name": "Rosendal/Lydinge/Benarp (Öresundskraft)",
@@ -1400,7 +1400,7 @@
    "in_sim": true,
    "refuser_group": "court_county",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/rosendal-lydinge-benarp.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/rosendal-lydinge-benarp.toml"
   },
   {
    "name": "Uråsa vindbrukspark (BayWa r.e.)",
@@ -1435,7 +1435,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/urasa.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/urasa.toml"
   },
   {
    "name": "Vindkraftspark Sällebråten (Arise)",
@@ -1470,7 +1470,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/sallebraten.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/sallebraten.toml"
   },
   {
    "name": "Trollestorp/Bäckaryd/Berghem (along the E4 south-west of Ljungby)",
@@ -1505,7 +1505,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/trollestorp.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/trollestorp.toml"
   },
   {
    "name": "Skarvesjö / Rävemåla m.fl. (Solid Vind)",
@@ -1540,7 +1540,7 @@
    "in_sim": true,
    "refuser_group": "court_county",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/skarvesjo.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/skarvesjo.toml"
   },
   {
    "name": "Stora Moshult 1:12 (2019 application, Åkesson & Bjerknaes)",
@@ -1575,7 +1575,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/stora-moshult.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/stora-moshult.toml"
   },
   {
    "name": "Gränö/Lindås (Kumbro Vind)",
@@ -1610,7 +1610,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/grano.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/grano.toml"
   },
   {
    "name": "Holm / Tönshult 1:5 (Billyvind)",
@@ -1645,7 +1645,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/holm-tonshult-1-5.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/holm-tonshult-1-5.toml"
   },
   {
    "name": "Blötskog 1:7 (Billyvind)",
@@ -1680,7 +1680,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/blotskog.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/blotskog.toml"
   },
   {
    "name": "Hyllstorp 3:7 (GiroVind)",
@@ -1715,7 +1715,7 @@
    "in_sim": true,
    "refuser_group": "court_county",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/hyllstorp.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/hyllstorp.toml"
   },
   {
    "name": "Mörtelek 1:4 m.fl. (Billyvind)",
@@ -1750,7 +1750,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/mortelek.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/mortelek.toml"
   },
   {
    "name": "Mortorp 6:1 (Billyvind)",
@@ -1785,7 +1785,7 @@
    "in_sim": true,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/mortorp.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/mortorp.toml"
   },
   {
    "name": "Ulatofta (single turbine, Ulatofta 5:21)",
@@ -1820,7 +1820,7 @@
    "in_sim": true,
    "refuser_group": "court_county",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/ulatofta.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/ulatofta.toml"
   },
   {
    "name": "Neptunus energipark",
@@ -1855,7 +1855,7 @@
    "in_sim": false,
    "refuser_group": "state",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/neptunus.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/neptunus.toml"
   },
   {
    "name": "Baltic Offshore Beta",
@@ -1890,7 +1890,7 @@
    "in_sim": false,
    "refuser_group": "state",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/baltic-offshore-beta.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/baltic-offshore-beta.toml"
   },
   {
    "name": "Skåne Havsvindpark (Ørsted)",
@@ -1925,7 +1925,7 @@
    "in_sim": false,
    "refuser_group": "state",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/skane-havsvindpark.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/skane-havsvindpark.toml"
   },
   {
    "name": "Triton",
@@ -1960,7 +1960,7 @@
    "in_sim": false,
    "refuser_group": "state",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/triton.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/triton.toml"
   },
   {
    "name": "Blekinge Offshore (revised application, 2024)",
@@ -1995,7 +1995,7 @@
    "in_sim": false,
    "refuser_group": "state",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/blekinge-offshore-2024.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/blekinge-offshore-2024.toml"
   },
   {
    "name": "Taggen (amendment to fewer, 220 m turbines)",
@@ -2030,7 +2030,7 @@
    "in_sim": false,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/taggen.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/taggen.toml"
   },
   {
    "name": "Bostorp vindkraftpark (2025)",
@@ -2065,7 +2065,7 @@
    "in_sim": false,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/bostorp-2025.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/bostorp-2025.toml"
   },
   {
    "name": "Vindpark Liasjön",
@@ -2100,7 +2100,7 @@
    "in_sim": false,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/liasjon.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/liasjon.toml"
   },
   {
    "name": "Kronobäck / Rävemåla mfl (Solid Vind)",
@@ -2135,7 +2135,7 @@
    "in_sim": false,
    "refuser_group": "court_county",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/kronoback.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/kronoback.toml"
   },
   {
    "name": "Stora Moshult 1:12 (2015 application)",
@@ -2170,7 +2170,7 @@
    "in_sim": false,
    "refuser_group": "municipality",
    "provisional": false,
-   "toml_url": "https://github.com/OWNER/windvotes/blob/main/data/wind-parks/stora-moshult-2015.toml"
+   "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks/stora-moshult-2015.toml"
   }
  ]
 }
