@@ -16,11 +16,12 @@ SE4 prices vs. the page's counterfactual (N % of the refused parks built).
    supplier markup), + 25 % VAT, SEK at the Riksbank November 2026 average EUR/SEK.
    Whole-bill line adds energy tax and a grid fee (unchanged by the counterfactual).
 4. Counterfactual: the page model (data/sim headline central_excl: central production, without
-   the uncertain-zone park, beta 0.016, uncapped), re-drawn here with the simulation's own
+   the uncertain-zone park, beta 0.011 since step 14, uncapped), re-drawn here with the simulation's own
    functions, seed and build orders (K = 2000 nested draws). The bill is computed per draw and
    the median across draws is reported per pct. The draws are checked against
    data/sim/summary.pqt (mean SE4 price per pct, mean and median over draws), and pct 0 must
-   reproduce the actual-price bill exactly. The capped rule (2.0 GW) is a sensitivity.
+   reproduce the actual-price bill exactly. The capped rule (2.0 GW) is a sensitivity, and so is
+   the named sensitivity beta 0.016 (step 14: the step-11 central; same setup otherwise).
 
 Parameters and their sources: data/household/params.toml. Outputs: data/household/
 (load.pqt, bill.csv, bill_draws.pqt, sensitivity.csv, site.json, README.md).
@@ -308,9 +309,10 @@ def draws(in_scope, df, setup: tuple[str, str, str], pcts, weights: dict[str, np
     spread = se4 - se3
     n = len(idx)
     orders = sim.build_orders(n, np.random.default_rng([sim.SEED, vi]))
-    if rule == sim.beta_label(sim.BETA_CENTRAL):
+    betas = {sim.beta_label(b_): b_ for b_ in sim.BETAS}
+    if rule in betas:
         def price(A):
-            return se4 - sim.reduction(spread, A, sim.BETA_CENTRAL)
+            return se4 - sim.reduction(spread, A, betas[rule])
     elif rule in sim.CAP_LEVELS:
         base_wind, _ = sim.load_base_wind(df)
         room = np.maximum(0.0, sim.CAP_LEVELS[rule] - base_wind)
@@ -524,6 +526,11 @@ def main() -> None:
                        {"load": weights["load"], "flat": weights["flat"],
                         "area_profile": weights["area_profile"]})
     checks.append(check_against_sim(res_cap, capped, n_counted))
+    # step 14: named sensitivity beta (the step-11 central), page setup otherwise
+    sens_setup = (page[0], page[1], sim.beta_label(sim.BETA_SENSITIVITY))
+    res_sens, _ = draws(in_scope, df, sens_setup, sim.PCTS, {"load": weights["load"]})
+    checks.append(check_against_sim(res_sens, sens_setup, n_counted))
+    SENS_NAME = f"beta_{sens_setup[2]}"
 
     se4 = df["price_se4_eur_mwh"].to_numpy().astype(float)
     actual_lp = float(se4 @ w_central)                 # same op as in draws()
@@ -537,18 +544,22 @@ def main() -> None:
     checks.append("check ok: pct 0 reproduces the actual-price bill exactly (every draw, page "
                   "and capped rules)")
     # monotone: each draw's cost falls (weakly) with pct (nested subsets, beta >= 0)
-    for name, res in (("page", res_page), ("capped", res_cap)):
+    for name, res in (("page", res_page), ("capped", res_cap), (SENS_NAME, res_sens)):
         prev = None
         for pct in sim.PCTS:
             cur = res[pct]["load"]
             if prev is not None and (cur > prev + 1e-6).any():
                 die(f"CHECK FAILED: {name}: a draw's bill rises from pct {pct - 1} to {pct}")
             prev = cur
-    checks.append("check ok: every draw's November bill is non-increasing in pct (page and capped)")
+    checks.append(f"check ok: every draw's November bill is non-increasing in pct (page, capped, {SENS_NAME})")
+    # the larger sensitivity beta can only lower each draw's bill (same draws)
+    if any((res_sens[p]["load"] > res_page[p]["load"] + 1e-6).any() for p in sim.PCTS):
+        die(f"CHECK FAILED: {SENS_NAME} bill above the page model's in some draw")
+    checks.append(f"check ok: every draw's bill with {SENS_NAME} is <= the page model's (same draws)")
 
     other = other_costs_sek(kwh_month, b)
     rows = []
-    for name, res in (("page", res_page), ("capped", res_cap)):
+    for name, res in (("page", res_page), ("capped", res_cap), (SENS_NAME, res_sens)):
         for pct in sim.PCTS:
             r = res[pct]
             cost = electricity_cost_sek(r["load"], kwh_month, b)
@@ -564,9 +575,9 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     bill.with_columns(pl.col(pl.Float64).round(3)).write_csv(OUT / "bill.csv")
 
-    # per-draw file (page model and capped): load-weighted November sum and the cost
+    # per-draw file (page model, capped, sensitivity beta): load-weighted November sum and the cost
     dr = []
-    for name, res in (("page", res_page), ("capped", res_cap)):
+    for name, res in (("page", res_page), ("capped", res_cap), (SENS_NAME, res_sens)):
         for pct in sim.PCTS:
             lp = res[pct]["load"]
             dr.append(pl.DataFrame({
@@ -663,6 +674,11 @@ def main() -> None:
            .sort("pct")["electricity_cost_sek_p95"].to_list(),
            "capped_electricity_cost_sek": bill.filter(pl.col("setup") == "capped")
            .sort("pct")["electricity_cost_sek_median"].to_list(),
+           # step 14: the named sensitivity beta, page setup otherwise
+           "sensitivity_setup": {"production_case": sens_setup[0], "variant": sens_setup[1],
+                                 "rule": sens_setup[2]},
+           "sensitivity_electricity_cost_sek": bill.filter(pl.col("setup") == SENS_NAME)
+           .sort("pct")["electricity_cost_sek_median"].to_list(),
            "checks": checks}
     (OUT / "site.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     for c in checks:
@@ -700,21 +716,26 @@ def write_readme(P, out, bill, sens_df, cal, central, ts, in_month, weights, pop
     m0, b = P["model"], P["bill"]
     pg = bill.filter(pl.col("setup") == "page").sort("pct")
     cp = bill.filter(pl.col("setup") == "capped").sort("pct")
+    srule = out["sensitivity_setup"]["rule"]
+    sp = bill.filter(pl.col("setup") == f"beta_{srule}").sort("pct")
     c0 = pg["electricity_cost_sek_median"][0]
     rows = []
     for pct in REPORT_PCTS:
         r = pg.row(pct, named=True)
         rc = cp.row(pct, named=True)
+        rs = sp.row(pct, named=True)
         rows.append([f"{pct} %", r["n_parks"], f"{r['kwh']:.0f}",
                      f"{r['load_weighted_price_eur_mwh_median']:.1f}",
                      kr(r["electricity_cost_sek_median"]),
                      f"{(r['electricity_cost_sek_median'] / c0 - 1) * 100:+.1f} %",
                      f"{kr(r['electricity_cost_sek_p5'])}–{kr(r['electricity_cost_sek_p95'])}",
                      kr(r["whole_bill_sek_median"]),
-                     kr(rc["electricity_cost_sek_median"])])
+                     kr(rc["electricity_cost_sek_median"]),
+                     kr(rs["electricity_cost_sek_median"])])
     res = md_table(["built", "parks", "Nov kWh", "load-weighted SE4 €/MWh (p50)",
                     "electricity cost kr (p50)", "vs actual", "p5–p95 kr", "whole bill kr (p50)",
-                    "capped 2.0 GW: electricity kr (p50)"], rows)
+                    "capped 2.0 GW: electricity kr (p50)",
+                    f"β {srule} (sensitivity): electricity kr (p50)"], rows)
     o = out["other_costs"]
     other = md_table(["part (incl. VAT)", "kr"], [
         ["energy tax", kr(o["energy_tax_sek"])], ["grid fee, fixed part", kr(o["grid_fixed_sek"])],

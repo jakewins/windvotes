@@ -1434,3 +1434,18 @@ who chose to decide after 13c, together with the SE3 question. The page is uncha
   {0.005, 0.011, 0.022}, and 0.016 stays as a named sensitivity ("SE3 pooled with the rest
   of Sweden"). Step 14 re-runs the sim, the household bill and the site, then goes to an
   adversarial review.
+
+## 2026-12-16 — agent: step 14, page β 0.011 (unreviewed)
+- **β row.** `history_beta.py` spec `c13_cons` (+ week/day FE): c13 spread regression on the
+  step-6 sample, least squares s.t. β_SE4 ≥ β_DK2 ≥ 0, β_SE3 ≤ 0 (exact active-set QP,
+  bootstrap re-solved per draw). 0.0105 [0.0049, 0.0204], 3-day [0.0038, 0.0223]; week FE
+  0.0113, day FE 0.0120. 9 rows appended, 610 old lines byte-identical.
+- **Sim.** β {0.005, 0.011, 0.016, 0.022}, central 0.011, 0.016 named sensitivity (row `c`);
+  cap rule `0.011_cap2000`; new `daily_max.sensitivity`. The new run's 0.016 rule reproduces
+  the old page exactly. All checks pass (909 s).
+- **Household.** Page 0.011; `beta_0.016` setup as sensitivity.
+- **Site.** 50 % built: daily max 268 → 277 (actual 301), mean price 180 → 188 (212),
+  days ≥ €5 lower 60 → 53 of 64, bill 4 980 → 5 140 kr (5 680), capped 197 → 201.
+  Method: new "Varför 0,011" paragraph with the 0.016 sensitivity at 50 %; within-day
+  sentences removed; s2 and objection 8 updated. Export 0 warnings, npm test ok.
+- **Write-up.** research/14-beta-0011.md. Adversarial review pending.

@@ -53,17 +53,25 @@ OUT = ROOT / "data" / "sim"
 # ---- configuration (documented in data/sim/README.md) -------------------------------------
 K = 2000                                  # draws per pct (review 6 M4: 500 was too noisy)
 SEED = 20261213                           # RNG seed; one stream of K build orders per variant
-# beta, EUR/MWh per MW (user decision 2026-12-14, step 11): spec (c) (baseline + DK1/DK2 wind)
-# on eSett actual SE4 wind, QHs whose spread 24 h earlier was > 30 EUR, pooled Q4 2021-2026
-# with year FE (tools/calibrate-headroom/history_beta.py -> data/market/beta_history.csv row
-# pooled_2021_2026 / lag24_spread_gt30 / c). Sweep low / central / high.
-BETAS = (0.010, 0.016, 0.022)
-BETA_CENTRAL = 0.016
+# beta, EUR/MWh per MW (user decision 2026-12-16, step 14, review-13a H1): the c13 spread
+# regression with SE3 wind as its own regressor, fitted subject to beta_SE4 >= beta_DK2 >= 0 and
+# beta_SE3 <= 0, on eSett actual wind, QHs whose spread 24 h earlier was > 30 EUR, pooled Q4
+# 2021-2026 with year FE (tools/calibrate-headroom/history_beta.py -> data/market/beta_history.csv
+# row pooled_2021_2026 / lag24_spread_gt30 / c13_cons:se4_wind, 0.0105 [0.0049, 0.0204]).
+# Sweep: 0.005 (constrained CI low end), 0.011 (central), 0.016 (named sensitivity: the step-11
+# central, spec (c) with SE3 wind pooled with the rest of Sweden), 0.022 (constrained 3-day CI
+# high end).
+BETAS = (0.005, 0.011, 0.016, 0.022)
+BETA_CENTRAL = 0.011
 BETA_HISTORY = ROOT / "data" / "market" / "beta_history.csv"
-BETA_HISTORY_ROW = ("pooled_2021_2026", "lag24_spread_gt30", "c")
-# Step 10: SE3 price LEVEL response per MW of SE4 wind, same sample/spec (outcome se3 rows of
-# beta_history.csv). Used only by the exploratory se3_moves rule.
+BETA_HISTORY_ROW = ("pooled_2021_2026", "lag24_spread_gt30", "c13_cons:se4_wind")
+# Named sensitivity (step 14): the step-11 central beta, "SE3 pooled with the rest of Sweden".
+BETA_SENSITIVITY = 0.016
+BETA_SENSITIVITY_ROW = ("pooled_2021_2026", "lag24_spread_gt30", "c")
+# Step 10: SE3 price LEVEL response per MW of SE4 wind, spec (c) on the same sample (outcome se3
+# rows of beta_history.csv). Used only by the exploratory se3_moves rule.
 BETA_SE3_CENTRAL = 0.032
+BETA_SE3_ROW = ("pooled_2021_2026", "lag24_spread_gt30", "c")
 SE3_MOVES_LABEL = "se3_moves"        # rule labels in se3_moves.csv: text, not numbers, so
 SPREAD_ONLY_LABEL = "spread_only"    # CSV readers keep the column as a string
 SE3_MOVES_FOR = {("central", "excl_uncertain_zone"), ("central", "all")}
@@ -117,33 +125,36 @@ PRODUCTION_CASES = {
 # base + added) stays inside the observed range:
 #   reduction = min(spread+, CAP_BETA * min(added, max(0, cap - base_wind))).
 CAP_BETA = BETA_CENTRAL
-CAP_LABEL = "0.016_cap2000"
+CAP_LABEL = "0.011_cap2000"
 # Cap-level sensitivity: 2150 MW is the six-Q4 maximum of actual SE4 wind (2154 MW, 2025).
 # CAP_LABEL runs for every (case, variant); the other levels for CAP_SENS_FOR only.
-CAP_LEVELS = {CAP_LABEL: OBSERVED_SE4_WIND_MAX_MW, "0.016_cap2150": 2150.0}
+CAP_LEVELS = {CAP_LABEL: OBSERVED_SE4_WIND_MAX_MW, "0.011_cap2150": 2150.0}
 CAP_SENS_FOR = {("low", "excl_uncertain_zone"), ("low", "all"),
                 ("central", "excl_uncertain_zone"), ("central", "all")}
 # Per-QH pct files are written only for these (case, variant) -> rules, to keep data/sim small
 # and the run short (each (case, variant, rule) adds ~8 MB over the 101 files and a per-QH
 # median over K draws per distinct subset size). summary.csv / site.json have the full grid.
-PCT_FILE_RULES = {("central", "excl_uncertain_zone"): ("0.016", CAP_LABEL),
-                  ("central", "all"): ("0.016",)}
+PCT_FILE_RULES = {("central", "excl_uncertain_zone"): ("0.011", CAP_LABEL),
+                  ("central", "all"): ("0.011",)}
 # Expensive-threshold sensitivity (summary only, central production case); --thresholds.
 DEFAULT_THRESHOLDS = (5.0, 10.0, 20.0)
 # Site headlines (step 11). central_excl is the page's single model (central beta and
 # production, without the uncertain-zone park, uncapped); capped is the method section's one
 # comparison (same setup, cap 2000 MW).
-HEADLINES = {"central": ("central", "all", "0.016"),
-             "central_excl": ("central", "excl_uncertain_zone", "0.016"),
+HEADLINES = {"central": ("central", "all", "0.011"),
+             "central_excl": ("central", "excl_uncertain_zone", "0.011"),
              "capped": ("central", "excl_uncertain_zone", CAP_LABEL)}
 # "Built all of X" table (pct = 100 of each refuser variant) under these setups.
-BUILT_ALL_SETUPS = {"central": ("central", "0.016"), "capped": ("central", CAP_LABEL)}
+BUILT_ALL_SETUPS = {"central": ("central", "0.011"), "capped": ("central", CAP_LABEL)}
 # Daily maximum SE4 price (user decision 2026-12-14, step 7e: the page's centrepiece chart).
 # One setup only, the hero's "optimistic" model (= HEADLINES["central_excl"]). Statistic: per
 # draw, the max of the simulated SE4 price over each local calendar day; then p5/p50/p95 of
 # those daily maxima across the K draws (NOT the daily max of per-QH medians).
 DAILY_MAX_HEADLINE = "central_excl"
 DAILY_MAX_SETUP = HEADLINES[DAILY_MAX_HEADLINE]
+# Step 14: the same daily-max statistic for the named sensitivity beta (same setup otherwise),
+# so the page can say what 0.016 would give. Only the per-day p50 is kept.
+DAILY_MAX_SENS_RULE = "0.016"
 DAY_TZ = "Europe/Stockholm"
 PCTS = range(0, 101)
 
@@ -248,43 +259,62 @@ def load_base_wind(df: pl.DataFrame) -> tuple[np.ndarray, np.ndarray]:
     return mw, src
 
 
-def beta_history_check() -> str:
-    """BETA_CENTRAL must be the rounded central estimate in data/market/beta_history.csv."""
+def beta_row(key: tuple[str, str, str]) -> dict:
+    """The spread row of data/market/beta_history.csv for (sample, filter, spec)."""
     if not BETA_HISTORY.exists():
         sys.exit(f"{BETA_HISTORY} missing: run `dk-history-beta` (tools/calibrate-headroom)")
-    s, f, c = BETA_HISTORY_ROW
+    s, f, c = key
     bh = pl.read_csv(BETA_HISTORY)
     if "outcome" in bh.columns:          # step 10 added price-level rows (se3, se4)
         bh = bh.filter(pl.col("outcome") == "spread")
     row = bh.filter((pl.col("sample") == s) & (pl.col("filter") == f) & (pl.col("spec") == c))
     if row.height != 1:
-        sys.exit(f"CHECK FAILED: beta_history.csv has {row.height} rows for {BETA_HISTORY_ROW}")
-    r = row.row(0, named=True)
+        sys.exit(f"CHECK FAILED: beta_history.csv has {row.height} rows for {key}")
+    return row.row(0, named=True)
+
+
+def beta_history_check() -> str:
+    """BETA_CENTRAL must be the rounded central estimate in data/market/beta_history.csv, and the
+    named sensitivity BETA_SENSITIVITY the rounded estimate of its own row (step 14)."""
+    r = beta_row(BETA_HISTORY_ROW)
     b = r["beta_eur_mwh_per_mw"]
     if abs(b - BETA_CENTRAL) > 0.001:
         sys.exit(f"CHECK FAILED: beta_history central {b:.4f} is not ~{BETA_CENTRAL} (re-decide beta)")
-    if sorted(BETAS) != list(BETAS) or BETA_CENTRAL not in BETAS:
-        sys.exit("CHECK FAILED: BETAS must be ascending and contain BETA_CENTRAL")
+    if sorted(BETAS) != list(BETAS) or BETA_CENTRAL not in BETAS or BETA_SENSITIVITY not in BETAS:
+        sys.exit("CHECK FAILED: BETAS must be ascending and contain BETA_CENTRAL and BETA_SENSITIVITY")
+    if not r["beta_lo_eur_mwh_per_mw"] < BETA_CENTRAL < r["beta_hi_eur_mwh_per_mw"]:
+        sys.exit("CHECK FAILED: BETA_CENTRAL is outside its own CI")
+    rs = beta_row(BETA_SENSITIVITY_ROW)
+    if abs(rs["beta_eur_mwh_per_mw"] - BETA_SENSITIVITY) > 0.001:
+        sys.exit(f"CHECK FAILED: sensitivity beta {rs['beta_eur_mwh_per_mw']:.4f} is not "
+                 f"~{BETA_SENSITIVITY}")
+    if rs["n_qh"] < r["n_qh"]:
+        sys.exit("CHECK FAILED: the c13 sample should be a subset of the spec (c) sample")
     return (f"check ok: BETA_CENTRAL {BETA_CENTRAL} = beta_history.csv {'/'.join(BETA_HISTORY_ROW)} "
             f"{b:.4f} [{r['beta_lo_eur_mwh_per_mw']:.4f}, {r['beta_hi_eur_mwh_per_mw']:.4f}] "
             f"(1-day blocks; 3-day [{r['beta_lo_3day_eur_mwh_per_mw']:.4f}, "
-            f"{r['beta_hi_3day_eur_mwh_per_mw']:.4f}]), {r['n_qh']} QH / {r['n_days']} days, "
-            f"max actual SE4 wind on the sample {r['max_se4_wind_mw']:.0f} MW")
+            f"{r['beta_hi_3day_eur_mwh_per_mw']:.4f}]; constrained fit, approximate CI), "
+            f"{r['n_qh']} QH / {r['n_days']} days, "
+            f"max actual SE4 wind on the sample {r['max_se4_wind_mw']:.0f} MW; sensitivity "
+            f"BETA_SENSITIVITY {BETA_SENSITIVITY} = {'/'.join(BETA_SENSITIVITY_ROW)} "
+            f"{rs['beta_eur_mwh_per_mw']:.4f} [{rs['beta_lo_eur_mwh_per_mw']:.4f}, "
+            f"{rs['beta_hi_eur_mwh_per_mw']:.4f}], {rs['n_qh']} QH / {rs['n_days']} days")
 
 
 def beta_se3_check() -> str:
-    """BETA_SE3_CENTRAL must be the rounded SE3-level estimate (outcome se3) on the central row."""
-    s, f, c = BETA_HISTORY_ROW
+    """BETA_SE3_CENTRAL must be the rounded SE3-level estimate (outcome se3) of spec (c) on the
+    step-6 sample (BETA_SE3_ROW; the constrained central row has no level outcomes)."""
+    s, f, c = BETA_SE3_ROW
     row = pl.read_csv(BETA_HISTORY).filter(
         (pl.col("sample") == s) & (pl.col("filter") == f) & (pl.col("spec") == c)
         & (pl.col("outcome") == "se3"))
     if row.height != 1:
-        sys.exit(f"CHECK FAILED: beta_history.csv has {row.height} se3 rows for {BETA_HISTORY_ROW}")
+        sys.exit(f"CHECK FAILED: beta_history.csv has {row.height} se3 rows for {BETA_SE3_ROW}")
     r = row.row(0, named=True)
     if abs(r["beta_eur_mwh_per_mw"] - BETA_SE3_CENTRAL) > 0.001:
         sys.exit(f"CHECK FAILED: beta_se3 {r['beta_eur_mwh_per_mw']:.4f} is not ~{BETA_SE3_CENTRAL}")
     return (f"check ok: BETA_SE3_CENTRAL {BETA_SE3_CENTRAL} = beta_history.csv "
-            f"{'/'.join(BETA_HISTORY_ROW)}/se3 {r['beta_eur_mwh_per_mw']:.4f} "
+            f"{'/'.join(BETA_SE3_ROW)}/se3 {r['beta_eur_mwh_per_mw']:.4f} "
             f"[{r['beta_lo_eur_mwh_per_mw']:.4f}, {r['beta_hi_eur_mwh_per_mw']:.4f}]")
 
 
@@ -417,6 +447,7 @@ def main() -> None:
     actual_dmax_se4 = np.maximum.reduceat(se4, day_starts)
     actual_dmax_se3 = np.maximum.reduceat(se3, day_starts)
     daily: dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}   # pct -> (p5, p50, p95)
+    daily_sens: dict[int, np.ndarray] = {}     # step 14: pct -> p50 per day, beta DAILY_MAX_SENS_RULE
     se3m_rows: list[dict] = []                 # step 10: se3_moves.csv
     se3m_daily: dict[int, tuple] = {}          # step 10: pct -> (se4 p5/p50/p95, se3 p5/p50/p95)
     se3m_stats = {"max_se4_above_spread_only": -np.inf, "n_se3_floor_binds": 0,
@@ -463,7 +494,9 @@ def main() -> None:
             binary = case == "central" and variant in MAIN_VARIANTS
             file_rules = PCT_FILE_RULES.get((case, variant), ())
             dm_rule = DAILY_MAX_SETUP[2] if (case, variant) == DAILY_MAX_SETUP[:2] else None
+            dm_sens = DAILY_MAX_SENS_RULE if dm_rule else None
             dm_cache: dict[int, tuple] = {}
+            dms_cache: dict[int, np.ndarray] = {}
             dm_prev = None
             se3m = (case, variant) in SE3_MOVES_FOR
             se3m_cache: dict[int, list[dict]] = {}
@@ -480,6 +513,7 @@ def main() -> None:
                     pct_frames[pct].extend(m_frames)
                     if dm_rule:
                         daily[pct] = dm_cache[m]
+                        daily_sens[pct] = dms_cache[m]
                     if se3m:
                         se3m_rows.extend(r_ | {"pct": pct} for r_ in se3m_cache[m])
                         if dm_rule:
@@ -535,6 +569,10 @@ def main() -> None:
                         dm_prev = dm
                         dm_cache[m] = tuple(np.quantile(dm, [0.05, 0.5, 0.95], axis=0))
                         daily[pct] = dm_cache[m]
+                    if label == dm_sens:
+                        dms_cache[m] = np.quantile(np.maximum.reduceat(price_new, day_starts, axis=1),
+                                                   0.5, axis=0)
+                        daily_sens[pct] = dms_cache[m]
                     if label not in file_rules:
                         continue
                     if added_median is None:
@@ -627,7 +665,7 @@ def main() -> None:
             log(f"{variant} / {case}: done, {len(cache)} distinct subset sizes "
                 f"({time.time() - t0:.0f} s)")
     partition_note = check_partition(in_scope, var_info)
-    daily_notes = check_daily(daily, actual_dmax_se4, actual_dmax_se3, days)
+    daily_notes = check_daily(daily, actual_dmax_se4, actual_dmax_se3, days, daily_sens)
     dm_meta = {b"provisional": str(provisional).lower().encode(),
                b"made_by": b"tools/simulate-parks-built", b"readme": b"data/sim/README.md"}
     write_daily_max(daily, days, day_n_qh, actual_dmax_se4, actual_dmax_se3, dm_meta)
@@ -676,7 +714,7 @@ def main() -> None:
               + daily_notes + se3_notes)
     for c in checks:
         log(c)
-    daily_site = daily_site_block(daily, days, day_n_qh, actual_dmax_se4, actual_dmax_se3)
+    daily_site = daily_site_block(daily, days, day_n_qh, actual_dmax_se4, actual_dmax_se3, daily_sens)
     write_site_json(summary, baseline, var_info, provisional, thresholds_central, daily_site)
     runtime = time.time() - t0
     write_readme(summary, baseline, var_info, notes, checks, provisional, n_dropped, runtime,
@@ -799,7 +837,8 @@ def sanity_checks(summary: pl.DataFrame, pct0: list[pl.DataFrame], se4: np.ndarr
     return out
 
 
-def check_daily(daily: dict, actual_se4: np.ndarray, actual_se3: np.ndarray, days: list) -> list[str]:
+def check_daily(daily: dict, actual_se4: np.ndarray, actual_se3: np.ndarray, days: list,
+                daily_sens: dict) -> list[str]:
     """Daily-max output: complete, pct=0 is the actual daily max, p50 non-increasing in pct.
     The per-draw monotonicity (nested subsets) is checked inside the main loop."""
     if sorted(daily) != list(PCTS):
@@ -813,6 +852,16 @@ def check_daily(daily: dict, actual_se4: np.ndarray, actual_se3: np.ndarray, day
     for p in PCTS:
         if not ((daily[p][0] <= daily[p][1]) & (daily[p][1] <= daily[p][2])).all():
             sys.exit(f"CHECK FAILED: daily max p5 <= p50 <= p95 fails at pct={p}")
+    # step 14: the sensitivity beta is larger than the central one, so (reduction monotone in
+    # beta, same draws) its per-draw daily max and hence its p50 can only be lower or equal
+    if sorted(daily_sens) != list(PCTS):
+        sys.exit("CHECK FAILED: sensitivity daily max missing for some pct")
+    if DAILY_MAX_SENS_RULE != beta_label(BETA_SENSITIVITY) or BETA_SENSITIVITY <= BETA_CENTRAL:
+        sys.exit("CHECK FAILED: DAILY_MAX_SENS_RULE must be BETA_SENSITIVITY, above BETA_CENTRAL")
+    ps = np.vstack([daily_sens[p] for p in PCTS])
+    if not np.array_equal(ps[0], actual_se4) or (ps > p50 + 1e-9).any() or (np.diff(ps, axis=0) > 0).any():
+        sys.exit("CHECK FAILED: sensitivity daily max p50 is not <= the central one, or rises with "
+                 "pct, or pct=0 is not the actual")
     below = p50 < actual_se3[None, :] - 1e-9
     days_below = np.flatnonzero(below.any(axis=0))
     already = np.flatnonzero(actual_se4 < actual_se3)
@@ -825,10 +874,14 @@ def check_daily(daily: dict, actual_se4: np.ndarray, actual_se3: np.ndarray, day
             f"the SE3 daily max on exactly {len(days_below)} days "
             f"({', '.join(str(days[i]) for i in days_below)}), "
             f"{int(below.sum())} of {p50.size} (pct, day) cells. The model only closes a positive "
-            f"spread per QH, so it never pushes a day below the SE3 line by itself"]
+            f"spread per QH, so it never pushes a day below the SE3 line by itself",
+            f"check ok: daily max p50 with the sensitivity beta {DAILY_MAX_SENS_RULE} (same draws) "
+            f"is <= the central {beta_label(BETA_CENTRAL)} one in every (pct, day), equal to the actual "
+            f"at pct=0 and non-increasing in pct; mean over days at 50 %: "
+            f"{ps[50].mean():.1f} vs {p50[50].mean():.1f} €/MWh"]
 
 
-def daily_site_block(daily, days, day_n_qh, actual_se4, actual_se3) -> dict:
+def daily_site_block(daily, days, day_n_qh, actual_se4, actual_se3, daily_sens) -> dict:
     c, v, b = DAILY_MAX_SETUP
 
     def r2(xs):
@@ -840,7 +893,9 @@ def daily_site_block(daily, days, day_n_qh, actual_se4, actual_se3) -> dict:
             "days": [d.isoformat() for d in days], "n_qh": [int(n) for n in day_n_qh],
             "actual_se4": r2(actual_se4), "actual_se3": r2(actual_se3),
             "p5": [r2(daily[p][0]) for p in PCTS], "p50": [r2(daily[p][1]) for p in PCTS],
-            "p95": [r2(daily[p][2]) for p in PCTS]}
+            "p95": [r2(daily[p][2]) for p in PCTS],
+            # step 14: the same statistic (p50 only) with the named sensitivity beta
+            "sensitivity": {"rule": DAILY_MAX_SENS_RULE, "p50": [r2(daily_sens[p]) for p in PCTS]}}
 
 
 def write_daily_max(daily, days, day_n_qh, actual_se4, actual_se3, meta) -> None:
@@ -944,6 +999,12 @@ def write_site_json(summary: pl.DataFrame, baseline: dict, var_info: dict, provi
             "beta_source": {"file": str(BETA_HISTORY.relative_to(ROOT)),
                             "sample": BETA_HISTORY_ROW[0], "filter": BETA_HISTORY_ROW[1],
                             "spec": BETA_HISTORY_ROW[2]},
+            # step 14: the named sensitivity (the step-11 central, SE3 pooled with rest of SE)
+            "beta_sensitivity": beta_label(BETA_SENSITIVITY),
+            "beta_sensitivity_source": {"file": str(BETA_HISTORY.relative_to(ROOT)),
+                                        "sample": BETA_SENSITIVITY_ROW[0],
+                                        "filter": BETA_SENSITIVITY_ROW[1],
+                                        "spec": BETA_SENSITIVITY_ROW[2]},
             "production_cases": PRODUCTION_CASES,
             "cap": {"rule": CAP_LABEL, "beta": CAP_BETA,
                     "formula": "min(spread+, beta*min(added_mw, max(0, cap_mw - se4_base_wind_mw)))",
@@ -1093,13 +1154,16 @@ def headline_tables(summary: pl.DataFrame) -> str:
 def daily_table(ds: dict, pcts=(0, 10, 25, 50, 75, 100)) -> str:
     """Mean over days of the daily-max statistics, per pct."""
     se3 = float(np.mean(ds["actual_se3"]))
+    sr = ds["sensitivity"]["rule"]
     lines = ["| pct | mean of daily max SE4, p50 [p5–p95 per day, averaged] €/MWh | days with p50 below actual | "
-             "mean actual daily max SE3 € |", "|---|---|---|---|"]
+             f"same p50 with beta {sr} (sensitivity) € | mean actual daily max SE3 € |",
+             "|---|---|---|---|---|"]
     a = np.array(ds["actual_se4"])
     for p in pcts:
         p50 = np.array(ds["p50"][p])
         lines.append(f"| {p} | {p50.mean():.1f} [{np.mean(ds['p5'][p]):.1f}–{np.mean(ds['p95'][p]):.1f}] "
-                     f"| {int((p50 < a).sum())} of {len(a)} | {se3:.1f} |")
+                     f"| {int((p50 < a).sum())} of {len(a)} | {np.mean(ds['sensitivity']['p50'][p]):.1f} "
+                     f"| {se3:.1f} |")
     return "\n".join(lines)
 
 
@@ -1136,6 +1200,11 @@ extrapolation flags use actual SE4 wind with the line at {OBSERVED_SE4_WIND_MAX_
 (method 4b). The step 11 changes were reviewed adversarially on 2026-12-14
 (research/review-11-beta-adoption.md, ok_with_fixes; every number reproduced; the fixes were copy
 and docs).
+**Step 14 (user decision 2026-12-16, review-13a H1):** central beta {beta_label(BETA_CENTRAL)}
+(SE3 wind controlled, physically constrained; method 4), sweep
+{{{', '.join(beta_label(b) for b in BETAS)}}}, with {beta_label(BETA_SENSITIVITY)} (the step-11
+central) kept as a named sensitivity. The cap rule now uses the new central beta. Not reviewed
+adversarially yet.
 
 ## Inputs (last run; git HEAD {git_head()})
 
@@ -1184,18 +1253,24 @@ and docs).
    `price_se4_new = price_se3 + spread_new`. It is computed as
    `price_se4 − min(spread⁺, beta·added_mw)` so that added = 0 gives back `price_se4` bit for
    bit. beta ∈ {{{', '.join(beta_label(b) for b in BETAS)}}} EUR/MWh per MW, central
-   **{beta_label(BETA_CENTRAL)}** (user decision 2026-12-14, step 11). Source:
-   `{BETA_HISTORY.relative_to(ROOT)}` row `{'/'.join(BETA_HISTORY_ROW)}`
-   (tools/calibrate-headroom/history_beta.py): OLS of the SE4−SE3 spread on actual SE4 wind
-   (eSett; Nord Pool on 2026-12-12..13) with rest-of-SE wind, DE wind, DE load, SE load, DK1 and
-   DK2 wind, hour and year fixed effects, on the QHs of Q4 2021–2026 whose spread 24 h earlier
-   was > €30 (a state known before the auction; research/review-8-history.md Q3), with a
-   day-block bootstrap (see the run log for the CI). The low value 0.010 is
-   data-backed: the within-day estimate with equal SE4 and DK2 effects (day FE, β_SE4 = β_DK2
-   imposed), 0.0111 [0.0044, 0.0183], row `c_eqdk2_dayfe` of the same CSV (review-10 Part B).
-   With day FE and SE4 alone the estimate is 0.002 [−0.012, 0.016]: within a day SE4's own
-   effect cannot be separated from DK2 wind. 0.022 is a judgement value inside the central CI.
-   The previous estimate
+   **{beta_label(BETA_CENTRAL)}** (user decision 2026-12-16, step 14, research/review-13a-se3-beta.md
+   H1). Source: `{BETA_HISTORY.relative_to(ROOT)}` row `{'/'.join(BETA_HISTORY_ROW)}`
+   (tools/calibrate-headroom/history_beta.py): least squares of the SE4−SE3 spread on actual
+   SE4, SE3 and SE1+SE2 wind (eSett; SE4 from Nord Pool on 2026-12-12..13 where eSett is nulled;
+   the SE1–SE3 null days drop out), DK1 and DK2 wind, DE wind, DE load, SE load, hour and year
+   fixed effects, **subject to β_SE4 ≥ β_DK2 ≥ 0 and β_SE3 ≤ 0**, on the QHs of Q4 2021–2026
+   whose spread 24 h earlier was > €30 (a state known before the auction;
+   research/review-8-history.md Q3), with a day-block bootstrap (see the run log for the CI;
+   approximate, because the estimate sits on a constraint boundary). Why constrained: with SE3
+   wind as its own regressor the data identify only about β_SE4 + 1.44·β_SE3; the unconstrained
+   fit (0.003) needs SE3 wind to narrow the spread, which is the wrong sign. The constraints are
+   the physical minimum: an SE4 MW narrows the spread at least as much as a DK2 MW, and SE3 wind
+   does not narrow it. Week FE gives 0.0113 and day FE 0.0120 (rows `c13_cons_weekfe:se4_wind`,
+   `c13_cons_dayfe:se4_wind`). Sweep: 0.005 ≈ the constrained CI's low end; 0.022 ≈ its 3-day
+   high end; **{beta_label(BETA_SENSITIVITY)} is a named sensitivity**: row
+   `{'/'.join(BETA_SENSITIVITY_ROW)}` (the step-11 central, spec (c): SE3 wind pooled with the rest
+   of Sweden, which amounts to imposing β_SE3 = β_SE1+SE2 ≈ −0.0065, just outside the data's CI;
+   review-13a H1). The previous estimate
    {beta_label(PREV_BETA)} (step 5, proxy wind, no DK controls) is kept as a sensitivity rule
    only for the central case of `all` and `excl_uncertain_zone`, next to the binary cross-check.
 4b. **Capped rule `{CAP_LABEL}`** (method section only): beta = {beta_label(CAP_BETA)} is
@@ -1244,7 +1319,10 @@ and docs).
    pct and each of the K draws, take the maximum of that draw's simulated SE4 price over the
    day's QHs; then take p5 / **p50 (median)** / p95 of those K daily maxima. It is **not** the
    daily maximum of the per-QH medians (that would mix different draws' peaks). The actual
-   daily max is the max of the real SE4 price; pct = 0 reproduces it bit for bit (checked). With
+   daily max is the max of the real SE4 price; pct = 0 reproduces it bit for bit (checked). The same
+   p50 is also computed with the named sensitivity beta {ds['sensitivity']['rule']} (same draws;
+   `site.json` `daily_max.sensitivity`, not in `daily_max.pqt`); it is never above the central
+   one (checked). With
    nested build orders each draw's daily max is non-increasing in pct, and so is p50 (both
    checked). The real SE3 daily max is exported for context: the model floor is per QH (SE4
    cannot go below SE3 where spread > 0, and a QH with SE4 already below SE3 is unchanged), so
@@ -1256,8 +1334,8 @@ and docs).
    `SE3_new + max(0, spread − {beta_label(BETA_CENTRAL)}·added_mw)` where spread > 0; where SE4 is at
    or below SE3 it moves down with SE3 (spread unchanged). The floor is `min(SE2, SE3)` so
    that pct = 0 reproduces the actual prices where SE3 is already below SE2. β_SE3 = {BETA_SE3_CENTRAL}
-   is the SE3-level regression on the same sample and spec as the central β (beta_history.csv
-   `outcome = se3`). The spread, and therefore the share of expensive QH removed, is the same as
+   is the SE3-level regression of spec (c) on the step-6 sample (beta_history.csv
+   `{'/'.join(BETA_SE3_ROW)}`, `outcome = se3`); the spread rule inside it uses the central beta. The spread, and therefore the share of expensive QH removed, is the same as
    the spread-only rule's; SE4 is never higher than under it (checked). Run for
    {', '.join(f"{a} × {b}" for a, b in sorted(SE3_MOVES_FOR))}; results only in `se3_moves.csv`
    and `daily_max_se3moves.pqt` (nothing else changes). Two sensitivities use the same

@@ -16,8 +16,8 @@ floor-area scaling to an average-sized villa).
 |---|---|
 | `params.toml` | every model and bill parameter, with source ids (below) or marked ASSUMPTION |
 | `load.pqt` | per QH on the simulation grid where ERA5 exists (2026-10-12 to about 2026-12-08): `ts_utc, temp_c, soil_temp_c` (population-weighted ERA5), `household_kwh, heat_pump_kwh, load_kwh`, `cop_space_heat` (central model) |
-| `bill.csv` | per setup (`page` = rule 0.016, uncapped, the page model; `capped` = rule 0.016_cap2000) and pct 0..100: November kWh, median load-weighted SE4 price, electricity cost p50/p5/p95/mean over draws, whole bill (p50) |
-| `bill_draws.pqt` | per setup, pct and draw (K = 2000): Σ load × price (EUR/MWh·kWh) and the electricity cost, SEK |
+| `bill.csv` | per setup (`page` = rule 0.011, uncapped, the page model since step 14; `capped` = rule 0.011_cap2000; `beta_0.016` = the named sensitivity β 0.016, the step-11 page model) and pct 0..100: November kWh, median load-weighted SE4 price, electricity cost p50/p5/p95/mean over draws, whole bill (p50) |
+| `bill_draws.pqt` | per setup (`page`, `capped`, `beta_0.016`), pct and draw (K = 2000): Σ load × price (EUR/MWh·kWh) and the electricity cost, SEK |
 | `sensitivity.csv` | load-model variants, contract types (per-QH / plain monthly average / SE4-consumption-weighted average) and markups |
 | `site.json` | input to tools/export-site-data → site/data/household.json |
 
@@ -203,7 +203,7 @@ and Ei describes "kvartsprisavtal som ändras var 15:e minut" [EI-KVART]):
   consumption from data/market-history).
 
 **Counterfactual.** The page model: `data/sim` headline `central_excl` (central production,
-without Aurora, β 0.016, uncapped), K = 2000 nested draws with the simulation's seed and build
+without Aurora, β 0.011 since step 14 (0.016 before), uncapped), K = 2000 nested draws with the simulation's seed and build
 orders. The tool imports `simulate_parks_built` (read_parks, build_orders, subset_matrix,
 reduction, load_base_wind, the constants) and rebuilds its QH grid the same way; it then checks
 that its re-drawn period-mean SE4 price equals data/sim/summary.pqt for every pct (mean and
@@ -211,8 +211,11 @@ median over draws; difference 0). Per draw, the November cost is Σ load × the 
 the reported statistic is the **median across draws** of those costs, per pct. Because
 Σ w·price_new is computed as Σ w·price_SE4 − Σ w·reduction, pct 0 reproduces the actual-price
 bill exactly (checked, every draw). The capped rule (β applies only up to 2000 MW total SE4
-wind, `0.016_cap2000`) is a sensitivity: the extrapolation beyond the observed range is the
-model's known weak point (data/sim/README.md method 4b).
+wind, `0.011_cap2000`) is a sensitivity: the extrapolation beyond the observed range is the
+model's known weak point (data/sim/README.md method 4b). Step 14: the named sensitivity β 0.016
+(the step-11 central, "SE3 pooled with the rest of Sweden"; data/sim/README.md method 4) is
+re-drawn the same way (setup `beta_0.016`, checked against data/sim/summary.pqt) and must give a
+bill no higher than the page model's in every draw (checked).
 
 ## Sources (accessed 2026-12-14)
 
@@ -260,18 +263,18 @@ extraction); RB-FX, SCB-POP and the ERA5 data are fetched by the tool itself.
 
 <!-- results:start (written by tools/household-bill) -->
 
-Last run: 2026-12-14 (23 s). Population weights (SCB 2024):
+Last run: 2026-12-16 (38 s). Population weights (SCB 2024):
 Malmo 365 644, Helsingborg 152 091, Lund 131 590, Kristianstad 86 379, Karlskrona 66 301, Vaxjo 98 334, Halmstad 106 084, Kalmar 72 704.
 
-### November 2026 bill (page model: central production, without Aurora, β 0.016, uncapped; median over 2000 draws)
+### November 2026 bill (page model: central production, without Aurora, β 0.011, uncapped; median over 2000 draws)
 
-| built | parks | Nov kWh | load-weighted SE4 €/MWh (p50) | electricity cost kr (p50) | vs actual | p5–p95 kr | whole bill kr (p50) | capped 2.0 GW: electricity kr (p50) |
-|---|---|---|---|---|---|---|---|---|
-| 0 % | 0 | 1666 | 239.4 | 5 680 | +0.0 % | 5 680–5 680 | 7 852 | 5 680 |
-| 25 % | 13 | 1666 | 221.2 | 5 259 | -7.4 % | 4 937–5 614 | 7 431 | 5 413 |
-| 50 % | 25 | 1666 | 209.0 | 4 978 | -12.4 % | 4 794–5 348 | 7 150 | 5 341 |
-| 75 % | 38 | 1666 | 201.8 | 4 810 | -15.3 % | 4 744–4 990 | 6 982 | 5 307 |
-| 100 % | 50 | 1666 | 198.5 | 4 735 | -16.6 % | 4 735–4 735 | 6 907 | 5 293 |
+| built | parks | Nov kWh | load-weighted SE4 €/MWh (p50) | electricity cost kr (p50) | vs actual | p5–p95 kr | whole bill kr (p50) | capped 2.0 GW: electricity kr (p50) | β 0.016 (sensitivity): electricity kr (p50) |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 % | 0 | 1666 | 239.4 | 5 680 | +0.0 % | 5 680–5 680 | 7 852 | 5 680 | 5 680 |
+| 25 % | 13 | 1666 | 226.5 | 5 382 | -5.2 % | 5 102–5 634 | 7 554 | 5 494 | 5 259 |
+| 50 % | 25 | 1666 | 216.1 | 5 141 | -9.5 % | 4 921–5 449 | 7 313 | 5 443 | 4 978 |
+| 75 % | 38 | 1666 | 207.7 | 4 948 | -12.9 % | 4 852–5 155 | 7 120 | 5 419 | 4 810 |
+| 100 % | 50 | 1666 | 203.1 | 4 840 | -14.8 % | 4 840–4 840 | 7 012 | 5 409 | 4 735 |
 
 - November: 1666 kWh (439 household, 1227 heat pump; mean space-heat COP 3.12).
 - Actual SE4 November: plain mean 238.2 €/MWh, load-weighted
@@ -310,22 +313,22 @@ ground-source statistic's house).
 
 | load model | heat pump | heat calibrated from | house m² | heat 2024 kWh | el 2024 kWh | Nov share of 2024 | SPF (heat/el) | Nov 2026 kWh | cost 0 % kr | cost 50 % kr | 50 % vs 0 % | 100 % vs 0 % |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| central | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 14194 | 10.0 % | 3.01 | 1666 | 5 680 | 4 978 | -12.4 % | -16.6 % |
-| balance_temp_13C | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26078 | 14167 | 10.1 % | 2.96 | 1714 | 5 835 | 5 110 | -12.4 % | -16.7 % |
-| balance_temp_17C | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 27102 | 14225 | 9.9 % | 3.06 | 1619 | 5 526 | 4 847 | -12.3 % | -16.6 % |
-| dhw_share_0.15 | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 27081 | 14301 | 10.2 % | 3.03 | 1711 | 5 829 | 5 107 | -12.4 % | -16.7 % |
-| dhw_share_0.3 | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 25706 | 13991 | 9.8 % | 2.98 | 1580 | 5 396 | 4 732 | -12.3 % | -16.6 % |
-| heat_pump_ground_radiator | ground_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 13040 | 9.0 % | 3.46 | 1342 | 4 589 | 4 023 | -12.3 % | -16.6 % |
-| heat_pump_air_water_floor | air_water_floor | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 13358 | 9.9 % | 3.33 | 1532 | 5 233 | 4 589 | -12.3 % | -16.6 % |
-| heat_pump_air_water_radiator_backup | air_water_radiator_backup | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 14256 | 10.0 % | 2.99 | 1666 | 5 680 | 4 978 | -12.4 % | -16.6 % |
-| calibration_total_12000_kwh | air_water_radiator | ground_radiator 12000 kWh 186.5 m2 | 157.3 | 19404 | 11802 | 9.8 % | 3.01 | 1334 | 4 566 | 4 005 | -12.3 % | -16.6 % |
-| household_5654_kwh | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 25739 | 14203 | 10.0 % | 3.01 | 1650 | 5 632 | 4 938 | -12.3 % | -16.6 % |
-| elvarme_v_direct | air_water_radiator | air_water_radiator 14437 kWh 148.7 m2 | 148.7 | 27474 | 14437 | 10.1 % | 3.01 | 1702 | 5 801 | 5 084 | -12.4 % | -16.6 % |
-| ground_source_in_combination | air_water_radiator | ground_radiator 15587 kWh 192.7 m2 | 157.3 | 28919 | 14962 | 10.1 % | 3.01 | 1772 | 6 038 | 5 291 | -12.4 % | -16.7 % |
-| house_186m2_step12b | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 186.5 | 31546 | 15834 | 10.2 % | 3.01 | 1893 | 6 444 | 5 645 | -12.4 % | -16.7 % |
-| ground_source_186m2_step12 | ground_radiator | ground_radiator 14466 kWh 186.5 m2 | 186.5 | 31546 | 14466 | 9.0 % | 3.46 | 1510 | 5 150 | 4 513 | -12.4 % | -16.6 % |
-| flat_household_shape | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 14194 | 10.0 % | 3.01 | 1666 | 5 605 | 4 906 | -12.5 % | -16.8 % |
-| daily_mean_temperature | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26594 | 14171 | 10.2 % | 3.02 | 1695 | 5 799 | 5 086 | -12.3 % | -16.5 % |
+| central | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 14194 | 10.0 % | 3.01 | 1666 | 5 680 | 5 141 | -9.5 % | -14.8 % |
+| balance_temp_13C | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26078 | 14167 | 10.1 % | 2.96 | 1714 | 5 835 | 5 278 | -9.5 % | -14.9 % |
+| balance_temp_17C | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 27102 | 14225 | 9.9 % | 3.06 | 1619 | 5 526 | 5 005 | -9.4 % | -14.7 % |
+| dhw_share_0.15 | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 27081 | 14301 | 10.2 % | 3.03 | 1711 | 5 829 | 5 275 | -9.5 % | -14.8 % |
+| dhw_share_0.3 | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 25706 | 13991 | 9.8 % | 2.98 | 1580 | 5 396 | 4 887 | -9.4 % | -14.7 % |
+| heat_pump_ground_radiator | ground_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 13040 | 9.0 % | 3.46 | 1342 | 4 589 | 4 154 | -9.5 % | -14.7 % |
+| heat_pump_air_water_floor | air_water_floor | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 13358 | 9.9 % | 3.33 | 1532 | 5 233 | 4 739 | -9.4 % | -14.7 % |
+| heat_pump_air_water_radiator_backup | air_water_radiator_backup | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 14256 | 10.0 % | 2.99 | 1666 | 5 680 | 5 141 | -9.5 % | -14.8 % |
+| calibration_total_12000_kwh | air_water_radiator | ground_radiator 12000 kWh 186.5 m2 | 157.3 | 19404 | 11802 | 9.8 % | 3.01 | 1334 | 4 566 | 4 135 | -9.4 % | -14.7 % |
+| household_5654_kwh | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 25739 | 14203 | 10.0 % | 3.01 | 1650 | 5 632 | 5 099 | -9.5 % | -14.8 % |
+| elvarme_v_direct | air_water_radiator | air_water_radiator 14437 kWh 148.7 m2 | 148.7 | 27474 | 14437 | 10.1 % | 3.01 | 1702 | 5 801 | 5 250 | -9.5 % | -14.8 % |
+| ground_source_in_combination | air_water_radiator | ground_radiator 15587 kWh 192.7 m2 | 157.3 | 28919 | 14962 | 10.1 % | 3.01 | 1772 | 6 038 | 5 464 | -9.5 % | -14.8 % |
+| house_186m2_step12b | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 186.5 | 31546 | 15834 | 10.2 % | 3.01 | 1893 | 6 444 | 5 831 | -9.5 % | -14.8 % |
+| ground_source_186m2_step12 | ground_radiator | ground_radiator 14466 kWh 186.5 m2 | 186.5 | 31546 | 14466 | 9.0 % | 3.46 | 1510 | 5 150 | 4 661 | -9.5 % | -14.8 % |
+| flat_household_shape | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 14194 | 10.0 % | 3.01 | 1666 | 5 605 | 5 067 | -9.6 % | -14.9 % |
+| daily_mean_temperature | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26594 | 14171 | 10.2 % | 3.02 | 1695 | 5 799 | 5 252 | -9.4 % | -14.7 % |
 
 ### Sensitivity: contract type (median over draws; price and electricity cost for the central load)
 
@@ -335,12 +338,12 @@ ground-source statistic's house).
 
 | setup | price weighting | 0 % (€/MWh / kr) | 25 % | 50 % | 100 % |
 |---|---|---|---|---|---|
-| page | load | 239.4 / 5 680 | 221.2 / 5 259 | 209.0 / 4 978 | 198.5 / 4 735 |
-| page | flat | 238.2 / 5 651 | 220.6 / 5 246 | 208.7 / 4 971 | 198.4 / 4 731 |
-| page | area_profile | 242.0 / 5 740 | 224.2 / 5 327 | 212.1 / 5 049 | 201.6 / 4 806 |
-| capped | load | 239.4 / 5 680 | 227.8 / 5 413 | 224.7 / 5 341 | 222.7 / 5 293 |
-| capped | flat | 238.2 / 5 651 | 226.8 / 5 389 | 223.6 / 5 314 | 221.3 / 5 262 |
-| capped | area_profile | 242.0 / 5 740 | 230.4 / 5 473 | 227.2 / 5 399 | 225.1 / 5 350 |
+| page | load | 239.4 / 5 680 | 226.5 / 5 382 | 216.1 / 5 141 | 203.1 / 4 840 |
+| page | flat | 238.2 / 5 651 | 225.7 / 5 364 | 215.6 / 5 130 | 203.0 / 4 839 |
+| page | area_profile | 242.0 / 5 740 | 229.4 / 5 448 | 219.1 / 5 210 | 206.2 / 4 912 |
+| capped | load | 239.4 / 5 680 | 231.4 / 5 494 | 229.1 / 5 443 | 227.7 / 5 409 |
+| capped | flat | 238.2 / 5 651 | 230.2 / 5 468 | 228.0 / 5 415 | 226.4 / 5 379 |
+| capped | area_profile | 242.0 / 5 740 | 233.9 / 5 554 | 231.7 / 5 501 | 230.2 / 5 467 |
 
 ### Sensitivity: supplier markup (central load, page model; central is 7.0 öre/kWh)
 
@@ -349,15 +352,17 @@ level and the percentage do.
 
 | markup (excl. VAT) | 0 % kr | 25 % | 50 % | 100 % | saving at 50 % kr | 50 % vs 0 % |
 |---|---|---|---|---|---|---|
-| 2.55 öre/kWh | 5 587 | 5 167 | 4 885 | 4 642 | 702 | -12.6 % |
-| 12.5 öre/kWh | 5 794 | 5 374 | 5 093 | 4 850 | 702 | -12.1 % |
+| 2.55 öre/kWh | 5 587 | 5 290 | 5 049 | 4 747 | 539 | -9.6 % |
+| 12.5 öre/kWh | 5 794 | 5 497 | 5 256 | 4 954 | 539 | -9.3 % |
 
 ### Checks
 
 - check ok: eur_sek 11.10174 = Riksbank SEKEURPMI monthly average 2026-11 (21 days)
+- check ok: 0.011: re-drawn period-mean SE4 price matches data/sim/summary.pqt (mean and median over K = 2000 draws, all 101 pct; max diff 0.0e+00)
+- check ok: 0.011_cap2000: re-drawn period-mean SE4 price matches data/sim/summary.pqt (mean and median over K = 2000 draws, all 101 pct; max diff 0.0e+00)
 - check ok: 0.016: re-drawn period-mean SE4 price matches data/sim/summary.pqt (mean and median over K = 2000 draws, all 101 pct; max diff 0.0e+00)
-- check ok: 0.016_cap2000: re-drawn period-mean SE4 price matches data/sim/summary.pqt (mean and median over K = 2000 draws, all 101 pct; max diff 0.0e+00)
 - check ok: pct 0 reproduces the actual-price bill exactly (every draw, page and capped rules)
-- check ok: every draw's November bill is non-increasing in pct (page and capped)
+- check ok: every draw's November bill is non-increasing in pct (page, capped, beta_0.016)
+- check ok: every draw's bill with beta_0.016 is <= the page model's (same draws)
 
 <!-- results:end -->

@@ -58,6 +58,20 @@ the c13 sample (`c_13asample`) so the effect of adding SE3 wind is not confounde
 sample change (SE1-SE3 eSett is null on 2026-12-12..15; SE4 used Nord Pool on 12-12/13). The step-13a
 rows are appended after all earlier rows, which stay byte-identical.
 
+Step 14 (user decision 2026-12-16, research/review-13a-se3-beta.md H1): the page's beta. With
+SE3 wind separate the data identify only about beta_SE4 + 1.44 * beta_SE3, so the SE4 share needs
+a physical restriction. Spec (c13_cons): the c13 regression of the SE4-SE3 spread on the
+step-6 sample (pooled_2021_2026 / lag24_spread_gt30), least squares subject to
+    beta_SE4 >= beta_DK2 >= 0   and   beta_SE3 <= 0
+(beta = minus the coefficient; an SE4 MW narrows the spread at least as much as a DK2 MW, and
+SE3 wind does not narrow it). Solved exactly as a small convex QP by enumerating the active
+sets of the three inequalities (each an equality-constrained LS via its KKT system; the
+feasible candidate with the lowest SSR is the optimum). Columns are standardised before the
+solve. Rows: spec `c13_cons:<regressor>` (year FE; se4_wind is the page's central beta),
+`c13_cons_weekfe:` and `c13_cons_dayfe:`, each for se4_wind, se3_wind and dk2_wind (outcome
+spread). CI: the same day-block bootstrap with the constrained fit re-solved per draw. With a parameter on the boundary the percentile bootstrap is
+only approximate (review-13a L4): read the CI as indicative. Appended after all earlier rows.
+
 CI: block bootstrap over local days (1-day and 3-day blocks), 2000 draws, seed 0, computed
 from per-block X'X and X'y sums (exact OLS per draw, fast).
 
@@ -67,6 +81,7 @@ Writes data/market/beta_history.csv.
 
 from __future__ import annotations
 
+import itertools
 from pathlib import Path
 
 import numpy as np
@@ -501,6 +516,136 @@ def step13a_rows(data: dict[int, pl.DataFrame]) -> list[dict]:
     return rows
 
 
+# ---- step 14: constrained SE4 beta with SE3 wind controlled (review-13a H1) ----------------
+# (beta-space constraints) beta_SE4 >= beta_DK2, beta_DK2 >= 0, beta_SE3 <= 0. In coefficient
+# space (coef = -beta) each is a row a with a @ coef <= 0:
+#   coef_SE4 - coef_DK2 <= 0,  coef_DK2 <= 0,  -coef_SE3 <= 0.
+CONS_REGS = ("se4_wind_mw", "se3_wind_mw", "dk2_wind_mw")      # rows written (one per regressor)
+CONS_SPECS = {"c13_cons": "year", "c13_cons_weekfe": "week", "c13_cons_dayfe": "day"}
+CONS_ROW = ("pooled_2021_2026", "lag24_spread_gt30")
+
+
+def cons_rows_matrix(k: int, xs: list[str]) -> np.ndarray:
+    i4, i3, id2 = (xs.index(x) for x in CONS_REGS)
+    A = np.zeros((3, k))
+    A[0, i4], A[0, id2] = 1.0, -1.0
+    A[1, id2] = 1.0
+    A[2, i3] = -1.0
+    return A
+
+
+def solve_cls(XtX: np.ndarray, Xty: np.ndarray, A: np.ndarray) -> tuple[np.ndarray, int]:
+    """min b'XtX b - 2 b'Xty subject to A b <= 0 (A has few rows). Exact: enumerate the active
+    sets; for each solve the equality-constrained LS through its KKT system and keep the
+    feasible solution with the lowest objective (convex QP, so that solution is the optimum;
+    least-squares solves, because a bootstrap draw can make XtX singular in nuisance FE columns,
+    which does not affect the constrained coefficients). Returns (coef, number of active constraints)."""
+    k = XtX.shape[0]
+    sc = np.trace(XtX) / k            # scale the KKT blocks alike (same optimum)
+    XtX, Xty = XtX / sc, Xty / sc
+    an = A / np.linalg.norm(A, axis=1, keepdims=True)
+    best = None
+    for r in range(A.shape[0] + 1):
+        for act in itertools.combinations(range(A.shape[0]), r):
+            if act:
+                R = an[list(act)]
+                K = np.block([[XtX, R.T], [R, np.zeros((r, r))]])
+                b = np.linalg.lstsq(K, np.concatenate([Xty, np.zeros(r)]), rcond=None)[0][:k]
+            else:
+                # lstsq: a bootstrap draw can miss a whole week (week FE), leaving a zero dummy
+                b = np.linalg.lstsq(XtX, Xty, rcond=None)[0]
+            if (an @ b).max() > 1e-9:
+                continue
+            obj = b @ XtX @ b - 2 * b @ Xty
+            if best is None or obj < best[0] - 1e-12:
+                best = (obj, b, r)
+    if best is None:
+        raise SystemExit("CHECK FAILED: constrained beta has no feasible active set")
+    return best[1], best[2]
+
+
+def fit_cons(df: pl.DataFrame, xs: list[str], fe: str) -> tuple[dict, dict]:
+    """Constrained c13 fit of the SE4-SE3 spread. fe: year | week | day (as fit13). Returns
+    ({regressor: stats}, diagnostics). Bootstrap: 2000 draws, seed 0, 1- and 3-day blocks of
+    local days, the constrained problem re-solved per draw from per-block sums."""
+    pooled = df["year"].n_unique() > 1
+    X = design(df, xs, year_fe=pooled and fe == "year", week_fe=fe == "week")
+    y = df[Y].to_numpy().astype(float)
+    days = df["day"].to_numpy()
+    di = np.searchsorted(np.unique(days), days)
+    if fe == "day":
+        cnt = np.bincount(di).astype(float)
+        X = X - (np.stack([np.bincount(di, weights=X[:, j]) for j in range(X.shape[1])], 1)
+                 / cnt[:, None])[di]
+        y = y - (np.bincount(di, weights=y) / cnt)[di]
+        X = X[:, np.abs(X).max(axis=0) > 1e-9]
+    # standardise (the constraints compare coefficients, so rescale them with the columns)
+    sc = X.std(axis=0)
+    const = sc < 1e-12
+    sc[const] = 1.0
+    mu = np.where(const, 0.0, X.mean(axis=0))
+    Xs = (X - mu) / sc
+    k = Xs.shape[1]
+    A = cons_rows_matrix(k, xs) / sc[None, :]
+    idx = [xs.index(x) for x in CONS_REGS]
+    b, n_act = solve_cls(Xs.T @ Xs, Xs.T @ y, A)
+    coef = b / sc
+    res = {x: {"beta_eur_mwh_per_mw": -float(coef[j])} for x, j in zip(CONS_REGS, idx)}
+    # unconstrained OLS on the same design: the constrained fit must differ only if it binds
+    b_ols = np.linalg.lstsq(Xs, y, rcond=None)[0] / sc
+    diag = {"n_active": n_act, "ols_se4": -float(b_ols[idx[0]])}
+    for bl in (1, 3):
+        g = di // bl
+        G = g.max() + 1
+        XtX = np.zeros((G, k, k))
+        Xty = np.zeros((G, k))
+        for j in range(G):
+            m = g == j
+            XtX[j] = Xs[m].T @ Xs[m]
+            Xty[j] = Xs[m].T @ y[m]
+        rng = np.random.default_rng(SEED)
+        bs = np.empty((BOOT, len(idx)))
+        n_bind = 0
+        for t in range(BOOT):
+            c_ = np.bincount(rng.integers(0, G, G), minlength=G).astype(float)
+            bt, na = solve_cls(np.tensordot(c_, XtX, 1), c_ @ Xty, A)
+            bs[t] = -(bt / sc)[idx]
+            n_bind += na > 0
+        sfx = "" if bl == 1 else "_3day"
+        for j, x in enumerate(CONS_REGS):
+            res[x][f"beta_lo{sfx}_eur_mwh_per_mw"] = float(np.percentile(bs[:, j], 2.5))
+            res[x][f"beta_hi{sfx}_eur_mwh_per_mw"] = float(np.percentile(bs[:, j], 97.5))
+        diag[f"share_draws_binding{sfx}"] = n_bind / BOOT
+    # the solution must satisfy the constraints in beta terms
+    b4, b3, bd = (res[x]["beta_eur_mwh_per_mw"] for x in CONS_REGS)
+    if not (b4 >= bd - 1e-9 and bd >= -1e-9 and b3 <= 1e-9):
+        raise SystemExit(f"CHECK FAILED: constrained beta violates its constraints ({b4}, {bd}, {b3})")
+    return res, diag
+
+
+def step14_rows(data: dict[int, pl.DataFrame]) -> list[dict]:
+    d13 = load13(data)
+    if d13 is None:
+        print("step 14: se_zones_q4_<YYYY>.pqt missing; skipped")
+        return []
+    lab, filt = CONS_ROW
+    df = d13.filter(FILT13[filt])
+    rows = []
+    for spec, fe in CONS_SPECS.items():
+        res, diag = fit_cons(df, C13, fe)
+        r13 = {("spread", x): v for x, v in res.items()}
+        rows += rows13_from(df, lab, filt, spec, r13)
+        s4 = res["se4_wind_mw"]
+        print(f"step 14 {lab} {filt} ({spec}) n {df.height}/{df['day'].n_unique()}d  beta_SE4 "
+              f"{s4['beta_eur_mwh_per_mw']:+.4f} [{s4['beta_lo_eur_mwh_per_mw']:+.4f}, "
+              f"{s4['beta_hi_eur_mwh_per_mw']:+.4f}] 3d [{s4['beta_lo_3day_eur_mwh_per_mw']:+.4f}, "
+              f"{s4['beta_hi_3day_eur_mwh_per_mw']:+.4f}]  SE3 "
+              f"{res['se3_wind_mw']['beta_eur_mwh_per_mw']:+.4f}  DK2 "
+              f"{res['dk2_wind_mw']['beta_eur_mwh_per_mw']:+.4f}  (OLS SE4 {diag['ols_se4']:+.4f}; "
+              f"{diag['n_active']} active; binding in {diag['share_draws_binding']:.0%} of draws)")
+    return rows
+
+
 def main() -> None:
     data = {y: d for y in YEARS if (d := load(y)) is not None}
     rows = []
@@ -538,6 +683,7 @@ def main() -> None:
     rows += level_rows(data, base)
     rows += dayfe_rows(data)
     rows += step13a_rows(data)
+    rows += step14_rows(data)
     pl.DataFrame(rows).write_csv(OUT, float_precision=5)
     print(f"wrote {OUT}")
 

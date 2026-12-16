@@ -33,7 +33,9 @@ const FORBIDDEN = [/(^|\s)minst(\s|$)/i, /(^|\s)golv/i, /billigare än SE3/i, /(
   // step 7e (user 2026-12-14): one model on the page, no cautious-vs-central dual framing
   /försiktigt räknat/i, /om sambandet håller/i, /huvudsiffran/i,
   // step 11 (review-8 H2): the proxy-based "observed range" copy is gone; DK is now controlled
-  /percentil/i, /högsta uppmätta/i, /DK2\) är inte med/i];
+  /percentil/i, /högsta uppmätta/i, /DK2\) är inte med/i,
+  // step 14: the step-11 within-day sentence (backing the old low 0.010) is gone
+  /inom samma dygn/i, /inte påverkar mindre än/i];
 
 for (const page of PAGES) {
   const html = fs.readFileSync(new URL(page, ROOT), "utf8");
@@ -113,14 +115,30 @@ if (mc.page_mean_price_se4 !== pr.mean_price_se4_median[mc.pct]) fail("method_co
 if (!(mc.capped_mean_price_se4_all > mc.page_mean_price_se4_all && mc.capped_mean_price_se4_all < data.sim.baseline.mean_price_se4_eur_mwh)) fail("method_compare (all built) is not between the page model and the actual");
 if (mc.page_mean_price_se4_all !== pr.mean_price_se4_median[mc.pct_all] || mc.pct_all !== 100) fail("method_compare all-built page price differs from the page model at 100 %");
 if (mc.cap_mw !== data.sim.observed_se4_wind_max_mw) fail(`method_compare cap ${mc.cap_mw} MW is not the observed line ${data.sim.observed_se4_wind_max_mw} MW`);
-if (hm.beta !== "0.016") fail(`page model beta is ${hm.beta}, the decided central beta is 0.016`);
-// beta and the measured wind range (step 11): beta from history, CI around it, ranges ordered
+if (hm.beta !== "0.011") fail(`page model beta is ${hm.beta}, the decided central beta is 0.011 (step 14)`);
+// beta and the measured wind range (step 11, step 14): beta from history, CI around it, ranges ordered
 const ws = data["wind-spread"];
-if (Math.abs(ws.beta.central - Number(hm.beta)) > 0.0005) fail(`wind-spread beta ${ws.beta.central} is not the page model's ${hm.beta}`);
+if (Math.abs(ws.beta.central - Number(hm.beta)) > 0.001) fail(`wind-spread beta ${ws.beta.central} is not the page model's ${hm.beta}`);
 if (!(ws.beta.ci95[0] < ws.beta.central && ws.beta.central < ws.beta.ci95[1])) fail("wind-spread beta is outside its CI");
-// review-10 Part B: the within-day estimate (equal SE4/DK2 effects) is below the page's beta and inside its own CI
-const wdb = ws.within_day;
-if (!wdb || !(wdb.ci95[0] < wdb.central && wdb.central < wdb.ci95[1] && wdb.central < ws.beta.central)) fail("wind-spread within_day beta missing, outside its CI or not below the page beta");
+// step 14: the page states the simulation's rounded beta; it must be the page model's and lie inside the estimate's CI
+if (ws.beta.page !== hm.beta) fail(`wind-spread beta.page ${ws.beta.page} is not the page model's ${hm.beta}`);
+if (Math.abs(ws.beta.page_per_100mw_eur - Number(hm.beta) * 100) > 1e-9) fail("wind-spread page_per_100mw_eur is not 100 x the page beta");
+if (!(ws.beta.ci95[0] < Number(hm.beta) && Number(hm.beta) < ws.beta.ci95[1])) fail("the page beta is outside the estimate's CI");
+if (Math.abs(ws.beta.per_100mw_eur_ci95[0] - ws.beta.ci95[0] * 100) > 0.006 || Math.abs(ws.beta.per_100mw_eur_ci95[1] - ws.beta.ci95[1] * 100) > 0.006) fail("wind-spread per-100-MW CI is not 100 x the CI");
+// step 14: week/day-FE variants of the constrained spec stay close to the central ("nästan densamma")
+for (const [k, fv] of Object.entries(ws.fe_variants || {})) if (Math.abs(fv.central - ws.beta.central) > 0.003) fail(`wind-spread ${k}-FE beta ${fv.central} is not close to ${ws.beta.central}`);
+if (Object.keys(ws.fe_variants || {}).length !== 2) fail("wind-spread lacks the week/day-FE variants");
+// step 14: the named sensitivity 0.016 is above the page beta (and is its own row's estimate), and
+// gives lower prices and a lower bill at the quoted pct, which the copy calls "hälften"
+const bsn = data.sim.beta_sensitivity, hsn = data.household.sensitivity;
+if (!(ws.sensitivity && ws.sensitivity.beta === bsn.beta && hsn.beta === bsn.beta)) fail("beta sensitivity labels differ between wind-spread, sim and household");
+if (!(Number(bsn.beta) > Number(hm.beta) && Math.abs(ws.sensitivity.central - Number(bsn.beta)) <= 0.001 && ws.sensitivity.central > ws.beta.central)) fail("beta sensitivity is not above the page beta or not its row's rounded estimate");
+if (Math.abs(ws.sensitivity.per_100mw_eur - Number(bsn.beta) * 100) > 1e-9) fail("sensitivity per_100mw_eur is not 100 x its beta");
+if (bsn.pct !== 50 || hsn.pct !== 50) fail("the copy says hälften: the beta sensitivity must be quoted at 50 %");
+if (bsn.page_mean_price_se4_median !== pr.mean_price_se4_median[bsn.pct] || bsn.page_daily_max_mean_p50 !== data.sim.daily_max.mean_p50[bsn.pct]) fail("beta sensitivity page figures differ from the page model");
+if (!(bsn.mean_price_se4_median < bsn.page_mean_price_se4_median && bsn.daily_max_mean_p50 < bsn.page_daily_max_mean_p50)) fail("beta 0.016 does not give lower prices than the page model");
+if (!(hsn.electricity_cost_kr < data.household.electricity_cost_kr[hsn.pct] && hsn.electricity_cost_kr % data.household.kr_step === 0)) fail("beta 0.016 bill is not below the page model's or not rounded");
+if (hsn.saving_kr !== data.household.electricity_cost_kr[0] - hsn.electricity_cost_kr) fail("beta sensitivity saving is not actual minus cost");
 if (ws.observed_se4_wind_max_mw !== data.sim.observed_se4_wind_max_mw) fail("wind-spread and sim disagree on the observed line");
 if (!(ws.sample_max_se4_wind_mw <= ws.history_max_se4_wind_mw && ws.history_max_se4_wind_mw < 2500)) fail("measured SE4 wind range is implausible (proxy values?)");
 if (JSON.stringify(data.sim).includes('"binary')) fail("sim.json still carries the binary cross-check");

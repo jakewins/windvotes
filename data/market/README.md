@@ -338,12 +338,12 @@ CIs use 2000 draws with blocks of 1 and of 3 local days. See `research/9-dk-cont
 **Step 11 (2026-12-14): the page's β.** Filter `lag24_spread_gt30` keeps QH whose spread in
 the same QH 24 h earlier (UTC) was > €30. That state is known before the auction, so it does
 not select on the outcome (research/review-8-history.md Q3). Row
-`pooled_2021_2026 / lag24_spread_gt30 / c` is the simulation's central β (user decision
-2026-12-14: central 0.016, sweep {0.010, 0.016, 0.022}): **0.0164 [0.0043, 0.0279]** with
+`pooled_2021_2026 / lag24_spread_gt30 / c` was the simulation's central β from step 11 to step 14
+(user decision 2026-12-14: central 0.016, sweep {0.010, 0.016, 0.022}; since step 14 it is the
+named sensitivity 0.016 and the central is `c13_cons:se4_wind`, below): **0.0164 [0.0043, 0.0279]** with
 1-day blocks, [0.0017, 0.0299] with 3-day blocks; 9536 QH on 202 days; actual SE4 wind on
 that sample max 2058 MW, p99 1812 MW. 2026 is 57 % of the QH but 36 % of the days (the
-bootstrap resamples days); leave-one-year-out β is 0.0146–0.0179 (review-11 I2). `data/sim` checks that its central β is within 0.001 of
-this row.
+bootstrap resamples days); leave-one-year-out β is 0.0146–0.0179 (review-11 I2).
 
 **Step 10 review (2026-12-14, research/review-10-se3-and-dayfe.md Part B): day FE.** Three more
 spread rows on the same sample (`pooled_2021_2026 / lag24_spread_gt30`, 2000 draws, 1- and
@@ -353,8 +353,8 @@ spread rows on the same sample (`pooled_2021_2026 / lag24_spread_gt30`, 2000 dra
 - `c_eqdk2` (β_SE4 = β_DK2 imposed, one regressor SE4 + DK2 wind, year FE): 0.0137
   [0.0071, 0.0204].
 - `c_eqdk2_dayfe` (the same, day FE): **0.0111 [0.0044, 0.0183]**, 3-day [0.0045, 0.0182].
-  This backs the sweep's low value **0.010**: "data-backed: within-day, with equal SE4 and DK2
-  effects" (it was a judgment floor before).
+  This backed the step-11 sweep's low value 0.010 (it was a judgment floor before). Since
+  step 14 the sweep is {0.005, 0.011, 0.016, 0.022} and this row is context only.
 
 SE4 wind for 2026: eSett is nulled on 2026-12-12..13 (market-history day guard). Those days
 now use Nord Pool SE4 actual wind (`se4_prodcons.pqt` `prod_wind_mw`); column
@@ -406,7 +406,43 @@ Key rows:
 - With SE3 wind controlled, the step-6 sample's SE4-wind spread β is **0.0033 [−0.011, 0.018]**,
   against 0.016 for spec (c). This is flagged in research/13a-se3-beta.md §5. The page and the sim
   are unchanged.
-- Readers of the page β filter on spec `c`, so they are not affected.
+- Readers of the page β filtered on spec `c` until step 14, so they were not affected.
 - Review: with SE3 separate, the SE4 coefficient is only identified with a physical constraint.
-  With β_SE4 ≥ β_DK2 ≥ 0 and β_SE3 ≤ 0 on the spread, it is 0.0105 [0.005, 0.020]. Those
-  constrained fits are not rows in this CSV; they are in the review's scratch code.
+  With β_SE4 ≥ β_DK2 ≥ 0 and β_SE3 ≤ 0 on the spread, it is 0.0105 [0.005, 0.020]. Since step 14
+  these constrained fits are rows of this CSV (below).
+
+**Step 14 (2026-12-16, user decision after review-13a H1): the page's β is the constrained
+spec `c13_cons`.** 9 rows are appended after the step-13a rows; the 610 earlier lines are
+byte-identical (checked with `cmp` on the old file's length).
+- **Estimator.** The `c13` regression of the SE4−SE3 spread (SE4, SE3, SE1+SE2 wind, DK1, DK2,
+  DE wind, DE load, SE load, hour FE, year FE) on the step-6 sample
+  (`pooled_2021_2026 / lag24_spread_gt30`, 9387 QH / 200 days), fitted by least squares
+  **subject to β_SE4 ≥ β_DK2 ≥ 0 and β_SE3 ≤ 0** (β = minus the coefficient). In words: an MW
+  of SE4 wind narrows the SE4−SE3 spread at least as much as an MW of DK2 wind, DK2 wind does not
+  widen it, and SE3 wind does not narrow it (under congestion it lowers SE3 and so widens the
+  spread). The problem is a small convex QP; `history_beta.py` solves it exactly by enumerating
+  the active sets of the three inequalities (each an equality-constrained least-squares solve via
+  its KKT system, standardised columns) and keeping the feasible solution with the lowest SSR.
+- **CI.** The same day-block bootstrap as every other row (2000 draws, seed 0, 1- and 3-day
+  blocks, per-block X'X/X'y sums), with the constrained problem re-solved in every draw. With
+  the estimate on a constraint boundary (β_SE4 = β_DK2 and β_SE3 = 0 bind at the point estimate;
+  a constraint binds in 93 % of the year-FE draws) the percentile bootstrap is **approximate**
+  (review-13a L4): read the CI as indicative, not exact coverage.
+- **Rows:** `c13_cons:<se4_wind|se3_wind|dk2_wind>` (year FE), `c13_cons_weekfe:` (year-week FE),
+  `c13_cons_dayfe:` (day FE, within transform), outcome `spread`.
+
+| spec | β_SE4 [95 % CI, 1-day] | 3-day blocks | β_SE3 | β_DK2 |
+|---|---|---|---|---|
+| `c13_cons` (year FE; **the page's β**) | **0.0105 [0.0049, 0.0204]** | [0.0038, 0.0223] | 0 | 0.0105 |
+| `c13_cons_weekfe` | 0.0113 [0.0051, 0.0220] | [0.0036, 0.0232] | −0.0027 | 0.0113 |
+| `c13_cons_dayfe` | 0.0120 [0.0048, 0.0200] | [0.0054, 0.0208] | −0.0071 | 0.0120 |
+
+The year-FE row reproduces the review's scratch numbers exactly. The week- and day-FE CIs differ
+from the review's in the fourth decimal (review: [0.0051, 0.0224] and [0.0050, 0.0197]); the
+review's solver fell back to the least-violating candidate when no active set was numerically
+feasible, this one rescales the KKT system and always finds the feasible optimum.
+
+`data/sim` (central β 0.011) checks that its central β is within 0.001 of
+`pooled_2021_2026 / lag24_spread_gt30 / c13_cons:se4_wind`. The old page row
+(`pooled_2021_2026 / lag24_spread_gt30 / c`, 0.0164) is the named sensitivity 0.016 ("SE3
+pooled with the rest of Sweden"); it is unchanged.

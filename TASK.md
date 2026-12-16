@@ -170,12 +170,12 @@ notes = "..."
    decision 2026-12-16 after review-13a H1; step 14), plus 0.016 as a named sensitivity
    (was central 0.016 on 2026-12-14, step 11; before that {0.020, 0.0285, 0.040}).
    0.011 is the SE3-controlled estimate with physical constraints (β_SE4 ≥ β_DK2 ≥ 0,
-   β_SE3 ≤ 0), 0.0105 [0.0049, 0.0204]. The paragraph below describes the step-11 0.016. The central value is
-   spec (c) (baseline + DK1/DK2 wind) on eSett actual SE4 wind, on QHs whose spread
-   24 h earlier was > €30, pooled Q4 2021–2026 with year FE
-   (`data/market/beta_history.csv`). The low 0.010 is data-backed: the within-day
-   estimate (day FE) with equal SE4 and DK2 effects, 0.011 [0.004, 0.018] (row
-   `c_eqdk2_dayfe`, review-10 Part B). Output: one row per QH per pct per beta with
+   β_SE3 ≤ 0), 0.0105 [0.0049, 0.0204] (row `pooled_2021_2026 / lag24_spread_gt30 /
+   c13_cons:se4_wind` of `data/market/beta_history.csv`: c13 regressors, eSett actual wind, QHs
+   whose spread 24 h earlier was > €30, pooled Q4 2021–2026 with year FE; approximate
+   bootstrap CI). 0.005 ≈ its CI low end, 0.022 ≈ its 3-day CI high end. The sensitivity 0.016
+   is the step-11 central, spec (c) (rest of Sweden pooled, + DK1/DK2 wind; row
+   `.../c`). Output: one row per QH per pct per beta with
    `price_se4_min/median/mean/max` across draws, and `share_draws_expensive`. Also
    write a summary table: pct × beta → share of expensive QHs removed, mean SE4
    price, and mean added MW. The site shows one model (central beta, uncapped,
@@ -220,8 +220,8 @@ Turn the price change into a November electricity bill for a typical SE4 detache
   report the difference as a sensitivity, not on the page.
 - **Period:** November 2026 (the only full month in the study period). EUR→SEK at the
   Riksbank November 2026 average, sourced.
-- **Statistic:** same as the chart: page model (central production, excl Aurora, β 0.016,
-  uncapped); the bill is computed per draw and the median across draws is shown, per %.
+- **Statistic:** same as the chart: page model (central production, excl Aurora, β 0.011
+  since step 14, 0.016 before, uncapped); the bill is computed per draw and the median across draws is shown, per %.
 - **Site:** one line under the slider, "Novemberräkningen … X kr → Y kr", updating with
   the slider; method text for the house model. Numbers via tokens, tests pass.
 

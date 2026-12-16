@@ -46,10 +46,11 @@ SITE_CONFIG = SITE / "site.config.json"
 SIM_JSON = ROOT / "data" / "sim" / "site.json"
 PRICES = ROOT / "data" / "market" / "prices.pqt"
 HEADROOM = ROOT / "data" / "market" / "headroom.pqt"
-# beta source (step 11, user decision 2026-12-14): tools/calibrate-headroom/history_beta.py
+# beta source (step 14, user decision 2026-12-16): tools/calibrate-headroom/history_beta.py
 BETA_HISTORY = ROOT / "data" / "market" / "beta_history.csv"
-# review-10 Part B: day FE with beta_SE4 = beta_DK2 imposed; the data behind the low beta 0.010
-WITHIN_DAY_SPEC = "c_eqdk2_dayfe"
+# step 14: the constrained central spec with week FE and day FE instead of year FE (robustness
+# line in the method text); "<spec>" is replaced by the central row's spec prefix
+FE_VARIANT_SPECS = {"week": "c13_cons_weekfe:se4_wind", "day": "c13_cons_dayfe:se4_wind"}
 HISTORY_DIR = ROOT / "data" / "market-history"     # q4_<YYYY>.pqt, eSett actual SE4 wind
 PARKS_DIR = ROOT / "data" / "wind-parks"
 INDEX_MD = PARKS_DIR / "INDEX.md"
@@ -62,10 +63,14 @@ KR_STEP = 10
 KWH_STEP = 10
 
 TZ = ZoneInfo("Europe/Stockholm")
-# Export config (plan 2.1): the beta sweep in order low / central / high (step 11, user
-# decision 2026-12-14). The export stops if step 6 ran another sweep.
-BETAS = ("0.010", "0.016", "0.022")
-BETA_CENTRAL = "0.016"
+# Export config (plan 2.1): the beta sweep in ascending order (step 14, user decision
+# 2026-12-16): central 0.011, 0.016 a named sensitivity (the step-11 central, SE3 wind pooled
+# with the rest of Sweden). The export stops if step 6 ran another sweep.
+BETAS = ("0.005", "0.011", "0.016", "0.022")
+BETA_CENTRAL = "0.011"
+BETA_SENSITIVITY = "0.016"
+# the page quotes the sensitivity at this pct
+SENS_PCT = 50
 CASES = ("low", "central", "high")
 THRESHOLDS = ("5", "10", "20")
 # A day counts as "lower" on the page only if its bar is at least this much below the actual
@@ -139,9 +144,11 @@ def period_block(start_utc: str, end_utc: str, n_qh: int) -> dict:
 # ---- sim.json -----------------------------------------------------------------------------
 def build_sim(src: dict) -> dict:
     """Map step 6's data/sim/site.json onto the site-facing shape (plan 2.1)."""
-    if tuple(req(src, "betas")) != BETAS or req(src, "beta_central") != BETA_CENTRAL:
-        die(f"step 6 betas {req(src, 'betas')} / central {req(src, 'beta_central')} are not the "
-            f"export's {BETAS} / {BETA_CENTRAL}")
+    if (tuple(req(src, "betas")) != BETAS or req(src, "beta_central") != BETA_CENTRAL
+            or req(src, "beta_sensitivity") != BETA_SENSITIVITY):
+        die(f"step 6 betas {req(src, 'betas')} / central {req(src, 'beta_central')} / sensitivity "
+            f"{src.get('beta_sensitivity')} are not the export's {BETAS} / {BETA_CENTRAL} / "
+            f"{BETA_SENSITIVITY}")
 
     def head(name):
         return {"case": req(src, "headlines", name, "production_case"),
@@ -326,6 +333,28 @@ def build_sim(src: dict) -> dict:
         "capped_mean_price_se4_all": out["variants"][cv]["cases"][cc]["rules"][cap_rule]["mean_price_se4_median"][100],
         "page_mean_price_se4_all": page["mean_price_se4_median"][100]}
     out["daily_max"] = build_daily_max(src, hero_central, out["period"])
+    # step 14: the named sensitivity beta (the step-11 central) at SENS_PCT, page setup otherwise
+    sens = out["variants"][hcv]["cases"][hcc]["rules"][BETA_SENSITIVITY]
+    dms = req(src, "daily_max", "sensitivity")
+    if dms.get("rule") != BETA_SENSITIVITY:
+        die(f"site.json daily_max.sensitivity is for {dms.get('rule')}, not {BETA_SENSITIVITY}")
+    D = out["daily_max"]["n_days"]
+    se4_d = req(src, "daily_max", "actual_se4")
+    sp50 = dms["p50"][SENS_PCT]
+    if len(sp50) != D or any(a > b + 1e-9 for a, b in zip(sp50, req(src, "daily_max", "p50")[SENS_PCT])):
+        die("daily_max.sensitivity p50 has the wrong length or lies above the page model")
+    out["beta_sensitivity"] = {
+        "beta": BETA_SENSITIVITY, "pct": SENS_PCT,
+        "mean_price_se4_median": sens["mean_price_se4_median"][SENS_PCT],
+        "page_mean_price_se4_median": page["mean_price_se4_median"][SENS_PCT],
+        "daily_max_mean_p50": r(sum(sp50) / D, 1),
+        "page_daily_max_mean_p50": out["daily_max"]["mean_p50"][SENS_PCT],
+        "daily_max_mean_drop": r(sum(a - b for a, b in zip(se4_d, sp50)) / D, 1),
+        "page_daily_max_mean_drop": out["daily_max"]["mean_drop"][SENS_PCT]}
+    bsn = out["beta_sensitivity"]
+    if not (bsn["mean_price_se4_median"] <= bsn["page_mean_price_se4_median"]
+            and bsn["daily_max_mean_p50"] <= bsn["page_daily_max_mean_p50"]):
+        die(f"beta {BETA_SENSITIVITY} does not lower the price at least as much as {BETA_CENTRAL}")
     return out
 
 
@@ -374,7 +403,7 @@ def page_sim(full: dict) -> dict:
     v = full["variants"][hc["variant"]]
     keep = ("schema_version", "provisional", "period", "expensive_threshold_eur_mwh", "k_draws",
             "observed_se4_wind_max_mw", "pct", "hero_central", "baseline", "threshold_table",
-            "by_refuser", "method_compare", "daily_max")
+            "by_refuser", "method_compare", "daily_max", "beta_sensitivity")
     out = {k: full[k] for k in keep}
     cs = v["cases"][hc["case"]]
     out["variants"] = {hc["variant"]: {
@@ -412,6 +441,14 @@ def build_household(sim: dict) -> dict:
     other = req(src, "other_costs", "total_sek", src=w)
     par = req(src, "params", src=w)
     cost_kr = [rnd(c, KR_STEP) for c in cost]
+    # step 14: the named sensitivity beta, page setup otherwise
+    ss = req(src, "sensitivity_setup", src=w)
+    if (ss["production_case"], ss["variant"], ss["rule"]) != (hc["case"], hc["variant"], BETA_SENSITIVITY):
+        die(f"{w} sensitivity_setup {ss} is not the page model with beta {BETA_SENSITIVITY}")
+    scost = req(src, "sensitivity_electricity_cost_sek", src=w)
+    if len(scost) != 101 or any(a > b + 1e-9 for a, b in zip(scost, cost)):
+        die(f"{w}: the sensitivity bill is not 0..100 or lies above the page model's")
+    s_kr = rnd(scost[SENS_PCT], KR_STEP)
     whole_kr = [rnd(c + other, KR_STEP) for c in cost]
     return {
         "schema_version": 1,
@@ -422,6 +459,8 @@ def build_household(sim: dict) -> dict:
         # change vs the actual bill, kr (rounded values, so the page's arithmetic adds up)
         "saving_kr": [cost_kr[0] - c for c in cost_kr],
         "whole_bill_kr": whole_kr,
+        "sensitivity": {"beta": BETA_SENSITIVITY, "pct": SENS_PCT, "electricity_cost_kr": s_kr,
+                        "saving_kr": cost_kr[0] - s_kr},
         "other_costs_kr": rnd(other, KR_STEP),
         "actual_load_weighted_price_eur_mwh": r(req(src, "actual_load_weighted_price_eur_mwh", src=w), 1),
         "actual_mean_price_eur_mwh": r(req(src, "actual_mean_price_eur_mwh", src=w), 1),
@@ -489,44 +528,57 @@ def build_market() -> dict:
     }
 
 
-# ---- wind-spread.json (step 11: beta from history with DK controls; the bins come in 7d-2) --
+# ---- wind-spread.json (step 14: constrained beta with SE3 wind controlled) ------------------
+def bh_row(bh: pl.DataFrame, sample: str, filt: str, spec: str) -> dict:
+    rows = bh.filter((pl.col("sample") == sample) & (pl.col("filter") == filt)
+                     & (pl.col("spec") == spec))
+    if rows.height != 1:
+        die(f"data/market/beta_history.csv: {rows.height} rows for {(sample, filt, spec)} "
+            "(run dk-history-beta)")
+    return rows.row(0, named=True)
+
+
 def build_wind_spread(sim: dict, src: dict) -> dict:
     """The page's beta and its CI: the beta_history.csv row named by step 6's beta_source
-    (spec c, QHs whose spread 24 h earlier was > 30 EUR, pooled Q4 2021-2026 with year FE). Plus
-    the measured SE4 wind range: on that sample, and over all Q4 2021-2026 in data/market-history
-    (eSett actuals; measured quantities only, review-8 H2)."""
+    (step 14: c13_cons:se4_wind, SE3 wind controlled, beta_SE4 >= beta_DK2 >= 0 and
+    beta_SE3 <= 0, QHs whose spread 24 h earlier was > 30 EUR, pooled Q4 2021-2026 with year
+    FE), its week/day-FE variants, and the named sensitivity row (step 6's
+    beta_sensitivity_source). Plus the measured SE4 wind range: on that sample, and over all Q4
+    2021-2026 in data/market-history (eSett actuals; measured quantities only, review-8 H2)."""
     bs = req(src, "beta_source")
     w = "data/market/beta_history.csv"
     bh = pl.read_csv(BETA_HISTORY)
     if "outcome" in bh.columns:   # step 10 added price-level rows (outcome se3 / se4)
         bh = bh.filter(pl.col("outcome") == "spread")
-    rows = bh.filter(
-        (pl.col("sample") == req(bs, "sample")) & (pl.col("filter") == req(bs, "filter"))
-        & (pl.col("spec") == req(bs, "spec")))
-    if rows.height != 1:
-        die(f"{w}: {rows.height} rows for {bs}")
-    row = rows.row(0, named=True)
+    row = bh_row(bh, req(bs, "sample"), req(bs, "filter"), req(bs, "spec"))
     m = re.fullmatch(r"lag24_spread_gt(\d+)", row["filter"])
     if not m:   # review-11 L4: the page's "> N €/MWh" comes from the filter, not a constant
         die(f"{w}: filter {row['filter']!r} is not lag24_spread_gt<N>; update the copy and export")
     lag_thr = int(m.group(1))
     c, lo, hi = (row["beta_eur_mwh_per_mw"], row["beta_lo_eur_mwh_per_mw"],
                  row["beta_hi_eur_mwh_per_mw"])
-    if abs(float(BETA_CENTRAL) - c) > 0.0005:
+    lo3, hi3 = row["beta_lo_3day_eur_mwh_per_mw"], row["beta_hi_3day_eur_mwh_per_mw"]
+    # 0.001, as data/sim's own check: 0.0105 rounds to the page's 0.011 (step 14)
+    if abs(float(BETA_CENTRAL) - c) > 0.001:
         warn(f"sim beta {BETA_CENTRAL} differs from the {w} estimate {c:.5f}")
-    if not lo < float(BETAS[0]) < c < float(BETAS[-1]) < hi:
-        warn(f"beta sweep {BETAS} is not inside the {w} CI [{lo:.4f}, {hi:.4f}]")
-    # review-10 Part B: within-day estimate with equal SE4 and DK2 effects (backs the low 0.010)
-    wd = bh.filter((pl.col("sample") == req(bs, "sample")) & (pl.col("filter") == req(bs, "filter"))
-                   & (pl.col("spec") == WITHIN_DAY_SPEC))
-    if wd.height != 1:
-        die(f"{w}: {wd.height} rows for spec {WITHIN_DAY_SPEC} (run dk-history-beta)")
-    wdr = wd.row(0, named=True)
-    wc, wlo, whi = (wdr["beta_eur_mwh_per_mw"], wdr["beta_lo_eur_mwh_per_mw"],
-                    wdr["beta_hi_eur_mwh_per_mw"])
-    if not (wlo < float(BETAS[0]) < whi and wc < c):
-        warn(f"low beta {BETAS[0]} is not inside the within-day CI [{wlo:.4f}, {whi:.4f}] "
-             f"or the within-day estimate {wc:.4f} is not below the central {c:.4f}")
+    if not lo < float(BETA_CENTRAL) < hi:
+        warn(f"sim beta {BETA_CENTRAL} is outside the {w} CI [{lo:.4f}, {hi:.4f}]")
+    # sweep ends: about the CI ends (low: 1-day low end; high: 3-day high end)
+    if not (min(lo, lo3) <= float(BETAS[0]) < c < float(BETAS[-1]) <= max(hi, hi3)):
+        warn(f"beta sweep {BETAS} is not inside the {w} CI [{min(lo, lo3):.4f}, {max(hi, hi3):.4f}]")
+    # step 14: the same constrained spec with week FE and day FE (robustness line on the page)
+    fe = {k: bh_row(bh, row["sample"], row["filter"], spec) for k, spec in FE_VARIANT_SPECS.items()}
+    for k, fr in fe.items():
+        if abs(fr["beta_eur_mwh_per_mw"] - c) > 0.003:
+            warn(f"{k}-FE constrained beta {fr['beta_eur_mwh_per_mw']:.4f} is far from {c:.4f}")
+    # step 14: the named sensitivity (the step-11 central, spec c)
+    ss = req(src, "beta_sensitivity_source")
+    sr = bh_row(bh, req(ss, "sample"), req(ss, "filter"), req(ss, "spec"))
+    sc_, slo, shi = (sr["beta_eur_mwh_per_mw"], sr["beta_lo_eur_mwh_per_mw"],
+                     sr["beta_hi_eur_mwh_per_mw"])
+    if abs(float(BETA_SENSITIVITY) - sc_) > 0.001 or not sc_ > c:
+        warn(f"sensitivity beta {BETA_SENSITIVITY} differs from {w} {ss} {sc_:.5f}, or is not "
+             f"above the central {c:.5f}")
     hist = [pl.read_parquet(f, columns=["se4_wind_mw"])["se4_wind_mw"]
             for f in sorted(HISTORY_DIR.glob("q4_*.pqt"))]
     years = sorted(f.stem[3:] for f in HISTORY_DIR.glob("q4_*.pqt"))
@@ -536,16 +588,23 @@ def build_wind_spread(sim: dict, src: dict) -> dict:
     return {
         "schema_version": 1,
         "beta": {"central": r(c, 5), "ci95": [r(lo, 5), r(hi, 5)],
-                 "ci95_3day": [r(row["beta_lo_3day_eur_mwh_per_mw"], 5),
-                               r(row["beta_hi_3day_eur_mwh_per_mw"], 5)],
+                 "ci95_3day": [r(lo3, 5), r(hi3, 5)],
+                 # CI is approximate: the constrained estimate sits on a boundary (review-13a L4)
+                 "ci_approximate": True,
                  "per_100mw_eur": r(c * 100, 2),
-                 "per_100mw_eur_ci95": [r(lo * 100, 2), r(hi * 100, 2)]},
+                 "per_100mw_eur_ci95": [r(lo * 100, 2), r(hi * 100, 2)],
+                 # the rounded value the simulation uses (data/sim BETA_CENTRAL)
+                 "page": BETA_CENTRAL, "page_per_100mw_eur": r(float(BETA_CENTRAL) * 100, 2)},
         "source": {"file": w, "sample": row["sample"], "filter": row["filter"], "spec": row["spec"],
                    "n_qh": row["n_qh"], "n_days": row["n_days"],
                    "first_year": int(years[0]), "last_year": int(years[-1])},
-        "within_day": {"spec": WITHIN_DAY_SPEC, "central": r(wc, 5), "ci95": [r(wlo, 5), r(whi, 5)],
-                       "per_100mw_eur": r(wc * 100, 2),
-                       "per_100mw_eur_ci95": [r(wlo * 100, 2), r(whi * 100, 2)]},
+        "fe_variants": {k: {"spec": FE_VARIANT_SPECS[k], "central": r(fr["beta_eur_mwh_per_mw"], 5),
+                            "per_100mw_eur": r(fr["beta_eur_mwh_per_mw"] * 100, 2)}
+                        for k, fr in fe.items()},
+        "sensitivity": {"beta": BETA_SENSITIVITY, "spec": sr["spec"], "central": r(sc_, 5),
+                        "ci95": [r(slo, 5), r(shi, 5)],
+                        "per_100mw_eur": r(float(BETA_SENSITIVITY) * 100, 2),
+                        "n_qh": sr["n_qh"], "n_days": sr["n_days"]},
         "lag24_spread_gt_eur_mwh": lag_thr,
         "sample_max_se4_wind_mw": r(row["max_se4_wind_mw"], 0),
         "sample_p99_se4_wind_mw": r(row["p99_se4_wind_mw"], 0),

@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "generated_by": "tools/export-site-data",
- "git_head": "bbc7a4ad6f88bb5beb1a8ac2d7313aacb0f27991",
+ "git_head": "3f0b8da8b59c3529dd4a35ff87bfb557d7babd49",
  "provisional": {
   "sim": false,
   "parks": false,
@@ -12,8 +12,8 @@
  "inputs": [
   {
    "path": "data/sim/site.json",
-   "sha256": "25df5f1c499f52bc2de091148ba45c612f61193bdd7cef606f3137285cf4c076",
-   "committed": true
+   "sha256": "959a0e3ea8016e80775d7eb664db324a5d8e467a730cb6f38d79b34ce1dee474",
+   "committed": false
   },
   {
    "path": "data/market/prices.pqt",
@@ -27,8 +27,8 @@
   },
   {
    "path": "data/market/beta_history.csv",
-   "sha256": "5e06680ab4cc65567874702f338d1e85a716ac9e0886b6eecdd12a86453cd167",
-   "committed": true
+   "sha256": "f456bdeb8bba3c09bb2b82dee93da80ee973f972049336f4a80c4e393fa88e66",
+   "committed": false
   },
   {
    "path": "data/market-history/q4_2021.pqt",
@@ -67,13 +67,13 @@
   },
   {
    "path": "data/household/site.json",
-   "sha256": "0e97af5285bb0f0328d5b43b8333d432ee126adbd76411cdf0092261fe8d6c5c",
+   "sha256": "3cfa2e94559473f8edb46518032296cc42a3a6fc829a99bb9152c17fb459e847",
    "committed": false
   },
   {
    "path": "data/household/params.toml",
    "sha256": "ea322da7e4373020c84da50d63493da89155f89dcc2ac6d095e776c383c3867f",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/wind-parks/INDEX.md",
