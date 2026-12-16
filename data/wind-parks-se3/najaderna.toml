@@ -1,0 +1,83 @@
+schema_version = 1
+slug = "najaderna"
+name = "Najaderna"
+kind = "offshore"
+developer = "Najaderna Offshore AB (Eolus)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Bottom-fixed park in the southern Bothnian Sea, partly in the territorial sea of Tierps kommun (Uppsala län, SE3) and partly in the Swedish EEZ, nearest point 17 km off the Tierp coast. The consultation covered export cables with landfall 'Östhammar och Älvkarleby kommun i Uppsala län samt i Gävle kommun'; Östhammar and Älvkarleby are SE3. The MKB lists Svenska kraftnät's study areas for offshore connection points as Hudiksvall, Söderhamn and Tierp; Tierp (SE3) is the one on this stretch of coast, the other two are SE2 and lie about 55-100 km further north. Svk told the neighbouring Fyrskeppet park (granted the same day) that the zone-8 connection point 'planeras till en station vid Mehedeby' (Tierp, SE3). The export cables were left to a later application, so no point was fixed."
+county = "Uppsala"
+municipality = "Tierp"
+
+[location]
+lat = 60.804
+lon = 18.280
+precision_km = 2
+basis = "Area centroid of the project polygon from the WGS84/SWEREF 99 TM corner points A-K in Tabell 6 of the MKB (2023-12-15), computed by us. Points J and K lie next to C, so the polygon is A-B-(K-J-)C-D-E-F-G-H-I; its area is 349 km2, matching the stated 'cirka 350 km2'. The convex hull gives the same centroid (60.803, 18.281). The area spans about 60.68-60.94 N and 18.09-18.53 E."
+
+[capacity]
+turbine_count = 67
+nameplate_mw = 1700
+turbine_mw = 25.4
+hub_height_m = 200
+basis = "Developer figure from the MKB: 'maximalt 67 vindkraftverk med en totalhöjd om högst 365 meter över havet och en maximal installerad effekt på cirka 1 700 MW'. The MKB also says the park could be laid out for 'cirka 1 000–1 700 MW' and that the main example layout uses 67 turbines of 20 MW (1 340 MW). We keep the applied maximum, 1 700 MW, as INDEX.md does. 1 700 / 67 = 25.4 MW is our derived average; it corresponds to the MKB's '20+ MW' turbine class (rotor 330 m, hub 200 m, total height 365 m, the applied maximum), so hub_height_m = 200 is the stated hub of that class. The 15 MW and 20 MW classes in Tabell 7 have hubs of 145 m and 185 m. Not counted in its site_group, so the choice does not change the totals."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet. Regeringsbeslut II:13, 2026-07-16, KN2023/04668, KN2024/00203 and KN2024/01097, signed by Romina Pourmokhtari."
+decision_date = 2026-07-16
+stage = "application"
+grounds = "defence"
+final = true
+notes = "Najaderna Offshore AB applied for an SEZ permit (lagen 1992:1140) for the EEZ part and, at Mark- och miljödomstolen Nacka (M 9251-23), for a 9 and 11 kap. MB permit for the part in Tierp's territorial sea. On 2024-03-07 the government reserved the 17 kap. MB admissibility review of the territorial part (KN2024/00617), and the court handed the case to the government on 2024-05-16. Länsstyrelsen Uppsala dismissed (avvisade) the company's Natura 2000 applications on 2026-04-29; the company appealed that to MMD Nacka (M 4456-26). On 2026-07-16 the government refused both the SEZ permit and the 9/11 kap. MB permit for the territorial part, because Försvarsmakten judged the park to conflict with riksintresse för totalförsvaret; it wrote off the cable case and took no action on the Natura 2000 request. In consultation Försvarsmakten had already warned of 'påtaglig skada på riksintresse för totalförsvarets militära del' (MKB). The project area was cut back late to exclude the parts in Östhammar kommun. No rättsprövning was found, so 'appealed' is left out."
+
+[overlap]
+site_group = "finngrundet-west"
+counted = false
+reason = "Reviewer R01 (2026-12-17) confirmed the overlap geometrically: the EMODnet polygons for Najaderna (349.5 km2; same centroid as our corner-point polygon) and Olof Skötkonung (468.7 km2) share about 166 km2, 48 % of Najaderna and 36 % of Olof Skötkonung. Copied from INDEX.md (LEAD-DECISIONS #1). Najaderna's own MKB says Olof Skötkonung was included among neighbouring projects 'eftersom det delvis överlappar med Najaderna vindkraftpark'. Both were refused by the government on 2026-07-16 at application stage, so on the tie rule the smaller nameplate is counted: Olof Skötkonung (up to 1 400 MW) rather than Najaderna (about 1 700 MW)."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/bcc10b55dbdd4836b253902cd041d642/beslutsdokument-najaderna.pdf"
+title = "Regeringsbeslut II:13, 2026-07-16: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftparken Najaderna"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-17
+supports = ["rejection", "developer", "municipality", "county"]
+quote = "Regeringen avslår Najaderna Offshore AB:s ansökan om tillstånd enligt 9 och 11 kap. miljöbalken för den del av vindkraftparken Najaderna som planeras inom territorialhavet i Tierps kommun. ... Försvarsmakten bedömer att vindkraftparken kommer i konflikt med riksintresse för totalförsvaret."
+
+[[sources]]
+url = "https://projects.eolus.com/wp-content/uploads/sites/2/2023/10/Miljokonsekvensbeskrivning-Najaderna.pdf"
+title = "Miljökonsekvensbeskrivning Najaderna vindkraftpark (DGE Mark och Miljö for Najaderna Offshore AB, 2023-12-15)"
+publisher = "Najaderna Offshore AB / Eolus"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "capacity.nameplate_mw", "capacity.turbine_count", "capacity.hub_height_m", "capacity.turbine_mw", "bidding_zone", "overlap"]
+quote = "Inom parkens projektområde planeras för maximalt 67 vindkraftverk med en totalhöjd om högst 365 meter över havet och en maximal installerad effekt på cirka 1 700 MW. Tabell 6 ... A 674255 6735655 18,194449 60,718348 ... Navhöjd 145 m 185 m 200 m ... anslutningspunkt Östhammar och Älvkarleby kommun i Uppsala län samt i Gävle kommun ... Hudiksvall, Söderhamn och Tierp ... Olof Skötkonung har inkluderats eftersom det delvis överlappar med Najaderna vindkraftpark."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/bcc10b55dbdd4836b253902cd041d642/beslutsdokument-fyrskeppet-offshore.pdf"
+title = "Regeringsbeslut II:8, 2026-07-16: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon för vindkraftparken Fyrskeppet Offshore (granted)"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-17
+supports = ["bidding_zone"]
+quote = "Sökanden har fått besked från Affärsverket svenska kraftnät att anslutningspunkten för den havskapacitetszon där vindkraftparken projekteras planeras till en station vid Mehedeby."
+
+[[sources]]
+url = "https://www.regeringen.se/regeringens-politik/miljo-och-klimat/havsbaserad-vindkraft/"
+title = "Havsbaserad vindkraft (status list of offshore wind permit cases)"
+publisher = "Regeringen"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.final"]
+quote = "Najaderna 2026-07-16 Avslag"
+
+[[sources]]
+url = "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:windfarmspoly&outputFormat=application/json&srsName=EPSG:4326&CQL_FILTER=country='Sweden'"
+title = "EMODnet Human Activities, Wind Farms (Polygons) layer emodnet:windfarmspoly, Swedish features (WFS GeoJSON)"
+publisher = "EMODnet Human Activities (European Commission)"
+accessed = 2026-12-17
+supports = ["overlap", "location.lat", "location.lon"]
+quote = "name: Najaderna ... power_mw: 1700.0 ... status: Planned ... area_sqkm: 349.537916306 ... name: Olof Skötkonung ... power_mw: 1750.0 ... status: Planned ... area_sqkm: 468.682449912"
+
+[review]
+reviewed_by = "agent: 15A-review-R01"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-read decision II:13 (avslår both the SEZ permit and the 9/11 kap. MB permit for the Tierp territorial part; Försvarsmakten ... konflikt med riksintresse för totalförsvaret; KN2023/04668, KN2024/00203, KN2024/01097), the status list (Najaderna 2026-07-16 Avslag) and the MKB (67 turbines, 365 m, 'cirka 1 700 MW' verbatim; Tabell 6 corners; Navhöjd 145/185/200 m; Svk study areas Hudiksvall, Söderhamn, Tierp; Olof Skötkonung 'delvis överlappar'). Recomputed the centroid from corners A-K: 60.804 N, 18.280 E, 349 km2, same as the file and as the EMODnet polygon. Overlap with Olof Skötkonung now confirmed from EMODnet polygons (about 166 km2 shared); site_group finngrundet-west consistent with olof-skotkonung.toml (counted = true there, false here; tie on stage, smaller nameplate 1 400 MW counted). Zone SE3: the Tierp/Mehedeby point is the nearest zone-8 point and the territorial part is in Tierp. No field changes besides the overlap reason and the added source."

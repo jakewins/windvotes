@@ -1,0 +1,77 @@
+schema_version = 1
+slug = "mareld"
+name = "Mareld"
+kind = "offshore"
+developer = "Mareld Green Energy AB (the applicant named in the government decision), developed by Freja Offshore AB, a 50-50 joint venture of Mainstream Renewable Power and Hexicon."
+bidding_zone = "SE3"
+bidding_zone_basis = "Floating park in the Swedish EEZ in Skagerrak, about 40 km west of Lysekil and Orust (Bohuslän, Västra Götaland, all SE3). Länsstyrelsen Västra Götaland's proposal says that without the park the 'angelägna behovet av en storskalig utbyggnad av förnybar elproduktion i elområde 3' would be harder to meet. Stenungsunds kommun's consultation response refers to a planned connection point 'strax norr om Stenungsunds centralort' fed via Hakefjorden. No connection point had been fixed; every plausible landfall on the Bohuslän coast is SE3."
+county = "Västra Götaland"
+municipality = "Lysekil"
+
+[location]
+lat = 58.20
+lon = 10.497
+precision_km = 2
+basis = "Area-weighted centroid of the six SWEREF 99 TM corner points (1-6) of the adjusted (306 km2) project area in Länsstyrelsen Västra Götaland's proposed permit (2024-06-11), converted to WGS84 by us (Gauss-Krüger inverse, GRS80). Computed centroid 58.1990 N, 10.4972 E; polygon area 307 km2, matching the stated 'cirka 306 km2'. The area spans about 10.10-10.70 E and 58.09-58.25 N. lon is written as the computed centroid (the validator's SE3 box was widened to 10.0 E for this park, 2026-12-17)."
+
+[capacity]
+turbine_count = 165
+nameplate_mw = 2500
+turbine_mw = 15.2
+basis = "Developer/Länsstyrelsen figure: 'högst 165 vindkraftverk', total installed capacity 'cirka 2 500 MW', up to 12 TWh/yr, max total height 350 m (Länsstyrelsen proposal). The application used two design cases, 15 MW and 25-30 MW turbines ('maximalt 30 MW'); 2 500 MW / 165 = 15.2 MW is our derived average, not a stated rating. Hub height is not stated in any source found, so it is left out. Floating foundations. The applicant reduced the area from about 369 to 306 km2 during preparation without changing turbine number, height or production."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet. Regeringsbeslut II:11, 2026-07-16, KN2023/02929 and KN2023/03030, signed by Romina Pourmokhtari."
+decision_date = 2026-07-16
+stage = "application"
+grounds = "defence"
+final = true
+notes = "Application under the lag (1992:1140) om Sveriges ekonomiska zon filed in April 2023 (Mainstream release 2023-04-09); the government gave Länsstyrelsen Västra Götaland the preparation on 2023-05-04. Länsstyrelsen recommended a permit ('Länsstyrelsen anser att verksamheten är tillåtlig') on 2024-06-11, after the applicant cut the area from 369 to 306 km2 for shipping and fishing (applicant's own reduction, not a partial refusal). On 2026-07-16 the government refused the SEZ permit because Försvarsmakten judged the park to conflict with riksintresse för totalförsvaret; the decision adds that 'den närmare utformningen av de närliggande tillståndsgivna parkerna ännu inte är bestämd' (the parks are not named; Vidar, granted the same day, is our guess). The continental-shelf cable case was written off. No rättsprövning (judicial review) was found, so 'appealed' is left out; final = true as far as we found."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/bcc10b55dbdd4836b253902cd041d642/beslutsdokument-mareld.pdf"
+title = "Regeringsbeslut II:11, 2026-07-16: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftparken Mareld"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-17
+supports = ["rejection", "developer"]
+quote = "Regeringen avslår Mareld Green Energy AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon avseende uppförande och drift av vindkraftparken Mareld. ... Försvarsmakten bedömer att vindkraftparken kommer i konflikt med riksintresse för totalförsvaret."
+
+[[sources]]
+url = "https://www.lansstyrelsen.se/download/18.17c5f1d19e49ebfbb698ea/1779440127480/L%C3%A4nsstyrelsens%20f%C3%B6rslag%20till%20beslut%20f%C3%B6r%20Mareld.pdf"
+title = "Uppdrag att bereda ansökan om tillstånd för vindkraftsparken Mareld enligt lagen (1992:1140) om Sveriges ekonomiska zon (beslut och förslag till beslut, 2024-06-11, dnr 17978-2023)"
+publisher = "Länsstyrelsen Västra Götaland"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "capacity.turbine_mw", "location.lat", "location.lon", "bidding_zone", "municipality", "county"]
+quote = "med högst 165 vindkraftverk ... hörnpunkterna 1–6 ... 1 212 283 6 467 180 ... Den planerade vindkraftsparken är lokaliserad i Skagerrak cirka 40 km väster om Lysekil och Orust ... Den totala installerade effekten beräknas uppgå till cirka 2 500 MW ... storskalig utbyggnad av förnybar elproduktion i elområde 3"
+
+[[sources]]
+url = "https://www.mainstreamrp.com/news/mainstreams-swedish-jv-freja-offshore-applies-for-floating-offshore-wind-farm-permit-on-the-west-coast-of-sweden/"
+title = "Mainstream's Swedish JV Freja Offshore applies for floating offshore wind farm permit on the west coast of Sweden (2023-04-09)"
+publisher = "Mainstream Renewable Power"
+accessed = 2026-12-17
+supports = ["developer", "capacity.nameplate_mw"]
+quote = "Freja Offshore, a 50-50 joint venture between Mainstream Renewable Power and Hexicon, based in Sweden has today submitted a planning application ... with a capacity of up-to 2.5 GW"
+
+[[sources]]
+url = "https://www.regeringen.se/regeringens-politik/miljo-och-klimat/havsbaserad-vindkraft/"
+title = "Havsbaserad vindkraft (status list of offshore wind permit cases)"
+publisher = "Regeringen"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.final"]
+quote = "Mareld 2026-07-16 Avslag"
+
+[[sources]]
+url = "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:windfarmspoly&outputFormat=application/json&srsName=EPSG:4326&CQL_FILTER=country='Sweden'"
+title = "EMODnet Human Activities, Wind Farms (Polygons) layer emodnet:windfarmspoly, Swedish features (WFS GeoJSON)"
+publisher = "EMODnet Human Activities (European Commission)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon"]
+quote = "name: Mareld ... power_mw: 2300.0 ... status: Planned ... area_sqkm: 307.006084393 ... updateyear: 2026"
+
+[review]
+reviewed_by = "agent: 15A-review-R01"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-read the II:11 decision (avslår; Försvarsmakten ... konflikt med riksintresse för totalförsvaret; KN2023/02929, KN2023/03030), the regeringen.se status list (Mareld 2026-07-16 Avslag) and Länsstyrelsen Västra Götaland's proposal (dated 2024-06-11, dnr 17978-2023; 'högst 165 vindkraftverk', 'cirka 2 500 MW', 'cirka 306 km2', 'elområde 3'; corners 1-6 verbatim). Recomputed the centroid from corners 1-6 with our own SWEREF 99 TM inverse: 58.1995 N, 10.4972 E, area 306.7 km2; the EMODnet polygon gives the same centroid (58.199, 10.497). lon 10.497 is inside the widened SE3 box. Capacity 2 500 MW is the applied figure (EMODnet's 2 300 MW is older and not used). Changed only the notes: the decision does not name Vidar, so the '(Vidar)' gloss is now marked as our guess with the verbatim wording. Zone SE3 is clear (Bohuslän coast)."

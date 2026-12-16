@@ -1,0 +1,86 @@
+schema_version = 1
+slug = "vastvind"
+name = "Västvind"
+kind = "offshore"
+developer = "Eolus Vind AB; applicant West Wind Offshore AB"
+bidding_zone = "SE3"
+bidding_zone_basis = "The park lies in Skagerrak/northern Kattegat about 21-23 km off the Kungälv and Öckerö coast (Västra Götaland, SE3), partly in the territorial sea of Kungälv and Öckerö kommuner and partly in the Swedish EEZ. The MKB's export cable studies used 'en nordlig utredningskorridor med anslutningspunkt på Tjörn och en sydlig utredningskorridor med anslutningspunkt på Hisingen' (Göteborg); both landfalls are in SE3. Not in Vindbrukskollen."
+county = "Västra Götaland"
+municipality = "Öckerö (+Kungälv)"
+
+[location]
+lat = 57.783
+lon = 11.216
+precision_km = 10
+basis = "Area-weighted centroid of the five corner points A-E (SWEREF99 TM) in Tabell 8 of the MKB (A 264747/6415791, B 265250/6415116, C 267272/6410571, D 280885/6402782, E 282361/6414528), converted to WGS84 by us. The polygon area is 129.6 km2, which matches the stated 'cirka 130 km2'. The area is about 15-18 km east-west and 6-12 km north-south (57.71-57.82 N, 11.04-11.34 E), so precision_km = 10. The MKB's own WGS84 corners agree with our conversion."
+
+[capacity]
+turbine_count = 50
+nameplate_mw = 1000
+turbine_mw = 20
+hub_height_m = 150
+basis = "Developer stated: the MKB plans 'maximalt 50 vindkraftverk med en totalhöjd om högst 320 meter över havet och en maximal installerad effekt på cirka 1000 MW', e.g. 50 x 20 MW (260 m rotor) or 40 x 25 MW (300 m rotor). Hub height: the MKB's Tabell 9 gives 145 m (15 MW), 150 m (20 MW) and 170 m (20+ MW); we use 150 m, the 20 MW variant that matches 50 x 20 MW. Länsstyrelsen Västra Götaland's 2026-03-18 press release (re-checked by review R02) says it recommended the government to 'begränsa havsvindsparkens utbredning' in the EEZ (shipping safety distances, bird migration) and that 'Hela vindkraftsparken Västvind skulle enligt Länsstyrelsens förslag kunna bidra med cirka 1,4 TWh'. So 1,4 TWh is the county board's proposed reduced park, not the application; the applicant did not reduce the application, and the government refused the application as applied. We keep the applied 1 000 MW (LEAD-DECISIONS #13); a park cut to the county board's proposal would have been roughly a third of that."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet (KN2023/03692, KN2023/03818; 17 kap. MB tillåtlighet reserved by KN2023/04367)"
+decision_date = 2026-07-16
+stage = "application"
+grounds = "defence"
+final = true
+notes = "West Wind Offshore AB (Eolus) applied for the EEZ part under the lag (1992:1140) om Sveriges ekonomiska zon and for the territorial part under miljöbalken at the Vänersborg MMD (mål M 3040-23). On 2023-11-23 the government reserved the 17 kap. MB tillåtlighet for the territorial part in Kungälv and Öckerö kommuner. On 2026-07-16 it refused the SEZ permit because Försvarsmakten judged that the park 'kommer i konflikt med riksintresse för totalförsvaret', ruled that the territorial part could not be allowed 'av samma skäl', and wrote off the cable case. Municipal positions on the territorial part (Westander, Kommunala vetot i sjöterritoriet 2019-2025): Öckerö avstyrkte (veto, 14 turbines) in 2025 and Kungälv tillstyrkte (6 turbines), so the Öckerö part would also have needed Öckerö's consent under 17 kap. 6 § MB; the decisive refusal is still the government's, on defence grounds. 'appealed' is left out: a government decision cannot be appealed, only judicially reviewed (rättsprövning) by HFD, and a web search found no case. final = true is an inference: the three-month rättsprövning window ended in October 2026 and regeringen.se lists 'Avslag'. No overlap: the Poseidon permit (2024-11-04) records that Poseidon Syd was dropped so that the two project areas no longer overlap."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/bcc10b55dbdd4836b253902cd041d642/beslutsdokument-vastvind.pdf"
+title = "Regeringsbeslut II:12, 2026-07-16: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftparken Västvind"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "rejection.stage", "developer", "municipality", "county"]
+quote = "Regeringen avslår West Wind Offshore AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon avseende uppförande och drift av vindkraftparken Västvind. Regeringen tillåter inte att West Wind Offshore AB uppför och driver den del av vindkraftparken Västvind som planeras i territorialhavet inom Kungälvs och Öckerö kommuner ... Ansökan om tillstånd enligt lagen om Sveriges ekonomiska zon bör därmed avslås. Av samma skäl kan inte heller den sökta verksamheten inom område i territorialhavet tillåtas."
+
+[[sources]]
+url = "https://www.regeringen.se/regeringens-politik/miljo-och-klimat/havsbaserad-vindkraft/"
+title = "Havsbaserad vindkraft (status list of offshore wind permit cases, uppdaterad 13 oktober 2026)"
+publisher = "Regeringen"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.final"]
+quote = "Västvind 2026-07-16 Avslag"
+
+[[sources]]
+url = "https://sgavmst.dk/media/55ingrno/c-miljoekonsekvensbeskrivning_id15417_9478551_1_1.pdf"
+title = "Bilaga C Miljökonsekvensbeskrivning, Västvind vindkraftpark (DGE, 2023-07-05, dokumentnr 15417-23)"
+publisher = "West Wind Offshore AB (published by the Danish Miljøstyrelsen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "capacity.turbine_mw", "capacity.hub_height_m", "location.lat", "location.lon", "bidding_zone", "municipality"]
+quote = "Projektområdet är cirka 130 km2 stort ... och är lokaliserat i territorialhavet inom Kungälvs och Öckerös kommuner samt i svensk ekonomisk zon. ... maximalt 50 vindkraftverk med en totalhöjd om högst 320 meter över havet och en maximal installerad effekt på cirka 1000 MW. Tabell 8 ... A 264747 6415791 ... E 282361 6414528 ... Navhöjd 145 m 150 m 170 m ... en nordlig utredningskorridor med anslutningspunkt på Tjörn och en sydlig utredningskorridor med anslutningspunkt på Hisingen"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/b8be4563116db850.pdf"
+title = "Kommunala vetot i sjöterritoriet 2019-2025"
+publisher = "Westander Klimat och Energi (for Green Power Sweden)"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "Kungälv 0 (0) 1 (6) 1 (6) ... Öckerö 1 (14) 0 (0) 1 (14) ... Under 2025 fattades tre beslut – ett om avstyrkan (14 verk) och två om tillstyrkan (totalt 38 verk). Beslutet om avstyrkan fattades i Öckerö (Västra Götaland)"
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/dce098c5318e4a6d86d899b724758103/poseidon.pdf"
+title = "Regeringsbeslut II:10, 2024-11-04 (KN2023/00991): tillstånd enligt lagen om Sveriges ekonomiska zon för vindkraftparken Poseidon (KonTiki Vind AB)"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "sökanden har justerat sin ansökan på så sätt att Poseidon Syd utgått vilket innebär att bolagens projektområden inte längre överlappar."
+
+[[sources]]
+url = "https://www.lansstyrelsen.se/vastra-gotaland/om-oss/nyheter-och-press/nyheter---vastra-gotaland/2026-03-18-lansstyrelsen-positiv-till-del-av-vindkraftsparken-vastvind.html"
+title = "Länsstyrelsen positiv till del av vindkraftsparken Västvind (2026-03-18)"
+publisher = "Länsstyrelsen Västra Götaland"
+accessed = 2026-12-17
+supports = ["capacity.basis"]
+quote = "Länsstyrelsen har i sin sammanvägda bedömning landat i att rekommendera regeringen att begränsa havsvindsparkens utbredning ... Hela vindkraftsparken Västvind skulle enligt Länsstyrelsens förslag kunna bidra med cirka 1,4 TWh."
+
+[review]
+reviewed_by = "agent: 15A-review-R02"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read the decision PDF: II:12, 2026-07-16, KN2023/03692 + KN2023/03818, refusal of the SEZ permit, territorial part in Kungälv and Öckerö not allowed 'Av samma skäl', cable case written off, 17 kap. reservation of 2023-11-23 (KN2023/04367); copies to Kungälv and Öckerö kommuner and Vänersborg MMD. Status page: 2026-07-16 Avslag. MKB (Danish Miljøstyrelsen copy) re-read: 130 km2, max 50 turbines, 320 m, 'cirka 1000 MW', layouts 50 x 20 MW / 40 x 25 MW, Tabell 9 hub heights 145/150/170 m, export corridors to Tjörn and Hisingen. Centroid recomputed from Tabell 8 corners: 57.7828 N 11.2159 E, 129.6 km2, at sea ~26 km west of Öckerö; MKB's own WGS84 corners agree. Westander table (Öckerö veto 14, Kungälv tillstyrkan 6) and Poseidon decision ('Poseidon Syd utgått ... inte längre överlappar') verbatim. Changes: added 'II:12' to the decision title; resolved the '1,4 TWh' caveat from the Länsstyrelsen press release (it is the county board's proposed reduced park, not the application) and added that source. Caveat: counting the full applied 1 000 MW is per LEAD-DECISIONS #13; a permit-as-recommended would have been much smaller (~1.4 TWh/yr)."

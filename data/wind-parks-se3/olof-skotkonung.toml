@@ -1,0 +1,105 @@
+schema_version = 1
+slug = "olof-skotkonung"
+name = "Olof Skötkonung"
+kind = "offshore"
+developer = "Deep Wind Offshore; applicant Olof Skötkonung OWF AB"
+bidding_zone = "SE3"
+bidding_zone_basis = "The park is in the Swedish EEZ in the southern Bothnian Sea around the Finngrundet banks, north-east of Uppsala and Gävleborg län. The developer said it would provide 'significant new generation capacity in bidding zone SE3' and was 'evaluating connection to both the transmission grid in SE3 and the regional grid' (Energy Global, 2025-10-01). Svenska kraftnät's zone-8 points are Hudiksvall, Söderhamn (both SE2) and Tierp (SE3, on the planned Mehedeby-Jälla line); the government's 2026-07-16 permit for the neighbouring Fyrskeppet (immediately NE) says Svk told that applicant the zone's connection point 'planeras till en station vid Mehedeby' (Tierp, SE3). The adjacent Najaderna studied landfalls in Östhammar, Älvkarleby and Gävle. Confidence medium-high: the export cable and landfall were left to a separate process and never fixed."
+county = "Uppsala"
+municipality = "Tierp (nearest territorial sea; the overlapping Najaderna's territorial part is in Tierp)"
+
+[location]
+lat = 60.851
+lon = 18.380
+precision_km = 15
+basis = "Area-weighted centroid of the 30-point 'toiminta-alue' (verksamhetsområde) polygon in SWEREF99 TM given on the Olof Skötkonung map sheet 'R3 - Kartat' (Finnish Espoo documents, 2025), converted to WGS84 by us. The polygon area is 400 km2; the technical description gives 481 km2 for the application area, and the second map sheet shows the original area cut back at the 30 m depth line, so the 30-point polygon is probably the reduced area. Extent 60.75-60.93 N, 18.05-18.64 E (about 20 by 32 km), so precision_km = 15. INDEX.md used 60.86, 18.31 from thewindpower.net ('Precise localization: No'); the computed centroid is about 4 km east of that. GEM's 61.34, 18.56 is inconsistent with the polygon and the Najaderna overlap and is not used."
+
+[capacity]
+turbine_count = 70
+nameplate_mw = 1400
+basis = "Developer stated. The technical description (Bilaga C) says 'Tillstånd söks för upp till 70 vindkraftverk ... cirka 1400-1625 MW', with turbines up to 25 MW and 370 m total height (design cases 70 x 20 MW or 65 x 25 MW). In 2025 Deep Wind Offshore described the project as 'up to 1.4 GW' (Energy Global). We use 1 400 MW, the lower end and the developer's latest figure. turbine_mw is left out because the rating was not fixed (20 or 25 MW); hub height is not stated."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet (KN2025/01673, earlier KN2023/04670; KN2024/00485)"
+decision_date = 2026-07-16
+stage = "application"
+grounds = "defence"
+final = true
+notes = "Deep Wind Offshore applied under the lag (1992:1140) om Sveriges ekonomiska zon (KN2023/04670, later KN2025/01673) and for the cable under the continental-shelf act (KN2024/00485). Länsstyrelsen i Uppsala län prepared the case and recommended a permit in 2025 (Energy Global, 2025-10-01). In September 2025 HaV and the Länsstyrelsen also notified the government under 17 kap. 5 § MB about the separate Natura 2000 application (Finngrundet Västra, Östra and Norra banken). On 2026-07-16 the government refused the SEZ permit because Försvarsmakten judged that the park 'kommer i konflikt med riksintresse för totalförsvaret', wrote off the cable case and took no action on the HaV and Länsstyrelsen notifications. It was one of 11 Gulf of Bothnia, Åland Sea and Skagerrak refusals that day. 'appealed' is left out: a government decision cannot be appealed, only judicially reviewed (rättsprövning) by HFD, and a web search found no case. final = true is an inference: the three-month rättsprövning window ended in October 2026 and regeringen.se lists 'Avslag'."
+
+[overlap]
+site_group = "finngrundet-west"
+counted = true
+reason = "Najaderna (Eolus, 67 turbines, about 1 700 MW, centroid about 60.80 N 18.28 E) partly overlaps Olof Skötkonung: the Najaderna MKB says 'Olof Skötkonung har inkluderats eftersom det delvis överlappar med Najaderna vindkraftpark', and RISE's nautical risk analysis for Olof Skötkonung (cited in INDEX, not re-read by us) says both cannot be built in full. Both were refused by the government on 2026-07-16 at application stage, so on the TASK.md tie rule the smaller nameplate is counted: Olof Skötkonung (1 400 MW) over Najaderna (1 700 MW). The granted Fyrskeppet lies to the NE with no stated overlap. Same as INDEX.md."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/bcc10b55dbdd4836b253902cd041d642/beslutsdokument-olof-skotkonung.pdf"
+title = "Regeringsbeslut II:14, 2026-07-16: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftparken Olof Skötkonung"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "rejection.stage", "developer", "county"]
+quote = "Regeringen avslår Olof Skötkonung OWF AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon avseende uppförande och drift av vindkraftparken Olof Skötkonung."
+
+[[sources]]
+url = "https://www.regeringen.se/regeringens-politik/miljo-och-klimat/havsbaserad-vindkraft/"
+title = "Havsbaserad vindkraft (status list of offshore wind permit cases, uppdaterad 13 oktober 2026)"
+publisher = "Regeringen"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.final"]
+quote = "Olof Skötkonung 2026-07-16 Avslag"
+
+[[sources]]
+url = "https://www.ymparisto.fi/sites/default/files/documents/Bilaga%20C%20-%20Teknisk%20Beskrivning%20Olof%20Sk%C3%B6tkonung.pdf"
+title = "Bilaga C - Teknisk beskrivning Olof Skötkonung (6002-DWO-Z-RB-0001)"
+publisher = "Deep Wind Offshore (published by the Finnish Ministry of the Environment, Espoo)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "location.basis", "county"]
+quote = "Den planerade vindkraftparken, Olof Skötkonung, är belägen i Sveriges ekonomiska zon i Bottniska viken (Bottenhavet), nordöst om Gävleborgs län och Uppsala län. ... Tillstånd söks för upp till 70 vindkraftverk, var och ett med en maximal totalhöjd på 370 meter över havet. Den estimerade installerade effekten för Olof Skötkonung planeras vara cirka 1400-1625 MW."
+
+[[sources]]
+url = "https://www.energyglobal.com/wind/01102025/deep-wind-offshore-receives-recommendation-for-offshore-wind-project/"
+title = "Deep Wind Offshore receives recommendation for offshore wind project (2025-10-01)"
+publisher = "Energy Global"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "bidding_zone", "rejection.notes"]
+quote = "The Olof Skötkonung project has a planned capacity of up to 1.4 GW ... in bidding zone SE3, where the demand is high and new production is urgently needed ... Deep Wind Offshore is evaluating connection to both the transmission grid in SE3 and the regional grid"
+
+[[sources]]
+url = "https://www.ymparisto.fi/sites/default/files/documents/R3%20-%20Kartat.pdf"
+title = "R3 - Kartat: Olof Skötkonungin toiminta-alue ja säätiön alue (map sheets with corner coordinates, 2025)"
+publisher = "Deep Wind Offshore (published by the Finnish Ministry of the Environment, Espoo)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon"]
+quote = "Toiminta-alueen koordinaatit ID X Y 1 697321.828 6740570.183 2 689131.482 6742162.815 ... 30 697381.454 6758691.889 ... Koordinaattijärjestelmä: SWEREF99 TM"
+
+[[sources]]
+url = "https://www.svk.se/siteassets/om-oss/rapporter/2023/delrapport-1-havsvind-kapacitet-och-punkter2.pdf"
+title = "Ny anslutningsprocess för havsbaserad vindkraft - delrapport. Del 1: Överföringskapacitet och anslutningspunkter på land (Svk 2023/2571, 2023-10-13)"
+publisher = "Svenska kraftnät"
+accessed = 2026-12-17
+supports = ["bidding_zone"]
+quote = "En tredje anslutningspunkt i Tierps kommun, Tierp. En framtida station på platsen ansluts till åtminstone en av de planerade ledningarna mellan Mehedeby och Jälla."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/bcc10b55dbdd4836b253902cd041d642/beslutsdokument-fyrskeppet-offshore.pdf"
+title = "Regeringsbeslut II:8, 2026-07-16: tillstånd för vindkraftparken Fyrskeppet Offshore (granted neighbour)"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-17
+supports = ["bidding_zone"]
+quote = "Sökanden har fått besked från Affärsverket svenska kraftnät att anslutningspunkten för den havskapacitetszon där vindkraftparken projekteras planeras till en station vid Mehedeby."
+
+[[sources]]
+url = "https://projects.eolus.com/wp-content/uploads/sites/2/2023/10/Miljokonsekvensbeskrivning-Najaderna.pdf"
+title = "Miljökonsekvensbeskrivning, Najaderna vindkraftpark"
+publisher = "Najaderna Offshore AB (Eolus)"
+accessed = 2026-12-17
+supports = ["overlap"]
+quote = "Olof Skötkonung har inkluderats eftersom det delvis överlappar med Najaderna vindkraftpark."
+
+[review]
+reviewed_by = "agent: 15A-review-R02"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-read the decision PDF: II:14, 2026-07-16, KN2024/00485, KN2025/01673, KN2025/01687 m.fl.; refusal sentence and Försvarsmakten sentence verbatim; cable case written off; no action on the HaV (2025-09-05) and Länsstyrelsen Uppsala (2025-09-17) 17 kap. 5 § notifications on the Natura 2000 application (Finngrundet Västra, Östra, Norra banken). Status page: 2026-07-16 Avslag. Bilaga C re-read: 'upp till 70 vindkraftverk', '1400-1625 MW'. Energy Global re-read: 'up to 1.4 GW', 'bidding zone SE3', County Administrative Board of Uppsala recommended a permit. Fyrskeppet decision (II:8) Mehedeby sentence verbatim. Svk Tierp quote verified against a saved copy (svk.se URL now 404). Najaderna MKB 'delvis överlappar' verbatim. Centroid recomputed independently from a fresh download of R3 - Kartat: 30 points, area 399.8 km2, centroid 60.8513 N 18.3796 E, extent 60.75-60.93 N 18.05-18.64 E, all at sea; matches the file. Overlap: najaderna.toml (counted = false, 1 700 MW) is consistent; Najaderna's centroid (60.80 N 18.28 E) lies inside this polygon's extent. Tie rule applied correctly (both application stage, same date; 1 400 < 1 700). No changes."

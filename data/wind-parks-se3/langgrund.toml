@@ -1,0 +1,125 @@
+schema_version = 1
+slug = "langgrund"
+name = "Vindpark Långgrund"
+kind = "offshore"
+developer = "Svea Vind Offshore AB"
+bidding_zone = "SE3"
+bidding_zone_basis = "Territorial-sea park off the Södermanland and Östergötland coast (Trosa, Nyköping, Oxelösund, Norrköping, Söderköping), 5-25 km from land. The applied landfalls were Brannäs and Djursvik (Oxelösund) and Marviken (Norrköping), all SE3, with Svenska kraftnät and Vattenfall Eldistribution studying the grid connection. Svea Vind Offshore: 'The project is located in electricity area 3'."
+county = "Södermanland"
+municipality = "Nyköping"
+
+[location]
+lat = 58.57
+lon = 17.52
+precision_km = 15
+basis = "Our estimate from Svea Vind Offshore's distance map 'Vindpark Långgrund, Avstånd i km' (vers. 2023-04-13, scale 1:400 000), which shows the applied layout: Långgrund 1 (the largest part, SW of Landsort) and two Långgrund 2 parts (off Hävringe and off Arkösund). We georeferenced the map on Landsort and Oxelösund (scale bar 15 km) and took the area-weighted centroid of the three parts traced by eye: about 58.57 N, 17.52 E. Our traced area is about 255 km2, against the stated 'totalt cirka 259 km2'. The parts span roughly 58.45-58.68 N and 17.2-17.85 E, so precision_km is 15. INDEX.md had 58.65, 17.30 (from text distances); our map-based point is about 15 km further SE. No corner coordinates were found: Bilaga I of the application (map and coordinates) is not on Svea Vind's site."
+
+[capacity]
+turbine_count = 167
+nameplate_mw = 2505
+turbine_mw = 15.0
+basis = "Estimate (LEAD-DECISIONS #12): 167 turbines x 15 MW = 2 505 MW. Svea Vind never published a MW figure: the application asks for 'högst 167 vindkraftverk med en maximal totalhöjd om 335 meter' and gives 12,5 TWh/yr. A 335 m tip implies a 15-20 MW class. Caution for the lead: the application also says the internal cables are sized for '4-5 verk (ca 88-110 MW)', i.e. about 22 MW per turbine, which would give about 3.7 GW (12.5 TWh at about a 39 % capacity factor); 12.5 TWh at a 45-50 % capacity factor would give 2.9-3.2 GW. So 2 505 MW is at the low end. Reviewer R01 check: 2 505 MW producing the applied 12,5 TWh/yr would need a 57 % capacity factor, which is implausibly high for a Baltic bottom-fixed park; at 40-48 % the same energy implies about 3.0-3.6 GW, and the internal-cable sizing (88-110 MW per 4-5 turbines) implies about 22 MW x 167 = 3.7 GW. Kept at 2 505 MW per LEAD-DECISIONS #12, but a central value near 3.0-3.7 GW is better supported by the application's own numbers. The samråd version (2022/23) had up to 182 turbines, cut to 167 before the application. Hub height is not stated; left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Norrköping, Nyköping, Oxelösund and Trosa kommuner withheld tillstyrkan (autumn 2023; Söderköping tillstyrkte); the formal refusal was issued by Regeringen (Kristersson), regeringssammanträde 2024-03-21, Klimat- och näringslivsdepartementet ärende 4, KN2023/04467, signed by Romina Pourmokhtari, which declined to override the municipal veto. The decision document itself was not found online."
+decision_date = 2024-03-21
+stage = "application"
+grounds = "municipal_veto"
+final = true
+notes = "Svea Vind Offshore held the avgränsningssamråd in 2021-2023 (Nyköping KS response 2023-03-20: two parks, 'högst 182 havsbaserade vindkraftverk'). The application for a 9 and 11 kap. MB permit in the territorial sea was filed with Mark- och miljödomstolen, Nacka tingsrätt, on 2023-05-15 (dated 2023-05-11), for at most 167 turbines. In October 2023 four of the five affected kommuner, Norrköping, Nyköping, Oxelösund and Trosa, said they would not tillstyrka (SVT 2023-10-17); Söderköping said yes. Mark- och miljödomstolen Nacka handed the case to the government (Arkipelaget 2024-03-29; the court's rådman told Skärgården that 'det är försvarsintresset som gör att vi lämnar över det till regeringen'). The government refused it on 2024-03-21 (agenda: 'Ansökan om tillstånd enligt miljöbalken att uppföra och driva en gruppstation för vindkraft (Vindpark Långgrund) KN2023/04467' (regeringen.se status list; SVT 2024-03-27: 'Nu har regeringen sagt nej'). Grounds: the decision text was not found, but two local papers summarise its reasoning: the four kommuner had vetoed, and the government did not find it 'från nationell synpunkt synnerligen angeläget' that the energy be produced at this site, so it would not override the veto (the 17 kap. 6 § MB exception); Skärgården: 'Det kommunala vetot avgjorde.' decided_by = 'municipality' follows the SE4 convention for refusals issued by another body because the kommun withheld tillstyrkan (e.g. MPD refusals 'pga kommunalt veto'); the government was the formal decision-maker. Försvarsmakten had also opposed the area ('Försvaret har sagt nej till Långgrund i tio formella yttranden sedan 2016', Skärgården; Nyköping KS 2023-03-20), but the reported decisive reason is the veto. Svea Vind's project page: 'I mars 2024 avslogs ansökan ... Status: Vilande'. No appeal or re-application was found. Not the same site as Dyning (EEZ, 40+ km offshore)."
+
+[[sources]]
+url = "https://www.regeringen.se/regeringens-politik/miljo-och-klimat/havsbaserad-vindkraft/"
+title = "Havsbaserad vindkraft (status list of offshore wind permit cases)"
+publisher = "Regeringen"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.final"]
+quote = "Långgrund (inom territorialhavet) 2024-03-21 Avslag"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/sormland/slutgiltigt-nej-till-vindkraftparken-langgrund"
+title = "Slutgiltigt nej till vindkraftparken Långgrund (2024-03-27)"
+publisher = "SVT Nyheter Sörmland"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.final", "rejection.grounds"]
+quote = "i höstas sa Nyköping, Norrköping, Oxelösund och Trosa nej till vindkraftparken Långgrund där företaget Sveavind ville bygga 167 vindkraftverk i havet. Men det fanns fortfarande en öppning för företaget då det var upp till regeringen att säga sitt i frågan. Den öppningen har dock slutits igen i och med att regeringen nu säger nej"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/sormland/planer-pa-167-vindkraftverk-vid-kusten-hotas-norrkoping-satter-stopp-for-langgrund--1l0pfv"
+title = "Planer på 167 vindkraftverk vid kusten ser ut att falla – kommunala veton sätter stopp för Långgrund (2023-10-17)"
+publisher = "SVT Nyheter Sörmland"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.notes"]
+quote = "Norrköping, Nyköping, Oxelösund och Trosa kommun tänker säga nej till planerna ... Den enda berörda kommun som säger ja är Söderköping."
+
+[[sources]]
+url = "https://www.sveavindoffshore.se/s/Ansokanshandling-Vindpark-Langgrund.pdf"
+title = "Ansökan om tillstånd för den havsbaserade vindkraftparken Långgrund (to Mark- och miljödomstolen, Nacka tingsrätt, 2023-05-11)"
+publisher = "Svea Vind Offshore AB"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "bidding_zone", "location.precision_km", "developer"]
+quote = "driva en gruppstation för vindkraft om högst 167 vindkraftverk med en maximal totalhöjd om 335 meter ... två delområden ... om totalt cirka 259 km2 ... beräknad potentiell produktion på 12,5 TWh per år ... kapaciteten från 4-5 verk (ca 88-110 MW) ... anslutningsmöjligheter på land för vindkraftsparken, Brannäs nordost om Oxelösund, Djursvik samt Marviken"
+
+[[sources]]
+url = "https://www.sveavindoffshore.se/s/LG12-Avstand_20230413-nwp7.jpeg"
+title = "Vindpark Långgrund: Avstånd i km (map, vers. 2023-04-13)"
+publisher = "Svea Vind Offshore"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon"]
+quote = "Vindpark Långgrund Avstånd i km Öja, Landsorts fyr 9,4 ... Nyköping 24,6 ... Oxelösund 16,5; 19,0 Arkö 12,6 ... Skala: 1:400 000"
+
+[[sources]]
+url = "https://www.sveavindoffshore.se/langgrund"
+title = "Vindpark Långgrund (project page)"
+publisher = "Svea Vind Offshore"
+accessed = 2026-12-17
+supports = ["rejection.final", "capacity.turbine_count", "county"]
+quote = "Område: Östersjön, Södermanland och Östergötlands län Antal vindturbiner: max 167 Höjd: max 335 meter ... I mars 2024 avslogs ansökan ... Status: Vilande"
+
+[[sources]]
+url = "https://balticwind.eu/svea-vind-offshore-applies-for-a-permit-for-wind-park-langgrund/"
+title = "Svea Vind Offshore applies for a permit for Wind Park Långgrund (2023-05-22)"
+publisher = "Baltic Wind"
+accessed = 2026-12-17
+supports = ["bidding_zone", "capacity.basis"]
+quote = "On May 15, 2023, Svea Vind Offshore submits the application for the offshore wind farm Långgrund to the Land and Environment Court. ... the park has been reduced from 182 to 167 works. ... The project is located in electricity area 3"
+
+[[sources]]
+url = "https://nykoping.se/globalassets/nykoping.se/arkiv/kallelser/import/ks/2023/2023-03-20_1330_sammantrade_kommunstyrelsen_kallelse.pdf"
+title = "Kallelse till kommunstyrelsens sammanträde 2023-03-20, KS § 57: Yttrande över avgränsningssamråd ... Vindpark Långgrund (KK22/1030)"
+publisher = "Nyköpings kommun"
+accessed = 2026-12-17
+supports = ["rejection.notes", "capacity.basis"]
+quote = "Svea Vind Offshore planerar för två havsbaserade vindkraftparker, Långgrund 1 och Långgrund 2. Ansökan gäller högst 182 havsbaserade vindkraftverk av en höjd på max 335 m ... Försvarsmakten har vid prövning motsatt sig samtliga områden för vindbruk till havs i området"
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/04a09772aedb471db60dbf2dacf5d897/klimat--och-naringslivsdepartementet-2-av-2.pdf"
+title = "Ärendeförteckning II, regeringssammanträde 2024-03-21, Underprotokoll A Nr 12, Klimat- och näringslivsdepartementet"
+publisher = "Regeringskansliet"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.decision_body"]
+quote = "Ärendeförteckning II regeringssammanträde 2024-03-21 ... 4 Ansökan om tillstånd enligt miljöbalken att uppföra och driva en gruppstation för vindkraft (Vindpark Långgrund) KN2023/04467"
+
+[[sources]]
+url = "https://www.skargarden.se/regeringen-sager-nej-till-langgrund/"
+title = "Regeringen säger nej till Långgrund (2024-03-27)"
+publisher = "Tidningen Skärgården"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "rejection.notes"]
+quote = "Planerna att bygga vindkraft längs Sörmlands– och östgötakusten är definitivt stoppade efter att regeringen nu säger nej. Det kommunala vetot avgjorde. ... om det är synnerligen angeläget att verksamheten kommer till stånd ... Försvaret har sagt nej till Långgrund i tio formella yttranden sedan 2016."
+
+[[sources]]
+url = "http://arkipelaget.se/romina-nobbade-vindparken-langgrund/"
+title = "Romina nobbade vindparken Långgrund (2024-03-29)"
+publisher = "Arkipelaget"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.grounds"]
+quote = "Regeringen har avslagit Svea Vinds ansökan om att få bygga vindkraftsparken Långgrund ... Miljöminister Romina Pourmokhtari undertecknade beslutet den 21 mars ... Det var Mark- och miljödomstolen i Nacka som överlämnade målet till regeringens prövning ... Eftersom de fyra kommunerna Trosa, Nyköping, Oxelösund och Norrköping lagt in veto mot etableringen av Långgrund ... inte fann det från nationell synpunkt synnerligen angeläget att terrawattimmarna produceras just på den här platsen"
+
+[review]
+reviewed_by = "agent: 15A-review-R01"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read the regeringen.se status list (Långgrund (inom territorialhavet) 2024-03-21 Avslag) and the application (167 turbines, 335 m, 259 km2, 12,5 TWh, internal cables for '4-5 verk (ca 88-110 MW)', landfalls Brannäs/Djursvik/Marviken; all quotes verbatim). Found the government agenda for 2024-03-21 (ärende 4, KN2023/04467) and two press reports of the decision's reasoning (Skärgården 2024-03-27, Arkipelaget 2024-03-29): the four kommuner's veto decided it, and the government declined to use the 'synnerligen angeläget' override. The decision text itself is still not online (a search on KN2023/04467 finds nothing). Changed: decided_by government -> municipality (SE4 convention: a refusal issued by another body because the kommun withheld tillstyrkan is a municipal veto; the formal decider stays in decision_body); decision_body now carries the dnr, date and signatory; added the three sources; grounds stay municipal_veto, now better supported. FLAG for the lead: INDEX.md counts Långgrund under 'government' in the decided_by breakdown, which needs moving if this change stands. Capacity: 2 505 MW kept per LEAD-DECISIONS #12, but the application's own numbers point higher (12,5 TWh at 2 505 MW is a 57 % capacity factor; cable sizing implies about 22 MW/turbine, 3.7 GW); I recommend the lead reconsider a central value of about 3.0-3.7 GW or at least widen the range. Location (map-based, 15 km) not re-derived; plausible."

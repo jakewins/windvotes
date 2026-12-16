@@ -1,0 +1,54 @@
+schema_version = 1
+slug = "hakefjord"
+name = "Hakefjord (Göteborg Energi)"
+kind = "offshore"
+developer = "Göteborg Energi AB"
+bidding_zone = "SE3"
+bidding_zone_basis = "The park would have stood in the sea inlet to Göteborg between Brännö and Torslanda, in Göteborg and Öckerö kommuner (Västra Götaland), which lie wholly in SE3. A park of this size at the Göteborg harbour mouth would connect to the local Göteborg grid. Not in Vindbrukskollen."
+county = "Västra Götaland"
+municipality = "Göteborg (+Öckerö)"
+
+[location]
+lat = 57.68
+lon = 11.74
+precision_km = 5
+basis = "Estimate. SR P4 Göteborg (2014-10-13): '15 vindkraftverk ... mellan Brännö och Torslanda mitt i inloppet till Göteborg', 'mitt emellan de huvudfarleder som går in till Göteborg Hamn'; the MMD (per Darpö's case list) puts it 2-3 km from the Natura 2000 area Torsviken. The midpoint between Brännö (about 57.64 N 11.77 E) and western Torslanda (about 57.71 N 11.72 E) is about 57.68 N 11.74 E, a few km west of Torsviken. No turbine coordinates were found. INDEX.md gives 57.72, 11.74 (Hakefjorden proper, north of Hisingen); the SR description puts the site further south, in the harbour approaches, so we moved it 4 km south. precision_km = 5."
+
+[capacity]
+turbine_count = 15
+nameplate_mw = 63
+turbine_mw = 4.2
+basis = "Estimate: 15 turbines x 4.2 MW. The application was a 'boxmodell' (no fixed turbine model) with 15 turbines up to 190 m total height (Darpö case list; SR: 'upp till 190 meter'); no MW was stated. RULES.md band for 180-200 m tip: 4-4.5 MW; we use 4.2 MW (mid-band, as INDEX.md). Cross-check: SR reports about 200 GWh a year, which at 63 MW is a 36 % capacity factor, plausible for a sheltered coastal site; at a 2013-era 3.3 MW per turbine (50 MW) it would need 46 %, which is too high, so the upper band is the better fit. Hub height not stated."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Mark- och miljödomstolen vid Vänersborgs tingsrätt (mål M 1130-13); Mark- och miljööverdomstolen denied leave to appeal (prövningstillstånd) 2015-04-15"
+decision_date = 2014-12-17
+stage = "application"
+grounds = "other"
+appealed = true
+final = true
+notes = "Göteborg Energi applied to the Vänersborg MMD (water operation under 11 kap. MB, so the MMD was the first-instance permit authority) in 2013 for 15 turbines, boxmodell, up to 190 m. Göteborgs KF and KS and Öckerö kommun supported it (SR: 'Göteborg och Öckerö kommunfullmäktige' had approved), so this is not a municipal veto. Länsstyrelsen and Naturvårdsverket, Riksantikvarieämbetet (Älvsborgs fästning) and Sjöfartsverket (the Göteborg fairway) opposed it. On 2014-12-17 the MMD refused the application: it found the project incompatible with the riksintressen for friluftsliv, kulturmiljövård and 4 kap. MB, and with shipping, and was concerned about spreading contaminated sediment; it found no harm to Natura 2000 Torsviken. The MÖD refused leave to appeal on 2015-04-15, so the MMD ruling stands. Grounds = 'other' (riksintressen, shipping, sediment). Date and stage differ from INDEX.md (2015-04-15, appeal): following the SE4 precedent (berg-floxhult: MMD ruling date, MÖD no-leave noted in decision_body), the decisive refusal is the MMD ruling of 2014-12-17, and the MMD was the first instance, so stage = 'application'. The court rulings themselves were not retrieved; facts are from Jan Darpö's case list (hosted by Naturvårdsverket)."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Bilaga till forskningsrapporten Hur många fick lov? (case list of wind power permit cases, 2021-06-18)"
+publisher = "Jan Darpö, Uppsala universitet (hosted by Naturvårdsverket)"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "rejection.stage", "rejection.appealed", "rejection.final", "capacity.turbine_count", "developer", "municipality", "location.basis"]
+quote = "2014 Tillstånd till vindkraftverk i Hakefjord, Göteborg och Öckerö MMD/Vänersborg 2014-12-17; M 1130-13: Göteborgs Energi, 15vk/190m boxmodell. ... Gtb kf o Gtb KS tillstyrker ... Öckerö kn är för. ... Därefter finner MMD att projektet inte är förenligt med RI för friluftslivet, kulturmiljövården o 4 kap, sjöfarten o spridningen av förorenade sediment. Dock ingen påverkan på N2000 Torsviken (2-3km ifrån) ... Ansökan avslås. JM 2020-02-13: MÖD ej PT 2015-04-15."
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/5989950"
+title = "Vindkraftparken i Hakefjord i mark- och miljödomstolen (2014-10-13)"
+publisher = "Sveriges Radio (P4 Göteborg)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "bidding_zone", "capacity.basis", "capacity.turbine_count"]
+quote = "15 vindkraftverk på upp till 190 meter höga vill man bygga mellan Brännö och Torslanda mitt i inloppet till Göteborg. ... Vindkraftparken beräknas producera omkring 200 GWh."
+
+[review]
+reviewed_by = "agent: 15A-review-R02"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-read Darpö's case list entry (MMD/Vänersborg 2014-12-17, M 1130-13, 15vk/190m boxmodell, Gtb KF/KS tillstyrker, Öckerö för, 'Ansökan avslås', 'MÖD ej PT 2015-04-15') and SR P4 Göteborg 2014-10-13 (15 turbines up to 190 m between Brännö and Torslanda, about 200 GWh, approved by Göteborg and Öckerö KF). Date/stage choice checked: the MMD was the first-instance permit authority (water operation), so its 2014-12-17 refusal is the decisive refusal and stage = 'application' is right; this follows the SE4 practice of dating a court refusal by the MMD ruling with the MÖD no-leave noted in decision_body (berg-floxhult, where the MMD sat as appeal instance and stage = 'appeal'). Both dates are after 2014-01-01. Not a municipal veto (both kommuner for it). Grounds 'other' fits (friluftsliv/kulturmiljö riksintressen, shipping, contaminated sediment). Location: the point resolves to water (OSM: Kattegat) in the harbour approaches between Brännö and Torslanda; plausible within 5 km. MW estimate 15 x 4.2 MW for 190 m tip follows the RULES band; is_estimate = true. Change: the Darpö quote was not verbatim ('MMD finner att' vs the source's 'Därefter finner MMD att') - corrected."

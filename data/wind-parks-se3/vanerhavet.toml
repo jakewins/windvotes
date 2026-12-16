@@ -1,0 +1,53 @@
+schema_version = 1
+slug = "vanerhavet"
+name = "Vindpark Vänerhavet"
+kind = "offshore"
+developer = "Cloudberry Clean Energy"
+bidding_zone = "SE3"
+bidding_zone_basis = "Lake park in Vänern off Mariestad, in the waters of Mariestad, Götene and Gullspång kommuner (Västra Götaland). Vänern and all three kommuner lie wholly in SE3, so any landfall would be SE3. Not in Vindbrukskollen."
+county = "Västra Götaland"
+municipality = "Mariestad (+Götene, Gullspång)"
+
+[location]
+lat = 58.80
+lon = 13.70
+precision_km = 20
+basis = "Estimate from the developer's description of two study areas: the larger 'norr om Mariestads skärgård i Mariestads och Gullspångs kommun' (roughly 58.85-58.95 N, 13.7-14.0 E) and the smaller 'väster om Mariestads skärgård i Mariestads och Götene kommun' (roughly 58.70-58.80 N, 13.45-13.65 E). The final park could use part of one or both, so we take a point between them in open Vänern north-west of Mariestad. No map coordinates were found. INDEX.md gives 58.85, 13.55; we moved the point east to sit between the two described areas. precision_km = 20."
+
+[capacity]
+turbine_count = 67
+nameplate_mw = 500
+basis = "Developer stated range 'Runt 500 - 1000 MW och 1,9 - 3,8 TWh'; we use the low end, 500 MW (conservative). The turbine count is from Westander's sea-veto report ('Mariestad 1 (67)', the only Vänern veto there), not from the developer, and is probably for the upper end of the range: Westander says that where a developer gave a range it used the highest level; 500 MW / 67 would be about 7.5 MW per turbine, so turbine_mw is left out. Hub height not stated."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Mariestads kommun (political position, spring 2024; body not identified)"
+decision_date = 2024-04-18
+stage = "early_dialogue"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "Weak refusal (INDEX refusal confidence: medium). Cloudberry developed the project in 2023-2024 and held early dialogues (Q&A document dated 2024-03-01). The developer writes that 'I Mariestad har politikerna under våren 2024 beslutat om ett ställningstagande att inte inkludera områden i Vänern' when identifying new wind areas in the kommun, and that 'Med anledning av ställningstagandet från Mariestads kommun har vi beslutat att för närvarande pausa projektutvecklingen'. The page lists a Mariestadstidningen article of 18 April (2024) headlined 'Mariestads politiker säger nej till vindkraft i Vänern: \"Inte realistiskt\"'. decision_date = 2024-04-18 is that news date; the position was taken on or shortly before it. The deciding body (KS or a planning committee) and the exact date were not found (Mariestadstidningen returns 403; needs human browser check). Westander counts it as a pre-samråd veto: 'Mariestad 1 (67)' in Kommunala vetot i sjöterritoriet 2019-2025. Not the same as Mariestad's 2025 'Före samråd Veto' in Westander's land report, which is the onshore Lugnåsberget project. final = false: development is paused, not cancelled. Götene's and Gullspång's positions were not found. Lead decision #11 keeps it in scope."
+
+[[sources]]
+url = "https://www.cloudberry.no/sv/project/vanern"
+title = "Vindpark Vänerhavet (project page)"
+publisher = "Cloudberry Clean Energy"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "location.lat", "location.lon", "bidding_zone", "municipality", "rejection.decided_by", "rejection.decision_date", "rejection.stage", "rejection.final", "developer"]
+quote = "Runt 500 - 1000 MW och 1,9 - 3,8 TWh ... Det största området ligger norr om Mariestads skärgård i Mariestads och Gullspångs kommun ... det något mindre området ligger väster om Mariestads skärgård i Mariestads och Götene kommun ... I Mariestad har politikerna under våren 2024 beslutat om ett ställningstagande att inte inkludera områden i Vänern ... Med anledning av ställningstagandet från Mariestads kommun har vi beslutat att för närvarande pausa projektutvecklingen."
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/b8be4563116db850.pdf"
+title = "Kommunala vetot i sjöterritoriet 2019-2025"
+publisher = "Westander Klimat och Energi (for Green Power Sweden)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "rejection.decided_by", "rejection.stage"]
+quote = "Vi har begränsat denna sammanställning till projekt där det har lämnats in ansökan eller inletts samråd, utom i två fall som bedömts som relevanta för sammanställningen. ... ett projekt i tidigare skede där det finns ett tydligt avstyrkande från kommunen och projektören därför pausat projektet. ... I de (fåtal) fall företaget har angett ett intervall har vi valt att utgå från den högsta nivån. ... Mariestad 1 (67) 0 (0) 1 (67)"
+
+[review]
+reviewed_by = "agent: 15A-review-R02"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read Cloudberry's page: 'Runt 500 - 1000 MW och 1,9 - 3,8 TWh', the two study areas, 'I Mariestad har politikerna under våren 2024 beslutat om ett ställningstagande att inte inkludera områden i Vänern', the pause 'Med anledning av ställningstagandet från Mariestads kommun', Q&A file dated 2024 03 01, and one news item (Mariestadstidningen, 18 apr, year not printed, 2024 from context). Westander sea report re-read: Mariestad 1 (67); its method footnote names exactly one pre-samråd case 'där det finns ett tydligt avstyrkande från kommunen och projektören därför pausat projektet', which fits Vänerhavet, and it says ranges were counted at the highest level. Definition check: an early-dialogue municipal position that stopped the project; under LEAD-DECISIONS #6 it counts because the developer paused citing the kommun's position. The deciding body and exact date remain unknown (two web searches found no KS/KF protocol or news text; Mariestadstidningen is 403), so decision_date is the news date and refusal confidence stays medium. Changes: extended the Westander quote with the method sentences (pre-samråd case, highest-level rule) and noted that 67 turbines is probably the 1 000 MW end of the range. Caveat: the location point (58.80 N 13.70 E) is at the western edge of Mariestad's archipelago (OSM reverse lookup gives Brommösundet), i.e. between the two described areas rather than in either; precision 20 km covers both, and no coordinates exist, so it was not moved."

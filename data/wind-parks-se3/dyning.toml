@@ -1,0 +1,67 @@
+schema_version = 1
+slug = "dyning"
+name = "Dyning"
+kind = "offshore"
+developer = "Dyning Green Energy AB (the applicant named in the government decision), developed by Freja Offshore AB, a joint venture of Mainstream Renewable Power and Hexicon."
+bidding_zone = "SE3"
+bidding_zone_basis = "Floating park in the Swedish EEZ in the Baltic, off the Östergötland/Södermanland coast: the northern tip about 45 km SE of Oxelösund and the southern tip about 40 km east of the Gryt archipelago (Valdemarsvik). The developer framed it as supply for 'the entire Sörmland and Östergötland regions'; the government gave Länsstyrelsen Östergötland the preparation. Every mainland coast within reach (Södermanland, Östergötland, northern Kalmar län) and Gotland are SE3, so no other zone was reachable. No connection point was stated."
+county = "Östergötland"
+municipality = "Valdemarsvik"
+
+[location]
+lat = 58.22
+lon = 17.86
+precision_km = 5
+basis = "Reviewer R01 (2026-12-17): area centroid of the EMODnet Human Activities polygon for Dyning (updated 2026, area_sqkm 373.8), computed by us: 58.219 N, 17.860 E; the polygon spans 57.99-58.39 N, 17.75-18.02 E. The author's earlier map fit (58.21 N, 17.80 E) was about 3.5 km west of this. Earlier basis: Our estimate from the developer's map (Ramboll 'Kartbild Dyning', attached to Freja Offshore's 2023-10-31 press release). We georeferenced it on Oxelösund and Visby and checked it against Valdemarsvik (about 3 km error). The five-corner polygon spans about 57.98-58.39 N and 17.67-17.96 E (about 380 km2 on our fit), and its area centroid is 58.21 N, 17.80 E. The text distances fit roughly: northern tip SE of Oxelösund, southern part east of the Gryt archipelago, eastern edge about 50 km from northern Gotland. Our fit puts the northern tip about 54 km from Oxelösund, against the stated 45 km, so precision is set to 15 km. INDEX.md had 58.27, 17.75 (from text distances only). No corner coordinates were found: Freja Offshore's own site fails TLS (certificate for squarespace.com, not frejaoffshore.se/.com) and needs a human browser check."
+
+[capacity]
+nameplate_mw = 2500
+basis = "Developer figure: 'the up-to 2.5 GW Dyning floating offshore wind farm', up to 10 TWh/yr (Freja Offshore press release, 2023-10-31). The turbine count, unit rating and hub height were not found in any source we could open: the consultation document on Freja's site could not be opened (TLS mismatch), and a tu.no article that reportedly gives turbine details is paywalled. They are left out."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet. Regeringsbeslut II:6, 2024-11-04, KN2023/04229 and KN2023/04230, signed by Romina Pourmokhtari."
+decision_date = 2024-11-04
+stage = "application"
+grounds = "defence"
+final = true
+notes = "The SEZ application (lagen 1992:1140) and the continental-shelf cable application were filed by 2023-10-31 (the date of Freja's press release announcing them). On 2024-01-25 the government gave Länsstyrelsen Östergötland and SGU the preparation. On 2024-11-04, one of the 13 Baltic EEZ parks refused that day, the government refused the SEZ permit because Försvarsmakten judged the park to conflict with riksintresse för totalförsvaret, wrote off the cable case and ended the preparation assignments. No rättsprövning was found, so 'appealed' is left out. No re-application was found (Freja Offshore's own site could not be opened: TLS certificate mismatch, needs a human browser check). Not the same site as Långgrund: Dyning is in the EEZ, Långgrund in the territorial sea 5-25 km off the coast."
+
+[[sources]]
+url = "https://regeringen.se/contentassets/7960e4517dfe43d7aef1e82675325b41/ansokan-om-tillstand-enligt-lagen-19921140-om-sveriges-ekonomiska-zon-m.m.-for-vindkraftsparken-dyning.pdf"
+title = "Regeringsbeslut II:6, 2024-11-04: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftsparken Dyning"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-17
+supports = ["rejection", "developer", "county"]
+quote = "Regeringen avslår Dyning Green Energy AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon ... Genom beslut den 25 januari 2024 gav regeringen Länsstyrelsen i Östergötlands län i uppdrag att bereda ansökan ... Försvarsmakten bedömer att vindkraftsparken kommer i konflikt med riksintresse för totalförsvaret."
+
+[[sources]]
+url = "https://www.mynewsdesk.com/se/freja-offshore-ab/pressreleases/freja-offshore-applies-for-2-dot-5-gw-offshore-wind-permit-on-swedens-east-coast-3282836"
+title = "Freja Offshore applies for 2.5 GW offshore wind permit on Sweden's east coast (press release 2023-10-31, with attached map 'Kartbild Dyning')"
+publisher = "Freja Offshore AB (Mynewsdesk)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "location.lat", "location.lon", "bidding_zone", "developer", "municipality"]
+quote = "Freja Offshore has submitted a planning application for the up-to 2.5 GW Dyning floating offshore wind farm in the Baltic Sea, located in Sweden's economic zone approximately 45 kilometers southeast of Oxelösund ... the southern tip is 40 kilometers east of the outermost islands in Gryts Archipelago. The park's eastern boundary is approximately 50 kilometers from Gotland. ... Freja Offshore AB is a joint venture between Norwegian Mainstream Renewable Power (an Aker Horizons company) and Swedish Hexicon."
+
+[[sources]]
+url = "https://www.regeringen.se/regeringens-politik/miljo-och-klimat/havsbaserad-vindkraft/"
+title = "Havsbaserad vindkraft (status list of offshore wind permit cases)"
+publisher = "Regeringen"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.final"]
+quote = "Dyning 2024-11-04 Avslag"
+
+[[sources]]
+url = "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:windfarmspoly&outputFormat=application/json&srsName=EPSG:4326&CQL_FILTER=country='Sweden'"
+title = "EMODnet Human Activities, Wind Farms (Polygons) layer emodnet:windfarmspoly, Swedish features (WFS GeoJSON)"
+publisher = "EMODnet Human Activities (European Commission)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "location.precision_km"]
+quote = "name: Dyning ... power_mw: 2000.0 ... status: Planned ... area_sqkm: 373.76753195 ... updateyear: 2026"
+
+[review]
+reviewed_by = "agent: 15A-review-R01"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-read decision II:6 of 2024-11-04 (avslår; 25 januari 2024 preparation by Länsstyrelsen Östergötland; Försvarsmakten ... konflikt med riksintresse för totalförsvaret; KN2023/04229, KN2023/04230), the status list (Dyning 2024-11-04 Avslag) and Freja's 2023-10-31 release (2.5 GW; 45 km SE of Oxelösund; Gryt; 50 km from Gotland; all verbatim). Changed: location to the EMODnet polygon centroid (58.22, 17.86; precision 5 km, polygon about 374 km2). Capacity 2 500 MW kept (developer figure; EMODnet lists 2 000 MW, older or rounded, not used); turbine count and hub height remain unknown and correctly left out. Zone SE3 is clear; no duplicate with Långgrund (territorial sea, different site)."

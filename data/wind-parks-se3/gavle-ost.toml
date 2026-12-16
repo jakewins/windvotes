@@ -1,0 +1,111 @@
+schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 15A lieutenant: out of scope pending user sign-off. No stated connection point; geography (80 km E of Söderhamn) leans SE2, though it partly overlaps the granted Fyrskeppet, which Svenska kraftnät connects at Mehedeby (SE3). research/13b had it in 'high' only. NEEDS SIGN-OFF."
+slug = "gavle-ost"
+name = "Gävle Öst Havsvindpark"
+kind = "offshore"
+developer = "Gävle EW AB (applicant), with Ørsted (Ørsted and Ramboll listed as sender of the 2024 scoping consultation)"
+bidding_zone = "SE3"
+bidding_zone_basis = "UNCERTAIN. SE3 is written here only on the lieutenant's instruction (LEAD-DECISIONS #9: zone unknown, not counted; lead decision pending). Bottom-fixed park in the Swedish EEZ in the southern Bothnian Sea, about 80 km east of Söderhamn and 65 km from Agö (Hudiksvall), 'norr om Finngrundets östra bank'. No connection statement for Gävle Öst was found. For SE3: the Bothnia Offshore Lambda North MKB says Gävle Öst is planned 'delvis överlappande med vindpark Fyrskeppet', and Svenska kraftnät told Fyrskeppet (granted 2026-07-16) that the connection point for its havskapacitetszon 'planeras till en station vid Mehedeby' (Tierp, Uppsala län, SE3). For SE2: the nearest coast is Söderhamn/Hudiksvall (SE2), and Svk's other zone-8 points are Hudiksvall and Söderhamn (SE2). Because the site overlaps a park whose Svk point is Mehedeby, SE3 is somewhat more likely here than for Sylen, but it is unverified. Reviewer R01 (2026-12-17): the EMODnet polygon puts Gävle Öst immediately EAST of Fyrskeppet, adjacent rather than overlapping; and Svk's zone-8 notices (2025-02-20) give one SE3 point, Tierp (1 400 MW, the Mehedeby-side point told to Fyrskeppet), and three SE2 points (Söderhamn-Källmyran 1 000 MW, Söderhamn-Fallviken in Ockelbo 1 400 MW, Hudiksvall 1 400 MW). With the single SE3 point taken by Fyrskeppet, a 4.86 GW Gävle Öst would most likely have used SE2 points; SE2 now looks more likely than SE3."
+county = "Gävleborg"
+municipality = "Söderhamn"
+
+[location]
+lat = 61.21
+lon = 18.80
+precision_km = 8
+basis = "Reviewer R01 (2026-12-17): area centroid of the EMODnet Human Activities polygon for Gävle Öst Havsvindpark (updated 2025; area_sqkm 399.8, matching the applied 'approx. 400 km2'), computed by us: 61.213 N, 18.797 E; the polygon spans 61.05-61.40 N, 18.57-18.94 E. That is about 95 km east of Söderhamn, roughly consistent with the Finnish response's 'about 80 km east of Söderhamn' to the nearest edge. The author's earlier text-distance point (61.30 N, 18.56 E, inside the granted Fyrskeppet) was about 15 km too far WNW. Checked against the 22 SWEREF 99 TM corners of the granted Fyrskeppet (decision II:8, converted by us): the EMODnet Gävle Öst polygon lies immediately east of Fyrskeppet and shares at most about 0.3 km2 with it, so the current polygon does not materially overlap Fyrskeppet (the Lambda North MKB's 'delvis överlappande' probably refers to an earlier boundary)."
+
+[capacity]
+turbine_count = 324
+nameplate_mw = 4860
+turbine_mw = 15.0
+basis = "Developer figures as reported in Finland's Espoo response (2024-05-23): 'a maximum of 324 wind turbines with a maximum effect of approx. 4,860 megawatts (MW)', max height 385 m, about 400 km2. Länsstyrelsen Gävleborg confirms 'maximalt 324 vindkraftverk med en maximal höjd om 385 meter' and about 15 TWh/yr. 4 860 / 324 = 15.0 MW is our derived average, not a stated rating. Hub height not stated; left out. Note for the lead: the Lambda North MKB says the park partly overlaps the granted Fyrskeppet, but the current EMODnet polygon is adjacent to Fyrskeppet with no material overlap (reviewer R01)."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet. Regeringsbeslut II:3, 2026-07-16, KN2024/02153 and KN2024/02154, signed by Romina Pourmokhtari."
+decision_date = 2026-07-16
+stage = "application"
+grounds = "defence"
+final = true
+notes = "Scoping consultation (avgränsningssamråd) in spring 2024 (SMHI answered 2024-04-25); Sweden sent the Espoo notification on 2024-04-10. Gävle EW AB applied for an SEZ permit (lagen 1992:1140, KN2024/02153) and a continental-shelf cable permit (KN2024/02154) in 2024; Länsstyrelsen Gävleborg prepared the case. A search result shows a Länsstyrelsen Gävleborg news item of 2026-03-13 titled 'förslag om avvisning angående Gävle Öst havsvindpark' (a proposal to dismiss), but the page returns 404, so its content is unverified. On 2026-07-16 the government refused the SEZ permit on the merits ('avslår'), because Försvarsmakten judged the park to conflict with riksintresse för totalförsvaret, and wrote off the cable case. No rättsprövning was found, so 'appealed' is left out. Zone: see bidding_zone_basis; INDEX.md row 2 is not counted pending a lead decision (LEAD-DECISIONS #9). Overlap: per the Lambda North MKB the site partly overlaps the granted Fyrskeppet (Fyrskeppet Offshore AB; 489 km2 by our computation from the decision's 22 corner points), so part of this site was not lost even if Gävle Öst is counted. Reviewer R01: the 2025 EMODnet polygon for Gävle Öst (399.8 km2) shares only about 0.3 km2 with Fyrskeppet's decision corners, so the overlap is at most marginal on the applied boundary."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/bcc10b55dbdd4836b253902cd041d642/beslutsdokument-gavle-ost-havsvindpark.pdf"
+title = "Regeringsbeslut II:3, 2026-07-16: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftparken Gävle Öst Havsvindpark"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-17
+supports = ["rejection", "developer", "county"]
+quote = "Regeringen avslår Gävle EW AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon avseende uppförande och drift av vindkraftparken Gävle Öst Havsvindpark. ... Försvarsmakten bedömer att vindkraftparken kommer i konflikt med riksintresse för totalförsvaret."
+
+[[sources]]
+url = "https://www.ymparisto.fi/sites/default/files/documents/Finland%27s%20response%20-%20OWF%20Gavle%20Ost%20-%2023.5.2024_0_1.pdf"
+title = "Finland's response to the notification regarding the planned offshore wind farm project Gävle Öst (SYKE/2024/821, 2024-05-23)"
+publisher = "Suomen ympäristökeskus (Finnish Environment Institute)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "capacity.turbine_mw", "municipality", "developer"]
+quote = "The project area is planned about 80 km east of Söderhamn and about 65 km from the Swedish island of Agö outside Hudiksvall. ... The project area has a total area of approx. 400 km2 containing a maximum of 324 wind turbines with a maximum effect of approx. 4,860 megawatts (MW). The planned maximum height of the wind turbines is 385 m above sea level."
+
+[[sources]]
+url = "https://www.lansstyrelsen.se/gavleborg/miljo-och-vatten/energi--och-klimatomstallning/havsbaserad-vindkraft.html"
+title = "Havsbaserad vindkraft (Gävleborg)"
+publisher = "Länsstyrelsen Gävleborg"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "capacity.turbine_count", "location.basis", "county"]
+quote = "Gävle Öst Havsvindpark Gävle EW AB har ansökt om tillstånd ... Ansökan omfattar maximalt 324 vindkraftverk med en maximal höjd om 385 meter. Projektområdet för vindkraftparken är lokaliserat norr om Finngrundets östra bank ... Den 16 juli 2026 meddelade regeringen att vindkraftsparken nekas tillstånd."
+
+[[sources]]
+url = "https://www.ymparisto.fi/sites/default/files/documents/Bilaga%203%20Milj%C3%B6konsekvensbeskrivning_0_0.pdf"
+title = "Miljökonsekvensbeskrivning Bothnia Offshore Lambda North (Sweco, 2025-01-28), Figur 8-6"
+publisher = "Lambda Offshore Wind AB / Sweco (published by the Finnish Environment Institute)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.basis", "rejection.notes"]
+quote = "Delvis överlappande med vindpark Fyrskeppet planeras vindpark Gävle öst vilket dock inte framgår av figuren. ... Gävle Öst 2024 2029 2032 400 324"
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/bcc10b55dbdd4836b253902cd041d642/beslutsdokument-fyrskeppet-offshore.pdf"
+title = "Regeringsbeslut II:8, 2026-07-16: vindkraftparken Fyrskeppet Offshore (granted)"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.basis"]
+quote = "Sökanden har fått besked från Affärsverket svenska kraftnät att anslutningspunkten för den havskapacitetszon där vindkraftparken projekteras planeras till en station vid Mehedeby."
+
+[[sources]]
+url = "https://www.smhi.se/om-smhi/regeringsuppdrag-och-remissvar/remissvar/remisser/2024-05-13-yttrande-over---avgransningssamrad-gallande-gavle-ost-havsvindpark"
+title = "Yttrande över - Avgränsningssamråd gällande Gävle Öst Havsvindpark"
+publisher = "SMHI"
+accessed = 2026-12-17
+supports = ["developer", "rejection.notes"]
+quote = "Diarienummer : 2024/824/5.4.1 Avsändare : Gävle EW AB/Ørsted/Ramboll Sverige AB Besvarad : 2024-04-25"
+
+[[sources]]
+url = "https://www.regeringen.se/regeringens-politik/miljo-och-klimat/havsbaserad-vindkraft/"
+title = "Havsbaserad vindkraft (status list of offshore wind permit cases)"
+publisher = "Regeringen"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.final"]
+quote = "Gävle Öst Havsvindpark 2026-07-16 Avslag"
+
+[[sources]]
+url = "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:windfarmspoly&outputFormat=application/json&srsName=EPSG:4326&CQL_FILTER=country='Sweden'"
+title = "EMODnet Human Activities, Wind Farms (Polygons) layer emodnet:windfarmspoly, Swedish features (WFS GeoJSON)"
+publisher = "EMODnet Human Activities (European Commission)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "location.precision_km", "rejection.notes"]
+quote = "name: Gävle Öst Havsvindpark ... power_mw: 4860.0 ... status: Planned ... area_sqkm: 399.837659683 ... updateyear: 2025"
+
+[[sources]]
+url = "https://www.svk.se/utveckling-av-kraftsystemet/transmissionsnatet/anslutning-av-havsbaserad-vindkraft/anslutningsmojligheter/zon-8/"
+title = "Anslutning av havsbaserad elproduktion - Zon 8: Bottenhavet (with station-placement notices Svk 2024/5209, 2024/5210, 2024/5211, 2025-02-20)"
+publisher = "Svenska kraftnät"
+accessed = 2026-12-17
+supports = ["bidding_zone"]
+quote = "Tierp 1 400 MW från och med år 2030 ... Söderhamn–Källmyran 1 000 MW från och med år 2033 ... Söderhamn–Fallviken 1 400 MW från och med år 2033 ... [Tierp notice:] ny station för anslutning till stamnätet i kustområdet i Tierp kommun, Uppsala län ... [Källmyran notice:] i kustområdet i Söderhamns kommun, Gävleborgs län ... [Fallviken notice:] i kustområdet i Ockelbo kommun, Gävleborgs län"
+
+[review]
+reviewed_by = "agent: 15A-review-R01"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Checked the regeringen.se status list (Gävle Öst Havsvindpark 2026-07-16 Avslag) and decision II:3 (avslår on the merits; Försvarsmakten ... konflikt med riksintresse för totalförsvaret; KN2024/02153, KN2024/02154). Refusal, date, grounds, stage and capacity (324 turbines, 4 860 MW, Finnish Espoo response; 400 km2) confirmed. Changed: location from the text-distance point (61.30, 18.56, which sat inside the granted Fyrskeppet) to the EMODnet polygon centroid 61.21 N, 18.80 E, precision 8 km; the Finnish response no longer supports lat/lon. Overlap: computed against Fyrskeppet's 22 decision corners, the EMODnet polygon is adjacent (about 0.3 km2 shared), so the Lambda North MKB's 'delvis överlappande' is not borne out on the current boundary; notes amended. Zone (in_scope=false and lead_decision untouched): added Svk's zone-8 station notices: one SE3 point (Tierp, 1 400 MW, the Mehedeby-side point given to Fyrskeppet) and three SE2 points. That weakens the SE3 case the author drew from the supposed Fyrskeppet overlap; I agree with keeping Gävle Öst out of scope (SE2 more likely), though less firmly than for Sylen. The 2026-03-13 Länsstyrelsen 'förslag om avvisning' item is still unverified (404); the final government act was an avslag on the merits, so it is a refusal, not an avvisning."

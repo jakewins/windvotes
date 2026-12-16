@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "marviken"
+name = "Vindpark Marviken (Kolmårdsvind)"
+kind = "offshore"
+developer = "Kolmårdsvind ekonomisk förening, in a consortium with HSB, Hyresbostäder i Norrköping and ReWind Offshore (project 'Vindkraft Marviken')"
+bidding_zone = "SE3"
+bidding_zone_basis = "Skerries at the mouth of Bråviken outside the closed Marviken power plant in Norrköping kommun (Östergötland), which lies wholly in SE3. The developer planned to connect to the existing power line from Marviken (SVT: 'en kraftledning här från Marviken, som vi kan koppla in vindkraftverken på'). Not in Vindbrukskollen."
+county = "Östergötland"
+municipality = "Norrköping"
+
+[location]
+lat = 58.55
+lon = 16.88
+precision_km = 5
+basis = "Estimate. SVT: 'på kobbar och skär utanför Marvikens nerlagda kraftverk, som ligger en bit ut i Bråviken' and 'bland öarna vid Bråvikens mynning'. The Marviken plant is at about 58.55 N 16.84 E; the point is a few km east of it among the islands at the mouth of Bråviken. No turbine coordinates were found. Same as INDEX.md. precision_km = 5."
+
+[capacity]
+turbine_count = 14
+nameplate_mw = 58.8
+turbine_mw = 4.2
+basis = "Estimate: 14 turbines x 4.2 MW. The application was a 'boxmodell' with 14 turbines and 190 m total height (Darpö case list; SVT 2015: '14 vindkraftverk'); no MW was stated. RULES.md band for 180-200 m tip: 4-4.5 MW; we use 4.2 MW (mid-band, as INDEX.md, which rounds to 59). Hub height not stated."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Mark- och miljödomstolen vid Växjö tingsrätt (mål M 2728-15)"
+decision_date = 2016-11-18
+stage = "application"
+grounds = "nature"
+appealed = false
+final = true
+notes = "Kolmårdsvind applied to the Växjö MMD (water operation under 9 and 11 kap. MB, MMD as first-instance permit authority) for 14 turbines, boxmodell, 190 m. Norrköping kommun tillstyrkte (in line with its översiktsplan), so this is not a municipal veto; Nyköping kommun, Länsstyrelsen Östergötland, Naturvårdsverket, Luftfartsverket and nature organisations opposed it. On 2016-11-18 the MMD found that a Natura 2000 permit (7 kap. 28 a § MB) was needed, that the site was unsuitable for protected birds (osprey, terns) and too close to white-tailed eagle nests and flight paths, and that 'Sammantaget strider lokaliseringen mot RI för naturvård, friluftsliv o totalförsvaret o avslås'. Grounds = 'nature' (main reasons; defence was a secondary riksintresse). Darpö's list records the ruling as 'Laga kraft' with no MÖD entry; SVT (2016-12-05) reported the owners were still considering an appeal, but no appeal was found, so appealed = false. The ruling itself was not retrieved; facts are from Jan Darpö's case list (hosted by Naturvårdsverket) and SVT."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Bilaga till forskningsrapporten Hur många fick lov? (case list of wind power permit cases, 2021-06-18)"
+publisher = "Jan Darpö, Uppsala universitet (hosted by Naturvårdsverket)"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "rejection.stage", "rejection.final", "capacity.turbine_count", "capacity.basis", "developer", "municipality"]
+quote = "2016 Tillstånd till vindkraftverk vid Marviken, Norrköping MMD/Växjö 2016-11-18; M 2728-15: Kolmårdsvind ek, 14vk boxmodell, 190m ... Lst/Östergötland avstyrker, liksom Nyköpings kommun medan Norrköping tillstyrker (ÖP) ... Sammantaget strider lokaliseringen mot RI för naturvård, friluftsliv o totalförsvaret o avslås. BV 2020-02-13: Laga kraft."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/ost/jag-tanker-slass-for-mina-barn-och-barnbarn"
+title = "\"Jag tänker slåss för mina barn och barnbarn\" (2016-12-05)"
+publisher = "SVT Nyheter Öst"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.appealed", "municipality"]
+quote = "För två veckor sen stoppade mark- och miljödomstolen planerna på vindkraft vid Marviken i Norrköpings kommun. ... Fortfarande funderar ägarna i bolaget Kolmårdsvind på om man ska överklaga beslutet."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/ost/vill-bygga-vindkraft-vid-marviken"
+title = "Vill bygga vindkraft till havs (2015-01-23)"
+publisher = "SVT Nyheter Öst"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "bidding_zone", "developer"]
+quote = "Vi vill bygga på kobbar och skär utanför Marvikens nerlagda kraftverk, som ligger en bit ut i Bråviken ... en kraftledning här från Marviken, som vi kan koppla in vindkraftverken på ... HSB, Hyresbostäder Norrköping, ReWind Offshore och så vår förening"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/ost/vindkraftspark-i-braviken"
+title = "Vindkraftspark i Bråviken? (2015-12-17)"
+publisher = "SVT Nyheter Öst"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "location.basis"]
+quote = "14 vindkraftverk ... bland öarna vid Bråvikens mynning"
+
+[review]
+reviewed_by = "agent: 15A-review-R02"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-read Darpö's case list entry (MMD/Växjö 2016-11-18, M 2728-15, Kolmårdsvind, 14vk boxmodell 190 m; Lst Östergötland and Nyköping avstyrker, Norrköping tillstyrker; artskydd for fiskgjuse, fisktärna, skräntärna and havsörn; 'Sammantaget strider lokaliseringen mot RI för naturvård, friluftsliv o totalförsvaret o avslås'; 'Laga kraft'; no MÖD entry) and the three SVT articles (2015-01-23 location, power line and consortium quotes verbatim; 2015-12-17 '14 vindkraftverk' and 'bland öarna vid Bråvikens mynning'; 2016-12-05 court stop and appeal still considered). Refusal on the merits by the first-instance permit authority, after 2014-01-01, not a municipal veto (Norrköping tillstyrkte); grounds 'nature' is the main reason. appealed = false is supported only by the absence of a MÖD entry and Darpö's 'Laga kraft'. Location 2-3 km east of the Marviken plant at the mouth of Bråviken; plausible within 5 km. MW estimate 14 x 4.2 MW per the RULES band for 190 m; is_estimate = true. No changes."

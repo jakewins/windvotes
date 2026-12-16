@@ -1,0 +1,112 @@
+schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 15A lieutenant: out of scope pending user sign-off. Zone unknown and leans SE2: the MKB places it 'i höjd med elområde 2' and every export-cable corridor lands on the SE2 coast; only the Fyrskeppet/Mehedeby connection point argues for SE3. Same treatment as research/13b (excluded). NEEDS SIGN-OFF."
+slug = "sylen"
+name = "Vindpark Sylen"
+kind = "offshore"
+developer = "Svea Vind Offshore AB"
+bidding_zone = "SE3"
+bidding_zone_basis = "UNCERTAIN; the evidence leans SE2. SE3 is written here only on the lieutenant's instruction (LEAD-DECISIONS #9: zone unknown, not counted; lead decision pending). Sylen is a bottom-fixed park in the Swedish EEZ in the southern Bothnian Sea, 'i höjd med Söderhamn och Hudiksvall', about 59 km from Söderhamn and 70 km from Hudiksvall (both SE2 coast). Evidence for SE2: (1) the MKB itself describes the site as 'längs med kusten i höjd med elområde 2'; (2) both export-cable corridors in the MKB (SY-K-1, SY-K-2, Figur 18) and the possible territorial-sea corridors run west to the Hudiksvall/Iggesund, Enhammarsfjärden/Skärså, Söderhamn and Axmar coast, all in the SE2 part of Gävleborg; none run south towards Tierp. Evidence for SE3: Svenska kraftnät's zone-8 points are Hudiksvall, Söderhamn (SE2) and Tierp (SE3), and Svk told the neighbouring Fyrskeppet park (immediately to the south, granted 2026-07-16) that the zone's connection point 'planeras till en station vid Mehedeby' (Tierp, SE3). The application says a connection point was not yet fixed. Our reading: SE2 is more likely than SE3. Reviewer R01 (2026-12-17): Svk's zone-8 page now lists four connection points with station notices dated 2025-02-20: Tierp (Tierp kommun, SE3; 1 400 MW from 2030; the Mehedeby-side point) and three SE2 points, Söderhamn-Källmyran (Söderhamns kommun, 1 000 MW), Söderhamn-Fallviken (Ockelbo kommun, 1 400 MW) and Hudiksvall (1 400 MW). The only SE3 point (1 400 MW) went to the granted Fyrskeppet per its decision; Sylen (8.7 GW, level with Söderhamn/Hudiksvall) could only have used the SE2 points at scale. This strengthens the SE2 reading."
+county = "Gävleborg"
+municipality = "Söderhamn"
+
+[location]
+lat = 61.40
+lon = 18.50
+precision_km = 10
+basis = "Reviewer R01 (2026-12-17): area centroid of the EMODnet Human Activities polygon for Sylen (updated 2025, area_sqkm 525.3, matching the applied 524 km2), computed by us: 61.398 N, 18.501 E; the polygon spans 61.26-61.55 N, 18.22-18.81 E. It touches Gävle Öst (no overlap) and lies 2.4 km from the granted Fyrskeppet. The author's earlier map-based estimate agreed within 2 km: Our estimate from MKB Figur 18 (Svea Vind map, vers. 2023-09-06, scale bar 20 km). We georeferenced it on Hudiksvall and checked it against Axmar bruk (lat within 1 km; lon about 0.1 degrees off). The project polygon spans about 61.3-61.6 N and 18.2-18.8 E; the centroid of our traced polygon is 61.42 N, 18.50 E. Our traced area (about 460 km2) is a little below the stated 524 km2. The text fits: about 59 km from Söderhamn and 70 km from Hudiksvall to the nearest edge. INDEX.md had 61.5, 18.6; ours is about 12 km SW of that. No corner coordinates were found (Bilaga I of the application is not on Svea Vind's site)."
+
+[capacity]
+turbine_count = 347
+nameplate_mw = 8675
+turbine_mw = 25.0
+hub_height_m = 200
+basis = "Developer figures: the SEZ application (2024-01-26) asks for 'upp till 347 stycken vindkraftverk med en totalhöjd om upp till 350 meter' with total capacity 'ca 8,7 GW' and up to 29 TWh/yr. The MKB example layout is 347 turbines of 25 MW, rotor 300 m, hub ('Navhöjd') 200 m, total height 350 m (alternative: 347 x 15 MW, hub 162 m, 17 TWh). The Finnish Espoo statements give 'noin 8 675 megawatin' and 347 turbines of about 25 MW. 8 675 MW = 347 x 25 MW is the applied maximum. The project area is about 524 km2."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet. Regeringsbeslut II:2, 2026-07-16, KN2024/00197 and KN2025/01674 (formerly KN2024/00198), signed by Romina Pourmokhtari."
+decision_date = 2026-07-16
+stage = "application"
+grounds = "defence"
+final = true
+notes = "Svea Vind Offshore consulted in autumn 2023 and filed the SEZ application (lagen 1992:1140) with the government on 2024-01-26, with a parallel continental-shelf application for the internal grid and two export-cable corridors; the territorial-sea and land cables were left for later. Länsstyrelsen Gävleborg prepared the case. On 2026-07-16 the government refused the SEZ permit because Försvarsmakten judged the park to conflict with riksintresse för totalförsvaret, and wrote off the cable case. No rättsprövning was found, so 'appealed' is left out. Zone: see bidding_zone_basis; INDEX.md row 1 is not counted pending a lead decision (LEAD-DECISIONS #9), and this author's evidence (the MKB's 'i höjd med elområde 2' and all cable corridors aimed at the SE2 coast) points to SE2. Neighbours: Eystrasalt to the north (refused, excluded as SE2-lean) and the granted Fyrskeppet to the south; no overlap with either is stated."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/bcc10b55dbdd4836b253902cd041d642/beslutsdokument-sylen.pdf"
+title = "Regeringsbeslut II:2, 2026-07-16: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftparken Sylen"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-17
+supports = ["rejection", "developer", "county"]
+quote = "Regeringen avslår Svea Vind Offshore AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon avseende uppförande och drift av vindkraftparken Sylen. ... Försvarsmakten bedömer att vindkraftparken kommer i konflikt med riksintresse för totalförsvaret."
+
+[[sources]]
+url = "https://www.sveavindoffshore.se/s/Ansokan-om-tillstand-SEZ-Sylen-slutlig.pdf"
+title = "Ansökan om tillstånd enligt lagen om Sveriges ekonomiska zon, Vindpark Sylen (to Regeringen, 2024-01-26)"
+publisher = "Svea Vind Offshore AB"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "location.precision_km", "municipality", "rejection.notes"]
+quote = "Den planerade Vindpark Sylen är lokaliserad i Sveriges ekonomiska zon ca 59 km från Söderhamn och ca 70 km från Hudiksvall. Projektområdets yta uppgår till ca 524 km2. ... Tillstånd söks för upp till 347 stycken vindkraftverk med en totalhöjd om upp till 350 meter ... Den totala installerade effekten beräknas uppgå till ca 8,7 GW"
+
+[[sources]]
+url = "https://www.sveavindoffshore.se/s/Bilaga-II-MKB_Vindpark-Sylen-mindre-filstorlek-ja3d.pdf"
+title = "Bilaga II: Miljökonsekvensbeskrivning, Vindpark Sylen"
+publisher = "Svea Vind Offshore AB"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "capacity.hub_height_m", "capacity.turbine_mw", "bidding_zone"]
+quote = "Antal verk 347 verk ... Totalhöjd 350 m ... Rotordiameter 300 m ... Navhöjd 200 m ... Effekt 25 MW ... En placering av en vindkraftspark längs med kusten i höjd med elområde 2 ... Figur 18. Alternativa kabelkorridorer för exportkablar SY-K-1 samt SY-K-2."
+
+[[sources]]
+url = "https://www.ymparisto.fi/sites/default/files/documents/Utl%C3%A5tanden%20-%20OWF%20Sylen.pdf"
+title = "Utlåtanden - OWF Sylen (Finnish statements in the Espoo consultation)"
+publisher = "Suomen ympäristökeskus (Finnish Environment Institute) and regional authorities"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "capacity.turbine_mw"]
+quote = "Svea Vind Offshore AB suunnittelee kokonaisteholtaan noin 8 675megawatin (MW) ... sijaitsee Söderhamnin ja Hudiksvallin kuntien edustalla ... Hanke koostuu enintään 347 tuulivoimalasta, joiden kapasiteetti on noin 25 MW."
+
+[[sources]]
+url = "https://www.lansstyrelsen.se/gavleborg/miljo-och-vatten/energi--och-klimatomstallning/havsbaserad-vindkraft.html"
+title = "Havsbaserad vindkraft (Gävleborg)"
+publisher = "Länsstyrelsen Gävleborg"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "county", "bidding_zone"]
+quote = "Sylen Svea Vind AB har ansökt om tillstånd ... Ansökan omfattar maximalt 347 vindkraftsverk med en maximal totalhöjd om 350 meter. Projektområdet för vindkraftparken är lokaliserat i Södra Bottenhavet, i höjd med Söderhamn och Hudiksvall. ... Den 16 juli 2026 meddelade regeringen att vindkraftsparken nekas tillstånd."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/bcc10b55dbdd4836b253902cd041d642/beslutsdokument-fyrskeppet-offshore.pdf"
+title = "Regeringsbeslut II:8, 2026-07-16: vindkraftparken Fyrskeppet Offshore (granted; neighbouring park to the south)"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-17
+supports = ["bidding_zone"]
+quote = "Sökanden har fått besked från Affärsverket svenska kraftnät att anslutningspunkten för den havskapacitetszon där vindkraftparken projekteras planeras till en station vid Mehedeby."
+
+[[sources]]
+url = "https://www.regeringen.se/regeringens-politik/miljo-och-klimat/havsbaserad-vindkraft/"
+title = "Havsbaserad vindkraft (status list of offshore wind permit cases)"
+publisher = "Regeringen"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.final"]
+quote = "Sylen 2026-07-16 Avslag"
+
+[[sources]]
+url = "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:windfarmspoly&outputFormat=application/json&srsName=EPSG:4326&CQL_FILTER=country='Sweden'"
+title = "EMODnet Human Activities, Wind Farms (Polygons) layer emodnet:windfarmspoly, Swedish features (WFS GeoJSON)"
+publisher = "EMODnet Human Activities (European Commission)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "location.precision_km"]
+quote = "name: Sylen ... status: Planned ... area_sqkm: 525.258769708 ... updateyear: 2025"
+
+[[sources]]
+url = "https://www.svk.se/utveckling-av-kraftsystemet/transmissionsnatet/anslutning-av-havsbaserad-vindkraft/anslutningsmojligheter/zon-8/"
+title = "Anslutning av havsbaserad elproduktion - Zon 8: Bottenhavet (with station-placement notices Svk 2024/5209, 2024/5210, 2024/5211, 2025-02-20)"
+publisher = "Svenska kraftnät"
+accessed = 2026-12-17
+supports = ["bidding_zone"]
+quote = "Tierp 1 400 MW från och med år 2030 ... Söderhamn–Källmyran 1 000 MW från och med år 2033 ... Söderhamn–Fallviken 1 400 MW från och med år 2033 ... [Tierp notice:] ny station för anslutning till stamnätet i kustområdet i Tierp kommun, Uppsala län ... [Källmyran notice:] i kustområdet i Söderhamns kommun, Gävleborgs län ... [Fallviken notice:] i kustområdet i Ockelbo kommun, Gävleborgs län"
+
+[review]
+reviewed_by = "agent: 15A-review-R01"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Checked against the regeringen.se status list (Sylen 2026-07-16 Avslag), the II:2 decision (avslår; Försvarsmakten bedömer ... konflikt med riksintresse för totalförsvaret; KN2024/00197 and KN2025/01674), the SEZ application and the MKB (347 x 25 MW, Navhöjd 200 m, 350 m total; 'längs med kusten i höjd med elområde 2' re-read verbatim). Refusal, date, grounds, stage, capacity and hub all confirmed. Changed: location to the area centroid of the EMODnet polygon (61.40, 18.50, precision 10 km; area 525 km2 matches the application); added Svk's zone-8 station notices as a zone source. Zone (in_scope=false and lead_decision left untouched): the new Svk evidence shows that zone 8 has one SE3 point (Tierp, 1 400 MW, the Mehedeby-side point Fyrskeppet was told about) and three SE2 points (Källmyran, Fallviken, Hudiksvall; 3 800 MW). An 8.7 GW park level with Söderhamn/Hudiksvall would have landed mostly or wholly in SE2, so I agree with the lead decision to keep Sylen out of scope (SE2 more likely). Caveat: no connection point was ever fixed in the application."

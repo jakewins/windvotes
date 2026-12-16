@@ -1,0 +1,77 @@
+schema_version = 1
+slug = "simpevarp-havsvindpark"
+name = "Simpevarp havsvindpark"
+kind = "offshore"
+developer = "Cloudberry Offshore Wind AB (Cloudberry)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Territorial-sea park in Kalmarsund between the Simpevarp peninsula (Misterhult, Oskarshamn kommun) and Byxelkrok (Borgholm kommun, northern Öland). The developer cites 'En stark anslutningspunkt'; the obvious one is Svenska kraftnät's Ekhyddan station on the Simpevarp peninsula, with the Svk connection point Misterhult just north-east of it. Svk's offshore report calls Ekhyddan the main transmission node of zone 5. Ekhyddan/Simpevarp is SE3: Ei's concession decision for the Ekhyddan-Nybro-Hemsjö line says the line will cross the SE3/SE4 border, so the border lies south of Ekhyddan, and the SE4 index (data/wind-parks/INDEX.md) excluded this project as SE3 on that basis. Kalmar county is split between SE3 and SE4, and northern Oskarshamn is on the SE3 side. Not in Vindbrukskollen."
+county = "Kalmar"
+municipality = "Oskarshamn (+Borgholm)"
+
+[location]
+lat = 57.38
+lon = 16.85
+precision_km = 10
+basis = "Estimate from the developer's description: 'Parkens placering är mellan Simpevarphalvön i Misterhult (Oskarshamn kommun) och Byxelkrok (Borgholms kommun)'. The midpoint of Simpevarp (about 57.41 N 16.67 E) and Byxelkrok (about 57.33 N 17.01 E) is about 57.37 N 16.84 E; an SR P4 Kalmar headline listed on the developer page places it north of Blå Jungfrun (about 57.25 N 16.80 E), which is consistent. No corner coordinates were found (the samrådsunderlag was not opened). precision_km = 10."
+
+[capacity]
+turbine_count = 98
+nameplate_mw = 800
+basis = "Developer stated: Cloudberry's project page gives '800 MW' and 'Max 98 verk' (about 3 TWh a year); the attached ZVI and photomontages are titled '98 verk 350 meter'. Per-turbine rating (about 8 MW implied) and hub height were not stated and are left out."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Oskarshamns kommun (S+M majority position, reported 2023-05-23; no formal KS/KF decision found) and Borgholms kommun, kommunstyrelsens arbetsutskott 2023-05-30 § 113 (dnr 2023/49 381)"
+decision_date = 2023-05-23
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "Weak refusal (INDEX refusal confidence: medium). Cloudberry held consultation in spring 2023 (samrådsunderlag 2023-03-30, public meetings April 2023). On 2023-05-23 Barometern reported 'Politikerna sätter ned foten – säger nej till vindkraft i Simpevarp och Bråbo' and SR P4 Kalmar 'S och M säger nej till vindkraft i Oskarshamn' (headlines listed on the developer's page; the articles themselves were not opened, Barometern is paywalled). We found no Oskarshamn KS or KF protocol, so the Oskarshamn 'no' may be a majority-party position rather than a formal decision; Westander's sea-veto report counts it as a veto of 95 turbines. Borgholm's KSAU formally decided on 2023-05-30 to send Cloudberry a consultation reply saying 'vi avstyrker nya vindkraftsetableringar på kommunen västra kuststräcka, både till havs och på land' (Westander: Borgholm veto, 3 turbines). The decision_date is the Oskarshamn date, since Oskarshamn hosts 95 of the 98 turbines. No permit application was filed. Cloudberry still lists the project under 'Samråd inom tillståndsprocessen' and says it 'inväntar just nu bättre kommunala förutsättningar för att kunna gå vidare med en tillståndsansökan', so the developer itself links the stop to the kommun's position; final = false because the project is paused, not cancelled, and the stance could change. Lead decision #11 keeps it in scope. Needs a human check: the Barometern/SR articles of 2023-05-23 and any Oskarshamn KS protocol from May 2023."
+
+[[sources]]
+url = "https://www.cloudberry.no/sv/project/simpevarp-havsvindpark"
+title = "Simpevarp havsvindpark (project page)"
+publisher = "Cloudberry Clean Energy"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "location.lat", "location.lon", "municipality", "rejection.decided_by", "rejection.decision_date", "rejection.stage", "rejection.final", "bidding_zone", "developer"]
+quote = "800 MW ... Max 98 verk ... Parkens placering är mellan Simpevarphalvön i Misterhult (Oskarshamn kommun) och Byxelkrok (Borgholms kommun). ... Projektet inväntar just nu bättre kommunala förutsättningar för att kunna gå vidare med en tillståndsansökan. ... Politikerna sätter ned foten – säger nej till vindkraft i Simpevarp och Bråbo (Barometern, 2023-05-23) ... S och M säger nej till vindkraft i Oskarshamn (Sveriges Radio P4 Kalmar, 2023-05-23)"
+
+[[sources]]
+url = "https://www.borgholm.se/wp-content/uploads/2023/05/Protokoll-kommunstyrelsens-arbetsutskott-2023-05-30.pdf"
+title = "Borgholms kommun, protokoll kommunstyrelsens arbetsutskott 2023-05-30, § 113 Simpevarp havsvindpark (dnr 2023/49 381)"
+publisher = "Borgholms kommun"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "developer"]
+quote = "att överlämna följande yttrande till Cloudberry Offshore Wind AB: Kommunen gör utifrån de förutsättningar som Cloudberry Offshore Wind AB presenterat ... Kommunens ställningstagande är därför att vi avstyrker nya vindkraftsetableringar på kommunen västra kuststräcka, både till havs och på land."
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/b8be4563116db850.pdf"
+title = "Kommunala vetot i sjöterritoriet 2019-2025"
+publisher = "Westander Klimat och Energi (for Green Power Sweden)"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "capacity.turbine_count"]
+quote = "Borgholm 1 (3) 0 (0) 1 (3) ... Oskarshamn 1 (95) 0 (0) 1 (95)"
+
+[[sources]]
+url = "https://www.svk.se/siteassets/om-oss/rapporter/2023/delrapport-1-havsvind-kapacitet-och-punkter2.pdf"
+title = "Ny anslutningsprocess för havsbaserad vindkraft - delrapport. Del 1: Överföringskapacitet och anslutningspunkter på land (Svk 2023/2571, 2023-10-13)"
+publisher = "Svenska kraftnät"
+accessed = 2026-12-17
+supports = ["bidding_zone"]
+quote = "Den viktigaste knutpunkten i transmissionsnätet i zonen Mellersta Östersjön 1 är stationen Ekhyddan ute på Simpevarpshalvön norr om Oskarshamn. ... Svenska kraftnät har i den projektspecifika utredningen för projektet Gotlands havsvindpark meddelat anslutningspunkten Misterhult norr om Ekhyddan station."
+
+[[sources]]
+url = "https://www.svk.se/contentassets/911ee973719d4638988f2b15e69f0bf2/ekhyddan-nybro-beslut_2015_103122.pdf"
+title = "Beslut 2019-09-05, dnr 2015-103122: nätkoncession för 420 kV-ledning Ekhyddan-Nybro-Hemsjö (hosted by Svenska kraftnät)"
+publisher = "Energimarknadsinspektionen"
+accessed = 2026-12-17
+supports = ["bidding_zone"]
+quote = "En ny 420 kV ledning från Ekhyddan till Hemsjö, via Nybro ... Den nya ledningen kommer att passera den gräns i nätet som bildar gräns mellan elområdena SE3 och SE4 i Sverige."
+
+[review]
+reviewed_by = "agent: 15A-review-R02"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read Cloudberry's page: '800 MW', 'Max 98 verk', location sentence, 'inväntar just nu bättre kommunala förutsättningar', status 'Samråd inom tillståndsprocessen'; news list confirms the 2023-05-23 Barometern and SR P4 Kalmar headlines and adds Barometern 2023-05-24 'Bred enighet om att säga nej till vindkraft – men C och V vill vänta och se' and Ölandsbladet 2023-05-30 'Politikerna ense: Borgholms kommun säger nej till vindkraft i sundet'. Borgholm KSAU 2023-05-30 § 113 (dnr 2023/49 381) re-read: unanimous avstyrkan sent to Cloudberry, verbatim. Westander table (Oskarshamn 1 (95), Borgholm 1 (3)) verbatim; Westander's method says a case counts when 'en kommunmajoritet tagit tydlig ställning för veto ... under samrådet', so its Oskarshamn row is a majority position, not necessarily a formal KS/KF decision. Ei Ekhyddan-Nybro quote verbatim (SE3/SE4 border lies south of Ekhyddan); Svk zone 5 quote verified against a saved copy. Definition check: a municipal veto in samråd that stopped the project; under LEAD-DECISIONS #6 a party-majority statement counts when the developer stopped citing it or a body formally avstyrkte - both hold here (developer pause citing 'kommunala förutsättningar'; Borgholm KSAU formal avstyrkan), but the formal act covers only 3 of 98 turbines and the decisive Oskarshamn 'no' (95 turbines) is S+M's majority statement. In scope at medium confidence as lead #11 says. Searched for an Oskarshamn KS/KF protocol and the SR article: not found; Oskarshamn's 2025 vindbruksplan MKB (granskningshandling 2025-05-23) may formalise the position but returned an HTML bot page (needs human browser check). Location 57.38 N 16.85 E lies in Kalmarsund between Simpevarp and Byxelkrok, north of Blå Jungfrun; plausible within 10 km. No changes."

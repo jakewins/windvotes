@@ -1,0 +1,104 @@
+schema_version = 1
+slug = "erik-segersall"
+name = "Erik Segersäll"
+kind = "offshore"
+developer = "Deep Wind Offshore; applicant Erik Segersäll OWF AB"
+bidding_zone = "SE3"
+bidding_zone_basis = "Floating park in the Swedish EEZ in the northern Baltic, north-east of Gotska Sandön and about 74 km east of Nynäshamn. Svenska kraftnät's offshore connection report (2023-10-13) plans the point 'Stockholm Södra' (Botkyrka or Södertälje, SE3) for 'det kluster av vindkraftsprojekt som utreds några mil nord / nordväst om Gotska sandön', which is this cluster. Enerdata reports that the park 'could supply electricity consumers on the mainland and the island of Gotland', and both the Stockholm coast and Gotland are SE3. No SE4 or SE2 landfall is mentioned anywhere. Not in Vindbrukskollen (EEZ project)."
+county = "Gotland"
+municipality = "Gotland (nearest land: Gotska Sandön)"
+
+[location]
+lat = 58.764
+lon = 19.607
+precision_km = 8
+basis = "Centroid of the EMODnet Human Activities wind-farm polygon 'Erik Segersäll Vindkraftpark' (area 1 098 km2, matching the ~1 100 km2 applied area), as computed by reviewer R01 on 2026-12-17; set by the lieutenant. The earlier estimate (58.75, 19.40, fitted to stated distances: just over 30 km from Gotska Sandön, ~70 km from Fårö, ~74 km E of Nynäshamn) lies 12 km west and is within the polygon's extent."
+
+[capacity]
+nameplate_mw = 1500
+basis = "Secondary source: Enerdata (2024-05-30) reports that Deep Wind Offshore applied for 'a 1.5 GW floating offshore wind project' and that 'The 1.5 GW capacity represents the first phase of the project', with 'a potential total installed output of 4.5 GW through several phases'. The government decision gives no MW, and the application itself was not found. The 2022 consultation envelope was much larger: up to 240 turbines of 25 MW (370 m) or 300 of 20 MW (350 m) (Finnish Ministry of Transport statement), which BirdLife Finland summarises as 'jopa 6000 MW'. We use the 1.5 GW first phase, the figure tied to the application, as the conservative nameplate. is_estimate = true (set by review R02): the figure is from trade press, not from the application or the decision, and the press also says the area allows 4.5 GW in several phases, so the MW covered by the refused permit application is not confirmed. turbine_count, turbine_mw and hub height are left out: the applied turbine count is not known (240 or 300 is the consultation maximum for the full 6 GW envelope, not for the 1.5 GW application)."
+is_estimate = true
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet (KN2024/01139, KN2024/01362)"
+decision_date = 2024-11-04
+stage = "application"
+grounds = "defence"
+final = true
+notes = "Deep Wind Offshore held consultation in early 2022 (SMHI's samråd reply is dated 2022-02-18; Finland's Espoo answer 2022-09-07) and applied under the lag (1992:1140) om Sveriges ekonomiska zon in 2024 (Enerdata, 2024-05-30). Länsstyrelsen i Gotlands län received a copy of the decision. On 2024-11-04 the government refused the SEZ permit because Försvarsmakten judged that the park 'kommer i konflikt med riksintresse för totalförsvaret' (3 kap. 9-10 §§ MB), and wrote off the continental-shelf cable application. It was one of the 13 Baltic EEZ refusals that day. 'appealed' is left out: a government decision cannot be appealed, only judicially reviewed (rättsprövning) by HFD, and a web search found no rättsprövning case for Erik Segersäll. final = true is an inference: the three-month rättsprövning window has passed and regeringen.se still lists the case as 'Avslag'. Floating park, about 1 100 km2."
+
+[overlap]
+site_group = "gotska-sandon-north"
+counted = true
+reason = "Overlap confirmed by reviewer R01 (2026-12-17) from the EMODnet Human Activities polygons (layer emodnet:windfarmspoly, Swedish features, accessed 2026-12-17): Erik Segersäll Vindkraftpark (1 097.7 km2) and Skidbladner (1 417.6 km2) share about 530 km2, 49 % of Erik Segersäll and 38 % of Skidbladner, so the group is no longer provisional. Both were refused by the government on 2024-11-04 at application stage, so on the TASK.md tie rule the smaller nameplate is counted: Erik Segersäll (1 500 MW, secondary source; EMODnet lists 2.0, apparently GW, still below 2 200) over Skidbladner (2 200 MW). (Only this reason was changed by R01; EMODnet also puts the Erik Segersäll polygon centroid at 58.764 N, 19.607 E, for R02 to consider.)"
+
+[[sources]]
+url = "https://regeringen.se/contentassets/7960e4517dfe43d7aef1e82675325b41/ansokan-om-tillstand-enligt-lagen-19921140-om-sveriges-ekonomiska-zon-m.m.-for-vindkraftsparken-erik-segersall.pdf"
+title = "Regeringsbeslut II:7, 2024-11-04: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftsparken Erik Segersäll"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "rejection.stage", "developer", "county"]
+quote = "Regeringen avslår Erik Segersäll OWF AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon avseende uppförande och drift av vindkraftsparken Erik Segersäll. ... Försvarsmakten bedömer att vindkraftsparken kommer i konflikt med riksintresse för totalförsvaret."
+
+[[sources]]
+url = "https://www.regeringen.se/regeringens-politik/miljo-och-klimat/havsbaserad-vindkraft/"
+title = "Havsbaserad vindkraft (status list of offshore wind permit cases, uppdaterad 13 oktober 2026)"
+publisher = "Regeringen"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.final"]
+quote = "Erik Segersäll 2024-11-04 Avslag"
+
+[[sources]]
+url = "https://www.enerdata.net/publications/daily-energy-news/deep-wind-offshore-applies-15-gw-floating-wind-project-sweden.html"
+title = "Deep Wind Offshore applies for 1.5 GW floating wind project in Sweden (2024-05-30)"
+publisher = "Enerdata"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.basis", "location.lat", "location.lon", "bidding_zone", "developer"]
+quote = "The Erik Segersäll floating offshore wind park would be built about 74 km east of Nynäshamn in the Baltic Sea ... The 1.5 GW capacity represents the first phase of the project ... could supply electricity consumers on the mainland and the island of Gotland"
+
+[[sources]]
+url = "https://www.svk.se/siteassets/om-oss/rapporter/2023/delrapport-1-havsvind-kapacitet-och-punkter2.pdf"
+title = "Ny anslutningsprocess för havsbaserad vindkraft - delrapport. Del 1: Överföringskapacitet och anslutningspunkter på land (Svk 2023/2571, 2023-10-13)"
+publisher = "Svenska kraftnät"
+accessed = 2026-12-17
+supports = ["bidding_zone"]
+quote = "En anslutningspunkt, Stockholm Södra, preliminärt lokaliserad i antingen Botkyrka eller Södertälje kommuner. Punkten riktar sig framförallt till det kluster av vindkraftsprojekt som utreds några mil nord / nordväst om Gotska sandön."
+
+[[sources]]
+url = "https://www.ymparisto.fi/sites/default/files/documents/Lausunnot%20Suomesta-160822.pdf"
+title = "Lausunnot Suomesta (Finnish statements on the Erik Segersäll Espoo consultation, 2022): Liikenne- ja viestintäministeriön lausunto"
+publisher = "Ympäristöministeriö (Finnish Ministry of the Environment), statement by the Ministry of Transport and Communications"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "capacity.basis"]
+quote = "Ruotsin talousvyöhykkeelle suunnitellaan tuulipuistoa, joka koostuisi enintään 240 tuuliturbiinista, joiden enimmäiskorkeus on 370 metriä ja tehokkuus 25 MW tai enintään 300 turbiinista, joiden enimmäiskorkeus on 350 metriä ja tehokkuus 20 MW. Hankealueen etäisyys Gotska Sandöniin on runsaat 30 km ja Fåröhön lähes 70 km. Tukholman saaristo on yli 40 km:n päässä."
+
+[[sources]]
+url = "https://tiedostot.birdlife.fi/pdf/birdlife-lausunto-tuulivoimayva-erik-segersall-20220822.pdf"
+title = "Lausunto Erik Segersäll -tuulivoimala-alueen ympäristövaikutusten arviointimenettelyyn (2022-08-22)"
+publisher = "BirdLife Suomi"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "capacity.basis"]
+quote = "Ruotsin talousvyöhykkeelle suunnitellaan Erik Segersäll - merituulivoimala-aluetta, jonka kapasiteetti olisi jopa 6000 MW. Alue sijaitsee Gotlannin pohjoispuolella noin 70 kilometriä Gotlannin pohjoiskärjestä ja noin 30 kilometriä Gotska Sandön lintusaaresta koilliseen."
+
+[[sources]]
+url = "https://ox2.com/files//miljokonsekvensbeskrivning_energipark_pleione.pdf"
+title = "Miljökonsekvensbeskrivning, Energipark Pleione (table of nearby projects)"
+publisher = "Pleione Energipark AB (OX2)"
+accessed = 2026-12-17
+supports = ["overlap"]
+quote = "Skidbladner Under utveckling 110 N ... Erik Segersäll Tillståndsansökan inskickad 112 N"
+
+[[sources]]
+url = "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:windfarmspoly&outputFormat=application/json&srsName=EPSG:4326&CQL_FILTER=country='Sweden'"
+title = "EMODnet Human Activities, Wind Farms (Polygons) layer emodnet:windfarmspoly, Swedish features (WFS GeoJSON)"
+publisher = "EMODnet Human Activities (European Commission)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "location.precision_km", "overlap"]
+quote = "name: Erik Segersäll Vindkraftpark ... status: Planned ... area_sqkm: 1097.68635727"
+
+[review]
+reviewed_by = "agent: 15A-review-R02"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read the decision PDF (pdftotext): II:7, 2024-11-04, KN2024/01139 + KN2024/01362, 'Regeringen avslår Erik Segersäll OWF AB:s ansökan', Försvarsmakten sentence verbatim, cable case 'avskrivas', copy to Länsstyrelsen i Gotlands län; regeringen.se status page (uppdaterad 13 oktober 2026) lists 2024-11-04 Avslag. Enerdata (2024-05-30) re-read: 1.5 GW applied, 'first phase', 4.5 GW potential, 74 km east of Nynäshamn. Finnish LVM statement and BirdLife Suomi statement re-read; quotes verbatim. Svk delrapport 1 quote verified against a copy saved 2026-12-16 (the svk.se URL returned 404 on 2026-12-17; needs human browser check or a new URL); note that Svk describes the cluster as 'nord / nordväst om Gotska sandön' while BirdLife puts Erik Segersäll north-east of the island, so linking Svk's cluster to this park is an inference (zone SE3 still follows from Gotland/Stockholm being the only landfalls mentioned). Location check: 58.75 N 19.40 E is 42 km N and 10 km E of Gotska Sandön, about 86 km from Fårö's north tip and about 85 km from Nynäshamn to the centroid; with a ~16 km half-width the near-edge distances fit the 30 km / 70 km / 74 km statements; at sea in the Swedish EEZ. Change: capacity.is_estimate false -> true (secondary 1.5 GW figure; the application may have covered more of the 4.5 GW area). Caveat for the overlap group: if the application covered more than 2 200 MW, the tie rule would count Skidbladner instead; the overlap itself is unproven (no corner coordinates). Partner skidbladner.toml is consistent (same group, counted = false)."

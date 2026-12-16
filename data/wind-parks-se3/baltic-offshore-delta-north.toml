@@ -1,0 +1,77 @@
+schema_version = 1
+slug = "baltic-offshore-delta-north"
+name = "Baltic Offshore Delta North"
+kind = "offshore"
+developer = "Delta North Offshore Wind AB, part of Statkraft when it applied (October 2024). Since late 2025 the Zephyr Group is developing the same project on the same area as 'Delta North'."
+bidding_zone = "SE3"
+bidding_zone_basis = "Bottom-fixed park in the Swedish EEZ about 55 km east of Sandhamn (Värmdö, Stockholms län) and about 100 km east of Stockholm. Statkraft presented it as supply for 'the greater Stockholm region', which 'only produces about a tenth of the electricity it consumes'; the government sent a copy of the decision to Länsstyrelsen Stockholm. The Stockholm coast and the whole of Stockholms län are SE3. No connection point was stated (Statkraft: 'Depending on the final landfall and grid connection location')."
+county = "Stockholm"
+municipality = "Värmdö"
+
+[location]
+lat = 59.23
+lon = 20.08
+precision_km = 5
+basis = "Reviewer R01 (2026-12-17): area centroid of the EMODnet Human Activities polygon for Baltic Offshore Delta North (updated 2026, area_sqkm 379.1, matching the stated 377 km2), computed by us: 59.234 N, 20.076 E; the polygon spans 59.14-59.38 N, 19.85-20.28 E. The author's map-based estimate below was about 5.5 km west of this. Earlier basis: Our estimate from Figure 1 ('Location of wind farm Delta North') of the 2026 Espoo consultation document, which describes the same area as the refused project. We georeferenced the map on Sandhamn and Svenska Högarna; the polygon centroid falls at about 59.24 N and 19.92-20.02 E depending on the anchor, so we use 19.98 E. The text fits: 'about 55 kilometers east of Sandhamn, 90 kilometers northeast of Gotska Sandön and about 32 kilometers east-southeast of Svenska Högarna'; the area is 377 km2 (about 20 km across). INDEX.md had 59.29, 20.05 (a Global Energy Monitor point seen only in a search snippet); the two agree within about 7 km. No corner coordinates were found."
+
+[capacity]
+turbine_count = 105
+nameplate_mw = 2100
+turbine_mw = 20.0
+basis = "Developer figures: Statkraft's application release (2024-10-21) gives 'the 2.1 GW Baltic Offshore Delta North bottom-fixed offshore wind farm' with 'up to 105 bottom-fixed wind turbines', about 8 TWh/yr. The 2026 Espoo document for the same project gives max 105 turbines, max 330 m total height, 'Approx. 2100 MW' and a 20 MW reference turbine (rotor 263 m, total height 300 m). turbine_mw = 20 is the stated reference turbine. Hub height is not stated (300 m tip and 263 m rotor would put it near 168 m, but that is our inference), so it is left out."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet. Regeringsbeslut II:4, 2024-11-04, KN2024/02112, signed by Romina Pourmokhtari."
+decision_date = 2024-11-04
+stage = "application"
+grounds = "defence"
+final = true
+notes = "Statkraft filed the SEZ application (lagen 1992:1140) on 2024-10-18 (per the 2026 Espoo document; Statkraft's release is dated 2024-10-21). On 2024-11-04, one of the 13 Baltic EEZ parks refused that day, the government refused it because Försvarsmakten judged the park to conflict with riksintresse för totalförsvaret. Per Zephyr, the case was handled in under three weeks and never referred to the authorities for review. No rättsprövning was found, so 'appealed' is left out. In 2026 the Zephyr Group relaunched the project 'with the same design and within the same geographical area' and started a new consultation (Espoo document 2026-02-16); if it is re-applied and refused, it should share a site_group with this row. The 2024 refusal itself stands."
+
+[[sources]]
+url = "https://www.regeringen.se/contentassets/7960e4517dfe43d7aef1e82675325b41/ansokan-om-tillstand-enligt-lagen-19921140-om-sveriges-ekonomiska-zon-for-vindkraftsparken-baltic-offshore-delta-north.pdf"
+title = "Regeringsbeslut II:4, 2024-11-04: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon för vindkraftsparken Baltic Offshore Delta North"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-17
+supports = ["rejection", "developer", "county"]
+quote = "Regeringen avslår Delta North Offshore Wind AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon avseende uppförande och drift av vindkraftsparken Baltic Offshore Delta North. ... Försvarsmakten bedömer att vindkraftsparken kommer i konflikt med riksintresse för totalförsvaret."
+
+[[sources]]
+url = "https://www.statkraft.com/newsroom/news-and-stories/2024/delta-north/"
+title = "Statkraft applies for 2.1 GW offshore wind permit outside Stockholm (2024-10-21)"
+publisher = "Statkraft"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "bidding_zone", "developer"]
+quote = "Statkraft has submitted a planning application for the 2.1 GW Baltic Offshore Delta North bottom-fixed offshore wind farm in the Baltic Sea. The Delta North windfarm is located in Sweden's economic zone, approximately 100 kilometres east of Stockholm and 55 kilometres east of Sandhamn island. ... The proposed wind farm includes up to 105 bottom-fixed wind turbines"
+
+[[sources]]
+url = "https://www.ymparisto.fi/sites/default/files/documents/Espoo_ENG_Consultation_20260216_0_0_0.pdf"
+title = "Delta North offshore wind farm: consultation document (Espoo, English, 2026-02-16)"
+publisher = "Zephyr Group project company (published by the Finnish Environment Institute)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "capacity.turbine_mw", "capacity.nameplate_mw", "developer", "rejection.notes"]
+quote = "about 55 kilometers east of Sandhamn, 90 kilometers northeast of Gotska Sandön and about 32 kilometers east-southeast of Svenska Högarna ... Estimated total installed power Approx. 2100 MW ... Wind farm area 377 km2 ... being developed with the same design and within the same geographical area as the previous Baltic Offshore Delta North project ... submitted by Statkraft to the Swedish Government on 18 October 2024 and was denied shortly thereafter, on 4 November"
+
+[[sources]]
+url = "https://www.regeringen.se/regeringens-politik/miljo-och-klimat/havsbaserad-vindkraft/"
+title = "Havsbaserad vindkraft (status list of offshore wind permit cases)"
+publisher = "Regeringen"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.final"]
+quote = "Baltic Offshore Delta North 2024-11-04 Avslag"
+
+[[sources]]
+url = "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:windfarmspoly&outputFormat=application/json&srsName=EPSG:4326&CQL_FILTER=country='Sweden'"
+title = "EMODnet Human Activities, Wind Farms (Polygons) layer emodnet:windfarmspoly, Swedish features (WFS GeoJSON)"
+publisher = "EMODnet Human Activities (European Commission)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "location.precision_km"]
+quote = "name: Baltic Offshore Delta North ... power_mw: 2100.0 ... status: Planned ... area_sqkm: 379.125884905 ... updateyear: 2026"
+
+[review]
+reviewed_by = "agent: 15A-review-R01"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-read decision II:4 of 2024-11-04 (avslår; Försvarsmakten ... konflikt med riksintresse för totalförsvaret; KN2024/02112), the status list (Baltic Offshore Delta North 2024-11-04 Avslag), Statkraft's release (2.1 GW, up to 105 bottom-fixed turbines) and the 2026 Espoo document (105 turbines, 330 m, approx. 2100 MW, 377 km2, 20 MW reference turbine, 'same design and within the same geographical area', filed 18 October 2024, denied 4 November). All quotes verbatim. Changed: location to the EMODnet polygon centroid (59.23, 20.08; precision 5 km). The 2026 Zephyr relaunch is a re-start, not a refusal; the 2024 refusal stands and the row stays counted under our rules. If the relaunch is refused later it should share a site_group with this row. Zone SE3 clear (Stockholm coast)."

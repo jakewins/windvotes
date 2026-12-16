@@ -1,0 +1,68 @@
+schema_version = 1
+slug = "pleione"
+name = "Energipark Pleione"
+kind = "offshore"
+developer = "OX2 and Ingka Investments; applicant Pleione Energipark AB"
+bidding_zone = "SE3"
+bidding_zone_basis = "The park is in the Swedish EEZ about 37 km east of Gotland. The MKB says it 'planeras kunna anslutas till Gotland eller Sveriges fastland'. Gotland is SE3. The nearest Svenska kraftnät mainland connection points in the Baltic (capacity zone 5, Mellersta Östersjön 1) are Misterhult, next to Ekhyddan on the Simpevarp peninsula (Oskarshamn), and a planned point in Västervik kommun; both are SE3 (the Ekhyddan-Nybro line south of Ekhyddan crosses snitt 4). We did not confirm which Svk zone the Pleione area itself falls in. No SE4 landfall (for example Nybro or Vackamo) is named in any source we found. Zone confidence medium-high: the landfall was never fixed, and up to all of the output could go to on-site hydrogen production instead of the grid."
+county = "Gotland"
+municipality = "Gotland"
+
+[location]
+lat = 57.421
+lon = 19.624
+precision_km = 15
+basis = "Area-weighted centroid of the six corner points A-F (SWEREF99 TM) in Figur 2 of the MKB (A 6382728/774046, B 6387576/777339, C 6385486/780637, D 6369975/782889, E 6360245/778615, F 6364943/772455), converted to WGS84 by us. The polygon area is 194.4 km2, which matches the stated 'cirka 194 km2'. The area is a north-south strip about 27 km long and 10 km wide (57.30-57.55 N, 19.53-19.71 E), so precision_km = 15 covers its ends."
+
+[capacity]
+turbine_count = 70
+nameplate_mw = 1050
+basis = "Developer stated: the MKB gives 'Uppskattad total installerad effekt 1,05 GW' and 'Maximalt antal vindkraftverk 70 stycken', with a maximum total height of 370 m and rotor diameter up to 340 m. The design envelope uses 15-25 MW turbines (42-70 units), so the per-turbine rating was not fixed and is left out; hub height is not stated. The MKB says part of the capacity may be used for hydrogen production, with the split to be set during detailed design (some impact scenarios assume 100 % of the electricity goes to hydrogen); we count the full 1.05 GW as electrical nameplate."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet (KN2024/01342)"
+decision_date = 2024-11-04
+stage = "application"
+grounds = "defence"
+final = true
+notes = "OX2 and Ingka Investments applied under the lag (1992:1140) om Sveriges ekonomiska zon; Länsstyrelsen i Gotlands län received a copy of the decision (the decision does not say who prepared the case). The decision of 2024-11-04 refuses the SEZ permit because Försvarsmakten judged that the park would conflict with riksintresse for totalförsvaret (3 kap. 9-10 §§ MB). It was one of the 13 Baltic EEZ refusals that day. The cable application was not part of this case (the MKB says export cables and pipelines would be tried separately once a landfall was chosen). 'appealed' is left out: a government decision cannot be appealed, only judicially reviewed (rättsprövning) by HFD, and a web search found no rättsprövning case for Pleione (OX2 did bring one for Triton, HFD 576-25). final = true is an inference: the three-month rättsprövning window has passed and regeringen.se still lists 'Avslag'. Neighbouring projects in the MKB (Ran 20 km NW, Herkules 20 km S) are not refusals in our list, so there is no site_group."
+
+[[sources]]
+url = "https://regeringen.se/contentassets/7960e4517dfe43d7aef1e82675325b41/ansokan-om-tillstand-enligt-lagen-19921140-om-sveriges-ekonomiska-zon-for-vindkraftsparken-pleione.pdf"
+title = "Regeringsbeslut II:9, 2024-11-04: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon för vindkraftsparken Pleione"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "rejection.stage", "developer", "county"]
+quote = "Regeringen avslår Pleione Energipark AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon avseende uppförande och drift av vindkraftsparken Pleione. ... Försvarsmakten bedömer att vindkraftsparken kommer i konflikt med riksintresse för totalförsvaret."
+
+[[sources]]
+url = "https://www.regeringen.se/regeringens-politik/miljo-och-klimat/havsbaserad-vindkraft/"
+title = "Havsbaserad vindkraft (status list of offshore wind permit cases, uppdaterad 13 oktober 2026)"
+publisher = "Regeringen"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.final"]
+quote = "Pleione 2024-11-04 Avslag"
+
+[[sources]]
+url = "https://ox2.com/files//miljokonsekvensbeskrivning_energipark_pleione.pdf"
+title = "Miljökonsekvensbeskrivning, Energipark Pleione"
+publisher = "Pleione Energipark AB (OX2)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "location.lat", "location.lon", "bidding_zone", "municipality"]
+quote = "Energipark Pleione är belägen cirka 37 kilometer öster om Gotland, inom Sveriges ekonomiska zon ... cirka 194 km2 stort. Parkområdet avgränsas av hörnpunkter med koordinater som redovisas i Figur 2, koordinatsystem SWEREF99TM. ... Maximalt antal vindkraftverk 70 stycken ... Uppskattad total installerad effekt 1,05 GW ... Energipark Pleione planeras kunna anslutas till Gotland eller Sveriges fastland"
+
+[[sources]]
+url = "https://www.svk.se/siteassets/om-oss/rapporter/2023/delrapport-1-havsvind-kapacitet-och-punkter2.pdf"
+title = "Ny anslutningsprocess för havsbaserad vindkraft - delrapport. Del 1: Överföringskapacitet och anslutningspunkter på land (Svk 2023/2571, 2023-10-13)"
+publisher = "Svenska kraftnät"
+accessed = 2026-12-17
+supports = ["bidding_zone"]
+quote = "Den viktigaste knutpunkten i transmissionsnätet i zonen Mellersta Östersjön 1 är stationen Ekhyddan ute på Simpevarpshalvön norr om Oskarshamn. ... Utöver Misterhult så bedömer Svenska kraftnät att det finns ett behov av att utreda möjligheten till ytterligare en anslutningspunkt i området. Den aktuella tesen är att denna lämpligen lokaliseras i Västerviks kommun"
+
+[review]
+reviewed_by = "agent: 15A-review-R02"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-read the decision PDF: II:9, 2024-11-04, KN2024/01342, refusal and Försvarsmakten sentences verbatim; no cable case in this decision. Status page: 2024-11-04 Avslag. MKB re-read: 37 km east of Gotland, 194 km2, 'Maximalt antal vindkraftverk 70 stycken', 'Uppskattad total installerad effekt 1,05 GW', 'planeras kunna anslutas till Gotland eller Sveriges fastland', Skidbladner 110 N / Erik Segersäll 112 N. Svk zone 5 quote verified against a saved copy (svk.se URL now 404). Centroid recomputed from the six corners A-F: 57.4212 N 19.6239 E, 194.4 km2, at sea east of Gotland; matches. Changes: the notes claimed Länsstyrelsen Gotland 'prepared the case', which the decision does not say (it is only a copy recipient) - reworded; the decision quote was cut mid-sentence ('Försvarsmakten bedömer att') - completed verbatim. Zone caveat stays: landfall never fixed and part of the output could go to hydrogen."

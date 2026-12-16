@@ -1,0 +1,90 @@
+schema_version = 1
+slug = "skidbladner"
+name = "Skidbladner"
+kind = "offshore"
+developer = "Eolus Skidbladner AB (Eolus)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Floating park in the Swedish EEZ about 20 km north of Gotska Sandön and about 100 km SE of Stockholm. Eolus framed its output against Stockholm County's and Gotland's consumption, and the government gave Länsstyrelsen Gotland the preparation (copy of the decision). Every coast within reach (Stockholm, Södermanland, Gotland) is SE3. Svenska kraftnät's offshore connection report (2023-10-13) planned the zone-7 point 'Stockholm Södra' (Botkyrka or Södertälje, SE3) specifically for 'det kluster av vindkraftsprojekt som utreds några mil nord / nordväst om Gotska sandön'. That Svk PDF returned 404 on re-fetch (2026-12-17); the quote is from the team's earlier download, and a human should check the current svk.se location."
+county = "Gotland"
+municipality = "Gotland"
+
+[location]
+lat = 58.61
+lon = 19.73
+precision_km = 5
+basis = "Reviewer R01 (2026-12-17): area centroid of the EMODnet Human Activities polygon for Skidbladner (updated 2026, area_sqkm 1417.6), computed by us: 58.606 N, 19.731 E; the polygon spans 58.40-58.81 N, 19.14-20.10 E. The Eolus map pin (58.634, 19.807) is about 5 km NE of this. Earlier basis: Map pin on Eolus's Skidbladner project page (lat 58.634039, lng 19.8065707 in the page's map data). We do not know whether the pin marks the area centroid. The project area is about 1 400 km2 (roughly 35-40 km across), starting about 20 km north of Gotska Sandön, so precision_km is 20. No corner coordinates were found; the Latvian Espoo files that may have them (eva.gov.lv /lv/media/5892/download and /5194/download) timed out or were reset again on 2026-12-17 and need a human browser check."
+
+[capacity]
+turbine_count = 147
+nameplate_mw = 2200
+turbine_mw = 15.0
+basis = "Developer figures: 'Number of turbines: max 147', 'Total height: max 360 m', 'Planned installed capacity: 2.2 GW', 11.7 TWh/yr, 1 400 km2 (Eolus press release 2024-07-01 on the application). 2 200 MW / 147 = 15.0 MW is our derived average, not a stated rating. Hub height is not stated; left out. Floating foundations."
+is_estimate = false
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Kristersson), Klimat- och näringslivsdepartementet. Regeringsbeslut II:11, 2024-11-04, KN2024/01466 and KN2024/01467, signed by Romina Pourmokhtari."
+decision_date = 2024-11-04
+stage = "application"
+grounds = "defence"
+final = true
+notes = "Eolus filed the SEZ application (lagen 1992:1140) and the continental-shelf cable application around 2024-07-01 (press release date). On 2024-11-04, one of the 13 Baltic EEZ parks refused that day, the government refused the SEZ permit because Försvarsmakten judged the park to conflict with riksintresse för totalförsvaret, and wrote off the cable case. Eolus's project page confirms: 'In november 2024 the Government rejected 13 offshore projects in the Baltic Sea and Skidbladner was among those.' No rättsprövning was found, so 'appealed' is left out."
+
+[overlap]
+site_group = "gotska-sandon-north"
+counted = false
+reason = "Overlap confirmed by reviewer R01 (2026-12-17) from the EMODnet Human Activities polygons: Skidbladner (1 417.6 km2, matching Eolus's 1 400 km2) and Erik Segersäll Vindkraftpark (1 097.7 km2, matching the 1 100 km2 cited for it) share about 530 km2, 38 % of Skidbladner and 49 % of Erik Segersäll, so they compete for the same site and the group is no longer provisional. Both were refused by the government on 2024-11-04 at application stage, so on the tie rule the smaller nameplate is counted: Erik Segersäll (1 500 MW, secondary source; EMODnet's power field for it is 2.0, apparently GW, still below 2 200 MW) rather than Skidbladner (2 200 MW)."
+
+[[sources]]
+url = "https://regeringen.se/contentassets/7960e4517dfe43d7aef1e82675325b41/ansokan-om-tillstand-enligt-lagen-19921140-om-sveriges-ekonomiska-zon-m.m.-for-vindkraftsparken-skidbladner.pdf"
+title = "Regeringsbeslut II:11, 2024-11-04: Ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon m.m. för vindkraftsparken Skidbladner"
+publisher = "Regeringen, Klimat- och näringslivsdepartementet"
+accessed = 2026-12-17
+supports = ["rejection", "developer", "county"]
+quote = "Regeringen avslår Eolus Skidbladner AB:s ansökan om tillstånd enligt lagen (1992:1140) om Sveriges ekonomiska zon avseende uppförande och drift av vindkraftsparken Skidbladner. ... Försvarsmakten bedömer att vindkraftsparken kommer i konflikt med riksintresse för totalförsvaret."
+
+[[sources]]
+url = "https://www.eolus.com/en/blog/mfn_news/eolus-applies-for-permit-for-offshore-wind-power-equivalent-to-renewable-electricity-for-half-of-stockholm-county/"
+title = "Eolus applies for permit for offshore wind power equivalent to renewable electricity for half of Stockholm County (press release 2024-07-01)"
+publisher = "Eolus"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "capacity.turbine_mw", "bidding_zone", "location.precision_km"]
+quote = "The area for the Skidbladner wind farm is located about 100 kilometers southeast of Stockholm and 20 kilometers north of Gotska Sandön. ... Number of turbines: max 147 Total height: max 360 m Project area: 1400 km² Planned installed capacity: 2.2 GW"
+
+[[sources]]
+url = "https://www.eolus.com/en/projects/skidbladner/"
+title = "Skidbladner (project page, with map)"
+publisher = "Eolus"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "rejection.final"]
+quote = "In november 2024 the Government rejected 13 offshore projects in the Baltic Sea and Skidbladner was among those. ... Number of units max 147 st Project area 1400 km² [map data: lat: 58.634039, lng: 19.8065707]"
+
+[[sources]]
+url = "https://www.svk.se/siteassets/om-oss/rapporter/2023/delrapport-1-havsvind-kapacitet-och-punkter2.pdf"
+title = "Ny anslutningsprocess för havsbaserad vindkraft - delrapport. Del 1: Överföringskapacitet och anslutningspunkter på land (Svk 2023/2571, 2023-10-13)"
+publisher = "Svenska kraftnät"
+accessed = 2026-12-17
+supports = ["bidding_zone"]
+quote = "En anslutningspunkt, Stockholm Södra, preliminärt lokaliserad i antingen Botkyrka eller Södertälje kommuner. Punkten riktar sig framförallt till det kluster av vindkraftsprojekt som utreds några mil nord / nordväst om Gotska sandön. [URL returned 404 on 2026-12-17; quote checked against the team's earlier download]"
+
+[[sources]]
+url = "https://www.regeringen.se/regeringens-politik/miljo-och-klimat/havsbaserad-vindkraft/"
+title = "Havsbaserad vindkraft (status list of offshore wind permit cases)"
+publisher = "Regeringen"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.final"]
+quote = "Skidbladner 2024-11-04 Avslag"
+
+[[sources]]
+url = "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=emodnet:windfarmspoly&outputFormat=application/json&srsName=EPSG:4326&CQL_FILTER=country='Sweden'"
+title = "EMODnet Human Activities, Wind Farms (Polygons) layer emodnet:windfarmspoly, Swedish features (WFS GeoJSON)"
+publisher = "EMODnet Human Activities (European Commission)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "location.precision_km", "overlap"]
+quote = "name: Skidbladner ... power_mw: 2000.0 ... status: Planned ... area_sqkm: 1417.60538135 ... name: Erik Segersäll Vindkraftpark ... power_mw: 2.0 ... status: Planned ... area_sqkm: 1097.68635727"
+
+[review]
+reviewed_by = "agent: 15A-review-R01"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-read decision II:11 of 2024-11-04 (avslår; Försvarsmakten ... konflikt med riksintresse för totalförsvaret; KN2024/01466, KN2024/01467), the status list (Skidbladner 2024-11-04 Avslag), Eolus's 2024-07-01 release (max 147 turbines, 360 m, 1 400 km2, 2.2 GW, '100 kilometers southeast of Stockholm and 20 kilometers north of Gotska Sandön', verbatim) and the project page (pin 58.634039, 19.8065707; 'rejected 13 offshore projects'). Settled the gotska-sandon-north overlap with EMODnet polygons: Skidbladner and Erik Segersäll share about 530 km2 (38 % / 49 %), so the group stands and Skidbladner stays not counted (tie on stage and date; Erik Segersäll smaller). Changed: location to the EMODnet centroid (58.61, 19.73; precision 5 km); overlap reason rewritten (no longer provisional). Also changed only the [overlap] reason in erik-segersall.toml to match (R02 owns the rest of that file). The Svk 2023 report URL still 404s; zone SE3 is not in doubt anyway (Stockholm/Gotland coasts)."
