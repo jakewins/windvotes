@@ -1293,3 +1293,23 @@ step 13. Author, then adversarial review.
 - **SE3 wind observed:** max 3 870 MW (Q4 2026), p99 ≈ 3.6 GW.
 - **Outputs.** 415 rows appended to `beta_history.csv`; the old rows are byte-identical (cmp).
   Write-up: research/13a-se3-beta.md.
+
+## 2026-12-16 — agent: step 13b review (adversarial)
+- **Output.** Review in `research/review-13b-se3-capacity.md`. Fixes applied to the 13b CSV, its README and the research note.
+- **Corrected totals.** 17.9 / **24.7** / **36.2** GW (low/central/high).
+  - Onshore is unchanged at 4.6 / 7.3 / 11.0 GW.
+  - Offshore is 13.2 / 17.5 / 25.3 GW.
+  - Government-refused central is 14.2 GW.
+- **No high-severity findings.** All seven subagent quotes were re-fetched and match their sources. The arithmetic reproduces. The Westander and Chalmers aggregates were re-derived from the PDFs, and the SE4 formula does give 722.
+- **Fixes.**
+  - M1: Västvind central 1 000 → ~700 MW, because Poseidon Syd (granted) lies wholly inside it. This makes it consistent with Galatea.
+  - L1: the Västvind grid-point quote was wrong (the MKB says Tjörn/Hisingen).
+  - L2: the Najaderna/Olof Skötkonung overlap quote is now verified.
+  - L3: Långgrund high is 2 505 MW, and the "6000 h" reasoning was dropped.
+- **Flags for the lead.**
+  - M2: Gävle Öst leans SE2, by the same rule that excludes Sylen. Without it, high is 31.4 GW.
+  - M3: the central refused production is about 10 GW mean, roughly 2.5× the maximum SE3 wind in the 13a sample (3.87 GW). Applying β linearly is an extrapolation.
+  - M4: the EO3 phase split is supported by Westander's 2025 kommun list (0.59 vs 0.58 nationally); B is uncertain by about ±0.4 GW.
+- **Open.**
+  - Browser checks: Mariestadstidningen, the Oskarshamn decision, the Gävle veto, the Erik Segersäll MW, the Långgrund MW, and the Poseidon Syd area.
+  - Coordinates: Erik Segersäll vs Skidbladner, and Vidar vs Mareld.

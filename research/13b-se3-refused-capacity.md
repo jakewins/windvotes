@@ -1,6 +1,6 @@
 # Step 13b: rough size of refused wind capacity that would have connected to SE3
 
-Status: **author draft, unreviewed** (agent "13b-author", 2026-12-16). This is a scoping estimate. It has no per-park TOMLs. Machine-readable rows: `data/se3-refused-rough.csv`. All sources were accessed 2026-12-16.
+Status: **author draft, adversarially reviewed** (agent "13b-author", 2026-12-16; review fixes applied, see `research/review-13b-se3-capacity.md`). This is a scoping estimate. It has no per-park TOMLs. Machine-readable rows: `data/se3-refused-rough.csv`. All sources were accessed 2026-12-16.
 
 ## Answer
 
@@ -9,18 +9,18 @@ Refused since 2014-01-01, using the same definition of "refused" as SE4 (TASK.md
 | | low | central | high |
 |---|---|---|---|
 | **Onshore** (estimate: turbines × era rating) | 4.6 GW (≈1 050 turbines) | **7.3 GW** (≈1 410 turbines) | 11.0 GW (≈1 850 turbines) |
-| **Offshore** (named projects) | 13.2 GW (8 projects) | **17.8 GW** (11 projects) | 24.8 GW (15 projects) |
-| **Total** | **17.9 GW** | **25.0 GW** | **35.8 GW** |
+| **Offshore** (named projects) | 13.2 GW (8 projects) | **17.5 GW** (11 projects) | 25.3 GW (15 projects) |
+| **Total** | **17.9 GW** | **24.7 GW** | **36.2 GW** |
 
 By decision type (central; low–high in brackets):
 
 | decided by | onshore | offshore | total |
 |---|---|---|---|
-| municipality (veto at any stage; incl. Långgrund, which the government refused because of the vetoes) | 5.3 GW (3.4–8.0) | 3.3 GW (2.2–4.1) | **8.6 GW** |
+| municipality (veto at any stage; incl. Långgrund, which the government refused because of the vetoes) | 5.3 GW (3.4–8.0) | 3.3 GW (2.2–4.6) | **8.6 GW** |
 | county board (MPD) / court | 2.0 GW (1.3–3.0) | – | **2.0 GW** |
-| government (all offshore ones on defence grounds; Galatea, high only, went to a competing project) | ≈0 (none found) | 14.5 GW (11.1–20.7) | **14.5 GW** |
+| government (all offshore ones on defence grounds; Galatea, high only, went to a competing project) | ≈0 (none found) | 14.2 GW (11.1–20.7) | **14.2 GW** |
 
-**In one sentence:** the central SE3 figure (about 25 GW) is about 1.4 times the SE4 refused set (17.4 GW counted). Onshore SE3 is about 3.5 times SE4 onshore (7.3 vs 2.1 GW). Offshore is about the same size (17.8 vs 15.3 GW). Government defence refusals in the Baltic and Skagerrak make up the largest single block.
+**In one sentence:** the central SE3 figure (about 25 GW) is about 1.4 times the SE4 refused set (17.4 GW counted). Onshore SE3 is about 3.5 times SE4 onshore (7.3 vs 2.1 GW). Offshore is about the same size (17.5 vs 15.3 GW). Government defence refusals in the Baltic and Skagerrak make up the largest single block.
 
 Not done here: TASK.md 13b also asks to apply the 13a β to this capacity. 13a is running in parallel, so that step is left to the lead once β_SE3 exists.
 
@@ -90,9 +90,9 @@ Offshore refusals are few and large, so they are listed one by one (table below)
 Every refusal decision of 2024-11-04 and 2026-07-16 that we read says the same thing: "Försvarsmakten bedömer att vindkraftsparken kommer i konflikt med riksintresse för totalförsvaret" (2024). The 2026 text reads "… under de förutsättningar som råder i dag inte kan tillåtas".
 
 Overlap rule (TASK.md), applied in spirit:
-- **Najaderna and Olof Skötkonung overlap.** One is counted: the smaller, Olof Skötkonung 1 400–1 625 MW. High swaps in Najaderna (1 700). Source, Sylen MKB as reported by the research subagent: "Najaderna och Olof Skötkonung överlappar varandra i en stor del vilket gör att inte båda projekten kan byggas".
+- **Najaderna and Olof Skötkonung overlap.** One is counted: the smaller, Olof Skötkonung 1 400–1 625 MW. High swaps in Najaderna (1 700). Source (re-fetched in review): Najaderna MKB (2023-12-15), "Olof Skötkonung har inkluderats eftersom det delvis överlappar med Najaderna vindkraftpark". (The draft cited a Sylen MKB quote via a subagent with no URL; it was replaced.)
 - **Skidbladner and Erik Segersäll** both lie by Gotska Sandön (20 km N, and ~30 km away). Whether they overlap is not verified. Low counts only the smaller (Erik Segersäll). Central and high count both.
-- **Västvind:** Poseidon, granted 2024-11-04, lies inside Västvind's area. Part of the site is therefore not lost. Low excludes Västvind; central and high include it.
+- **Västvind:** Poseidon, granted 2024-11-04, overlaps it: the Västvind MKB says Poseidon Syd "Ligger i sin helhet inom Västvind vindkraftpark" (Västvind is 130 km²). That part of the site is not lost. Low excludes Västvind; central counts the remainder, about 700 MW (1 000 minus Poseidon Syd, ~285 MW per GEM, secondary; estimate, review 13b); high counts 1 000.
 - **Galatea:** the site was given to Kattegatt Syd (granted), so it is not lost. High only.
 - **Långgrund's territorial vetoes** (Trosa 63, Oxelösund 58, Norrköping 23, Nyköping 19) and **Öckerö's veto** (14, part of Västvind) are the same projects as the government refusals. They are counted once.
 
@@ -106,14 +106,14 @@ Offshore dominates. Onshore items are shown only to illustrate component A; they
 | 2 | Dyning (Freja Offshore) | offshore, EEZ | ~45 km SE of Oxelösund; no grid point named | 2 500 | government, defence | 2024-11-04 | Freja Offshore 2023-10-31: "up-to 2.5 GW Dyning floating offshore wind farm" https://www.mynewsdesk.com/se/freja-offshore-ab/pressreleases/freja-offshore-applies-for-2-dot-5-gw-offshore-wind-permit-on-swedens-east-coast-3282836 |
 | 3 | Skidbladner (Eolus) | offshore, EEZ | ~100 km SE of Stockholm, 20 km N of Gotska Sandön | 2 200 | government, defence | 2024-11-04 | Eolus 2024-07-01: "Planned installed capacity: 2.2 GW", "max 147" https://www.eolus.com/en/?p=56055 |
 | 4 | Baltic Offshore Delta North (Statkraft) | offshore, EEZ | ~55 km E of Sandhamn (Stockholm) | 2 100 | government, defence | 2024-11-04 | Zephyr Espoo doc 2026-02-16: "Estimated total installed power Approx. 2100 MW"; "submitted by Statkraft to the Swedish Government on 18 October 2024 and was denied shortly thereafter, on 4 November" https://www.ymparisto.fi/sites/default/files/documents/Espoo_ENG_Consultation_20260216_0_0_0.pdf |
-| 5 | Långgrund (Svea Vind Offshore) | offshore, territorial sea | off Trosa/Nyköping/Oxelösund/Norrköping | 2 000 (estimate; 1 395–2 046) | government, after 4 municipal vetoes | 2024-03-21 | Svea Vind: "Antal vindturbiner: max 167", "12,5 TWh" https://www.sveavindoffshore.se/langgrund; regeringen.se status page: "Långgrund (inom territorialhavet) 2024-03-21 Avslag"; SVT 2023-10-17: "Norrköping, Nyköping, Oxelösund och Trosa kommun tänker säga nej" |
+| 5 | Långgrund (Svea Vind Offshore) | offshore, territorial sea | off Trosa/Nyköping/Oxelösund/Norrköping | 2 000 (estimate; 1 395–2 505) | government, after 4 municipal vetoes | 2024-03-21 | Svea Vind: "Antal vindturbiner: max 167", "12,5 TWh" https://www.sveavindoffshore.se/langgrund; regeringen.se status page: "Långgrund (inom territorialhavet) 2024-03-21 Avslag"; SVT 2023-10-17: "Norrköping, Nyköping, Oxelösund och Trosa kommun tänker säga nej" |
 | 6 | Olof Skötkonung (Deep Wind Offshore) | offshore, EEZ | Finngrundet, NE of Gävleborg/Uppsala; Svk investigation areas Tierp/Söderhamn | 1 625 (1 400–1 625) | government, defence | 2026-07-16 | teknisk beskrivning: "Tillstånd söks för upp till 70 vindkraftverk… cirka 1400-1625 MW" |
 | 7 | Erik Segersäll (Deep Wind Offshore) | offshore, floating, EEZ | ~74 km E of Nynäshamn, >40 km from the Stockholm archipelago | 1 500 (secondary source) | government, defence | 2024-11-04 | Enerdata 2024-05-30: "The 1.5 GW capacity represents the first phase of the project" https://www.enerdata.net/publications/daily-energy-news/deep-wind-offshore-applies-15-gw-floating-wind-project-sweden.html |
 | 8 | Pleione (OX2/Ingka) | offshore, EEZ | ~37 km E of Gotland; "kunna anslutas till Gotland eller Sveriges fastland" (both SE3) | 1 050 | government, defence | 2024-11-04 | OX2 MKB 2024-06-12: "Uppskattad total installerad effekt 1,05 GW" https://ox2.com/files//miljokonsekvensbeskrivning_energipark_pleione.pdf |
-| 9 | Västvind (Eolus) | offshore, EEZ + territorial | 20 km NW of Göteborg; "anslutningspunkter … vid Hisingen Göteborg alternativt i Stenungsund" | 1 000 | government, defence (Öckerö also vetoed its part) | 2026-07-16 | MKB: "maximalt 50 vindkraftverk… maximal installerad effekt på cirka 1000 MW" https://sgavmst.dk/media/55ingrno/c-miljoekonsekvensbeskrivning_id15417_9478551_1_1.pdf |
+| 9 | Västvind (Eolus) | offshore, EEZ + territorial | 20 km NW of Göteborg; MKB: "en nordlig utredningskorridor med anslutningspunkt på Tjörn och en sydlig utredningskorridor med anslutningspunkt på Hisingen" (both SE3) | 700 (estimate; 0–1 000; Poseidon Syd lies inside it) | government, defence (Öckerö also vetoed its part) | 2026-07-16 | MKB: "maximalt 50 vindkraftverk… maximal installerad effekt på cirka 1000 MW" https://sgavmst.dk/media/55ingrno/c-miljoekonsekvensbeskrivning_id15417_9478551_1_1.pdf |
 | 10 | Simpevarp havsvindpark (Cloudberry/Svea Vind) | offshore, territorial | connection Ekhyddan or Simpevarp (SE3; INDEX.md: Ekhyddan–Nybro crosses snitt 4) | 800 | municipal (Oskarshamn 95, Borgholm 3 turbines) | 2023-05 | Cloudberry: "800 MW", "Max 98 verk" https://www.cloudberry.no/sv/project/simpevarp-havsvindpark; Borgholm KSAU 2023-05-30: "vi avstyrker nya vindkraftsetableringar på kommunen västra kuststräcka, både till havs och på land" |
 | 11 | Vindpark Vänerhavet (Cloudberry) | lake Vänern | Mariestad; SE3 | 500 (estimate; 500–1 000) | municipal, before samråd | 2024-04 | Cloudberry: "Runt 500 - 1000 MW" https://www.cloudberry.no/sv/project/vanern; Westander sjöterritoriet: "Mariestad 1 (67)" |
-| h1 | Gävle Öst Havsvindpark | offshore, EEZ | **zone unknown**: ~80 km E of Söderhamn (SE2 coast), but named for Gävle | high only: 4 860 | government, defence | 2026-07-16 | Finnish Espoo response 2024-05-23: "a maximum of 324 wind turbines with a maximum effect of approx. 4,860 megawatts (MW)" |
+| h1 | Gävle Öst Havsvindpark | offshore, EEZ | **zone unknown, leans SE2**: "about 80 km east of Söderhamn and about 65 km from the Swedish island of Agö outside Hudiksvall", i.e. further north than Sylen, which is excluded as SE2; named for Gävle | high only: 4 860 | government, defence | 2026-07-16 | Finnish Espoo response 2024-05-23: "a maximum of 324 wind turbines with a maximum effect of approx. 4,860 megawatts (MW)" |
 | h2 | Najaderna (Eolus) | offshore | Tierp coast (SE3) | high only: 1 700 (overlaps #6) | government, defence | 2026-07-16 | Eolus MKB: "maximalt 67 vindkraftverk… installerad effekt på cirka 1 700 MW" |
 | h3 | Galatea (OX2) | offshore, EEZ Kattegat | "anslutning … i närheten av kärnkraftverket Ringhals" (SE3) | high only: ~1 300 (derived 1 700 − 400) | government: site given to Kattegatt Syd; FM also avstyrkte | 2023-05-15 | regeringsbeslut KN2023/01077: "uppskattad maxeffekt om cirka 1700 megawatt … upp till 80 vindkraftverk förläggs i delområdet Galatea"; "Ansökan bör därför avslås i den del som avser Galatea" |
 | h4 | Gävle territorial-sea veto (project not identified) | offshore | Gävle (VBK: split SE2/SE3) | high only: 260 (estimate: 26 × 10 MW) | municipal | 2019–2025 | Westander sjöterritoriet: "Gävle 1 (26)" |
@@ -139,7 +139,7 @@ VBK export: https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/
     - **SE4 side:** INDEX.md's split kommuner Hultsfred, Oskarshamn, Gislaved, Gnosjö, Sävsjö and Vetlanda are split per project. Varberg and Kungsbacka are SE3. Halland south of Varberg, Kronoberg, Skåne and Blekinge are SE4.
 - **Offshore:**
   - **Stated grid point**, where there is one:
-    - Västvind: Hisingen or Stenungsund.
+    - Västvind: Tjörn or Hisingen (MKB corridors).
     - Simpevarp: Ekhyddan or Simpevarp, SE3 per INDEX.md's Svk source.
     - Galatea: Ringhals.
     - Pleione: Gotland or mainland, both SE3.
@@ -166,8 +166,8 @@ VBK export: https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/
 | | SE4 (counted, `data/vetoed-production-parks.csv`) | SE3 central (this note) |
 |---|---|---|
 | onshore | 2 069 MW, 43 sites, 411 turbines (inventory, per-park TOMLs) | 7 300 MW, ≈1 410 turbines (aggregate × SE4 calibration) |
-| offshore | 15 315 MW, 10 sites | 17 800 MW, 11 projects |
-| total | 17.4 GW | 25.0 GW (17.9–35.8) |
+| offshore | 15 315 MW, 10 sites | 17 475 MW, 11 projects |
+| total | 17.4 GW | 24.7 GW (17.9–36.2) |
 
 Why SE3 onshore is larger:
 - Westander's 2021–2025 veto table has 928 vetoed turbines in EO3 against 367 in EO4.
@@ -185,16 +185,16 @@ The SE3 market is much bigger than SE4, so the same MW should move SE3 prices le
 4. **MW ratings are era guesses** (step-2b bands). They cover ±15 % in low/high, not a systematic bias.
 5. **Offshore MW figures that need a primary source or a human browser check:**
    - Erik Segersäll's 1.5 GW is secondary (Enerdata). offshorewind.biz returned 429.
-   - Långgrund has no primary MW. The 2 000 MW is our estimate, between GlobalData 1 395 and GEM 2 046.
+   - Långgrund has no primary MW. The 2 000 MW is our estimate (167 × ~12 MW); range 1 395 (GlobalData) to 2 505 (167 × 15 MW, review 13b).
    - Vänerhavet's 67 turbines come only from Westander. Mariestadstidningen (2024-04-18) returned 403.
    - Oskarshamn's Simpevarp no is documented only as party positions. No KF decision was found.
    - The Gävle 26-turbine territorial veto is not identified. Arbetarbladet and GD returned 403.
    - Pleione planned part of its output for hydrogen.
-6. **Gävle Öst (4.86 GW)** is the largest zone-unknown item. It is in high only.
-7. **Unverified overlaps:** Erik Segersäll vs Skidbladner, and Dyning vs Långgrund (both off Oxelösund, one EEZ, one territorial). Coordinates were not compared.
+6. **Gävle Öst (4.86 GW)** is the largest zone-unknown item. It is in high only. By the geography rule used for Sylen (59 km from Söderhamn, excluded) it leans SE2, so even "high" is generous here.
+7. **Unverified overlaps:** Erik Segersäll vs Skidbladner. Both lie just north of Gotska Sandön (Skidbladner 1 423 km² bordering the Gotska Sandön–Salvorev Natura area; Erik Segersäll 1 098 km², 28–32 km N of the island), and the Pleione MKB puts them at 110 km N and 112 km N of Pleione, so they are at least adjacent; coordinates were not compared. Dyning (EEZ, ~45 km SE of Oxelösund) and Långgrund (territorial sea, 16–24 km off the coast) cannot overlap much, since one is EEZ and the other territorial (review 13b).
 8. **Pre-2019 territorial-sea or lake vetoes** in SE3 are not covered: the Westander sea report starts in 2019. Onshore 2014–2019 early-stage vetoes are covered only by the apportioned C.
 9. **Several offshore quotes were collected by a research subagent**, and the author did not re-fetch them: Mareld, Najaderna, Olof Skötkonung, Gävle Öst, Galatea, Simpevarp, Vänerhavet and Långgrund (SVT). The author did re-fetch Dyning, Skidbladner, Delta North, Långgrund (Svea Vind page), and the regeringen.se status page and decision PDFs.
-10. **Defence refusals as "lost capacity":** 14.5 GW of the central figure was refused by the government on defence grounds, many of them in 2024–2026. None could have been built by Q4 2026. The same caveat applies to SE4.
+10. **Defence refusals as "lost capacity":** 14.2 GW of the central figure was refused by the government on defence grounds, many of them in 2024–2026. None could have been built by Q4 2026. The same caveat applies to SE4.
 
 What a full inventory would need:
 - Per-project lists from Westander. Their EO3 project names for 2021–2025 are not published, so ask Westander or Green Power Sweden.
