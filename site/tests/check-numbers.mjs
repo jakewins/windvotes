@@ -3,12 +3,12 @@
 // 2. No bare digits in copy outside data-k spans, except whitelisted phrases.
 // 3. Data sanity: classes sum to 1, headline > 0 at 100 %, guardrail words absent.
 import fs from "node:fs";
-import { resolve, format } from "../src/js/core.js";
+import { resolve, format, fxOf } from "../src/js/core.js";
 
 const ROOT = new URL("../", import.meta.url);
 const PAGES = ["_site/index.html"]; // en/ comes in 7d-2
 const data = Object.fromEntries(
-  ["sim", "market", "wind-spread", "parks", "household", "manifest"].map((f) => [
+  ["sim", "market", "wind-spread", "parks", "household", "manifest", "display"].map((f) => [
     f, JSON.parse(fs.readFileSync(new URL(`data/${f}.json`, ROOT), "utf8"))]));
 
 const errors = [];
@@ -45,7 +45,8 @@ for (const page of PAGES) {
     n++;
     const [, key, fmt, text] = m;
     try {
-      const want = norm(format(resolve(data, unescape(key)), fmt, "sv"));
+      // price formats convert EUR/MWh to kr/kWh (öre/kWh) at the recorded rate (pass 4)
+      const want = norm(format(resolve(data, unescape(key)), fmt, "sv", fxOf(data)));
       if (norm(unescape(text)) !== want) fail(`${page}: ${key} shows "${text}", data says "${want}"`);
     } catch (e) {
       fail(`${page}: ${key}: ${e.message}`);
@@ -55,7 +56,19 @@ for (const page of PAGES) {
   if (n < 50) fail(`${page}: only ${n} data-k spans`);
 
   // step 12: "<household span> kr" is the only allowed kr; drop it before the guardrails run
-  const krRe = /(<span data-k="household#[^"]*(?:_kr|eur_sek)[^"]*"(?: data-kt="[^"]*")? data-fmt="[^"]+">[^<]*<\/span>)(?:\s|&nbsp;|\u00a0)kr\b/g;
+  // editorial pass 4: also the display rate ("en euro kostade <span> kr")
+  const krRe = /(<span data-k="(?:household#[^"]*(?:_kr|eur_sek)[^"]*|display#fx\/eur_sek)"(?: data-kt="[^"]*")? data-fmt="[^"]+">[^<]*<\/span>)(?:\s|&nbsp;|\u00a0)kr\b/g;
+  // editorial pass 4: every price span in running copy carries its unit right after it (table
+  // cells have it in the column header)
+  const copyOnly = html.replace(/<table[\s\S]*?<\/table>/g, " ");
+  for (const m of copyOnly.matchAll(/<span data-k="([^"]+)"(?: data-kt="[^"]*")? data-fmt="(krkwh|ore)">[^<]*<\/span>(.{0,12})/g)) {
+    const unit = m[2] === "krkwh" ? /^(?:\s|&nbsp;)kr\/kWh/ : /^(?:\s|&nbsp;)öre\/kWh/;
+    // a range "<span>–<span> öre/kWh" or a pair "<span> och <span> öre/kWh" carries the unit
+    // after its second number
+    if (!unit.test(m[3]) && !/^(–|\s+och\s+<span)/.test(m[3])) fail(`${page}: ${m[1]} (${m[2]}) is not followed by its unit: "${m[3]}"`);
+  }
+  const nPrice = (html.match(/data-fmt="(?:krkwh|ore)"/g) || []).length;
+  if (nPrice < 3 * data.sim.daily_max.n_days + 10) fail(`${page}: only ${nPrice} kr/kWh or öre/kWh spans`);
   const nKr = (html.match(krRe) || []).length;
   if (nKr < 3) fail(`${page}: expected the household bill in kr (found ${nKr} "<span> kr")`);
   // bare digits: drop non-copy parts, the checked spans, the park table (all its numbers are
@@ -69,6 +82,21 @@ for (const page of PAGES) {
     .replace(/<tbody>[\s\S]*?<\/tbody>/g, (t) => (t.includes("data-search") ? " " : t))
     .replace(/<[^>]+>/g, " ");
   text = norm(unescape(text));
+  // editorial pass 4: prices are shown in kr/kWh (from the Riksbank rate), so "kr/kWh" is allowed
+  // everywhere; any other "kr" still has to follow a household/rate span (krRe above).
+  text = text.replace(/\bkr\/kWh\b/g, " ");
+  // and no EUR in reader-facing copy, except the method's unit sentence (the model and the
+  // downloads are in €/MWh) and the model's β in €/MWh per MW
+  { const ALLOWED_EUR = [/Modellen räknar i €\/MWh\./g, /Filerna att ladda ner är i €\/MWh\./g,
+      /\(i modellen\s+€\/MWh per MW\)/g, /\ben euro\b/g, /\bper euro\b/g, /\beuron\b/g];
+    let t = text;
+    for (const a of ALLOWED_EUR) t = t.replace(a, " ");
+    for (const m of t.matchAll(/€|\bEUR\b|\beuro/gi)) fail(`${page}: EUR in reader copy: …${t.slice(Math.max(0, m.index - 50), m.index + 30)}…`);
+    if ((text.match(/€\/MWh/g) || []).length !== 3) fail(`${page}: expected exactly the 3 allowed €/MWh mentions in the method text`); }
+  // the chart's SVG (title, desc, axis, bar labels) and the client labels carry no EUR either
+  for (const m of html.matchAll(/<svg[\s\S]*?<\/svg>|<script type="application\/json" id="page-cfg">[\s\S]*?<\/script>/g)) {
+    if (/€|EUR/.test(m[0])) fail(`${page}: EUR in the chart or its client labels`);
+  }
   for (const f of FORBIDDEN) if (f.test(text)) fail(`${page}: forbidden wording ${f}`);
   if (/varje dag/i.test(text) && data.market.n_days_without_expensive !== 0) {
     fail(`${page}: says "varje dag" but ${data.market.n_days_without_expensive} day(s) had no expensive QH`);
@@ -80,6 +108,20 @@ for (const page of PAGES) {
   }
   console.log(`${page}: ${n} data-k spans checked`);
 }
+
+// the display rate (editorial pass 4): Riksbank SEKEURPMI, dated and sourced, plausible, the
+// same in display.json and manifest.json; the November bill keeps its own monthly average
+{ const fx = data.display.fx;
+  if (!(typeof fx.eur_sek === "number" && fx.eur_sek > 8 && fx.eur_sek < 15)) fail(`display fx.eur_sek ${fx.eur_sek} is implausible`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fx.date) || Number.isNaN(Date.parse(fx.date))) fail(`display fx.date ${fx.date} is not an ISO date`);
+  if (Date.parse(fx.date) < Date.parse(data.sim.period.last_day_local)) fail(`display rate ${fx.date} is older than the data period`);
+  if (fx.series !== "SEKEURPMI" || !/Riksbank/.test(fx.source) || !/^https:\/\/api\.riksbank\.se\//.test(fx.url)) fail("display fx lacks the Riksbank series, source or URL");
+  const mf = data.manifest.fx || {};
+  if (mf.eur_sek !== fx.eur_sek || mf.date !== fx.date) fail("manifest.fx differs from display.json");
+  if (Math.abs(data.household.eur_sek - fx.eur_sek) < 1e-9) fail("household bill rate equals the display rate: the bill must keep its November average");
+  if (format(270, "krkwh", "sv", 11.3685).replace(/\s/g, "") !== "3,07") fail("krkwh format is not EUR/MWh x rate / 1000");
+  if (format(-0.1, "krkwh", "sv", 11.3685).includes("−")) fail("krkwh shows a negative zero"); }
+if (data.household.year !== Number(data.household.month.slice(0, 4))) fail("household.year is not the bill month's year");
 
 // data sanity
 const c = data.market.classes;
@@ -106,6 +148,13 @@ if (br.all.n_parks !== data.sim.variants[hm.variant].n_parks) fail("by_refuser t
 if (br.all.central !== pr.share_removed[100]) fail("by_refuser total share removed differs from the slider at 100 %");
 if (br.all.central_mean_price_se4 !== pr.mean_price_se4_median[100]) fail("by_refuser total mean price differs from the slider at 100 %");
 for (const g of br.order) if ("cautious" in br.groups[g]) fail(`by_refuser ${g} still carries the cautious figure`);
+// editorial pass 4: the Vems column is the change of the mean SE4 price vs the actual, per group
+// and all; never a rise; the total's change is the slider's 100 % against the actual
+for (const [g, gd] of [...br.order.map((g) => [g, br.groups[g]]), ["all", br.all]]) {
+  const want = gd.central_mean_price_se4 - data.sim.baseline.mean_price_se4_eur_mwh;
+  if (typeof gd.delta_mean_price_se4_eur_mwh !== "number" || Math.abs(gd.delta_mean_price_se4_eur_mwh - want) > 0.051) fail(`by_refuser ${g} delta ${gd.delta_mean_price_se4_eur_mwh} is not ${want.toFixed(2)}`);
+  if (!(gd.delta_mean_price_se4_eur_mwh <= 0)) fail(`by_refuser ${g}: the mean price rises`);
+}
 // method comparison (review 7e L4, step 11): the capped rule lowers the price less than the
 // uncapped page model, and its cap is the page's extrapolation line
 const mc = data.sim.method_compare;

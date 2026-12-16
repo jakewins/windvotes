@@ -10,6 +10,7 @@ const css = fs.readFileSync(new URL("_site/css/site.css", ROOT), "utf8");
 const parks = JSON.parse(fs.readFileSync(new URL("data/parks.json", ROOT), "utf8"));
 const sim = JSON.parse(fs.readFileSync(new URL("data/sim.json", ROOT), "utf8"));
 const str = JSON.parse(fs.readFileSync(new URL("src/strings/sv.json", ROOT), "utf8"));
+const display = JSON.parse(fs.readFileSync(new URL("data/display.json", ROOT), "utf8"));
 const errors = [];
 const fail = (m) => errors.push(m);
 const count = (re) => (html.match(re) || []).length;
@@ -29,12 +30,18 @@ if ((svg.match(/<rect class="bar"/g) || []).length !== dm.n_days) fail(`daily ch
 if ((svg.match(/<rect class="bar"[^>]*><title>[^<]+<\/title><\/rect>/g) || []).length !== dm.n_days) fail("daily chart bars lack their labels");
 if (!/<path class="actual" d="M[\d.]+/.test(svg)) fail("daily chart has no actual-price line");
 // the prerendered chart is the 50 % state of the shared chart code, byte for byte
-const want = dailyChart(sim, { pct: 50, width: 360, lang: "sv", labels: dailyLabels(str) });
+const want = dailyChart(sim, { pct: 50, width: 360, lang: "sv", labels: dailyLabels(str), eurSek: display.fx.eur_sek });
 if (svg !== want) fail("prerendered daily chart differs from dailyChart(sim, pct 50)");
+// editorial pass 4: the chart, its labels and the table are in kr/kWh
+if (/€|EUR/.test(svg) || !/<text class="axis-title"[^>]*>kr\/kWh<\/text>/.test(svg)) fail("daily chart axis is not kr/kWh");
+if ((svg.match(/<title>[^<]*kr\/kWh[^<]*<\/title>/g) || []).length !== dm.n_days) fail("daily chart bar labels are not in kr/kWh");
+if (!/<desc[^>]*>[^<]*kr\/kWh[^<]*öre\/kWh[^<]*<\/desc>/.test(svg)) fail("daily chart description is not in kr/kWh / öre/kWh");
 // the data table fallback: one row per day, the counterfactual column follows the slider
 const table = (html.match(/<table class="daily">[\s\S]*?<\/table>/) || [""])[0];
 if ((table.match(/data-kt="sim#daily_max\/p50\/\{P\}\/\d+"/g) || []).length !== dm.n_days) fail("daily table lacks a live row per day");
 if ((table.match(/data-k="sim#daily_max\/actual_se4\/\d+"/g) || []).length !== dm.n_days) fail("daily table lacks the actual price per day");
+if ((table.match(/data-fmt="krkwh"/g) || []).length !== 3 * dm.n_days) fail("daily table cells are not all in kr/kWh");
+if ((table.match(/<th scope="col" class="num">[^<]*\(kr\/kWh\)<\/th>/g) || []).length !== 3 || /€/.test(table)) fail("daily table headers are not in kr/kWh");
 // review 7e L3: the table says which pct and which statistic it shows
 const cap = (table.match(/<caption>([\s\S]*?)<\/caption>/) || [])[1] || "";
 if (!/data-kt="sim#pct\/\{P\}"/.test(cap) || !/median/i.test(cap)) fail("daily table caption lacks the live pct or the statistic");
@@ -55,12 +62,16 @@ const nojs = (hero.match(/<p class="no-js-only">([\s\S]*?)<\/p>/) || [])[1] || "
 if (!nojs.includes('data-k="sim#pct/50"')) fail("no-JS line does not say which pct the bill shows");
 const detail = (hero.match(/<p class="bill-detail">([\s\S]*?)<\/p>/) || [])[1] || "";
 if (!detail.includes('data-k="household#saving_kr/50"')) fail("bill detail lacks the saving");
+if (!/^Modellerad novemberräkning <span data-k="household#year" data-fmt="year">/.test(detail)) fail("bill detail does not open with the November bill and its year");
 if (!/luft\/vattenvärmepump/.test(detail) || !/utan elnät och energiskatt/.test(detail) || !detail.includes('href="#method"')) fail("bill detail lacks the house, the exclusions or the method link");
 if (!/html\.js \.no-js-only \{ display: none; \}/.test(css)) fail("no-JS line is shown with JS");
 const hc = sim.hero_central;
+// editorial pass 4: a visible h3 right above the chart, labelling the figure
+if (!/<h3 id="daily-h" class="fig-heading">Dygnets högsta elpris i SE4, dag för dag<\/h3>\s*<figure class="fig" aria-labelledby="daily-h">/.test(hero)) fail("the daily chart lacks its heading");
 // editorial pass 2026-12-16: the 2 GW assumption is one sentence at the end of the chart note
 const note = (hero.match(/<p class="note">([\s\S]*?)<\/p>/) || [])[1] || "";
 if (!note.includes('data-k="sim#observed_se4_wind_max_mw"') || !/förutsätter/.test(note)) fail("chart note lacks the 2 GW assumption");
+if (!/spotpriser i kr\/kWh, utan moms/.test(note)) fail("chart note does not say the prices are spot prices in kr/kWh excl. VAT");
 if (hero.includes("/share_qh_beyond_observed/")) fail("hero uses the added-alone extrapolation share (review 6 M1)");
 for (const k of [...hero.matchAll(/data-k="sim#variants\/([^/]+)\/cases\/([^/]+)\/(?:rules\/([^/]+)\/)?/g)]) {
   if (k[1] !== hc.variant || k[2] !== hc.case || (k[3] && k[3] !== hc.beta)) fail(`hero shows another model: ${k[0]}`);
@@ -68,17 +79,25 @@ for (const k of [...hero.matchAll(/data-k="sim#variants\/([^/]+)\/cases\/([^/]+)
 if (/name="(beta|case|uz)"/.test(html)) fail("the assumptions panel is still on the page");
 // Vems nej? block
 const vems = html.slice(html.indexOf('<section id="vems"'), html.indexOf("</section>", html.indexOf('<section id="vems"')));
-for (const g of sim.by_refuser.order) {
-  for (const k of ["n_parks", "total_gw", "central", "central_mean_price_se4"]) {
-    if (!vems.includes(`data-k="sim#by_refuser/groups/${g}/${k}"`)) fail(`Vems nej? lacks ${g}/${k}`);
+// editorial pass 4 (user): parks, GW and one price column, the change of the mean SE4 price in
+// kr/kWh, for every group and the total; no caption, notes or bullet list
+for (const g of [...sim.by_refuser.order.map((g) => `groups/${g}`), "all"]) {
+  for (const k of ["n_parks", "total_gw"]) {
+    if (!vems.includes(`data-k="sim#by_refuser/${g}/${k}"`)) fail(`Vems nej? lacks ${g}/${k}`);
   }
+  if (!vems.includes(`data-k="sim#by_refuser/${g}/delta_mean_price_se4_eur_mwh" data-fmt="krkwh"`)) fail(`Vems nej? lacks the kr/kWh price change for ${g}`);
 }
-if (/by_refuser\/[^"]*\/cautious"/.test(vems)) fail("Vems nej? still shows the cautious figure");
-if (!/Försvarsmakten/.test(vems) || !/kommunala vetot/.test(vems)) fail("Vems nej? must name Försvarsmakten and the kommunala vetot");
+if (/by_refuser\/[^"]*\/(cautious|central|central_mean_price_se4)"/.test(vems)) fail("Vems nej? still shows a removed column");
+if (/<caption>|<ul|class="note"/.test(vems)) fail("Vems nej? still has its caption, notes or bullet list");
+if ((vems.match(/<th scope="col"/g) || []).length !== 4 || !/\(kr\/kWh\)<\/th>/.test(vems)) fail("Vems nej? table does not have the four columns ending in kr/kWh");
+// the price change is shown as a negative number (or zero)
+for (const m of vems.matchAll(/data-fmt="krkwh">([^<]*)</g)) if (!/^(−|-)?0,\d\d$|^−\d+,\d\d$/.test(m[1]) || (!/^[−-]/.test(m[1]) && m[1] !== "0,00")) fail(`Vems nej? change "${m[1]}" is not negative or zero`);
+// method: the unit sentence with the dated rate, and the downloads in €/MWh
+const method = html.slice(html.indexOf('<section id="method"'), html.indexOf("</section>", html.indexOf('<section id="method"')));
+if (!method.includes('data-k="display#fx/date"') || !method.includes('data-k="display#fx/eur_sek"') || !/Filerna att ladda ner är i €\/MWh/.test(method)) fail("method lacks the dated rate or the downloads-in-€/MWh line");
+if (!method.includes('data-k="household#eur_sek"') || !/snitt för november/.test(method)) fail("method lacks the November bill's own rate");
 if (!/value="50"/.test(hero)) fail("slider is not prerendered at 50 %");
 if (/rules\/[^/]+\/mean_price_se4\//.test(html)) fail("the page shows a mean-over-draws price (use the median)");
-if (!vems.includes('href="#method"') || !vems.includes(`data-k="sim#variants/${hc.variant}/cases/${hc.case}/share_qh_total_beyond_observed/100"`)) fail("Vems nej? lacks the 2 GW extrapolation caveat (review-11 M2)");
-if (!/Aurora inte med/.test(vems)) fail("Vems nej? must say Aurora is left out, like the slider");
 
 // parks table: all rows present in the HTML (hidden only by JS-dependent CSS)
 const rows = count(/<tr[^>]*data-search=/g);

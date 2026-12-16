@@ -1524,3 +1524,54 @@ User edits to the hero:
   Review-6 M1 and review-11 asked for that in the hero, but the user's editorial decision
   overrides. The method text and "Vems nej?" still carry it. The no-js test now requires
   the assumption sentence in the chart note.
+
+## 2026-12-16 — lead: editorial pass 4 (unreviewed)
+
+- **Vems nej? trimmed (user).** Removed: the table caption, the sentence "Siffrorna går inte
+  att lägga ihop …", the bullet list (municipality/courts/government) and the "Vi tar inte
+  ställning …" note. Their strings are gone from sv.json and `_todo_proofread`. The two columns
+  "Medelpris SE4" and "Dyra kvartar …" are now one column, the change of the mean SE4 price vs
+  the actual, in kr/kWh. The export writes it to sim.json:
+  `by_refuser.{groups.*,all}.delta_mean_price_se4_eur_mwh` (rounded mean minus rounded
+  baseline). The values are −8.5 / −1.4 / −35.1, and −39.6 €/MWh for all, shown as
+  −0,10 / −0,02 / −0,40 / −0,45 kr/kWh. The no-js checks for Försvarsmakten, kommunala vetot,
+  Aurora and the 2 GW caveat in Vems are gone; the method text still carries the 2 GW caveat.
+- **Prices in kr/kWh (user).** This is a presentation change only: the model, site/data and
+  the CSV downloads stay in EUR/MWh.
+  - **Rate.** Riksbank SEKEURPMI, latest daily observation **2026-12-16: 1 € = 11.3685 kr**
+    (SWEA API `Observations/Latest/SEKEURPMI`). It is recorded in `site/data/display.json`
+    (`fx`: rate, date, series, source, URL, fetch time) and in manifest.json.
+  - **Fetching.** `export-site-data` fetches the rate with httpx, TLS verified. `--no-fetch`
+    reuses the recorded rate (byte-identical rerun); `npm run check:data` uses it.
+  - **November bill.** It keeps the November average, 11.10174, and the method states both
+    rates.
+  - **Formats.** `core.js` has `krkwh` (EUR/MWh × rate / 1000, two decimals, no negative zero)
+    and `ore` (öre/kWh: one decimal below 10 öre, whole öre above).
+  - **How the rate reaches the formats.** It is passed explicitly as format()'s 4th argument.
+    `numberSpan` gets it from the data object (`fxOf(data)`), and `dailyChart` from
+    `opts.eurSek`. The build, main.js (which now fetches display.json) and the tests all use
+    the same path. There is no module-level state.
+  - **What is converted.**
+    - The chart: axis 0–10 kr/kWh in steps of 2, bar titles, desc.
+    - The day table: headers, caption, cells.
+    - The Vems column.
+    - In the method text: the expensive threshold (cirka 11 öre/kWh), the lag-24 filter
+      (cirka 34 öre/kWh), β per 100 MW (1,3 öre/kWh, CI 0,6–2,3, week/day FE 1,3/1,4,
+      sensitivity 1,8; the sensitivity's own β value was dropped), the sensitivity and capped
+      prices, and the threshold table (5,7/11/23 öre/kWh, "ungefär").
+    - The daily "≥ €5 lower" threshold reads "cirka 5,7 öre/kWh". The test still runs on
+      5 €/MWh.
+  - **New copy.** A method paragraph "Priser i kr/kWh" gives the dated rate, says the model
+    and the downloads are in €/MWh, and names the November rate. The chart note says "spotpriser
+    i kr/kWh, utan moms".
+  - **Guard.** check-numbers bans € in reader copy except three €/MWh mentions in the method
+    (the model, the downloads, the model β per MW) and bans € in the SVG and client labels.
+    Every price span in copy must be followed by its unit. The rate must be dated and sourced
+    and must differ from the bill's November rate. The Vems deltas must equal mean − baseline
+    and be ≤ 0.
+- **Also (user, same pass).**
+  - bill_detail opens "Modellerad novemberräkning [[household#year]] …"; `household.year`
+    was added to the export.
+  - An h3 "Dygnets högsta elpris i SE4, dag för dag" sits above the chart and labels the
+    figure.
+- Export --final 0 warnings; npm test ok (481 spans).

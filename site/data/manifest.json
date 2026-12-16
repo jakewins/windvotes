@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "generated_by": "tools/export-site-data",
- "git_head": "22619db51109c0b7be825f7a8e7cf521804f9dc8",
+ "git_head": "1579592992189d1da26540d7210eccdb9f3d5f70",
  "provisional": {
   "sim": false,
   "parks": false,
@@ -9,6 +9,12 @@
  },
  "any_provisional": false,
  "warnings": [],
+ "fx": {
+  "eur_sek": 11.3685,
+  "date": "2026-12-16",
+  "series": "SEKEURPMI",
+  "source": "Sveriges Riksbank, SWEA API, series SEKEURPMI (SEK per EUR, daily fixing)"
+ },
  "inputs": [
   {
    "path": "data/sim/site.json",

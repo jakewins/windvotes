@@ -17,7 +17,10 @@
     <p class="no-js-only">{{ "bill_nojs" | t | safe }}</p>
     <p class="bill-detail">{{ "bill_detail" | t | safe }}</p>
 
-    <figure class="fig">
+    {#- Editorial pass 4 (user): a visible heading over the chart; the figure is labelled by it
+        (the SVG keeps its own title and desc). #}
+    <h3 id="daily-h" class="fig-heading">{{ str.daily_heading }}</h3>
+    <figure class="fig" aria-labelledby="daily-h">
       {% daily %}
       <figcaption>
         <ul class="legend">

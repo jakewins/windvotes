@@ -3,15 +3,23 @@
 // draws of each draw's daily max); the dotted step line is the real daily max, the thin line
 // the real SE3 daily max. Pure: (sim, opts) -> SVG string; the y axis is fixed across pct so
 // the bars move against a stable scale. Text is laid out in real px at opts.width.
+// Editorial pass 4: the data are EUR/MWh; the axis, tooltips and description are kr/kWh at
+// opts.eurSek (site/data/display.json fx.eur_sek, see core.js). The bars are drawn from the
+// EUR values; only the axis ticks are chosen as round kr/kWh values.
 import { format, escapeHtml, numberSpan } from "../core.js";
 
 const H = 260;
 const M = { top: 22, right: 8, bottom: 30, left: 42 };
-const STEPS = [25, 50, 100, 200, 250, 500, 1000];
+const STEPS = [0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10]; // kr/kWh
 
 function niceMax(v) {
-  const step = STEPS.find((s) => v / s <= 5) || 1000;
-  return { max: Math.ceil(v / step) * step, step };
+  const step = STEPS.find((s) => v / s <= 5) || 10;
+  return { max: Math.ceil(v / step - 1e-9) * step, step };
+}
+
+function tickLabel(v, step, lang) {
+  const nd = step >= 1 ? 0 : step === 0.25 ? 2 : 1;
+  return new Intl.NumberFormat(lang === "sv" ? "sv-SE" : "en-GB", { minimumFractionDigits: nd, maximumFractionDigits: nd }).format(v);
 }
 
 function dayLabel(iso, lang) {
@@ -24,13 +32,17 @@ function fill(tpl, vals) {
 }
 
 export function dailyChart(sim, opts) {
-  const { pct, lang = "sv", labels, showSe3 = true } = opts;
+  const { pct, lang = "sv", labels, showSe3 = true, eurSek: fx } = opts;
+  if (!(typeof fx === "number" && fx > 0)) throw new Error("dailyChart needs opts.eurSek (display.json fx.eur_sek)");
+  const kr = (v) => format(v, "krkwh", lang, fx);
   const dm = sim.daily_max;
   const width = Math.max(280, Math.round(opts.width || 360));
   const w = width - M.left - M.right;
   const h = H - M.top - M.bottom;
   const D = dm.days.length;
-  const { max, step } = niceMax(dm.max_actual_se4);
+  // the axis in kr/kWh; `max` is the same top in EUR/MWh for the scale
+  const { max: maxKr, step } = niceMax((dm.max_actual_se4 * fx) / 1000);
+  const max = (maxKr * 1000) / fx;
   const bw = w / D;
   const gap = bw >= 5 ? 1 : 0.5;
   const sx = (i) => M.left + i * bw;
@@ -38,9 +50,10 @@ export function dailyChart(sim, opts) {
   const bars = dm.p50[pct];
 
   const parts = [];
-  for (let v = 0; v <= max + 1e-9; v += step) {
-    parts.push(`<line class="grid" x1="${M.left}" x2="${M.left + w}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}"/>`);
-    parts.push(`<text class="tick" x="${M.left - 5}" y="${(sy(v) + 4).toFixed(1)}" text-anchor="end">${escapeHtml(format(v, "int", lang))}</text>`);
+  for (let i = 0; i * step <= maxKr + 1e-9; i++) {
+    const vk = i * step, y = sy((vk * 1000) / fx);
+    parts.push(`<line class="grid" x1="${M.left}" x2="${M.left + w}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`);
+    parts.push(`<text class="tick" x="${M.left - 5}" y="${(y + 4).toFixed(1)}" text-anchor="end">${escapeHtml(tickLabel(vk, step, lang))}</text>`);
   }
   parts.push(`<text class="axis-title" x="2" y="${M.top - 10}" text-anchor="start">${escapeHtml(labels.y)}</text>`);
   // x ticks: the first day and the first of each month
@@ -55,8 +68,8 @@ export function dailyChart(sim, opts) {
   bars.forEach((v, i) => {
     const y = sy(v);
     const tip = fill(labels.bar, {
-      day: dayLabel(dm.days[i], lang), v: format(v, "int", lang),
-      actual: format(dm.actual_se4[i], "int", lang), se3: format(dm.actual_se3[i], "int", lang),
+      day: dayLabel(dm.days[i], lang), v: kr(v),
+      actual: kr(dm.actual_se4[i]), se3: kr(dm.actual_se3[i]),
     });
     parts.push(`<rect class="bar" x="${(sx(i) + gap / 2).toFixed(2)}" y="${y.toFixed(1)}" width="${Math.max(0.5, bw - gap).toFixed(2)}" height="${(M.top + h - y).toFixed(1)}"><title>${escapeHtml(tip)}</title></rect>`);
   });
@@ -71,9 +84,9 @@ export function dailyChart(sim, opts) {
 
   const title = escapeHtml(labels.title);
   const desc = escapeHtml(fill(labels.desc, {
-    pct: format(pct, "pctpt", lang), mean: format(dm.mean_p50[pct], "int", lang),
-    actual: format(dm.mean_actual_se4, "int", lang), n: format(dm.n_days_lower[pct], "int", lang),
-    thr: format(dm.lower_by_eur_mwh, "int", lang),
+    pct: format(pct, "pctpt", lang), mean: kr(dm.mean_p50[pct]),
+    actual: kr(dm.mean_actual_se4), n: format(dm.n_days_lower[pct], "int", lang),
+    thr: format(dm.lower_by_eur_mwh, "ore", lang, fx),
     days: format(D, "int", lang),
   }));
   return `<svg class="chart daily-chart" role="img" aria-labelledby="daily-t daily-d" width="${width}" height="${H}" viewBox="0 0 ${width} ${H}" xmlns="http://www.w3.org/2000/svg"><title id="daily-t">${title}</title><desc id="daily-d">${desc}</desc>${parts.join("")}</svg>`;
@@ -85,9 +98,9 @@ export function dailyChart(sim, opts) {
 export function dailyTable(data, state, labels, lang = "sv", captionHtml = escapeHtml(labels.title)) {
   const rows = data.sim.daily_max.days.map((_, i) =>
     `<tr><th scope="row">${numberSpan(data, `sim#daily_max/days/${i}`, "date_dm", state, lang)}</th>` +
-    `<td class="num">${numberSpan(data, `sim#daily_max/actual_se4/${i}`, "int", state, lang)}</td>` +
-    `<td class="num">${numberSpan(data, `sim#daily_max/p50/{P}/${i}`, "int", state, lang)}</td>` +
-    `<td class="num">${numberSpan(data, `sim#daily_max/actual_se3/${i}`, "int", state, lang)}</td></tr>`);
+    `<td class="num">${numberSpan(data, `sim#daily_max/actual_se4/${i}`, "krkwh", state, lang)}</td>` +
+    `<td class="num">${numberSpan(data, `sim#daily_max/p50/{P}/${i}`, "krkwh", state, lang)}</td>` +
+    `<td class="num">${numberSpan(data, `sim#daily_max/actual_se3/${i}`, "krkwh", state, lang)}</td></tr>`);
   const th = labels.th.map((c, i) => `<th scope="col"${i ? ' class="num"' : ""}>${escapeHtml(c)}</th>`).join("");
   return `<table class="daily"><caption>${captionHtml}</caption><thead><tr>${th}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
 }

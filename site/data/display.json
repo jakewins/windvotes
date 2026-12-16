@@ -1,0 +1,12 @@
+{
+ "schema_version": 1,
+ "fx": {
+  "eur_sek": 11.3685,
+  "date": "2026-12-16",
+  "series": "SEKEURPMI",
+  "source": "Sveriges Riksbank, SWEA API, series SEKEURPMI (SEK per EUR, daily fixing)",
+  "url": "https://api.riksbank.se/swea/v1/Observations/Latest/SEKEURPMI",
+  "fetched_utc": "2026-12-16T20:38:50+00:00"
+ },
+ "note": "Prices on the page are EUR/MWh x fx.eur_sek / 1000 = kr/kWh (excl. VAT). The model and the downloads are in EUR/MWh."
+}

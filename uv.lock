@@ -84,6 +84,7 @@ name = "export-site-data"
 version = "0.1.0"
 source = { editable = "tools/export-site-data" }
 dependencies = [
+    { name = "httpx" },
     { name = "polars" },
     { name = "pyarrow" },
     { name = "simulate-parks-built" },
@@ -91,6 +92,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "httpx", specifier = ">=0.27" },
     { name = "polars", specifier = ">=1.0" },
     { name = "pyarrow", specifier = ">=17" },
     { name = "simulate-parks-built", editable = "tools/simulate-parks-built" },

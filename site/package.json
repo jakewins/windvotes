@@ -6,7 +6,7 @@
     "build": "eleventy",
     "serve": "eleventy --serve",
     "test": "node tests/check-numbers.mjs && node tests/no-js.mjs && node tests/client-smoke.mjs",
-    "check:data": "cd .. && uv run --package export-site-data export-site-data && git diff --exit-code site/data"
+    "check:data": "cd .. && uv run --package export-site-data export-site-data --no-fetch && git diff --exit-code site/data"
   },
   "devDependencies": {
     "@11ty/eleventy": "3.1.8"

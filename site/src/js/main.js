@@ -1,7 +1,7 @@
 // Client: slider, chart re-render at real width, parks table.
 // The page is fully prerendered; this only makes it interactive. Step 7e: one model, so the
 // slider (P) is the only reader state.
-import { resolve, fillKey, format } from "./core.js";
+import { resolve, fillKey, format, fxOf } from "./core.js";
 import { dailyChart } from "./charts/daily.js";
 
 const cfg = JSON.parse(document.getElementById("page-cfg").textContent);
@@ -14,14 +14,14 @@ function updateSpans(root = document) {
   for (const el of root.querySelectorAll("[data-kt]")) {
     const key = fillKey(el.dataset.kt, state);
     el.dataset.k = key;
-    el.textContent = format(resolve(data, key), el.dataset.fmt, lang);
+    el.textContent = format(resolve(data, key), el.dataset.fmt, lang, fxOf(data));
   }
 }
 
 function renderChart() {
   const box = document.getElementById("daily-box");
   const width = Math.min(box.parentElement.clientWidth, 720);
-  box.innerHTML = dailyChart(data.sim, { pct: state.P, width, lang, labels });
+  box.innerHTML = dailyChart(data.sim, { pct: state.P, width, lang, labels, eurSek: fxOf(data) });
 }
 
 function valueText() {
@@ -52,13 +52,14 @@ function update() {
 const slider = document.getElementById("pct");
 
 async function initSlider() {
-  // sim.json drives the chart and the price numbers; household.json the bill line (step 12)
-  const [sim, household] = await Promise.all(["sim", "household"].map(async (f) => {
+  // sim.json drives the chart and the price numbers; household.json the bill line (step 12);
+  // display.json the EUR/SEK rate for kr/kWh (editorial pass 4)
+  const [sim, household, display] = await Promise.all(["sim", "household", "display"].map(async (f) => {
     const res = await fetch(`data/${f}.json`);
     if (!res.ok) throw new Error(`data/${f}.json: ${res.status}`);
     return res.json();
   }));
-  data = { sim, household };
+  data = { sim, household, display };
   slider.setAttribute("aria-valuetext", valueText());
   slider.addEventListener("input", () => { state.P = Number(slider.value); update(); });
   // re-render at the container width (plan H6)

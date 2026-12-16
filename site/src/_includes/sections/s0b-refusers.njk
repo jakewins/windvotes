@@ -1,25 +1,21 @@
 {#- "Vems nej?" (review 6 H1, lead 2026-12-14): the effect if all parks of one refuser group
-    had been built. Neutral wording: who decided and on what basis, no judgement. #}
+    had been built. Neutral wording: who decided and on what basis, no judgement.
+    Editorial pass 4 (user 2026-12-16): no caption, notes or bullet list; one price column, the
+    change of the period-mean SE4 price vs the actual (sim by_refuser ...delta_mean_price_se4_eur_mwh),
+    shown in kr/kWh. #}
 <section id="vems" aria-labelledby="vems-h">
   <h2 id="vems-h">{{ str.vems_h }}</h2>
-  <p>{{ "vems_intro" | t | safe }}</p>
+  <p id="vems-intro">{{ "vems_intro" | t | safe }}</p>
   <div class="table-wrap">
-  <table class="refusers">
-    <caption>{{ "vems_caption" | t | safe }}</caption>
+  <table class="refusers" aria-describedby="vems-intro">
     <thead><tr>{% for c in str.vems_cols %}<th scope="col"{% if loop.index0 > 0 %} class="num"{% endif %}>{{ c }}</th>{% endfor %}</tr></thead>
     <tbody>
     {%- for g in d.sim.by_refuser.order %}
       {%- set k = "sim#by_refuser/groups/" + g + "/" %}
-      <tr><th scope="row">{{ str.vems_rows[g] }}</th><td class="num">{% num k + "n_parks", "int" %}</td><td class="num">{% num k + "total_gw", "dec1" %}</td><td class="num">{% num k + "central_mean_price_se4", "int" %}</td><td class="num">{% num k + "central", "pct5s" %}</td></tr>
+      <tr><th scope="row">{{ str.vems_rows[g] }}</th><td class="num">{% num k + "n_parks", "int" %}</td><td class="num">{% num k + "total_gw", "dec1" %}</td><td class="num">{% num k + "delta_mean_price_se4_eur_mwh", "krkwh" %}</td></tr>
     {%- endfor %}
-      <tr class="total"><th scope="row">{{ str.vems_all }}</th><td class="num">{% num "sim#by_refuser/all/n_parks", "int" %}</td><td class="num">{% num "sim#by_refuser/all/total_gw", "dec1" %}</td><td class="num">{% num "sim#by_refuser/all/central_mean_price_se4", "int" %}</td><td class="num">{% num "sim#by_refuser/all/central", "pct5s" %}</td></tr>
+      <tr class="total"><th scope="row">{{ str.vems_all }}</th><td class="num">{% num "sim#by_refuser/all/n_parks", "int" %}</td><td class="num">{% num "sim#by_refuser/all/total_gw", "dec1" %}</td><td class="num">{% num "sim#by_refuser/all/delta_mean_price_se4_eur_mwh", "krkwh" %}</td></tr>
     </tbody>
   </table>
   </div>
-  <ul class="vems-notes">
-    <li>{{ "vems_municipality" | t | safe }}</li>
-    <li>{{ "vems_courts" | t | safe }}</li>
-    <li>{{ "vems_government" | t | safe }}</li>
-  </ul>
-  <p class="note">{{ "vems_note" | t | safe }}</p>
 </section>

@@ -68,9 +68,17 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
   the same model with the effect counted only up to 2.0 GW of total SE4 wind
   (`sim.method_compare`).
 - **Vems nej?** (`s0b-refusers.njk`): for municipalities, courts and county boards, and the
-  government, the number of parks, GW, mean SE4 price and share of expensive QH removed if all
-  of that group's parks had been built, with the page's model (central), from
-  `sim.by_refuser`. Aurora is included there. Wording is neutral.
+  government, the number of parks, GW and the change of the mean SE4 price vs the actual
+  (`delta_mean_price_se4_eur_mwh`, shown in kr/kWh) if all of that group's parks had been
+  built, with the page's model, from `sim.by_refuser`. Editorial pass 4 removed the caption,
+  the "dyra kvartar" column, the bullet list and the closing note (user decision).
+- **Prices in kr/kWh (editorial pass 4, user 2026-12-16).** Presentation only: the model,
+  `site/data` and the CSV downloads stay in EUR/MWh. `data/display.json` records the rate
+  (`fx`: the latest Riksbank SEKEURPMI daily rate, its date, series, source and URL), fetched by
+  the export; `--no-fetch` reuses the recorded rate. `core.js` formats `krkwh` (EUR/MWh ×
+  rate / 1000, two decimals) and `ore` (öre/kWh, for thresholds and the β per 100 MW) take the
+  rate as an explicit argument: `numberSpan` reads it from the data object (`fxOf(data)`),
+  `dailyChart` from `opts.eurSek`. The November bill keeps its own November-average rate.
 - "Så räknade vi" keeps the threshold table, now for the page's model.
 
 ## Files
@@ -82,7 +90,10 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
     src/strings/sv.json       all Swedish copy
     src/js/main.js            client: slider, chart re-render, table sort/filter
     src/css/site.css          palette tokens (plan §4), dark mode, layout
-    tests/check-numbers.mjs   every data-k matches its data; no bare digits in copy; banned words
+    tests/check-numbers.mjs   every data-k matches its data (price spans at the display rate);
+                              every price span in copy carries its unit; no € in reader copy
+                              except the method's unit sentence and the model β; the rate is
+                              recorded with date/series/source; no bare digits in copy; banned words
                               (floor claims, SEK, "Kontroll", the old cap wording, blame words,
                               Stora Middelgrund as uncertain, the dual-framing phrases, the
                               proxy "percentil"/"högsta uppmätta" copy); β 0.016 and the capped

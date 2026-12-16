@@ -65,7 +65,8 @@
     "n_offshore": 3,
     "n_defence": 0,
     "central": 0.061,
-    "central_mean_price_se4": 203.0
+    "central_mean_price_se4": 203.0,
+    "delta_mean_price_se4_eur_mwh": -8.5
    },
    "courts_and_county": {
     "key": "courts_and_county",
@@ -74,7 +75,8 @@
     "n_offshore": 0,
     "n_defence": 0,
     "central": 0.006,
-    "central_mean_price_se4": 210.1
+    "central_mean_price_se4": 210.1,
+    "delta_mean_price_se4_eur_mwh": -1.4
    },
    "government_only_excl_uncertain_zone": {
     "key": "government_only_excl_uncertain_zone",
@@ -83,7 +85,8 @@
     "n_offshore": 5,
     "n_defence": 5,
     "central": 0.428,
-    "central_mean_price_se4": 176.4
+    "central_mean_price_se4": 176.4,
+    "delta_mean_price_se4_eur_mwh": -35.1
    }
   },
   "order": [
@@ -95,7 +98,8 @@
    "n_parks": 50,
    "total_gw": 11.51,
    "central": 0.503,
-   "central_mean_price_se4": 171.9
+   "central_mean_price_se4": 171.9,
+   "delta_mean_price_se4_eur_mwh": -39.6
   }
  },
  "method_compare": {

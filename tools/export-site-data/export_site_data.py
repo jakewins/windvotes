@@ -9,7 +9,8 @@ data/wind-parks/*.toml and INDEX.md (step 2), data/vetoed-production-parks.csv (
 data/household/site.json (step 12: the November bill of a model heat-pump villa).
 Writes into site/data/:
 
-    sim.json  market.json  wind-spread.json  parks.json  household.json  manifest.json
+    sim.json  market.json  wind-spread.json  parks.json  household.json  display.json
+    manifest.json
     downloads/parks.csv  downloads/sim-summary.csv  downloads/daily-max.csv
 
 The site-facing shapes are defined in research/7c-site-plan.md section 2 (with the 7d
@@ -19,6 +20,11 @@ changes its output, fix the mapping here, never in the site JS.
 
 Provisional inputs are exported (marked `provisional: true`, and the page shows a banner).
 `--final` refuses to export when anything is provisional, for a release build.
+
+display.json (editorial pass 4, user 2026-12-16) holds the EUR/SEK rate the page uses to show
+prices in kr/kWh: the latest Riksbank SEKEURPMI daily observation, fetched over TLS (verified)
+from the SWEA API. `--no-fetch` reuses the rate already recorded in site/data/display.json, so
+a rebuild is reproducible. The model and every exported price stay in EUR/MWh.
 """
 
 from __future__ import annotations
@@ -35,6 +41,7 @@ import tomllib
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import httpx
 import polars as pl
 import pyarrow.parquet as pq
 
@@ -58,6 +65,13 @@ PROD_PARKS_CSV = ROOT / "data" / "vetoed-production-parks.csv"
 PRODUCTION = ROOT / "data" / "vetoed-production.pqt"
 HOUSEHOLD_JSON = ROOT / "data" / "household" / "site.json"     # step 12
 HOUSEHOLD_PARAMS = ROOT / "data" / "household" / "params.toml"
+# Editorial pass 4: the display rate for kr/kWh (presentation only; the model is in EUR/MWh)
+FX_SERIES = "SEKEURPMI"
+FX_LATEST_URL = f"https://api.riksbank.se/swea/v1/Observations/Latest/{FX_SERIES}"
+FX_SOURCE = "Sveriges Riksbank, SWEA API, series SEKEURPMI (SEK per EUR, daily fixing)"
+FX_PLAUSIBLE = (8.0, 15.0)      # SEK per EUR; outside this the fetch is treated as broken
+FX_MAX_AGE_DAYS = 7             # warn if the latest observation is older than this
+DISPLAY_JSON = OUT / "display.json"
 # Step 12: kr on the page are rounded to this step (no false precision), kWh to KWH_STEP.
 KR_STEP = 10
 KWH_STEP = 10
@@ -305,6 +319,10 @@ def build_sim(src: dict) -> dict:
             "n_defence": req(vs, "grounds", src=f"site.json variants.{key}").get("defence", 0),
             "central": r(req(ba, "central", "share_removed", src=w), 3),
             "central_mean_price_se4": r(req(ba, "central", "mean_price_se4", src=w), 1)})
+        # editorial pass 4: the change of the period-mean SE4 price vs the actual (the page's
+        # Vems column), from the rounded values so the table's arithmetic adds up
+        groups[-1]["delta_mean_price_se4_eur_mwh"] = r(
+            groups[-1]["central_mean_price_se4"] - out["baseline"]["mean_price_se4_eur_mwh"], 1)
     ba_all = req(src, "built_all", hcv)
     if sum(g["n_parks"] for g in groups) != req(ba_all, "n_parks", src=f"site.json built_all.{hcv}"):
         die(f"refuser groups do not add up to variant {hcv}")
@@ -316,6 +334,12 @@ def build_sim(src: dict) -> dict:
                 "central_mean_price_se4":
                     r(req(ba_all, "central", "mean_price_se4", src=f"site.json built_all.{hcv}"), 1)},
     }
+    bra = out["by_refuser"]["all"]
+    bra["delta_mean_price_se4_eur_mwh"] = r(
+        bra["central_mean_price_se4"] - out["baseline"]["mean_price_se4_eur_mwh"], 1)
+    for g in [*groups, bra]:
+        if g["delta_mean_price_se4_eur_mwh"] > 0:
+            die(f"Vems nej?: building parks raises the mean SE4 price ({g})")
     # the page's 100 % (the slider's last state) must be the "Vems nej?" total (M3)
     page = out["variants"][hcv]["cases"][hcc]["rules"][hcb]
     if (page["share_removed"][100] != out["by_refuser"]["all"]["central"]
@@ -453,6 +477,8 @@ def build_household(sim: dict) -> dict:
     return {
         "schema_version": 1,
         "month": req(src, "month", src=w), "days": req(src, "days", src=w),
+        # the bill's year, for the copy ("novemberräkning 2026"); month is "YYYY-MM"
+        "year": int(req(src, "month", src=w)[:4]),
         "kr_step": KR_STEP,
         "kwh": rnd(req(src, "kwh", src=w), KWH_STEP),
         "electricity_cost_kr": cost_kr,
@@ -485,6 +511,51 @@ def build_household(sim: dict) -> dict:
         "supplier_fee_kr_month": r(par["supplier_fee_sek_month"], 0),
         "balance_temp_c": r(par["balance_temp_c"], 0),
     }
+
+
+# ---- display.json (editorial pass 4) ------------------------------------------------------
+def fetch_fx() -> dict:
+    """The latest Riksbank SEKEURPMI daily observation. httpx verifies TLS (certifi); never
+    disable that. Stops on anything that does not look like one recent, plausible rate."""
+    try:
+        resp = httpx.get(FX_LATEST_URL, timeout=60,
+                         headers={"User-Agent": "windvotes research (non-commercial)"})
+        resp.raise_for_status()
+        obs = resp.json()
+    except (httpx.HTTPError, ValueError) as e:
+        die(f"Riksbank {FX_SERIES} fetch failed ({e}); use --no-fetch to keep the recorded rate")
+    if not isinstance(obs, dict) or not isinstance(obs.get("value"), (int, float)) \
+            or not isinstance(obs.get("date"), str):
+        die(f"Riksbank {FX_SERIES}: unexpected answer {obs!r}")
+    day = dt.date.fromisoformat(obs["date"])
+    today = dt.datetime.now(TZ).date()
+    if day > today:
+        die(f"Riksbank {FX_SERIES} observation is dated in the future ({day})")
+    if (today - day).days > FX_MAX_AGE_DAYS:
+        warn(f"Riksbank {FX_SERIES} latest observation is {day}, {(today - day).days} days old")
+    if not FX_PLAUSIBLE[0] < obs["value"] < FX_PLAUSIBLE[1]:
+        die(f"Riksbank {FX_SERIES} {obs['value']} is outside {FX_PLAUSIBLE}")
+    return {"eur_sek": float(obs["value"]), "date": day.isoformat(), "series": FX_SERIES,
+            "source": FX_SOURCE, "url": FX_LATEST_URL,
+            "fetched_utc": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()}
+
+
+def build_display(no_fetch: bool) -> dict:
+    """The rate the page converts EUR/MWh to kr/kWh with (kr/kWh = EUR/MWh x eur_sek / 1000).
+    Presentation only: the model, sim.json and the downloads stay in EUR/MWh."""
+    if no_fetch:
+        if not DISPLAY_JSON.exists():
+            die(f"--no-fetch: {DISPLAY_JSON.relative_to(ROOT)} has no recorded rate; run without it once")
+        fx = req(json.loads(DISPLAY_JSON.read_text()), "fx", src="site/data/display.json")
+        for k in ("eur_sek", "date", "series", "source", "url"):
+            req(fx, k, src="site/data/display.json fx")
+        if fx["series"] != FX_SERIES or not FX_PLAUSIBLE[0] < fx["eur_sek"] < FX_PLAUSIBLE[1]:
+            die(f"site/data/display.json fx is not a plausible {FX_SERIES} rate: {fx}")
+    else:
+        fx = fetch_fx()
+    return {"schema_version": 1, "fx": fx,
+            "note": "Prices on the page are EUR/MWh x fx.eur_sek / 1000 = kr/kWh (excl. VAT). "
+                    "The model and the downloads are in EUR/MWh."}
 
 
 # ---- market.json --------------------------------------------------------------------------
@@ -851,6 +922,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--final", action="store_true",
                     help="refuse to export if any input is provisional (release build)")
+    ap.add_argument("--no-fetch", action="store_true",
+                    help="reuse the EUR/SEK rate recorded in site/data/display.json "
+                         "(reproducible rebuild; no network)")
     args = ap.parse_args()
 
     cfg = json.loads(SITE_CONFIG.read_text())
@@ -870,6 +944,7 @@ def main() -> None:
     wind = build_wind_spread(sim, json.loads(SIM_JSON.read_text()))
     parks, park_inputs = build_parks(sim_full, repo_url)
     household = build_household(sim)
+    display = build_display(args.no_fetch)
 
     prod_meta = pq.read_schema(PRODUCTION).metadata or {}
     prod_prov = prod_meta.get(b"provisional", b"false").lower() in (b"true", b"1")
@@ -881,7 +956,7 @@ def main() -> None:
 
     for name, obj in (("sim.json", sim), ("market.json", market),
                       ("wind-spread.json", wind), ("parks.json", parks),
-                      ("household.json", household)):
+                      ("household.json", household), ("display.json", display)):
         dump(name, obj)
     write_downloads(sim_full, parks)
 
@@ -898,6 +973,8 @@ def main() -> None:
         "provisional": provisional,
         "any_provisional": any(provisional.values()),
         "warnings": WARNINGS,
+        # editorial pass 4: the display rate (also in display.json)
+        "fx": {k: display["fx"][k] for k in ("eur_sek", "date", "series", "source")},
         "inputs": [{"path": str(p.relative_to(ROOT)), "sha256": sha256(p),
                     "committed": str(p.relative_to(ROOT)) in tracked
                     and str(p.relative_to(ROOT)) not in dirty}

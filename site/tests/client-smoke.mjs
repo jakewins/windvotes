@@ -3,17 +3,19 @@
 // data-kt template on the page must resolve and format, and the daily chart must render
 // without NaN, with one bar per day, at phone and desktop widths.
 import fs from "node:fs";
-import { resolve, fillKey, format } from "../src/js/core.js";
+import { resolve, fillKey, format, fxOf } from "../src/js/core.js";
 import { dailyChart } from "../src/js/charts/daily.js";
 
 const ROOT = new URL("../", import.meta.url);
 const html = fs.readFileSync(new URL("_site/index.html", ROOT), "utf8");
 const sim = JSON.parse(fs.readFileSync(new URL("_site/data/sim.json", ROOT), "utf8"));
 const household = JSON.parse(fs.readFileSync(new URL("_site/data/household.json", ROOT), "utf8"));
+const display = JSON.parse(fs.readFileSync(new URL("_site/data/display.json", ROOT), "utf8"));
 const cfg = JSON.parse(html.match(/<script type="application\/json" id="page-cfg">([\s\S]*?)<\/script>/)[1]);
 const tpls = [...new Map([...html.matchAll(/data-kt="([^"]+)" data-fmt="([^"]+)"/g)]
   .map((m) => [m[1] + "|" + m[2], [m[1], m[2]]])).values()];
-const data = { sim, household }; // what main.js fetches
+const data = { sim, household, display }; // what main.js fetches
+const fx = fxOf(data);
 const D = sim.daily_max.n_days;
 let n = 0;
 const errors = [];
@@ -22,10 +24,12 @@ let prevMean = Infinity;
 for (let P = 0; P <= 100; P++) {
   const state = { ...cfg.state, P };
   try {
-    for (const [t, fmt] of tpls) { format(resolve(data, fillKey(t, state)), fmt, "sv"); n++; }
+    for (const [t, fmt] of tpls) { format(resolve(data, fillKey(t, state)), fmt, "sv", fx); n++; }
     for (const w of [280, 328, 360, 720]) {
-      const svg = dailyChart(sim, { pct: P, width: w, lang: "sv", labels: cfg.labels });
+      const svg = dailyChart(sim, { pct: P, width: w, lang: "sv", labels: cfg.labels, eurSek: fx });
       if (/NaN|undefined|Infinity/.test(svg)) throw new Error(`NaN/undefined in svg at width ${w}`);
+      // editorial pass 4: the chart is in kr/kWh
+      if (/€|EUR/.test(svg) || !svg.includes("kr/kWh")) throw new Error(`chart is not in kr/kWh at width ${w}`);
       if ((svg.match(/<rect class="bar"/g) || []).length !== D) throw new Error(`not ${D} bars at width ${w}`);
       if (!new RegExp(`width="${Math.max(280, w)}"`).test(svg)) throw new Error(`svg is not ${w} px wide`);
       n++;
@@ -37,6 +41,7 @@ for (let P = 0; P <= 100; P++) {
 }
 if (!tpls.length) errors.push("no reactive (data-kt) elements on the page");
 if (!tpls.some(([t]) => t.startsWith("sim#daily_max/p50/{P}/"))) errors.push("the daily table does not follow the slider");
+if (!tpls.some(([t, f]) => t.startsWith("sim#daily_max/p50/{P}/") && f === "krkwh")) errors.push("the daily table's live column is not in kr/kWh");
 if (!tpls.some(([t]) => t === "household#electricity_cost_kr/{P}")) errors.push("the bill headline does not follow the slider");
 if (!tpls.some(([t]) => t === "household#saving_kr/{P}")) errors.push("the bill saving does not follow the slider");
 if (!tpls.some(([t]) => t === "sim#pct/{P}")) errors.push("the slider label does not show the pct");
