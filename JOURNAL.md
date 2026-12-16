@@ -1386,3 +1386,38 @@ who chose to decide after 13c, together with the SE3 question. The page is uncha
   - The offshore profile is borrowed from SE4.
   - The SE3 capacity figure is end-2025 and was read from a chart label.
   - The Energimyndigheten PxWeb could not be read (TLS chain; verification not disabled).
+
+## 2026-12-16 — review: step 13c (SE3 effect)
+- **Reproduced** with an independent loader:
+  - window: 5 860/5 860 QH, DST ok;
+  - prices: SE2 is identical in both files;
+  - capacities and November load: 1 665.784 kWh, 5 679.878 kr;
+  - SE3 at 50 %: 84.3 / 112.5;
+  - combined SE4 upper and lower: 126.0 / 154.2 / 165.3 / 173.6;
+  - bills: 3 531 / 4 318 / 4 456 / 4 756 kr.
+  - The cap formula is right.
+- **H1.** The "lower" bracket is not a lower bound. It gives SE4 the full SE3 drop in QH that are
+  coupled only because the SE4 parks pushed SE4 to the *old* SE3 price.
+  - The consistent version is `lower_cons`: SE4_new = max(SE3_new, SE4 − β4·A) where SE3→SE4 was
+    congested. It is added to the script, T5 and the 13c doc.
+  - Result: −2.7 % uncapped / −1.9 % capped; the bill is 4 821 / 4 861 kr (SE4-only 4 978).
+  - At β4 0.011 it is about −1 %.
+- **H2.** "upper" is the page formula with a new SE3. It contradicts the page premise (SE4 is cut
+  off from SE3 in 96 % of QH), and its only empirical support is confounded (review-13a H2). Do
+  not show it.
+- **M-items.**
+  - **M1.** "Large" holds for SE3 (−19 % to −39 %) but not for SE4.
+  - **M2.** An inventory would not reduce the binding uncertainty, which is the cap/extrapolation,
+    SE2/hydro and pass-through. Capacity low→high moves SE3 −32→−47 %.
+  - **M3.** The cap is a fair conservative case.
+  - **M4.** Offshore CF ×0.8 changes little: SE3 −35.5 % / −18 %.
+- **L-items.**
+  - **L1.** Upper subtracts d3 where SE4 < SE3.
+  - **L2.** The €0.5 band lets SE4 go below SE2 by €0.5 or less.
+  - **L3.** Taggen is missing from the sim set (negligible).
+- **Recommendation.**
+  - Use `lower_cons` as the SE4 central.
+  - Do not do an SE3 inventory. Add one caveat sentence on the page.
+  - If the user wants a two-area slider, it needs an SE3 price model, not MW.
+- **Unchanged.** The page, the sim, β and the site are unchanged. Write-up:
+  research/review-13c-se3-effect.md.

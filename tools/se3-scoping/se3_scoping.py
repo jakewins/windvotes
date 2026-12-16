@@ -106,6 +106,19 @@ def se4_draws(in_scope, df, beta: float) -> np.ndarray:
     return se4[None, :] - sim.reduction((se4 - se3)[None, :], A, beta)
 
 
+def se4_added(in_scope, df) -> np.ndarray:
+    """K x T added SE4 MW at pct 50 (same parks, orders and production case as se4_draws);
+    needed for the congestion-consistent lower bracket (review-13c H1)."""
+    vi = sim.VARIANTS.index("excl_uncertain_zone")
+    idx = [i for i, p in enumerate(in_scope) if p.slug not in sim.UNCERTAIN_ZONE]
+    mult = sim.PRODUCTION_CASES["central"]
+    P = (np.vstack([df[in_scope[i].slug].to_numpy().astype(float) for i in idx])
+         * np.array([mult[in_scope[i].kind] for i in idx])[:, None])
+    orders = sim.build_orders(len(idx), np.random.default_rng([sim.SEED, vi]))
+    m = int(np.floor(PCT_SE4 / 100 * len(idx) + 0.5))
+    return sim.subset_matrix(orders, m) @ P
+
+
 def se4_cf(in_scope, df, kind: str) -> np.ndarray:
     """Capacity factor of the counted SE4 parks of `kind` (all counted, incl. Aurora), central
     production case, on the df grid."""
@@ -172,6 +185,10 @@ def main() -> None:
            f"{day_local[0]} .. {day_local[-1]}: {T} QH, {days} days")
     for b in BETA4:
         draws[b] = draws[b][:, ii]
+    added4 = se4_added(in_scope, df)[:, ii]
+    for b in BETA4:
+        if np.max(np.abs(draws[b] - (se4 - sim.reduction((se4 - se3)[None, :], added4, b)))) > 1e-9:
+            die("se4_added does not reproduce se4_draws")
     se4p = {b: np.median(draws[b], axis=0) for b in BETA4}   # per-QH p50 (as pct_050)
     se4p[0.016] = pct50["price_se4_median_eur_mwh"].to_numpy().astype(float)[ii]
 
@@ -269,9 +286,19 @@ def main() -> None:
                 eff = np.minimum(added, np.maximum(0.0, SE3_OBSERVED_MAX_MW - se3_wind)) \
                     if capped else added
                 d3 = sim.reduction(sp32, eff, BETA32_CENTRAL)
-                for br in ("upper", "lower"):
-                    C = D - (d3[None, :] if br == "upper"
-                             else np.where(np.abs(D - se3[None, :]) <= COUPLED_EUR, d3[None, :], 0.0))
+                se3n = se3 - d3
+                for br in ("upper", "lower", "lower_cons"):
+                    if br == "upper":
+                        C = D - d3[None, :]
+                    elif br == "lower":
+                        C = D - np.where(np.abs(D - se3[None, :]) <= COUPLED_EUR, d3[None, :], 0.0)
+                    else:
+                        # review-13c H1: where SE3->SE4 was congested (actual SE4-SE3 > 0.5) SE4's
+                        # own price is independent of SE3; the SE4 parks lower it by b4*added4 and
+                        # the floor is now SE3_new. Coupled QH follow SE3; SE4 < SE3 unchanged.
+                        C = np.where(sp43[None, :] > COUPLED_EUR,
+                                     np.maximum(se3n[None, :], se4[None, :] - b4 * added4),
+                                     np.where(sp43[None, :] >= -COUPLED_EUR, D - d3[None, :], D))
                     dm = np.maximum.reduceat(C, starts, axis=1)          # K x days
                     xrows.append({"beta4": b4, "fraction": f, "capped": capped, "bracket": br,
                                   "mean_price_median": float(np.median(C.mean(axis=1))),
@@ -373,7 +400,7 @@ def tables(res: pl.DataFrame, xres: pl.DataFrame, base: dict) -> None:
           "| bill median kr [p5, p95] |")
     print("|---|---|---|---|---|---|---|")
     for r in xres.iter_rows(named=True):
-        if r["fraction"] == 0 and (r["capped"] or r["bracket"] == "lower"):
+        if r["fraction"] == 0 and (r["capped"] or r["bracket"] != "upper"):
             continue
         print(f"| {r['beta4']} | {r['fraction']:.0%} | {'capped' if r['capped'] else 'uncapped'} | "
               f"{r['bracket']} | {r['mean_price_median']:.1f} | {r['mean_dmax_p50']:.1f} | "

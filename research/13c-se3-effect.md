@@ -1,6 +1,6 @@
 # Step 13c: what would building refused SE3 wind do to SE3 and SE4 prices? (scoping)
 
-Agent: step 13c author, 2026-12-16. **Status: unreviewed.** Part of step 13 (TASK.md). It is an
+Agent: step 13c author, 2026-12-16. **Status: reviewed adversarially (research/review-13c-se3-effect.md); the review added the congestion-consistent lower bracket `lower_cons` (T5) and recommends it as the SE4 central.** Part of step 13 (TASK.md). It is an
 order-of-magnitude check that feeds the step-13 decision rule. It is not a simulation. No parks are
 drawn: the 13b capacity is scaled by a fraction. Code: `tools/se3-scoping/se3_scoping.py`
 (`uv run --package se3-scoping se3-scoping`, about 30 s, deterministic). Output:
@@ -24,6 +24,12 @@ The page, the sim, the β values and the site are unchanged.
   |---|---|---|
   | upper | €125.9 (−30 %) | €154.2 (−14 %) |
   | lower | €165.3 (−8 %) | €173.6 (−3 %) |
+  | lower_cons (review) | €174.9 (−2.7 %) | €176.3 (−1.9 %) |
+
+  *Review note (H1):* the `lower` bracket is not the lower bound. Where the SE4 parks push SE4 to
+  the old SE3 price, `lower` hands SE4 the whole SE3 drop, although SE4 had only reached the old
+  SE3 price because of its own parks. With SE3 cheaper, the gap opens again. `lower_cons` keeps the
+  congestion logic consistent: SE4_new = max(SE3_new, SE4 − β4·added4) where SE4−SE3 > €0.5.
 
   With β4 0.011 the relative changes are almost the same: −29 / −14 / −4 / −2 % (per-draw rows
   in T5; per-QH-median rows in T2b).
@@ -34,6 +40,7 @@ The page, the sim, the β values and the site are unchanged.
   |---|---|---|
   | upper | 3 530 kr (−1 448 kr) | 4 318 kr (−660 kr) |
   | lower | 4 456 kr (−522 kr) | 4 756 kr (−222 kr) |
+  | lower_cons (review) | 4 821 kr (−157 kr) | 4 861 kr (−117 kr) |
 
 - **Decision-rule input: large.** The effect on SE3 is far above 1–2 % in every variant. On SE4 at
   50 % it is large in every bracket and cap combination except lower + capped. That case gives −3 %
@@ -154,6 +161,10 @@ step-6 per-QH median across draws:
     files are rounded to 0.01). At 0.016 and 0.010 the median over draws of the period-mean SE4
     price equals `summary.pqt` exactly (179.6154, 189.5412).
 - Upper: `SE4_comb = SE4p − d3`.
+- Lower, congestion-consistent (`lower_cons`, added by the review, per draw only, T5): where the
+  actual SE4−SE3 > €0.5, `SE4_comb = max(SE3_new, SE4 − β4·added4)` (SE4's own price is set
+  locally while SE3→SE4 is congested, and the floor drops to SE3_new); where |SE4−SE3| ≤ €0.5,
+  `SE4p − d3`; where SE4 < SE3 − €0.5, unchanged.
 - Lower: `SE4_comb = SE4p − d3` where |SE4p − SE3| ≤ €0.5, else `SE4p`. The coupling test uses
   the post-SE4-parks spread: at 50 % the SE4 parks couple 31 % of QH (per-QH median), against
   2.2 % actually.
@@ -311,21 +322,29 @@ median and p5/p95 of the November bill. The 0 % rows are the SE4-parks-only page
 | 0.016 | 0% | uncapped | upper | 179.8 | 268.7 | 4978 [4794, 5348] |
 | 0.016 | 50% | uncapped | upper | 125.9 | 211.3 | 3530 [3346, 3900] |
 | 0.016 | 50% | uncapped | lower | 165.3 | 264.5 | 4456 [3782, 5266] |
+| 0.016 | 50% | uncapped | lower_cons | 174.9 | 266.2 | 4821 [4309, 5341] |
 | 0.016 | 50% | capped | upper | 154.2 | 242.0 | 4318 [4134, 4688] |
 | 0.016 | 50% | capped | lower | 173.6 | 265.8 | 4756 [4410, 5312] |
+| 0.016 | 50% | capped | lower_cons | 176.3 | 266.4 | 4861 [4512, 5342] |
 | 0.016 | 100% | uncapped | upper | 107.9 | 185.6 | 3047 [2863, 3417] |
 | 0.016 | 100% | uncapped | lower | 163.0 | 264.5 | 4355 [3585, 5251] |
+| 0.016 | 100% | uncapped | lower_cons | 174.8 | 266.2 | 4821 [4309, 5341] |
 | 0.016 | 100% | capped | upper | 151.8 | 238.7 | 4246 [4062, 4616] |
 | 0.016 | 100% | capped | lower | 173.5 | 265.8 | 4754 [4408, 5312] |
+| 0.016 | 100% | capped | lower_cons | 176.3 | 266.4 | 4861 [4511, 5342] |
 | 0.011 | 0% | uncapped | upper | 188.0 | 277.4 | 5141 [4921, 5449] |
 | 0.011 | 50% | uncapped | upper | 134.1 | 219.5 | 3693 [3473, 4000] |
 | 0.011 | 50% | uncapped | lower | 179.6 | 275.2 | 4847 [4263, 5430] |
+| 0.011 | 50% | uncapped | lower_cons | 186.0 | 276.3 | 5085 [4710, 5446] |
 | 0.011 | 50% | capped | upper | 162.4 | 250.8 | 4481 [4261, 4789] |
 | 0.011 | 50% | capped | lower | 184.4 | 276.2 | 5012 [4654, 5439] |
+| 0.011 | 50% | capped | lower_cons | 186.4 | 276.6 | 5092 [4771, 5447] |
 | 0.011 | 100% | uncapped | upper | 116.0 | 194.0 | 3210 [2990, 3517] |
 | 0.011 | 100% | uncapped | lower | 178.2 | 275.2 | 4794 [4134, 5419] |
+| 0.011 | 100% | uncapped | lower_cons | 185.9 | 276.3 | 5085 [4710, 5446] |
 | 0.011 | 100% | capped | upper | 160.0 | 247.6 | 4409 [4189, 4716] |
 | 0.011 | 100% | capped | lower | 184.3 | 276.2 | 5011 [4652, 5439] |
+| 0.011 | 100% | capped | lower_cons | 186.3 | 276.6 | 5092 [4771, 5447] |
 
 ## The bill (central case, SE4 parks at the page's 50 %, November 2026, electricity cost incl. VAT)
 
@@ -337,6 +356,7 @@ median and p5/p95 of the November bill. The 0 % rows are the SE4-parks-only page
 | + SE3 parks, upper bracket, capped 3.87 GW | 50 % | 4 318 kr (−660 kr, −13 %) | 4 321 kr |
 | + SE3 parks, lower bracket, uncapped | 50 % | **4 456 kr** (−522 kr, −10 %) | 4 469 kr |
 | + SE3 parks, lower bracket, capped | 50 % | 4 756 kr (−222 kr, −4 %) | 4 765 kr |
+| + SE3 parks, lower_cons (review), uncapped / capped | 50 % | **4 821 kr** (−157 kr) / 4 861 kr (−117 kr) | – |
 | + SE3 parks 100 %, upper / lower, uncapped | 100 % | 3 047 / 4 355 kr | 3 050 / 4 375 kr |
 
 With β4 0.011 (SE4-only 5 141 kr): upper uncapped 3 693 kr, lower uncapped 4 847 kr, upper capped
@@ -377,9 +397,16 @@ The rule asks whether the effect on SE4 and on SE3 is small (about 1–2 %).
 | upper bracket, capped 3.87 GW | −14 % | −14 % | **no, large** |
 | lower bracket, uncapped | −8 % | −4 % | **no, moderate** |
 | lower bracket, capped | −3 % | −2 % | borderline |
+| lower_cons (review), uncapped / capped | −2.7 % / −1.9 % | −1.1 % / −0.9 % | **small (at the 1–2 % line)** |
 | SE3 mean (SE3 parks 50 %), uncapped / capped | −39 % / −19 % | | **no, large** |
 
-**Verdict: large.** Only the most conservative corner (lower bracket and capped) approaches the
+*Review (research/review-13c-se3-effect.md):* for the page's area the defensible central is
+`lower_cons`: −2 to −3 % at β4 0.016 (bill 4 978 → about 4 820–4 860 kr), about −1 % at β4 0.011.
+`upper` is the page model's own arithmetic carried over to a change in SE3. It contradicts the
+page's premise that SE4 is expensive because it is cut off from SE3. It is an upper bound only.
+SE3 itself: large (−19 % capped to −39 % uncapped at 50 %).
+
+**Author's verdict: large.** Only the most conservative corner (lower bracket and capped) approaches the
 1–2 % line for SE4. SE3 itself moves by −12 % to −61 % in every variant. Under the TASK rule,
 the next step is to propose a full SE3 inventory and a two-area slider to the user.
 
