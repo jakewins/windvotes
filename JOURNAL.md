@@ -1250,3 +1250,25 @@ not trusted (review-10 H1). Agreed plan:
 3. An order-of-magnitude effect.
 Only if that is large do we build an inventory and a two-area slider. Spec is in TASK.md
 step 13. Author, then adversarial review.
+
+## 2026-12-16 — agent: step 13b, rough refused SE3 wind capacity (unreviewed)
+- **Output.** `research/13b-se3-refused-capacity.md`, plus `data/se3-refused-rough.csv` with its README. No TOMLs.
+- **Totals.** Refused since 2014 under the SE4 definition: **17.9 / 25.0 / 35.8 GW** (low/central/high).
+  - **Onshore:** 4.6 / 7.3 / 11.0 GW, about 1 050 / 1 410 / 1 850 turbines. These are estimates from Westander EO3 aggregates (A: 1 146 not-granted application turbines 2014–2025; B: 584 pre-application vetoes 2021–25; C: 115 samråd vetoes 2014–19). Era ratings average 5.2 MW/turbine. The scaling is calibrated on SE4: the same formula gives 722 turbines for SE4, while the reviewed index has 411, or 551 with the 2021 gap.
+  - **Offshore:** 13.2 / 17.8 / 24.8 GW from named projects.
+    - 2024-11-04 defence refusals: Erik Segersäll, Pleione, Skidbladner, Dyning, Delta North.
+    - Långgrund (refused 2024-03-21 after 4 municipal vetoes).
+    - 2026-07-16 refusals: Olof Skötkonung (overlaps Najaderna), Mareld, Västvind.
+    - Territorial-sea vetoes: Simpevarp and Vänerhavet.
+    - High only: Gävle Öst (zone unknown), Najaderna, Galatea (site went to Kattegatt Syd), and an unidentified Gävle veto.
+- **By decision type (central).** Government 14.5 GW, municipal 8.6 GW, county board/court 2.0 GW.
+- **SE2 exclusions.** The Bothnian Sea refusals of 2026-07-16 (Lambda N, Sigma, Eystrasalt, Sylen, Gretas Klackar 1; about 20 GW) are excluded as SE2-coast. None states a grid point.
+- **Kept in SE4.** Aurora and Stora Middelgrund stay in SE4. Moving them would shift up to 6.4 GW.
+- **Context.** The central figure is about 1.4× the SE4 counted set (17.4 GW). Onshore is about 3.5× SE4 onshore.
+- **Weak points.**
+  - EO3 phase split assumed national.
+  - Single-zone calibration.
+  - No primary MW for Erik Segersäll or Långgrund.
+  - Several offshore quotes gathered by a research subagent and not re-fetched.
+  - Browser checks: Mariestadstidningen, an Oskarshamn KF decision, the Gävle 26-turbine veto.
+- **Not done.** The 13a β is not yet applied; that waits for 13a.
