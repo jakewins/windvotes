@@ -193,3 +193,29 @@ month seams and the forecast tail matched to 0.0005 m/s.
 - Wording: 180 m is 200 m scaled by a fixed profile. The negative-α share is now split
   by kind. The forecast tail is no longer described as day-ahead market information.
   Added caveats on coastal cells and cell distance.
+
+## SE3 parks (step 15A)
+
+Same source, model, heights, processing and schema as above. Only the park list, the raw
+cache and the period end differ.
+
+- **Run:** `uv run --package fetch-weather fetch-weather --zone SE3` (add `--no-fetch` to
+  rebuild from the cache).
+- **Parks:** `data/wind-parks-se3/*.toml` only (`slug`, `kind`, `location.lat/lon`). There is
+  no INDEX.md fallback. Every TOML gets a file, `in_scope = false` included, as for SE4.
+- **Files:** `data/weather/<slug>.pqt` next to the SE4 files, plus `locations-se3.csv` (same
+  columns as `locations.csv`). The tool exits before fetching if an SE3 slug is also an SE4
+  slug (SE4 TOML stem, INDEX.md row or `locations.csv` row), so it cannot overwrite an SE4
+  file.
+- **Raw cache:** `data/raw/open-meteo/weather-se3/` (gitignored). The SE4 cache in
+  `data/raw/open-meteo/weather/` is never read or written in SE3 mode.
+- **Period:** the same QH as the SE4 files. The exclusive end defaults to the last `ts_utc`
+  of the first park in `locations.csv`, + 15 min. That is currently `2026-12-15T23:00Z`, 7300
+  QH from `2026-09-30T22:00Z`. `--end-utc <ISO time>` overrides it, in either zone.
+- **Seam caveat:** the SE3 files are fetched later than the SE4 files. Hours that were still
+  forecasts when SE4 was fetched (the last ~1–2 days) can differ slightly between the zones
+  until both are re-run with final values.
+- **Test options:** `--parks-dir`, `--out-dir` and `--raw-dir` redirect the inputs and
+  outputs, for example to `$TMPDIR`. A test on 2026-12-16 with two dummy points (Karlstad
+  onshore, off Gotland on a sea cell) wrote 7300-row files whose schema and `ts_utc` equal
+  `triton.pqt`.

@@ -14,7 +14,15 @@ selection, location) in data/raw/open-meteo/weather/. A cached entry is re-fetch
 it was fetched more than FINAL_AFTER_DAYS after its chunk ended, because recent hours are
 still forecasts.
 
-Usage: uv run --package fetch-weather fetch-weather [--no-fetch]
+SE3 (step 15A): `--zone SE3` reads data/wind-parks-se3/*.toml (TOMLs only, no INDEX
+fallback), caches raw responses in data/raw/open-meteo/weather-se3/ (the SE4 cache is never
+touched), writes data/weather/<slug>.pqt (same schema) and data/weather/locations-se3.csv,
+and refuses any slug that is also an SE4 park. Its period ends where the SE4 files end
+(last ts_utc of the first park in data/weather/locations.csv, + 15 min), so both zones
+cover the same QH. `--end-utc` overrides the exclusive end in either zone.
+
+Usage: uv run --package fetch-weather fetch-weather [--no-fetch] [--zone SE3]
+         [--end-utc 2026-12-15T23:00Z] [--parks-dir D --out-dir D --raw-dir D]   (dirs: tests)
 """
 
 from __future__ import annotations
@@ -37,6 +45,10 @@ ROOT = Path(__file__).resolve().parents[2]
 PARKS_DIR = ROOT / "data/wind-parks"
 RAW = ROOT / "data/raw/open-meteo/weather"
 OUT = ROOT / "data/weather"
+SE4_WEATHER = ROOT / "data/weather"     # reference for the SE3 period and slug collisions
+ZONE_DIRS = {"SE4": (PARKS_DIR, RAW, "locations.csv"),
+             "SE3": (ROOT / "data/wind-parks-se3", ROOT / "data/raw/open-meteo/weather-se3",
+                     "locations-se3.csv")}
 
 CET = ZoneInfo("Europe/Stockholm")
 UTC = timezone.utc
@@ -76,9 +88,11 @@ class Park:
 
 # --------------------------------------------------------------------------- parks
 
-def load_parks() -> list[Park]:
+def load_parks(index_fallback: bool = True) -> list[Park]:
     tomls = sorted(PARKS_DIR.glob("*.toml"))
     parks: list[Park] = []
+    if not tomls and not index_fallback:
+        sys.exit(f"no TOMLs in {PARKS_DIR}")
     if tomls:
         for p in tomls:
             d = tomllib.loads(p.read_text())
@@ -115,6 +129,31 @@ def period_end() -> datetime:
     tomorrow = datetime.now(CET).date() + timedelta(days=1)
     end_day = datetime.combine(tomorrow + timedelta(days=1), datetime.min.time(), CET)
     return min(end_day.astimezone(UTC), END_EXCL)
+
+
+def se4_end() -> datetime:
+    """Exclusive end of the SE4 weather files (SE3 must cover the same QH)."""
+    slug = pl.read_csv(SE4_WEATHER / "locations.csv")["slug"][0]
+    return pl.read_parquet(SE4_WEATHER / f"{slug}.pqt")["ts_utc"].max() + QH
+
+
+def se4_slugs() -> set[str]:
+    """Every slug the SE4 data uses: TOML stems, INDEX.md rows, SE4 weather locations."""
+    out = {p.stem for p in ZONE_DIRS["SE4"][0].glob("*.toml")}
+    for line in (ZONE_DIRS["SE4"][0] / "INDEX.md").read_text().splitlines():
+        m = re.match(r"^\|\s*\d+\s*\|\s*`([a-z0-9-]+)`\s*\|", line)
+        if m:
+            out.add(m.group(1))
+    return out | set(pl.read_csv(SE4_WEATHER / "locations.csv")["slug"].to_list())
+
+
+def arg(name: str) -> str | None:
+    if name not in sys.argv:
+        return None
+    i = sys.argv.index(name)
+    if i + 1 >= len(sys.argv):
+        sys.exit(f"{name} needs a value")
+    return sys.argv[i + 1]
 
 
 def chunks(first: date, last: date) -> list[tuple[date, date]]:
@@ -244,12 +283,26 @@ def validate(df: pl.DataFrame, end: datetime, slug: str) -> None:
 
 
 def main() -> None:
+    global PARKS_DIR, RAW, OUT
     no_fetch = "--no-fetch" in sys.argv
-    parks = load_parks()
+    zone = arg("--zone") or "SE4"
+    if zone not in ZONE_DIRS:
+        sys.exit(f"--zone must be one of {sorted(ZONE_DIRS)}")
+    PARKS_DIR, RAW, locations = ZONE_DIRS[zone]
+    PARKS_DIR = Path(arg("--parks-dir") or PARKS_DIR)
+    RAW = Path(arg("--raw-dir") or RAW)
+    OUT = Path(arg("--out-dir") or OUT)
+    parks = load_parks(index_fallback=zone == "SE4")
     slugs = [p.slug for p in parks]
     if len(slugs) != len(set(slugs)):
         sys.exit("duplicate slugs")
-    end = period_end()
+    if zone != "SE4" and (clash := sorted(set(slugs) & se4_slugs())):
+        sys.exit(f"{zone} slugs also used by SE4 parks (would overwrite their weather): {clash}")
+    end_arg = arg("--end-utc")
+    if end_arg:
+        end = datetime.fromisoformat(end_arg).astimezone(UTC)
+    else:
+        end = period_end() if zone == "SE4" else se4_end()
     last_day = (end - timedelta(minutes=1)).date()   # UTC date holding the last needed hour
     print(f"period {START.isoformat()} .. {end.isoformat()} (excl), {int((end - START) / QH)} QH")
     raw = fetch(parks, last_day, no_fetch)
@@ -261,8 +314,9 @@ def main() -> None:
         df.write_parquet(OUT / f"{p.slug}.pqt")
         meta.update({f"mean_{z}m_m_s": round(float(df[f"wind_speed_{z}m_m_s"].mean()), 2) for z in HEIGHTS})
         metas.append(meta)
-    pl.DataFrame(metas).write_csv(OUT / "locations.csv")
-    print(f"wrote {len(parks)} files to {OUT.relative_to(ROOT)}/ + locations.csv")
+    pl.DataFrame(metas).write_csv(OUT / locations)
+    shown = OUT.relative_to(ROOT) if OUT.is_relative_to(ROOT) else OUT
+    print(f"wrote {len(parks)} files to {shown}/ + {locations}")
 
 
 if __name__ == "__main__":

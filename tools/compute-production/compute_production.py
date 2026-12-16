@@ -21,7 +21,15 @@ actual wind production (data/market/se4_prodcons.pqt).
 Capacity: data/wind-parks/*.toml (capacity.nameplate_mw, capacity.hub_height_m, kind,
 overlap.counted, slug). Until those exist: PROVISIONAL fallback from INDEX.md.
 
-Usage: uv run --package compute-production compute-production [--no-fetch]
+SE3 (step 15A): `--zone SE3` uses data/wind-parks-se3/*.toml (TOML only, no INDEX
+fallback; counted = overlap.counted and in_scope), the same weather folder, and the SAME
+physics and parameters (no recalibration). Outputs data/vetoed-production-se3{.pqt,
+-parks.csv,-validation.csv}. Its validation is out-of-sample: the SE4-calibrated model on
+the built SE3 fleet (Vindbrukskollen "Uppförd", ELID SE3) against eSett SE3 actual wind
+(data/market-history/se_zones_q4_2026.pqt). `--validate-only` stops after the validation.
+
+Usage: uv run --package compute-production compute-production [--no-fetch] [--zone SE3]
+         [--validate-only]
 """
 
 from __future__ import annotations
@@ -104,6 +112,17 @@ SENSITIVITIES = {"per_qh_alpha": ("per_qh", 0.5, 0.813, 1.0),
 # fjärde kvartalet 2025" (2026-02-19), chart "Fördelning av vindkraft per elområde":
 # SE4 2 687 MW in operation, 0 under construction.
 SE4_INSTALLED_MW = 2687.0
+# Installed SE3 wind, in operation end of Q1 2026 (latest per-zone figure found): Green
+# Power Sweden, "Kvartalsstatistik, Första kvartalet 2026" (2026-06-02), chart "Fördelning
+# av vindkraft per elområde, Installerad effekt samt vindkraftsprojekt under byggnation, i
+# MW": SE3 4 721 MW "I drift", 356 MW "Under byggnation" (https://mb.cision.com/Main/155/
+# 4355787/4125315.pdf, accessed 2026-12-17). End of 2025 (Q4 2025 report): 4 555 MW.
+SE3_INSTALLED_MW = 4721.0
+# Production cases of tools/simulate-parks-built (PRODUCTION_CASES), written to the SE3
+# parks CSV as cf_case_<name> = cf x multiplier by kind.
+PRODUCTION_CASES = {"low": {"onshore": 0.92, "offshore": 1.0},
+                    "central": {"onshore": 1.0, "offshore": 1.171},
+                    "high": {"onshore": 1.15, "offshore": 1.25}}
 
 # --------------------------------------------------------------------------- physics
 
@@ -193,20 +212,30 @@ def _num(s: str) -> float | None:
     return float(m.group(1)) if m else None
 
 
-def load_parks() -> list[Park]:
+def load_parks(z: Zone) -> list[Park]:
     """TOML where one exists, INDEX.md fallback (PROVISIONAL) for every other INDEX slug.
     Review fix: previously the existence of *any* TOML switched off the INDEX fallback, so a
-    partly finished step 2b silently dropped every park without a TOML."""
+    partly finished step 2b silently dropped every park without a TOML.
+    SE3: TOMLs only, and in_scope = false parks are written with counted = false (the rule
+    tools/simulate-parks-built applies when it reads the TOMLs)."""
     parks: list[Park] = []
-    for p in sorted(PARKS_DIR.glob("*.toml")):
+    for p in sorted(z.parks_dir.glob("*.toml")):
         d = tomllib.loads(p.read_text())
         cap = d.get("capacity", {})
         if "nameplate_mw" not in cap:
             sys.exit(f"{p.name}: no capacity.nameplate_mw")
         kind = d["kind"]
+        counted = d.get("overlap", {}).get("counted", True)
+        if z.name != "SE4":
+            counted = bool(counted) and d.get("in_scope", True)
         parks.append(Park(d.get("slug", p.stem), kind, float(cap["nameplate_mw"]),
-                          float(cap.get("hub_height_m", DEFAULT_HUB_M[kind])),
-                          d.get("overlap", {}).get("counted", True), "toml"))
+                          float(cap.get("hub_height_m", DEFAULT_HUB_M[kind])), counted, "toml"))
+    if not z.index_fallback:
+        # review fix: an SE3 slug equal to an SE4 slug would silently read the SE4 park's weather
+        se4 = {p.stem for p in PARKS_DIR.glob("*.toml")}
+        if clash := sorted(p.slug for p in parks if p.slug in se4):
+            sys.exit(f"{z.name} slugs also used by SE4 parks: {clash}")
+        return parks
     have = {p.slug for p in parks}
     for p in _index_parks():
         if p.slug not in have:
@@ -297,28 +326,77 @@ FLEET_OFFSHORE = [  # name, lat, lon, n, rated MW, rotor m, hub m
 ]
 
 
-def load_fleet() -> pl.DataFrame:
-    """Built SE4 turbines: one row per turbine with lat, lon, hub_m, rated_mw, rotor_m, cell."""
+@dataclass(frozen=True)
+class Zone:
+    name: str
+    parks_dir: Path
+    index_fallback: bool       # SE4 only: INDEX.md rows without a TOML (PROVISIONAL)
+    raw_om: Path               # fleet weather cache
+    actuals: Path
+    actual_col: str
+    actual_label: str
+    installed_mw: float
+    offshore: list             # built offshore parks missing from VBK (as FLEET_OFFSHORE)
+    out: Path
+    out_parks: Path
+    out_valid: Path
+    readme: str
+
+
+ZONES = {
+    "SE4": Zone("SE4", PARKS_DIR, True, RAW_OM, ACTUALS, "prod_wind_mw", "Nord Pool SE4 actual wind",
+                SE4_INSTALLED_MW, FLEET_OFFSHORE, OUT, OUT_PARKS, OUT_VALID,
+                "data/vetoed-production.README.md"),
+    # SE3: no built offshore park is missing from VBK except Bockstigen (Gotland, ~2.75-3.3 MW,
+    # hub height unknown, sources disagree; left out, 0.06 % of the fleet). Vindpark Vänern
+    # (Gässlingegrund, 10 x 3 MW, lake) is in VBK and is modelled like the rest (land cell).
+    "SE3": Zone("SE3", ROOT / "data/wind-parks-se3", False, ROOT / "data/raw/open-meteo/se3-fleet",
+                ROOT / "data/market-history/se_zones_q4_2026.pqt", "se3_wind_mw", "eSett SE3 actual wind",
+                SE3_INSTALLED_MW, [], ROOT / "data/vetoed-production-se3.pqt",
+                ROOT / "data/vetoed-production-se3-parks.csv", ROOT / "data/vetoed-production-se3-validation.csv",
+                "data/vetoed-production-se3.README.md"),
+}
+
+
+def load_fleet(z: Zone) -> pl.DataFrame:
+    """Built turbines of the zone: one row per turbine with lat, lon, hub_m, rated_mw, rotor_m, cell."""
     con = sqlite3.connect(VBK / "verk/ext_foms_val.VBK_miljotillstand_vindkraftverk.gpkg")
     con.execute(f"attach '{VBK / 'omr/ext_foms_val.VBK_miljotillstand_projektomrade.gpkg'}' as o")
     rows = con.execute("""
-        select v.TIV_ID, v.PROJNAMN, v.Y_KOORD, v.X_KOORD, v.NAVHOJD, v.ROTDIAMETER, v.INST_EFFEKT_TOT
+        select v.TIV_ID, v.PROJNAMN, v.Y_KOORD, v.X_KOORD, v.NAVHOJD, v.ROTDIAMETER, v.INST_EFFEKT_TOT,
+               v.TOTALHOJD, v.MODELL
         from ext_foms_val_VBK_miljotillstand_vindkraftverk v
         join o.ext_foms_val_VBK_miljotillstand_projektomrade p
           on substr(v.TIV_ID, 1, instr(v.TIV_ID, '-') - 1) = p.TIO_ID
-        where v.STATUS = 'Uppförd' and p.ELID = 'SE4'""").fetchall()
-    df = pl.DataFrame(rows, schema=["tiv_id", "project", "n", "e", "hub_m", "rotor_m", "rated_mw"],
-                      orient="row")
+        where v.STATUS = 'Uppförd' and p.ELID = ?""", (z.name,)).fetchall()
+    rows = [_fill_hub_rotor(r) for r in rows]
+    df = pl.DataFrame([r[:7] for r in rows if r[4] is not None and r[5] is not None],
+                      schema=["tiv_id", "project", "n", "e", "hub_m", "rotor_m", "rated_mw"], orient="row")
+    if len(df) < len(rows):
+        print(f"note: dropped {len(rows) - len(df)} built {z.name} turbines without hub height or rotor")
     lat, lon = sweref99tm_to_wgs84(df["n"].to_numpy(), df["e"].to_numpy())
     df = df.with_columns(lat=pl.Series(lat), lon=pl.Series(lon), cell=pl.lit("land")).drop("n", "e")
-    off = pl.DataFrame([{"tiv_id": f"{nm}-{i}", "project": nm, "hub_m": h, "rotor_m": d, "rated_mw": mw,
-                         "lat": la, "lon": lo, "cell": "sea"}
-                        for nm, la, lo, k, mw, d, h in FLEET_OFFSHORE for i in range(k)])
-    df = pl.concat([df, off.select(df.columns)], how="vertical_relaxed")
+    if z.offshore:
+        off = pl.DataFrame([{"tiv_id": f"{nm}-{i}", "project": nm, "hub_m": h, "rotor_m": d, "rated_mw": mw,
+                             "lat": la, "lon": lo, "cell": "sea"}
+                            for nm, la, lo, k, mw, d, h in z.offshore for i in range(k)])
+        df = pl.concat([df, off.select(df.columns)], how="vertical_relaxed")
     # IFS grid ~9 km: group turbines into ~0.1 deg x 0.15 deg boxes, one weather point each
     df = df.with_columns(box=pl.format("{}:{}:{}", pl.col("cell"), (pl.col("lat") / 0.1).round(0),
                                        (pl.col("lon") / 0.15).round(0)))
     return df
+
+
+def _fill_hub_rotor(r: tuple) -> tuple:
+    """VBK rows missing NAVHOJD/ROTDIAMETER (none in SE4; 5 in SE3, Lebo SG-6,6-155): rotor from
+    the model name's trailing number, hub = TOTALHOJD - rotor/2."""
+    tiv, proj, n, e, hub, rotor, mw, tip, model = r
+    if rotor is None and model:
+        m = re.search(r"-(\d{2,3})$", model.strip())
+        rotor = float(m.group(1)) if m else None
+    if hub is None and tip is not None and rotor is not None:
+        hub = round(float(tip) - rotor / 2)
+    return tiv, proj, n, e, hub, rotor, mw, tip, model
 
 
 def fleet_points(fleet: pl.DataFrame) -> dict[str, tuple[float, float, str]]:
@@ -337,10 +415,10 @@ client = httpx.Client(timeout=120, headers={"User-Agent": "windvotes research (n
 
 
 def fetch_fleet_weather(points: dict[str, tuple[float, float, str]], first: date, last: date,
-                        no_fetch: bool) -> dict[str, dict]:
+                        no_fetch: bool, raw_om: Path = RAW_OM) -> dict[str, dict]:
     """Hourly 100/200 m IFS wind for each fleet point over [first, last] (UTC dates).
     One cache file per (period, cell); keyed by 'lat,lon'."""
-    RAW_OM.mkdir(parents=True, exist_ok=True)
+    raw_om.mkdir(parents=True, exist_ok=True)
     out: dict[str, dict] = {}
     final_now = (datetime.now(UTC).date() - last).days > FINAL_AFTER_DAYS
 
@@ -353,7 +431,7 @@ def fetch_fleet_weather(points: dict[str, tuple[float, float, str]], first: date
 
     for cell in ("land", "sea"):
         keys = {f"{la:.4f},{lo:.4f}": b for b, (la, lo, c) in points.items() if c == cell}
-        path = RAW_OM / f"{MODEL}_{cell}_{first}_{last}.json"
+        path = raw_om / f"{MODEL}_{cell}_{first}_{last}.json"
         cache = json.loads(path.read_text()) if path.exists() else {}
         absent = [k for k in keys if k not in cache]
         stale = [k for k in keys if k in cache and not is_final(cache[k])]
@@ -432,30 +510,31 @@ def _qh_cache(wx: dict[str, dict], box: str, tq: np.ndarray) -> tuple[np.ndarray
     return _QH[box]
 
 
-def stats(model_cf: np.ndarray, actual_cf: np.ndarray) -> dict:
+def stats(model_cf: np.ndarray, actual_cf: np.ndarray, installed_mw: float = SE4_INSTALLED_MW) -> dict:
     d = model_cf - actual_cf
     return {"r": float(np.corrcoef(model_cf, actual_cf)[0, 1]), "model_cf": float(model_cf.mean()),
             "actual_cf": float(actual_cf.mean()), "bias_cf": float(d.mean()),
             "rmse_cf": float(np.sqrt((d ** 2).mean())),
             "model_p95_cf": float(np.percentile(model_cf, 95)), "actual_p95_cf": float(np.percentile(actual_cf, 95)),
-            "bias_mw": float(d.mean() * SE4_INSTALLED_MW),
-            "rmse_mw": float(np.sqrt((d ** 2).mean()) * SE4_INSTALLED_MW)}
+            "bias_mw": float(d.mean() * installed_mw),
+            "rmse_mw": float(np.sqrt((d ** 2).mean()) * installed_mw)}
 
 
-def validate(no_fetch: bool, start: datetime, end: datetime) -> dict:
-    fleet = load_fleet()
+def validate(no_fetch: bool, start: datetime, end: datetime, z: Zone = ZONES["SE4"]) -> dict:
+    fleet = load_fleet(z)
     pts = fleet_points(fleet)
-    print(f"SE4 fleet: {fleet.height} turbines, {fleet['rated_mw'].sum():.0f} MW "
-          f"(VBK built + Lillgrund + Kårehamn), {len(pts)} weather points; "
-          f"reference installed {SE4_INSTALLED_MW:.0f} MW")
-    wx = fetch_fleet_weather(pts, start.date(), (end - timedelta(minutes=1)).date(), no_fetch)
+    extra = "".join(f" + {nm}" for nm, *_ in z.offshore)
+    print(f"{z.name} fleet: {fleet.height} turbines, {fleet['rated_mw'].sum():.0f} MW "
+          f"(VBK built{extra}), {len(pts)} weather points; "
+          f"reference installed {z.installed_mw:.0f} MW")
+    wx = fetch_fleet_weather(pts, start.date(), (end - timedelta(minutes=1)).date(), no_fetch, z.raw_om)
     tq_all = np.arange(start.timestamp(), end.timestamp(), 900.0)
-    act = pl.read_parquet(ACTUALS).select("ts_utc", "prod_wind_mw").drop_nulls()
+    act = pl.read_parquet(z.actuals).select("ts_utc", z.actual_col).drop_nulls()
     act = act.filter((pl.col("ts_utc") >= start) & (pl.col("ts_utc") < end))
     ta = np.array([t.timestamp() for t in act["ts_utc"].to_list()])
     idx = np.searchsorted(tq_all, ta)
     assert np.all(tq_all[idx] == ta)
-    actual_cf = act["prod_wind_mw"].to_numpy() / SE4_INSTALLED_MW
+    actual_cf = act[z.actual_col].to_numpy() / z.installed_mw
     curves = {n: load_curve(n) for n in FLEET_LIBRARY}
     sea_mw = fleet.filter(pl.col("cell") == "sea")["rated_mw"].sum()
     fleet_loss = float(sea_mw / fleet["rated_mw"].sum())   # offshore share of fleet MW
@@ -471,8 +550,11 @@ def validate(no_fetch: bool, start: datetime, end: datetime) -> dict:
         g_all, fl = fleet_gross_cf(fleet, wx, tq_all, curves, scale, mode, ws)
         g = g_all[idx]
         k = float((g * actual_cf).sum() / (g * g).sum())     # least-squares (1 - loss)
-        for label, kk in (("prior_loss", 1 - prior_loss), ("fitted_loss", k)):
-            s = stats(kk * g, actual_cf)
+        levels = [("prior_loss", 1 - prior_loss), ("fitted_loss", k)]
+        if z.name != "SE4":   # out of sample: the SE4-calibrated level, as used for the parks
+            levels.append(("se4_cal", (1 - prior_loss) * LEVEL_CAL))
+        for label, kk in levels:
+            s = stats(kk * g, actual_cf, z.installed_mw)
             s.update(shear=mode, smooth_scale=scale, wind_scale=ws, loss_label=label, loss=1 - kk,
                      level_vs_prior=kk / (1 - prior_loss), fleet_cf_period=float(kk * g_all.mean()))
             rows.append(s)
@@ -484,10 +566,10 @@ def validate(no_fetch: bool, start: datetime, end: datetime) -> dict:
                                   "model_cf", "actual_cf", "bias_cf", "rmse_cf", "bias_mw", "rmse_mw",
                                   "model_p95_cf", "actual_p95_cf",
                                   "fleet_cf_period")
-    v.write_csv(OUT_VALID, float_precision=4)
-    with pl.Config(tbl_rows=30, tbl_cols=20, float_precision=3):
-        print(f"validation vs Nord Pool SE4 actual wind, {len(ta)} QH "
-              f"{act['ts_utc'].min()} .. {act['ts_utc'].max()} (CF = MW / {SE4_INSTALLED_MW:.0f}):")
+    v.write_csv(z.out_valid, float_precision=4)
+    with pl.Config(tbl_rows=30 if z.name == "SE4" else 70, tbl_cols=20, float_precision=3):
+        print(f"validation vs {z.actual_label}, {len(ta)} QH "
+              f"{act['ts_utc'].min()} .. {act['ts_utc'].max()} (CF = MW / {z.installed_mw:.0f}):")
         print(v)
         print("curve mix (MW) of the built fleet at the default smoothing:")
         print(curve_mix)
@@ -496,7 +578,15 @@ def validate(no_fetch: bool, start: datetime, end: datetime) -> dict:
           f"bias {best['bias_mw']:.0f} MW, RMSE {best['rmse_mw']:.0f} MW")
     cur = v.filter((pl.col("shear") == SHEAR_MODE) & (pl.col("smooth_scale") == SMOOTH_SCALE)
                    & (pl.col("wind_scale") == 1.0) & (pl.col("loss_label") == "fitted_loss"))["level_vs_prior"][0]
-    if abs(cur - LEVEL_CAL) > 0.02:
+    if z.name != "SE4":
+        oos = v.filter((pl.col("shear") == SHEAR_MODE) & (pl.col("smooth_scale") == SMOOTH_SCALE)
+                       & (pl.col("wind_scale") == 1.0) & (pl.col("loss_label") == "se4_cal")).row(0, named=True)
+        print(f"{z.name} out-of-sample (central, LEVEL_CAL {LEVEL_CAL}): r {oos['r']:.3f}, model CF "
+              f"{oos['model_cf']:.3f} vs actual {oos['actual_cf']:.3f}, bias {oos['bias_mw']:.0f} MW, RMSE "
+              f"{oos['rmse_mw']:.0f} MW, p95 {oos['model_p95_cf']:.3f} / {oos['actual_p95_cf']:.3f}; "
+              f"{z.name}-fitted level would be {cur:.3f}. VBK built {fleet['rated_mw'].sum():.0f} MW of "
+              f"{z.installed_mw:.0f} MW installed ({fleet['rated_mw'].sum() / z.installed_mw:.1%}).")
+    elif abs(cur - LEVEL_CAL) > 0.02:
         print(f"WARNING: fitted level {cur:.3f} differs from LEVEL_CAL {LEVEL_CAL} - recalibrate?")
     return v
 
@@ -514,19 +604,45 @@ def run_parks(parks: list[Park], shear: str, scale: float, level: float | dict[s
 
 def main() -> None:
     no_fetch = "--no-fetch" in sys.argv
-    parks = load_parks()
+    if sys.argv[-1] == "--zone":   # review fix: a missing value used to fall back to SE4 silently
+        sys.exit("--zone needs a value")
+    zone = sys.argv[sys.argv.index("--zone") + 1] if "--zone" in sys.argv else "SE4"
+    if zone not in ZONES:
+        sys.exit(f"--zone must be one of {sorted(ZONES)}")
+    z = ZONES[zone]
+    parks = load_parks(z)
     for p in [p for p in parks if not (WEATHER / f"{p.slug}.pqt").exists()]:
         print(f"skip {p.slug}: no weather file (no coordinates?)", file=sys.stderr)
     parks = [p for p in parks if (WEATHER / f"{p.slug}.pqt").exists()]
     provisional = any(p.basis != "toml" for p in parks)
-    # Period = whatever data/weather covers (step 3 decides).
-    w0 = pl.read_parquet(next(WEATHER.glob("*.pqt")))
+    # Period = whatever data/weather covers (step 3 decides). SE3: its own parks' files
+    # (fetch-weather --zone SE3 ends them where SE4 ends), all of which must agree.
+    # Review fix: SE4 too reads one of its own parks' files; data/weather now also holds SE3
+    # files, so an arbitrary *.pqt could belong to the other zone.
+    w0 = pl.read_parquet(WEATHER / f"{parks[0].slug}.pqt" if parks else next(WEATHER.glob("*.pqt")))
     start, end = w0["ts_utc"].min(), w0["ts_utc"].max() + QH
-    validate(no_fetch, start, end)
+    if zone != "SE4":
+        for p in parks:
+            ts = pl.read_parquet(WEATHER / f"{p.slug}.pqt", columns=["ts_utc"])["ts_utc"]
+            if (ts.min(), ts.max() + QH) != (start, end):
+                sys.exit(f"{p.slug}: weather period differs from {parks[0].slug}; re-run fetch-weather --zone {zone}")
+    v = validate(no_fetch, start, end, z)
+    sens_args = dict(SENSITIVITIES)
+    if zone != "SE4":
+        # "SE3-fit" sensitivity (lead, 2026-12-17): central chain with the level factor fitted
+        # on the zone's own built fleet instead of LEVEL_CAL.
+        fit = v.filter((pl.col("shear") == SHEAR_MODE) & (pl.col("smooth_scale") == SMOOTH_SCALE)
+                       & (pl.col("wind_scale") == 1.0) & (pl.col("loss_label") == "fitted_loss"))["level_vs_prior"][0]
+        print(f"{zone}-fitted level (sensitivity cf_{zone.lower()}_fitted_level): {fit:.3f} x prior "
+              f"(central uses LEVEL_CAL {LEVEL_CAL})")
+        sens_args[f"{zone.lower()}_fitted_level"] = (SHEAR_MODE, SMOOTH_SCALE, fit, 1.0)
+    if "--validate-only" in sys.argv or not parks:
+        print(f"no {zone} parks with weather; validation only" if not parks else "validation only")
+        return
 
     out, loss = run_parks(parks, SHEAR_MODE, SMOOTH_SCALE, LEVEL_CAL)
     sens = {n: run_parks(parks, *a)[0].group_by("slug").agg(pl.col("production_mw").mean().alias(f"mean_{n}"))
-            for n, a in SENSITIVITIES.items()}
+            for n, a in sens_args.items()}
     cet_month = pl.col("ts_utc").dt.convert_time_zone("Europe/Stockholm").dt.strftime("%Y-%m")
     monthly = out.group_by("slug", cet_month.alias("m")).agg(pl.col("production_mw").mean()).pivot(
         "m", index="slug", values="production_mw", sort_columns=True)
@@ -544,14 +660,19 @@ def main() -> None:
                        **{f"cf_{n}": (pl.col(f"mean_{n}") / pl.col("nameplate_mw")).round(4) for n in sens})
     s = s.select("slug", "kind", "counted", "nameplate_mw", "nameplate_basis", "hub_height_m", "curve", "loss",
                  pl.col("mean_mw").round(2), "cf", "^cf_.*$").sort("kind", "slug")
-    s.write_csv(OUT_PARKS)
+    if zone != "SE4":   # the sim's production cases (offshore scaling), as CFs
+        s = s.with_columns(**{f"cf_case_{c}": (pl.col("cf") * pl.col("kind").replace_strict(m)).round(4)
+                              for c, m in PRODUCTION_CASES.items()})
+    s.write_csv(z.out_parks)
 
     tbl = out.to_arrow()
     meta = {"provisional": str(provisional).lower(), "made_by": "tools/compute-production",
-            "readme": "data/vetoed-production.README.md"}
+            "readme": z.readme}
+    if zone != "SE4":
+        meta["zone"] = zone
     tbl = tbl.replace_schema_metadata({**(tbl.schema.metadata or {}),
                                        **{k.encode(): v.encode() for k, v in meta.items()}})
-    pq.write_table(tbl, OUT, compression="zstd")
+    pq.write_table(tbl, z.out, compression="zstd")
 
     with pl.Config(tbl_rows=80, tbl_cols=20, tbl_width_chars=200, fmt_str_lengths=30):
         print(s.drop("nameplate_basis", "curve", "mean_mw"))
@@ -568,8 +689,8 @@ def main() -> None:
         q = np.percentile(x, [0, 10, 25, 50, 75, 90, 100])
         print(f"{c}: nameplate {cap:.0f} MW, mean {x.mean():.0f} MW (CF {x.mean() / cap:.3f}); "
               f"p0/10/25/50/75/90/100 = {' / '.join(f'{v:.0f}' for v in q)}")
-    print(f"wrote {OUT.relative_to(ROOT)} ({out.height} rows, {out['slug'].n_unique()} parks), "
-          f"{OUT_PARKS.relative_to(ROOT)}, {OUT_VALID.relative_to(ROOT)}; provisional={provisional}")
+    print(f"wrote {z.out.relative_to(ROOT)} ({out.height} rows, {out['slug'].n_unique()} parks), "
+          f"{z.out_parks.relative_to(ROOT)}, {z.out_valid.relative_to(ROOT)}; provisional={provisional}")
 
 
 if __name__ == "__main__":
