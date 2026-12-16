@@ -3,7 +3,7 @@
 // data-kt template on the page must resolve and format, and the daily chart must render
 // without NaN, with one bar per day, at phone and desktop widths.
 import fs from "node:fs";
-import { resolve, fillKey, format, fxOf } from "../src/js/core.js";
+import { resolve, fillKey, format, priceFactorOf } from "../src/js/core.js";
 import { dailyChart } from "../src/js/charts/daily.js";
 
 const ROOT = new URL("../", import.meta.url);
@@ -15,7 +15,7 @@ const cfg = JSON.parse(html.match(/<script type="application\/json" id="page-cfg
 const tpls = [...new Map([...html.matchAll(/data-kt="([^"]+)" data-fmt="([^"]+)"/g)]
   .map((m) => [m[1] + "|" + m[2], [m[1], m[2]]])).values()];
 const data = { sim, household, display }; // what main.js fetches
-const fx = fxOf(data);
+const fx = priceFactorOf(data);
 const D = sim.daily_max.n_days;
 let n = 0;
 const errors = [];
@@ -26,7 +26,7 @@ for (let P = 0; P <= 100; P++) {
   try {
     for (const [t, fmt] of tpls) { format(resolve(data, fillKey(t, state)), fmt, "sv", fx); n++; }
     for (const w of [280, 328, 360, 720]) {
-      const svg = dailyChart(sim, { pct: P, width: w, lang: "sv", labels: cfg.labels, eurSek: fx });
+      const svg = dailyChart(sim, { pct: P, width: w, lang: "sv", labels: cfg.labels, priceFactor: fx });
       if (/NaN|undefined|Infinity/.test(svg)) throw new Error(`NaN/undefined in svg at width ${w}`);
       // editorial pass 4: the chart is in kr/kWh
       if (/€|EUR/.test(svg) || !svg.includes("kr/kWh")) throw new Error(`chart is not in kr/kWh at width ${w}`);

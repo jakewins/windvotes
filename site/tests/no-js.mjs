@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import { dailyChart } from "../src/js/charts/daily.js";
 import { dailyLabels } from "../eleventy.config.js";
+import { priceFactorOf } from "../src/js/core.js";
 
 const ROOT = new URL("../", import.meta.url);
 const html = fs.readFileSync(new URL("_site/index.html", ROOT), "utf8");
@@ -30,12 +31,15 @@ if ((svg.match(/<rect class="bar"/g) || []).length !== dm.n_days) fail(`daily ch
 if ((svg.match(/<rect class="bar"[^>]*><title>[^<]+<\/title><\/rect>/g) || []).length !== dm.n_days) fail("daily chart bars lack their labels");
 if (!/<path class="actual" d="M[\d.]+/.test(svg)) fail("daily chart has no actual-price line");
 // the prerendered chart is the 50 % state of the shared chart code, byte for byte
-const want = dailyChart(sim, { pct: 50, width: 360, lang: "sv", labels: dailyLabels(str), eurSek: display.fx.eur_sek });
+const want = dailyChart(sim, { pct: 50, width: 360, lang: "sv", labels: dailyLabels(str), priceFactor: priceFactorOf({ display }) });
 if (svg !== want) fail("prerendered daily chart differs from dailyChart(sim, pct 50)");
 // editorial pass 4: the chart, its labels and the table are in kr/kWh
 if (/€|EUR/.test(svg) || !/<text class="axis-title"[^>]*>kr\/kWh<\/text>/.test(svg)) fail("daily chart axis is not kr/kWh");
 if ((svg.match(/<title>[^<]*kr\/kWh[^<]*<\/title>/g) || []).length !== dm.n_days) fail("daily chart bar labels are not in kr/kWh");
-if (!/<desc[^>]*>[^<]*kr\/kWh[^<]*öre\/kWh[^<]*<\/desc>/.test(svg)) fail("daily chart description is not in kr/kWh / öre/kWh");
+// editorial pass 5 (user): the description gives the two means in kr/kWh with VAT; the
+// "cirka … öre/kWh lägre under N av M dagar" clause is dropped
+if (!/<desc[^>]*>[^<]*kr\/kWh[^<]*med moms[^<]*<\/desc>/.test(svg)) fail("daily chart description is not in kr/kWh with VAT");
+if (/<desc[^>]*>[^<]*(öre\/kWh|dagar)[^<]*<\/desc>/.test(svg)) fail("daily chart description still has the days-lower clause");
 // the data table fallback: one row per day, the counterfactual column follows the slider
 const table = (html.match(/<table class="daily">[\s\S]*?<\/table>/) || [""])[0];
 if ((table.match(/data-kt="sim#daily_max\/p50\/\{P\}\/\d+"/g) || []).length !== dm.n_days) fail("daily table lacks a live row per day");
@@ -71,7 +75,8 @@ if (!/<h3 id="daily-h" class="fig-heading">Dygnets högsta elpris i SE4, dag fö
 // editorial pass 2026-12-16: the 2 GW assumption is one sentence at the end of the chart note
 const note = (hero.match(/<p class="note">([\s\S]*?)<\/p>/) || [])[1] || "";
 if (!note.includes('data-k="sim#observed_se4_wind_max_mw"') || !/förutsätter/.test(note)) fail("chart note lacks the 2 GW assumption");
-if (!/spotpriser i kr\/kWh, utan moms/.test(note)) fail("chart note does not say the prices are spot prices in kr/kWh excl. VAT");
+if (!/spotpriser i kr\/kWh, med moms/.test(note)) fail("chart note does not say the prices are spot prices in kr/kWh incl. VAT");
+if (!/kr\/kWh med moms/.test(table)) fail("daily table caption does not say kr/kWh med moms");
 if (hero.includes("/share_qh_beyond_observed/")) fail("hero uses the added-alone extrapolation share (review 6 M1)");
 for (const k of [...hero.matchAll(/data-k="sim#variants\/([^/]+)\/cases\/([^/]+)\/(?:rules\/([^/]+)\/)?/g)]) {
   if (k[1] !== hc.variant || k[2] !== hc.case || (k[3] && k[3] !== hc.beta)) fail(`hero shows another model: ${k[0]}`);
@@ -89,12 +94,14 @@ for (const g of [...sim.by_refuser.order.map((g) => `groups/${g}`), "all"]) {
 }
 if (/by_refuser\/[^"]*\/(cautious|central|central_mean_price_se4)"/.test(vems)) fail("Vems nej? still shows a removed column");
 if (/<caption>|<ul|class="note"/.test(vems)) fail("Vems nej? still has its caption, notes or bullet list");
-if ((vems.match(/<th scope="col"/g) || []).length !== 4 || !/\(kr\/kWh\)<\/th>/.test(vems)) fail("Vems nej? table does not have the four columns ending in kr/kWh");
+if ((vems.match(/<th scope="col"/g) || []).length !== 4 || !/\(kr\/kWh med moms\)<\/th>/.test(vems)) fail("Vems nej? table does not have the four columns ending in kr/kWh med moms");
 // the price change is shown as a negative number (or zero)
 for (const m of vems.matchAll(/data-fmt="krkwh">([^<]*)</g)) if (!/^(−|-)?0,\d\d$|^−\d+,\d\d$/.test(m[1]) || (!/^[−-]/.test(m[1]) && m[1] !== "0,00")) fail(`Vems nej? change "${m[1]}" is not negative or zero`);
-// method: the unit sentence with the dated rate, and the downloads in €/MWh
+// method: the unit sentence with the dated rate and the VAT (pass 5), and the downloads in €/MWh without VAT
 const method = html.slice(html.indexOf('<section id="method"'), html.indexOf("</section>", html.indexOf('<section id="method"')));
-if (!method.includes('data-k="display#fx/date"') || !method.includes('data-k="display#fx/eur_sek"') || !/Filerna att ladda ner är i €\/MWh/.test(method)) fail("method lacks the dated rate or the downloads-in-€/MWh line");
+if (!method.includes('data-k="display#fx/date"') || !method.includes('data-k="display#fx/eur_sek"') || !/Filerna att ladda ner har priserna i €\/MWh, utan moms\./.test(method)) fail("method lacks the dated rate or the downloads-in-€/MWh line");
+if (!/priserna i kr\/kWh med <span data-k="display#vat\/rate" data-fmt="pct0">[^<]+<\/span> moms, omräknade med Riksbankens kurs den/.test(method)) fail("method does not say the kr/kWh prices include the VAT from display.json");
+if (!method.includes("<strong>Varför just den siffran.</strong>")) fail("method lacks the lead-in \"Varför just den siffran.\"");
 // review of pass 4: with the Vems note gone, the method's capped comparison at 100 % is the only
 // place left that says how much of the all-parks drop rests on the 2 GW extrapolation (review-11 M2)
 if (!method.includes('data-k="sim#method_compare/capped_mean_price_se4_all"') || !method.includes('data-k="sim#method_compare/page_mean_price_se4_all"')) fail("method lacks the capped all-parks comparison (the extrapolation caveat for Vems nej?'s total)");

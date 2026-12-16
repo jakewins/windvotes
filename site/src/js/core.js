@@ -36,25 +36,30 @@ function nf(lang, opts) {
 const MONTH_DATE = { day: "numeric", month: "long", timeZone: "UTC" };
 
 // Prices (editorial pass 4, user 2026-12-16): the model and site/data are in EUR/MWh; the page
-// shows kr/kWh. The rate is data (site/data/display.json fx.eur_sek, the Riksbank SEKEURPMI
-// rate on a recorded date), never a constant in code. It is passed explicitly as the 4th
-// argument of format() (`fx`); numberSpan() takes it from the data object it already holds
-// (fxOf(data)), and dailyChart() from opts.eurSek. Why explicit and not a module-level
-// setter: core.js stays pure, so the Eleventy build, the browser and the tests cannot drift
-// into using different rates, and a missing rate fails loudly instead of silently using a
-// stale one. Why convert at display time and not export kr/kWh values: data keys still point
-// at the model's own numbers (check-numbers verifies span text = format(model value, rate)),
-// and the CSV downloads stay in EUR/MWh.
-export function fxOf(data) {
+// shows kr/kWh. Editorial pass 5 (user 2026-12-16): shown prices INCLUDE VAT, as homeowners are
+// used to. Both the rate and the VAT are data (site/data/display.json: fx.eur_sek, the Riksbank
+// SEKEURPMI rate on a recorded date; vat.rate, Skatteverket via data/household/params.toml),
+// never constants in code. They reach the formats as ONE explicit multiplier, the price factor
+// pf = eur_sek x (1 + vat) (kr incl. VAT per EUR excl. VAT), passed as the 4th argument of
+// format(); numberSpan() takes it from the data object it already holds (priceFactorOf(data)),
+// and dailyChart() from opts.priceFactor. Why explicit and not a module-level setter: core.js
+// stays pure, so the Eleventy build, the browser and the tests cannot drift into using
+// different factors, and a missing rate or VAT fails loudly instead of silently using a stale
+// one. Why convert at display time and not export kr/kWh values: data keys still point at the
+// model's own numbers (check-numbers verifies span text = format(model value, factor)), and the
+// CSV downloads stay in EUR/MWh excl. VAT.
+export function priceFactorOf(data) {
   const fx = data && data.display && data.display.fx && data.display.fx.eur_sek;
   if (!(typeof fx === "number" && fx > 0)) throw new Error("no EUR/SEK rate: site/data/display.json fx.eur_sek is missing");
-  return fx;
+  const vat = data.display.vat && data.display.vat.rate;
+  if (!(typeof vat === "number" && vat > 0 && vat < 0.5)) throw new Error("no VAT rate: site/data/display.json vat.rate is missing");
+  return fx * (1 + vat);
 }
-// EUR/MWh -> kr/kWh (x rate / 1000) and -> öre/kWh (x rate / 10)
-export const eurMwhToKrKwh = (v, fx) => (v * fx) / 1000;
-function needFx(fx) {
-  if (!(typeof fx === "number" && fx > 0)) throw new Error("price format needs the EUR/SEK rate (format's 4th argument)");
-  return fx;
+// EUR/MWh excl. VAT -> kr/kWh incl. VAT (x pf / 1000) and -> öre/kWh incl. VAT (x pf / 10)
+export const eurMwhToKrKwh = (v, pf) => (v * pf) / 1000;
+function needPf(pf) {
+  if (!(typeof pf === "number" && pf > 0)) throw new Error("price format needs the price factor eur_sek x (1 + vat) (format's 4th argument)");
+  return pf;
 }
 // round first so a value that rounds to zero never shows as "−0,00"
 const noNegZero = (x, nd) => { const r = Math.round(x * 10 ** nd) / 10 ** nd; return r === 0 ? 0 : r; };
@@ -87,31 +92,31 @@ export const FORMATS = {
   // ISO date -> "12 oktober 2026" / "12 oktober"
   date: (v, l) => new Intl.DateTimeFormat(LOCALE[l], { ...MONTH_DATE, year: "numeric" }).format(new Date(v + "T00:00:00Z")),
   date_dm: (v, l) => new Intl.DateTimeFormat(LOCALE[l], MONTH_DATE).format(new Date(v + "T00:00:00Z")),
-  // a price or price difference in EUR/MWh shown as kr/kWh, two decimals: 270 -> "3,07";
-  // a difference keeps its sign (-35.1 -> "−0,40")
-  krkwh: (v, l, fx) => nf(l, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    .format(noNegZero(eurMwhToKrKwh(v, needFx(fx)), 2)),
-  // a small price step in EUR/MWh shown as öre/kWh: one decimal below 10 öre, whole öre from
-  // 10 (1.1 EUR/MWh -> "1,3"; 30 EUR/MWh -> "34"). Copy puts "cirka"/"ungefär" before it when
-  // it states a threshold, since the threshold itself is defined in EUR/MWh.
-  ore: (v, l, fx) => {
-    const o = (v * needFx(fx)) / 10;
+  // a price or price difference in EUR/MWh (excl. VAT) shown as kr/kWh incl. VAT, two
+  // decimals: 270 at pf 11.3685 x 1.25 -> "3,84"; a difference keeps its sign (-35.1 -> "−0,50")
+  krkwh: (v, l, pf) => nf(l, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    .format(noNegZero(eurMwhToKrKwh(v, needPf(pf)), 2)),
+  // a small price step in EUR/MWh shown as öre/kWh incl. VAT: one decimal below 10 öre, whole
+  // öre from 10 (1.1 EUR/MWh -> "1,6"; 30 EUR/MWh -> "43"). Copy puts "cirka"/"ungefär" before
+  // it when it states a threshold, since the threshold itself is defined in EUR/MWh.
+  ore: (v, l, pf) => {
+    const o = (v * needPf(pf)) / 10;
     const nd = Math.abs(o) < 9.95 ? 1 : 0;
     return nf(l, { minimumFractionDigits: nd, maximumFractionDigits: nd }).format(noNegZero(o, nd));
   },
 };
 
-// `fx` is the EUR/SEK rate; only the price formats (krkwh, ore) use it.
+// `pf` is the price factor (priceFactorOf); only the price formats (krkwh, ore) use it.
 export const PRICE_FORMATS = { krkwh: true, ore: true };
 
-export function format(value, fmt, lang = "sv", fx = undefined) {
+export function format(value, fmt, lang = "sv", pf = undefined) {
   const f = FORMATS[fmt];
   if (!f) throw new Error(`unknown format ${fmt}`);
   if (value === null || value === undefined || (typeof value === "number" && !Number.isFinite(value))) {
     if (fmt === "mw" || fmt === "year") return f(value, lang);
     throw new Error(`no value to format (${fmt})`);
   }
-  return f(value, lang, fx);
+  return f(value, lang, pf);
 }
 
 export function escapeHtml(s) {
@@ -122,8 +127,8 @@ export function escapeHtml(s) {
 // depends on the reader's choices so the client can re-resolve it.
 export function numberSpan(data, tpl, fmt, state, lang = "sv") {
   const key = fillKey(tpl, state);
-  const fx = fmt in PRICE_FORMATS ? fxOf(data) : undefined;
-  const text = format(resolve(data, key), fmt, lang, fx);
+  const pf = fmt in PRICE_FORMATS ? priceFactorOf(data) : undefined;
+  const text = format(resolve(data, key), fmt, lang, pf);
   const kt = tpl === key ? "" : ` data-kt="${escapeHtml(tpl)}"`;
   return `<span data-k="${escapeHtml(key)}"${kt} data-fmt="${fmt}">${escapeHtml(text)}</span>`;
 }

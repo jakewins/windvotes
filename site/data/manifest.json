@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "generated_by": "tools/export-site-data",
- "git_head": "1579592992189d1da26540d7210eccdb9f3d5f70",
+ "git_head": "5bd5983e6772c400dc7574a2cdfc8d1eae10f3b0",
  "provisional": {
   "sim": false,
   "parks": false,
@@ -14,6 +14,11 @@
   "date": "2026-12-16",
   "series": "SEKEURPMI",
   "source": "Sveriges Riksbank, SWEA API, series SEKEURPMI (SEK per EUR, daily fixing)"
+ },
+ "vat": {
+  "rate": 0.25,
+  "source_id": "SKV-MOMS",
+  "source": "Skatteverket"
  },
  "inputs": [
   {

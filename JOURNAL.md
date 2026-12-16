@@ -1604,3 +1604,44 @@ User edits to the hero:
     lead-in.
   - `check:data` fails after every commit on manifest.git_head (pre-existing).
   - L4: optionally put the rate in page-cfg.
+
+## 2026-12-16 — lead: editorial pass 5 (unreviewed)
+
+- **Prices include 25 % moms (user).** Presentation only: the model, sim.json and the CSV
+  downloads stay in €/MWh without VAT. Every kr/kWh and öre/kWh number on the page (prices,
+  differences, Vems deltas, β per 100 MW and its CI, thresholds, threshold table, capped
+  comparison) is now EUR/MWh × eur_sek × (1 + vat). The November bill line is unchanged (it
+  already included moms).
+  - **VAT is data.** `export-site-data` writes `display.json` `vat` (rate 0.25, source_id
+    SKV-MOMS, Skatteverket, URL and quote) from `data/household/params.toml` `vat` and its
+    source row in `data/household/README.md`; it stops if the rate is implausible or differs
+    from `data/household/site.json` params.vat. Never fetched, so `--no-fetch` re-reads it.
+    Also in manifest.json `vat`.
+  - **Mechanism.** One explicit multiplier replaces the rate: `priceFactorOf(data)` =
+    fx.eur_sek × (1 + vat.rate) (core.js; throws if either is missing) is format()'s 4th
+    argument; `numberSpan` takes it from the data object, `dailyChart` from
+    `opts.priceFactor` (was `opts.eurSek`; `fxOf` is gone). Build, main.js and tests use it.
+  - At 11.3685 × 1.25 = 14.2106: chart desc 3,94 vs 4,28 kr/kWh; Vems −0,12 / −0,02 /
+    −0,50 / −0,56; β 1,6 öre per 100 MW (CI 0,7–2,9; week/day FE 1,6/1,7; simpler 2,3);
+    thresholds cirka 14 and 43 öre; threshold table 7,1 / 14 / 28; capped 2,86 vs 2,67
+    (actual 3,01), all built 2,84 vs 2,44. Chart axis is now 0–15 in steps of 5.
+  - **Copy.** "utan moms" → "med moms" in the chart note, desc, day-table caption and the
+    Vems header ("Medelpris SE4, ändring (kr/kWh med moms)"). Method "Priser i kr/kWh":
+    "… priserna i kr/kWh med 25 % moms, omräknade med Riksbankens kurs den 16 december 2026
+    … Filerna att ladda ner har priserna i €/MWh, utan moms. Novemberräkningen räknar vi i
+    stället om med Riksbankens snitt för november, 11,10 kr per euro." (review-4 O3).
+- **Chart desc (user):** the "cirka … öre/kWh eller mer lägre under N av M dagar" clause is
+  dropped; the desc gives the two means only.
+- **Method lead-in (user):** "Varför 0,011." → "Varför just den siffran."
+- **Lede (user):** "Kommuner, domstolar och regeringen har stoppat vindkraft som skulle ha
+  anslutits i SE4. Vad hade hänt om parkerna hade byggts?" No test referred to the old text.
+- **Tests.** check-numbers computes the factor itself (rate × (1 + vat)), requires
+  priceFactorOf to agree, and verifies every price span at it; checks display/manifest vat,
+  that it equals the bill's VAT, and the Skatteverket source; the page must say "med moms"
+  (≥ 3) and "utan moms" only in the downloads sentence (a mutation test caught an injected
+  "utan moms"); the €/MWh allowance is still exactly 3. no-js: desc has kr/kWh + "med moms"
+  and no öre/dagar clause; Vems header, table caption, the VAT span in the method and the new
+  lead-in. Export --final --no-fetch 0 warnings; npm test ok (481 spans).
+- **Open.** The threshold table header says only "öre/kWh, ungefär" (moms is stated in the
+  method). A VAT-inclusive spread threshold ("dyr kvart" at cirka 14 öre) is a display
+  convention; no one pays VAT on a zone difference. Proofread the changed keys.

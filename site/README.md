@@ -77,8 +77,13 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
   (`fx`: the latest Riksbank SEKEURPMI daily rate, its date, series, source and URL), fetched by
   the export; `--no-fetch` reuses the recorded rate. `core.js` formats `krkwh` (EUR/MWh ×
   rate / 1000, two decimals) and `ore` (öre/kWh, for thresholds and the β per 100 MW) take the
-  rate as an explicit argument: `numberSpan` reads it from the data object (`fxOf(data)`),
-  `dailyChart` from `opts.eurSek`. The November bill keeps its own November-average rate.
+  rate as an explicit argument. The November bill keeps its own November-average rate.
+- **Prices include VAT (editorial pass 5, user 2026-12-16).** `data/display.json` also records
+  `vat` (rate 0.25 from `data/household/params.toml`, Skatteverket [SKV-MOMS]). Every kr/kWh
+  and öre/kWh number, differences and thresholds included, is EUR/MWh × `eur_sek` × (1 + vat).
+  The formats take ONE explicit multiplier, the price factor: `numberSpan` reads it from the
+  data object (`priceFactorOf(data)`), `dailyChart` from `opts.priceFactor`. Copy says "med
+  moms"; the downloads stay in €/MWh without VAT.
 - "Så räknade vi" keeps the threshold table, now for the page's model.
 
 ## Files

@@ -8,5 +8,13 @@
   "url": "https://api.riksbank.se/swea/v1/Observations/Latest/SEKEURPMI",
   "fetched_utc": "2026-12-16T20:38:50+00:00"
  },
- "note": "Prices on the page are EUR/MWh x fx.eur_sek / 1000 = kr/kWh (excl. VAT). The model and the downloads are in EUR/MWh."
+ "vat": {
+  "rate": 0.25,
+  "source_id": "SKV-MOMS",
+  "source": "Skatteverket",
+  "url": "https://skatteverket.se/foretag/moms/saljavarorochtjanster/momssatserochundantagfranmoms",
+  "quote": "\"Det är 25 procent moms på nästan alla varor och tjänster\" (el is not on the reduced-rate lists)",
+  "from": "data/household/params.toml vat"
+ },
+ "note": "Prices on the page are EUR/MWh x fx.eur_sek x (1 + vat.rate) / 1000 = kr/kWh incl. VAT. The model and the downloads are in EUR/MWh excl. VAT."
 }

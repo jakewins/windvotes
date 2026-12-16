@@ -1,7 +1,7 @@
 // Client: slider, chart re-render at real width, parks table.
 // The page is fully prerendered; this only makes it interactive. Step 7e: one model, so the
 // slider (P) is the only reader state.
-import { resolve, fillKey, format, fxOf } from "./core.js";
+import { resolve, fillKey, format, priceFactorOf } from "./core.js";
 import { dailyChart } from "./charts/daily.js";
 
 const cfg = JSON.parse(document.getElementById("page-cfg").textContent);
@@ -14,14 +14,14 @@ function updateSpans(root = document) {
   for (const el of root.querySelectorAll("[data-kt]")) {
     const key = fillKey(el.dataset.kt, state);
     el.dataset.k = key;
-    el.textContent = format(resolve(data, key), el.dataset.fmt, lang, fxOf(data));
+    el.textContent = format(resolve(data, key), el.dataset.fmt, lang, priceFactorOf(data));
   }
 }
 
 function renderChart() {
   const box = document.getElementById("daily-box");
   const width = Math.min(box.parentElement.clientWidth, 720);
-  box.innerHTML = dailyChart(data.sim, { pct: state.P, width, lang, labels, eurSek: fxOf(data) });
+  box.innerHTML = dailyChart(data.sim, { pct: state.P, width, lang, labels, priceFactor: priceFactorOf(data) });
 }
 
 function valueText() {
@@ -53,7 +53,7 @@ const slider = document.getElementById("pct");
 
 async function initSlider() {
   // sim.json drives the chart and the price numbers; household.json the bill line (step 12);
-  // display.json the EUR/SEK rate for kr/kWh (editorial pass 4)
+  // display.json the EUR/SEK rate and VAT for kr/kWh incl. VAT (editorial passes 4/5)
   const [sim, household, display] = await Promise.all(["sim", "household", "display"].map(async (f) => {
     const res = await fetch(`data/${f}.json`);
     if (!res.ok) throw new Error(`data/${f}.json: ${res.status}`);

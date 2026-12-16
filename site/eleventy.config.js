@@ -2,10 +2,10 @@
 // tools/export-site-data) through the shared helpers in src/js/core.js, so the prerendered
 // HTML and the client use the same formatting and the same data keys.
 import fs from "node:fs";
-import { expand, numberSpan, escapeHtml, format, fxOf } from "./src/js/core.js";
+import { expand, numberSpan, escapeHtml, format, priceFactorOf } from "./src/js/core.js";
 import { dailyChart, dailyTable } from "./src/js/charts/daily.js";
 
-// display.json (editorial pass 4): the EUR/SEK rate for showing prices in kr/kWh
+// display.json (editorial pass 4/5): the EUR/SEK rate and the VAT for showing prices in kr/kWh incl. VAT
 const DATA_FILES = ["sim", "market", "wind-spread", "parks", "household", "manifest", "display"];
 const LANGS = ["sv"]; // en comes in 7d-2
 
@@ -50,12 +50,12 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("json", (v) => JSON.stringify(v).replace(/</g, "\\u003c"));
   // {% num "parks#parks/3/mw_sim", "mw" %}
   eleventyConfig.addShortcode("num", (key, fmt, lang = "sv") => numberSpan(data, key, fmt, state0, lang));
-  eleventyConfig.addShortcode("fmt", (v, fmt, lang = "sv") => escapeHtml(format(v, fmt, lang, fxOf(data))));
+  eleventyConfig.addShortcode("fmt", (v, fmt, lang = "sv") => escapeHtml(format(v, fmt, lang, priceFactorOf(data))));
   // shortcodes without arguments may receive a non-string first argument: default to sv
   const langOf = (arg) => (typeof arg === "string" && arg in strings ? arg : "sv");
   eleventyConfig.addShortcode("daily", (arg) => {
     const lang = langOf(arg);
-    const svg = dailyChart(data.sim, { pct: state0.P, width: 360, lang, labels: dailyLabels(strings[lang]), eurSek: fxOf(data) });
+    const svg = dailyChart(data.sim, { pct: state0.P, width: 360, lang, labels: dailyLabels(strings[lang]), priceFactor: priceFactorOf(data) });
     return `<div class="chart-box" id="daily-box">${svg}</div>`;
   });
   eleventyConfig.addShortcode("dailytable", (arg) => {

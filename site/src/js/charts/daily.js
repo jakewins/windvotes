@@ -3,9 +3,10 @@
 // draws of each draw's daily max); the dotted step line is the real daily max, the thin line
 // the real SE3 daily max. Pure: (sim, opts) -> SVG string; the y axis is fixed across pct so
 // the bars move against a stable scale. Text is laid out in real px at opts.width.
-// Editorial pass 4: the data are EUR/MWh; the axis, tooltips and description are kr/kWh at
-// opts.eurSek (site/data/display.json fx.eur_sek, see core.js). The bars are drawn from the
-// EUR values; only the axis ticks are chosen as round kr/kWh values.
+// Editorial pass 4/5: the data are EUR/MWh excl. VAT; the axis, tooltips and description are
+// kr/kWh incl. VAT at opts.priceFactor (eur_sek x (1 + vat) from site/data/display.json, see
+// priceFactorOf in core.js). The bars are drawn from the EUR values; only the axis ticks are
+// chosen as round kr/kWh values.
 import { format, escapeHtml, numberSpan } from "../core.js";
 
 const H = 260;
@@ -32,17 +33,17 @@ function fill(tpl, vals) {
 }
 
 export function dailyChart(sim, opts) {
-  const { pct, lang = "sv", labels, showSe3 = true, eurSek: fx } = opts;
-  if (!(typeof fx === "number" && fx > 0)) throw new Error("dailyChart needs opts.eurSek (display.json fx.eur_sek)");
-  const kr = (v) => format(v, "krkwh", lang, fx);
+  const { pct, lang = "sv", labels, showSe3 = true, priceFactor: pf } = opts;
+  if (!(typeof pf === "number" && pf > 0)) throw new Error("dailyChart needs opts.priceFactor (priceFactorOf(data): display.json fx.eur_sek x (1 + vat.rate))");
+  const kr = (v) => format(v, "krkwh", lang, pf);
   const dm = sim.daily_max;
   const width = Math.max(280, Math.round(opts.width || 360));
   const w = width - M.left - M.right;
   const h = H - M.top - M.bottom;
   const D = dm.days.length;
   // the axis in kr/kWh; `max` is the same top in EUR/MWh for the scale
-  const { max: maxKr, step } = niceMax((dm.max_actual_se4 * fx) / 1000);
-  const max = (maxKr * 1000) / fx;
+  const { max: maxKr, step } = niceMax((dm.max_actual_se4 * pf) / 1000);
+  const max = (maxKr * 1000) / pf;
   const bw = w / D;
   const gap = bw >= 5 ? 1 : 0.5;
   const sx = (i) => M.left + i * bw;
@@ -51,7 +52,7 @@ export function dailyChart(sim, opts) {
 
   const parts = [];
   for (let i = 0; i * step <= maxKr + 1e-9; i++) {
-    const vk = i * step, y = sy((vk * 1000) / fx);
+    const vk = i * step, y = sy((vk * 1000) / pf);
     parts.push(`<line class="grid" x1="${M.left}" x2="${M.left + w}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`);
     parts.push(`<text class="tick" x="${M.left - 5}" y="${(y + 4).toFixed(1)}" text-anchor="end">${escapeHtml(tickLabel(vk, step, lang))}</text>`);
   }
@@ -85,9 +86,7 @@ export function dailyChart(sim, opts) {
   const title = escapeHtml(labels.title);
   const desc = escapeHtml(fill(labels.desc, {
     pct: format(pct, "pctpt", lang), mean: kr(dm.mean_p50[pct]),
-    actual: kr(dm.mean_actual_se4), n: format(dm.n_days_lower[pct], "int", lang),
-    thr: format(dm.lower_by_eur_mwh, "ore", lang, fx),
-    days: format(D, "int", lang),
+    actual: kr(dm.mean_actual_se4),
   }));
   // the image is named by its description only: the visible h3 above (#daily-h) already names
   // the figure, and naming the image by <title> too made screen readers read the title twice

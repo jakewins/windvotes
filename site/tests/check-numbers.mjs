@@ -3,7 +3,7 @@
 // 2. No bare digits in copy outside data-k spans, except whitelisted phrases.
 // 3. Data sanity: classes sum to 1, headline > 0 at 100 %, guardrail words absent.
 import fs from "node:fs";
-import { resolve, format, fxOf } from "../src/js/core.js";
+import { resolve, format, priceFactorOf } from "../src/js/core.js";
 
 const ROOT = new URL("../", import.meta.url);
 const PAGES = ["_site/index.html"]; // en/ comes in 7d-2
@@ -13,6 +13,11 @@ const data = Object.fromEntries(
 
 const errors = [];
 const fail = (m) => errors.push(m);
+// editorial pass 5 (user 2026-12-16): shown prices include VAT. The test computes the factor
+// itself from display.json (rate x (1 + VAT)) and requires the page's helper to agree, so every
+// price span below is verified at EUR/MWh x eur_sek x (1 + vat) / 1000.
+const PF = data.display.fx.eur_sek * (1 + data.display.vat.rate);
+if (priceFactorOf(data) !== PF) fail(`priceFactorOf(data) ${priceFactorOf(data)} is not eur_sek x (1 + vat) = ${PF}`);
 const norm = (s) => s.replace(/[  ]/g, " ").replace(/−/g, "-");
 const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
   .replace(/&#39;/g, "'").replace(/&amp;/g, "&");
@@ -45,8 +50,8 @@ for (const page of PAGES) {
     n++;
     const [, key, fmt, text] = m;
     try {
-      // price formats convert EUR/MWh to kr/kWh (öre/kWh) at the recorded rate (pass 4)
-      const want = norm(format(resolve(data, unescape(key)), fmt, "sv", fxOf(data)));
+      // price formats convert EUR/MWh to kr/kWh (öre/kWh) at the recorded rate (pass 4), incl. VAT (pass 5)
+      const want = norm(format(resolve(data, unescape(key)), fmt, "sv", PF));
       if (norm(unescape(text)) !== want) fail(`${page}: ${key} shows "${text}", data says "${want}"`);
     } catch (e) {
       fail(`${page}: ${key}: ${e.message}`);
@@ -91,12 +96,18 @@ for (const page of PAGES) {
   text = text.replace(/\bkr\/kWh\b/g, " ");
   // and no EUR in reader-facing copy, except the method's unit sentence (the model and the
   // downloads are in €/MWh) and the model's β in €/MWh per MW
-  { const ALLOWED_EUR = [/Modellen räknar i €\/MWh\./g, /Filerna att ladda ner är i €\/MWh\./g,
+  { const ALLOWED_EUR = [/Modellen räknar i €\/MWh\./g, /Filerna att ladda ner har priserna i €\/MWh, utan moms\./g,
       /\(i modellen\s+€\/MWh per MW\)/g, /\ben euro\b/g, /\bper euro\b/g, /\beuron\b/g];
     let t = text;
     for (const a of ALLOWED_EUR) t = t.replace(a, " ");
     for (const m of t.matchAll(/€|\bEUR\b|\beuro/gi)) fail(`${page}: EUR in reader copy: …${t.slice(Math.max(0, m.index - 50), m.index + 30)}…`);
     if ((text.match(/€\/MWh/g) || []).length !== 3) fail(`${page}: expected exactly the 3 allowed €/MWh mentions in the method text`); }
+  // editorial pass 5: kr/kWh and öre/kWh prices are with VAT. The page says "med moms" (chart
+  // note, table caption, Vems header, method) and "utan moms" only for the €/MWh downloads.
+  { const t = text.replace(/Filerna att ladda ner har priserna i €\/MWh, utan moms\./g, " ");
+    if (/utan moms/i.test(t)) fail(`${page}: says "utan moms" about shown prices`);
+    if ((text.match(/med moms/g) || []).length < 3) fail(`${page}: expected "med moms" in the chart note, the table caption and the Vems header`);
+    if (/utan moms/i.test(html.replace(/<span[^>]*>|<\/span>/g, "").replace(/Filerna att ladda ner har priserna i €\/MWh, utan moms\./g, ""))) fail(`${page}: "utan moms" in markup or the chart`); }
   // the chart's SVG (title, desc, axis, bar labels) and the client labels carry no EUR either
   for (const m of html.matchAll(/<svg[\s\S]*?<\/svg>|<script type="application\/json" id="page-cfg">[\s\S]*?<\/script>/g)) {
     if (/€|EUR/.test(m[0])) fail(`${page}: EUR in the chart or its client labels`);
@@ -123,8 +134,17 @@ for (const page of PAGES) {
   const mf = data.manifest.fx || {};
   if (mf.eur_sek !== fx.eur_sek || mf.date !== fx.date) fail("manifest.fx differs from display.json");
   if (Math.abs(data.household.eur_sek - fx.eur_sek) < 1e-9) fail("household bill rate equals the display rate: the bill must keep its November average");
-  if (format(270, "krkwh", "sv", 11.3685).replace(/\s/g, "") !== "3,07") fail("krkwh format is not EUR/MWh x rate / 1000");
-  if (format(-0.1, "krkwh", "sv", 11.3685).includes("−")) fail("krkwh shows a negative zero"); }
+  if (format(270, "krkwh", "sv", 11.3685 * 1.25).replace(/\s/g, "") !== "3,84") fail("krkwh format is not EUR/MWh x factor / 1000");
+  if (format(1.1, "ore", "sv", 11.3685 * 1.25) !== "1,6" || format(30, "ore", "sv", 11.3685 * 1.25) !== "43") fail("ore format is not EUR/MWh x factor / 10");
+  if (format(-0.1, "krkwh", "sv", 11.3685 * 1.25).includes("−")) fail("krkwh shows a negative zero"); }
+// the VAT (editorial pass 5): the household model's rate, sourced from Skatteverket, recorded in
+// display.json and manifest.json; the bill uses the same rate
+{ const v = data.display.vat || {};
+  if (!(typeof v.rate === "number" && v.rate > 0 && v.rate < 0.5)) fail(`display vat.rate ${v.rate} is implausible`);
+  if (v.rate !== data.household.vat) fail(`display vat ${v.rate} differs from the bill's ${data.household.vat}`);
+  if (v.source_id !== "SKV-MOMS" || !/Skatteverket/.test(v.source) || !/^https:\/\/(www\.)?skatteverket\.se\//.test(v.url)) fail("display vat lacks its Skatteverket source");
+  const mv = data.manifest.vat || {};
+  if (mv.rate !== v.rate || mv.source_id !== v.source_id) fail("manifest.vat differs from display.json"); }
 if (data.household.year !== Number(data.household.month.slice(0, 4))) fail("household.year is not the bill month's year");
 
 // data sanity

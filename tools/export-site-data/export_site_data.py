@@ -25,6 +25,8 @@ display.json (editorial pass 4, user 2026-12-16) holds the EUR/SEK rate the page
 prices in kr/kWh: the latest Riksbank SEKEURPMI daily observation, fetched over TLS (verified)
 from the SWEA API. `--no-fetch` reuses the rate already recorded in site/data/display.json, so
 a rebuild is reproducible. The model and every exported price stay in EUR/MWh.
+Editorial pass 5: display.json also holds `vat` (the household model's 25 %, Skatteverket
+[SKV-MOMS]); the page shows prices incl. VAT: kr/kWh = EUR/MWh x eur_sek x (1 + vat) / 1000.
 """
 
 from __future__ import annotations
@@ -72,6 +74,11 @@ FX_SOURCE = "Sveriges Riksbank, SWEA API, series SEKEURPMI (SEK per EUR, daily f
 FX_PLAUSIBLE = (8.0, 15.0)      # SEK per EUR; outside this the fetch is treated as broken
 FX_MAX_AGE_DAYS = 7             # warn if the latest observation is older than this
 DISPLAY_JSON = OUT / "display.json"
+# Editorial pass 5 (user 2026-12-16): prices on the page include VAT. The rate is the household
+# model's `vat` (data/household/params.toml), sourced from Skatteverket [SKV-MOMS]; the source
+# row is read from data/household/README.md so the page cites the same source as the bill.
+HOUSEHOLD_README = ROOT / "data" / "household" / "README.md"
+VAT_SOURCE_ID = "SKV-MOMS"
 # Step 12: kr on the page are rounded to this step (no false precision), kWh to KWH_STEP.
 KR_STEP = 10
 KWH_STEP = 10
@@ -561,9 +568,38 @@ def build_display(no_fetch: bool) -> dict:
             die(f"site/data/display.json fx.date {day} is in the future")
     else:
         fx = fetch_fx()
-    return {"schema_version": 1, "fx": fx,
-            "note": "Prices on the page are EUR/MWh x fx.eur_sek / 1000 = kr/kWh (excl. VAT). "
-                    "The model and the downloads are in EUR/MWh."}
+    return {"schema_version": 1, "fx": fx, "vat": build_vat(),
+            "note": "Prices on the page are EUR/MWh x fx.eur_sek x (1 + vat.rate) / 1000 = kr/kWh "
+                    "incl. VAT. The model and the downloads are in EUR/MWh excl. VAT."}
+
+
+def build_vat() -> dict:
+    """The VAT rate the page adds to every displayed price (editorial pass 5): the household
+    model's `vat` in data/household/params.toml, with its Skatteverket source row from
+    data/household/README.md. Not fetched, so --no-fetch re-reads it too."""
+    w = "data/household/params.toml"
+    try:
+        par = tomllib.loads(HOUSEHOLD_PARAMS.read_text())
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        die(f"{w}: {e}")
+    rate = None
+    for sec in par.values():
+        if isinstance(sec, dict) and "vat" in sec:
+            if rate is not None:
+                die(f"{w}: more than one `vat`")
+            rate = sec["vat"]
+    if not isinstance(rate, (int, float)) or isinstance(rate, bool) or not 0 < rate < 0.5:
+        die(f"{w}: `vat` {rate!r} is not a plausible VAT rate")
+    hh = json.loads(HOUSEHOLD_JSON.read_text()) if HOUSEHOLD_JSON.exists() else {}
+    hh_vat = hh.get("params", {}).get("vat")
+    if hh_vat is not None and abs(hh_vat - rate) > 1e-12:
+        die(f"{w} vat {rate} differs from data/household/site.json params.vat {hh_vat}: re-run step 12")
+    m = re.search(rf"^\| {VAT_SOURCE_ID} \| ([^|]+?) \| (https://\S+) \| ([^|]+?) \|$",
+                  HOUSEHOLD_README.read_text(), re.M)
+    if not m:
+        die(f"data/household/README.md has no source row {VAT_SOURCE_ID}")
+    return {"rate": float(rate), "source_id": VAT_SOURCE_ID, "source": m.group(1).strip(),
+            "url": m.group(2), "quote": m.group(3).strip(), "from": f"{w} vat"}
 
 
 # ---- market.json --------------------------------------------------------------------------
@@ -983,6 +1019,8 @@ def main() -> None:
         "warnings": WARNINGS,
         # editorial pass 4: the display rate (also in display.json)
         "fx": {k: display["fx"][k] for k in ("eur_sek", "date", "series", "source")},
+        # editorial pass 5: the VAT rate added to displayed prices (also in display.json)
+        "vat": {k: display["vat"][k] for k in ("rate", "source_id", "source")},
         "inputs": [{"path": str(p.relative_to(ROOT)), "sha256": sha256(p),
                     "committed": str(p.relative_to(ROOT)) in tracked
                     and str(p.relative_to(ROOT)) not in dirty}
