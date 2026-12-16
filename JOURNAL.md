@@ -1733,6 +1733,18 @@ Spec is in TASK.md step 15. Interfaces (paths, columns) are fixed in the lieuten
 so the teams can work independently. Any major decision that needs the user's sign-off
 goes into this journal under "NEEDS SIGN-OFF".
 
+## 2026-12-17 — 15A: SE3 park dataset started (lieutenant)
+
+- Plan: six index authors in parallel (onshore by region: VG north + Halland SE3; VG south/east;
+  Värmland/Örebro/Västmanland/Dalarna/Gävleborg-SE3; Uppsala/Stockholm/Sörmland/Östergötland;
+  Jönköping/Kalmar-SE3/Gotland; offshore + lakes), a tools engineer (validator, fetch-weather and
+  compute-production get a `--zone SE3` mode; SE4 behaviour unchanged) and a market-data author
+  (SE3 inputs check; `data/market/se3_prodcons.pqt` from eSett for the full period, also an SE4
+  eSett twin for 15B). Then: merge into `data/wind-parks-se3/INDEX.md`, adversarial index review,
+  TOML authoring in batches with a different agent reviewing each batch, weather, production.
+- Common starting list: every VBK project area with ELID SE3 that is not built (478 areas; of
+  which 73 avslagen, 5 överklagad, 289 "inte aktuellt", many pre-2014).
+
 ## 2026-12-17 — 15B: SE3/SE4 supply curves (ask ladders) for micro-Euphemia
 
 - **Real curves:**
@@ -1779,3 +1791,79 @@ NEEDS SIGN-OFF:
    test of these curves. Price and licence are unknown; ask marketdata.sales@epexspot.com.
 4. **Licence of derived fuel and UMM inputs.** `costs.csv` cites EEX and THE averages, and
    `umm_*` are Nord Pool UMM extracts. Both are committed in `data/supply-curves/inputs/`.
+## 2026-12-17 — 15A: market inputs and tools committed; index merged; TOMLs in progress
+
+- **Market inputs (f0519a8, reviewed, research/review-15a-market.md).** New `tools/fetch-market-se3`:
+  `data/market/se3_prodcons.pqt` and `se4_prodcons_esett.pqt` (eSett, QH, 10-01..12-15; 12-16/17
+  not yet published), `se3_flows.pqt` (per border + JAO net position; SE2/NO1 borders missing
+  10-01..10-14, SE4 AC 10-01..10-11: Nord Pool's free API only serves ~63 days), `se3_prices.pqt`
+  (complete; 10-01..10-11 from energy-charts, "internal use only"). Inventory in
+  `data/wind-parks-se3/MARKET-INPUTS.md`. **15B: use se3_prodcons.pqt / se4_prodcons_esett.pqt.**
+- **Tools (abe4a76, reviewed, research/review-15a-tools.md).** `--zone SE3` in validate-parks,
+  fetch-weather (separate raw cache, period pinned to the SE4 weather range, 7300 QH) and
+  compute-production. SE4 outputs byte-identical.
+- **SE3 fleet validation (out of sample):** the SE4-calibrated model on the built SE3 fleet
+  (938 VBK turbines, 3.46 GW of 4.72 GW installed, GPS Q1 2026) gives r 0.964 but CF 0.281 vs
+  eSett 0.360: it **underpredicts SE3 by ~22 %** (SE4 fleet over the same QH: 0.272 vs 0.279).
+  Decision: keep SE4's LEVEL_CAL as SE3 central (same method, conservative); SE3-fitted level
+  (1.073 × prior vs 0.854) is written as sensitivity `cf_se3_fitted_level`.
+- **Index.** Six regional author fragments merged into `data/wind-parks-se3/INDEX.md` (117 rows:
+  101 onshore, 15 offshore, 1 lake). Lead scope decisions applied (follow SE4 precedents): stops
+  after a Försvarsmakten objection without a refusal are out (Taggen precedent); withdrawals only
+  with a veto source (Liasjön precedent); MPD refusals under appeal in with final = false;
+  overlap tie rule applied strictly. Adversarial index review running in parallel with 12 TOML
+  author batches (all 117 rows get TOMLs; no aggregate remainder needed).
+
+## 2026-12-17 — 15A: SE3 park dataset done (index, 122 TOMLs, weather, production), reviewed
+
+- **Commits:** f0519a8 (market inputs), abe4a76 (tools), 574fa21 / 75f4942 / 06dc612 (TOMLs),
+  00d191b (INDEX), 6e549f4 (weather), 2cef5ef (production).
+- **Index** (`data/wind-parks-se3/INDEX.md`): 122 rows, every one with a reviewed TOML; the table
+  and totals are generated from the TOMLs (`data/wind-parks-se3/build/index_from_tomls.py`).
+  108 in scope, 96 counted. **Counted: onshore 84 parks / 988 turbines / 4 946 MW; offshore +
+  lake 12 / 15 977 MW; total 20.9 GW.** Onshore is 68 % of research/13b's 7.3 GW central (above
+  its 4.6 GW low), offshore 91 % of 17.5 GW. No aggregate remainder row: every candidate got a
+  TOML. The gap to 13b is unnamed pre-application vetoes (Westander counts with no project
+  names; listed per län under Known gaps) and the 14 rows put out of scope.
+- **Process:** 6 regional index authors → editor merge → adversarial index review (+4 rows,
+  research/review-15a-index.md) → 13 TOML author batches → 13 reviewer batches (a different
+  agent each; [review] in every TOML) → index re-synced. Market (research/review-15a-market.md),
+  tools (review-15a-tools.md) and weather/production (review-15a-production.md) each reviewed.
+- **Lead decisions** (each recorded in the TOML as `lead_decision`; SE4 precedents Taggen,
+  Liasjön): 14 rows `in_scope = false`: Sylen and Gävle Öst (zone leans SE2); Västra Tjust,
+  Vindåsen (source too thin); Ekesbo (site later granted, Strängsered); Ingarp, Uvberget (same
+  process continues); Älgfallet (advisory referendum only); Skottfjället (veto annulled);
+  Högsjön, Styggtjärnsberget, Stormyran, Mörtsjö, Galleråberget (no formal kommun decision /
+  party statements only, or defence objection). Näsudden Öst counted at net 24 MW (repowering of
+  19 running turbines; gross 33.6). Långgrund recorded as a municipal veto (government did not
+  override). Overlap tie rule applied strictly (e.g. Kinda: Hycklinge 2019 44 MW counted, not
+  Hycklinge 2024 161 MW; Gästared counted over Stigared).
+- **Production** (`data/vetoed-production-se3.pqt`, same physics and SE4 calibration):
+  counted onshore CF 0.328 vs eSett SE3 actual 0.354 over the same 7 300 QH (r 0.963); SE4
+  refused onshore is 0.308 vs SE4 actual 0.275. Offshore 0.456 (sim central case ×1.171 = 0.534).
+  Out-of-sample check on the built SE3 fleet: SE4 calibration underpredicts by ~22 % (CF 0.281
+  vs 0.360); `cf_se3_fitted_level` (onshore 0.412) is the sensitivity.
+- **Market inputs:** complete for SE3 price (energy-charts rows 10-01..10-11 "internal use
+  only"), production by type and consumption to 12-15 (eSett, 12-16/17 not yet published),
+  net position (JAO, 32 QH missing 11-06). Missing: SE3–SE2 and SE3–NO1 border flows
+  10-01..10-14 and SE3–SE4 AC 10-01..10-11 (no free source; the sum follows from the net
+  position).
+- **Open:** ~40 pages need a human browser check (listed in INDEX); grounds unknown for a dozen
+  VBK-only refusals; Berg Västra may be two projects; Vänerhavet/Håkefjord use the offshore
+  curve (2.7 % of counted MW); `stora-vadern.pqt` was a stale unused SE4-era weather file, now
+  the SE3 park's.
+
+NEEDS SIGN-OFF:
+1. **SE3 production level.** Central keeps SE4's calibration (LEVEL_CAL 0.854), which
+   underpredicts the real SE3 fleet by ~22 %. Alternative: SE3-fit (onshore CF 0.41 vs 0.33).
+2. **Sylen (8.7 GW) and Gävle Öst (4.9 GW) out of scope** (zone: Svk's only SE3 point in that sea
+   zone, Tierp/Mehedeby, went to the granted Fyrskeppet). Counting them would add 13.5 GW.
+3. **Party-majority stops.** Kept in (developer stopped citing the majority, or kommun press
+   release): Stömne, Borgvik, Kranshällarna, Tretjärnsberget, Stora Uvberget, Högaberget,
+   Västerlisa (~774 MW). Put out: Högsjön, Styggtjärnsberget, Stormyran, Mörtsjö (~300 MW) and
+   Galleråberget (240 MW, also a defence objection). One consistent rule either way?
+4. **Långgrund 2 505 MW** (167 × 15 MW estimate) is probably low; the application implies
+   3.0–3.7 GW.
+5. **Näsudden Öst** net 24 MW vs gross 33.6 MW.
+6. **No aggregate remainder:** the onshore inventory names 4.9 GW counted vs 13b's 7.3 GW
+   aggregate estimate; we did not add an unnamed-remainder row.
