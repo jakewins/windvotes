@@ -7,7 +7,7 @@
   <h2 id="vems-h">{{ str.vems_h }}</h2>
   <p id="vems-intro">{{ "vems_intro" | t | safe }}</p>
   <div class="table-wrap">
-  <table class="refusers" aria-describedby="vems-intro">
+  <table class="refusers" aria-labelledby="vems-h" aria-describedby="vems-intro">
     <thead><tr>{% for c in str.vems_cols %}<th scope="col"{% if loop.index0 > 0 %} class="num"{% endif %}>{{ c }}</th>{% endfor %}</tr></thead>
     <tbody>
     {%- for g in d.sim.by_refuser.order %}

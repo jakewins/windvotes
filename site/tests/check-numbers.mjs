@@ -61,11 +61,15 @@ for (const page of PAGES) {
   // editorial pass 4: every price span in running copy carries its unit right after it (table
   // cells have it in the column header)
   const copyOnly = html.replace(/<table[\s\S]*?<\/table>/g, " ");
-  for (const m of copyOnly.matchAll(/<span data-k="([^"]+)"(?: data-kt="[^"]*")? data-fmt="(krkwh|ore)">[^<]*<\/span>(.{0,12})/g)) {
-    const unit = m[2] === "krkwh" ? /^(?:\s|&nbsp;)kr\/kWh/ : /^(?:\s|&nbsp;)öre\/kWh/;
+  for (const m of copyOnly.matchAll(/<span data-k="([^"]+)"(?: data-kt="[^"]*")? data-fmt="(krkwh|ore)">[^<]*<\/span>(?=(.{0,200}))/g)) {
+    // (a lookahead, so a following price span is still matched on its own)
+    const u = m[2] === "krkwh" ? "kr\\/kWh" : "öre\\/kWh";
+    const unit = new RegExp(`^(?:\\s|&nbsp;)${u}`);
     // a range "<span>–<span> öre/kWh" or a pair "<span> och <span> öre/kWh" carries the unit
-    // after its second number
-    if (!unit.test(m[3]) && !/^(–|\s+och\s+<span)/.test(m[3])) fail(`${page}: ${m[1]} (${m[2]}) is not followed by its unit: "${m[3]}"`);
+    // after its second number, which must be a span of the same format (review of pass 4: the
+    // exemption used to accept anything after "–")
+    const second = new RegExp(`^(?:–|\\s+och\\s+)<span data-k="[^"]+"(?: data-kt="[^"]*")? data-fmt="${m[2]}">[^<]*<\\/span>(?:\\s|&nbsp;)${u}`);
+    if (!unit.test(m[3]) && !second.test(m[3])) fail(`${page}: ${m[1]} (${m[2]}) is not followed by its unit: "${m[3]}"`);
   }
   const nPrice = (html.match(/data-fmt="(?:krkwh|ore)"/g) || []).length;
   if (nPrice < 3 * data.sim.daily_max.n_days + 10) fail(`${page}: only ${nPrice} kr/kWh or öre/kWh spans`);

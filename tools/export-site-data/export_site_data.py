@@ -549,8 +549,16 @@ def build_display(no_fetch: bool) -> dict:
         fx = req(json.loads(DISPLAY_JSON.read_text()), "fx", src="site/data/display.json")
         for k in ("eur_sek", "date", "series", "source", "url"):
             req(fx, k, src="site/data/display.json fx")
-        if fx["series"] != FX_SERIES or not FX_PLAUSIBLE[0] < fx["eur_sek"] < FX_PLAUSIBLE[1]:
+        if fx["series"] != FX_SERIES or not isinstance(fx["eur_sek"], (int, float)) \
+                or isinstance(fx["eur_sek"], bool) \
+                or not FX_PLAUSIBLE[0] < fx["eur_sek"] < FX_PLAUSIBLE[1]:
             die(f"site/data/display.json fx is not a plausible {FX_SERIES} rate: {fx}")
+        try:
+            day = dt.date.fromisoformat(fx["date"])
+        except (TypeError, ValueError):
+            die(f"site/data/display.json fx.date {fx['date']!r} is not an ISO date")
+        if day > dt.datetime.now(TZ).date():
+            die(f"site/data/display.json fx.date {day} is in the future")
     else:
         fx = fetch_fx()
     return {"schema_version": 1, "fx": fx,

@@ -89,7 +89,10 @@ export function dailyChart(sim, opts) {
     thr: format(dm.lower_by_eur_mwh, "ore", lang, fx),
     days: format(D, "int", lang),
   }));
-  return `<svg class="chart daily-chart" role="img" aria-labelledby="daily-t daily-d" width="${width}" height="${H}" viewBox="0 0 ${width} ${H}" xmlns="http://www.w3.org/2000/svg"><title id="daily-t">${title}</title><desc id="daily-d">${desc}</desc>${parts.join("")}</svg>`;
+  // the image is named by its description only: the visible h3 above (#daily-h) already names
+  // the figure, and naming the image by <title> too made screen readers read the title twice
+  // (review of editorial pass 4). <title> stays for the hover tooltip.
+  return `<svg class="chart daily-chart" role="img" aria-labelledby="daily-d" width="${width}" height="${H}" viewBox="0 0 ${width} ${H}" xmlns="http://www.w3.org/2000/svg"><title id="daily-t">${title}</title><desc id="daily-d">${desc}</desc>${parts.join("")}</svg>`;
 }
 
 // The chart as a table (accessible fallback, and readable without JS). The counterfactual

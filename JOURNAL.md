@@ -1575,3 +1575,32 @@ User edits to the hero:
   - An h3 "Dygnets högsta elpris i SE4, dag för dag" sits above the chart and labels the
     figure.
 - Export --final 0 warnings; npm test ok (481 spans).
+
+## 2026-12-16 — reviewer: editorial pass 4 review (research/review-editorial-4.md)
+- **Verdict.** There are no high findings. I recomputed every converted number from site/data
+  at 11.3685, and all of them are right.
+  - Hero: 3,15 / 3,42.
+  - Vems: −0,10 / −0,02 / −0,40 / −0,45.
+  - Thresholds: 5,7 / 11 / 34 öre.
+  - β: 1,3 öre per 100 MW (CI 0,6–2,3; week and day FE 1,3 / 1,4; sensitivity 1,8).
+  - Sensitivity, capped and threshold table: all correct.
+  - No rounding flips an ordering or a sign.
+- **Rate.** I checked SEKEURPMI 2026-12-16 = 11.3685 live against the SWEA API (SEK per EUR,
+  TLS verified). A fetch run reproduced it. `--no-fetch --final` gives 0 warnings and
+  byte-identical output (except git_head).
+- **Fixed.**
+  - M1: the SVG is named by its desc only, so the h3 and the title are no longer read twice.
+  - M2: the Vems table has `aria-labelledby="vems-h"`, since its caption is gone.
+  - M3: a no-js guard requires the method's capped all-parks comparison, which is now the
+    only extrapolation caveat for the Vems total.
+  - L2: `--no-fetch` validates the recorded rate's type and date.
+  - L3: the check-numbers unit guard uses a lookahead, so it now checks the second span of a
+    range or pair.
+- **Open for the lead.**
+  - M4: the beyond-observed share and the non-additivity note are now off the page entirely
+    (user decisions in passes 3 and 4); the user should confirm.
+  - M5: the Vems column lacks "utan moms".
+  - Copy proposals: the chart desc, the "Priser i kr/kWh" sentence and the "Varför 0,011"
+    lead-in.
+  - `check:data` fails after every commit on manifest.git_head (pre-existing).
+  - L4: optionally put the rate in page-cfg.

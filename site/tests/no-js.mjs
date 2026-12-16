@@ -95,6 +95,11 @@ for (const m of vems.matchAll(/data-fmt="krkwh">([^<]*)</g)) if (!/^(−|-)?0,\d
 // method: the unit sentence with the dated rate, and the downloads in €/MWh
 const method = html.slice(html.indexOf('<section id="method"'), html.indexOf("</section>", html.indexOf('<section id="method"')));
 if (!method.includes('data-k="display#fx/date"') || !method.includes('data-k="display#fx/eur_sek"') || !/Filerna att ladda ner är i €\/MWh/.test(method)) fail("method lacks the dated rate or the downloads-in-€/MWh line");
+// review of pass 4: with the Vems note gone, the method's capped comparison at 100 % is the only
+// place left that says how much of the all-parks drop rests on the 2 GW extrapolation (review-11 M2)
+if (!method.includes('data-k="sim#method_compare/capped_mean_price_se4_all"') || !method.includes('data-k="sim#method_compare/page_mean_price_se4_all"')) fail("method lacks the capped all-parks comparison (the extrapolation caveat for Vems nej?'s total)");
+if (!/<table class="refusers" aria-labelledby="vems-h"/.test(vems)) fail("Vems nej? table has no accessible name");
+if (!/<svg class="chart daily-chart" role="img" aria-labelledby="daily-d"/.test(svg)) fail("daily chart image is not named by its description alone");
 if (!method.includes('data-k="household#eur_sek"') || !/snitt för november/.test(method)) fail("method lacks the November bill's own rate");
 if (!/value="50"/.test(hero)) fail("slider is not prerendered at 50 %");
 if (/rules\/[^/]+\/mean_price_se4\//.test(html)) fail("the page shows a mean-over-draws price (use the median)");
