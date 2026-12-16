@@ -1,0 +1,102 @@
+schema_version = 1
+slug = "hissberget"
+name = "Hissberget (Vasa Vind)"
+kind = "onshore"
+developer = "Vasa Vind AB"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO622). The site is on the border of Gagnef and Leksand kommuner in Dalarna, both wholly in SE3 (only Orsa and part of Rättvik in Dalarna are SE2)."
+county = "Dalarna"
+municipality = "Gagnef"
+
+[location]
+lat = 60.566
+lon = 14.962
+precision_km = 2
+basis = "Midpoint of the Vindbrukskollen TIO622 project-area envelope (SWEREF99 TM E 496038-499839, N 6712704-6716224), converted to WGS84 by us (same inverse Gauss-Krüger as tools/compute-production sweref99tm_to_wgs84). The VBK turbine records carry no coordinates. Vasa Vind and Gagnef KS place the area about 4 km south-west of Gagnef tätort, on Hissberget, Annsjöberget, Björkbodberget and Kättjarbodberget."
+
+[capacity]
+turbine_count = 10
+nameplate_mw = 66.0
+turbine_mw = 6.6
+basis = "estimate: 10 turbines x 6.6 MW. Vasa Vind's project page and Gagnef KS 2025-10-21 § 153: up to 10 turbines, max total height 260 m, about 225 GWh/yr; no MW stated. VBK has 10 positions (Akt_verk 10), one with TOTALHOJD 260. For a >250 m tip the RULES.md band is 6.5-7 MW; we use 6.6 (range 65-70 MW). Hub height not stated."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Leksands kommunstyrelse 2025-09-08 § 110 (unanimous samrådsyttrande: no basis to view the park positively); Gagnefs kommunstyrelse 2025-10-21 § 153 (samrådsyttrande) and 2025-12-16 § 194; Gagnefs kommunfullmäktige 2026-03-09 § 9 answered a medborgarförslag to stop the park ('besvarat'), giving as its reason that there is no room for wind on Annsjöberget and Hissberget"
+decision_date = 2025-09-08
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "Timeline. Vasa Vind filed the samråd with Länsstyrelsen Dalarna 2024-04-23 (VBK SAMR_DNR 5789-2024, BMP decision 2024-08-01; a second dnr 5493-2025 for the 2025 avgränsningssamråd). Samrådsunderlag 2025-05-28; public samråd exhibition 25-26 June 2025. Leksand: the kommunstyrelse handled the avgränsningssamråd remiss on 2025-09-08 (§ 110 Hissberget, § 111 Långsberget). The protocol itself is hosted at https://leksand.vansterpartiet.se/wp/files/2025/10/Kommunstyrelsen-2025-09-08.pdf, which returns 403 (needs human browser check), so the meeting date and § numbers come from the protocol's title/agenda and from Siljan News (2025-09-10: 'Efter kommunstyrelsens senaste möte i Leksand'; the yttrande says 'ser Leksands kommun inga förutsättningar att vid en prövning ställa sig positiv') and SR P4 Dalarna (2025-09-10: a unanimous KS says no to Hissberget and Långsberget, 20 turbines in total; the KS chair says a formal kommunalt veto may follow if the company goes ahead). A web-search index of the protocol confirms the agenda items '§ 110 Remiss till avgränsningssamråd ... vindkraft vid Hissberget' and § 111 Långsberget (reviewer R13). Gagnef: the KS allmänna utskott adopted 'Politiska strategiska vägval - Energiplan' on 2025-10-07 (SR 2025-10-09: Gagnef says no to all large-scale wind); KS adopted a samrådsyttrande on Hissberget on 2025-10-21 (§ 153; the yttrande text was not read, but KF 2026-03-09 § 14 says the vägval have been 'helt vägledande' for the KS yttranden on wind projects and that room for large-scale wind is lacking in Gagnef). KF 2026-03-09 § 9 (on KS 2025-12-16 § 194), answering a medborgarförslag to stop the park on Annsjöberget/Hissberget: there is no room for wind on Annsjöberget and Hissberget. Annsjöberget is part of the Hissberget project area (Vasa Vind). Westander's 2025 list has 3 Gagnef and 2 Leksand samråd-stage vetoes; Hissberget is one of each (identification inferred: Hissberget, Långsberget and Lejmyran are the only Gagnef samråd projects in VBK). Status: Vasa Vind says the project is paused and no permit application will be filed on the planned timetable; VBK still shows 'Samråd'. final = false because a samråd-stage no is not a formal 16:4 decision and the project is paused rather than withdrawn. Refusal confidence medium (LEAD-DECISIONS #5). The park straddles two kommuner; VBK registers it under Gagnef (KOMKOD)."
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/protesterna-gav-effekt-blir-blankt-nej-till-vindkraft"
+title = "Protesterna gav effekt - blir blankt nej till vindkraft (2025-09-10)"
+publisher = "Sveriges Radio P4 Dalarna"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.grounds", "rejection.stage"]
+quote = "En enig kommunstyrelse i Leksand säger nej till vindkraftsplanerna på Hissberget och Långsberget."
+
+[[sources]]
+url = "https://www.siljannews.se/leksand/nej-till-vindkraftsetableringen-stor-politisk-samsyn/"
+title = "Nej, till vindkraftsetableringen - stor politisk samsyn (2025-09-10)"
+publisher = "Siljan News"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.decided_by", "rejection.stage", "developer"]
+quote = "Efter kommunstyrelsens senaste möte i Leksand ... Utifrån en samlad bedömning ser Leksands kommun inga förutsättningar att vid en prövning ställa sig positiv till föreslagen vindkraftsetablering."
+
+[[sources]]
+url = "https://www.gagnef.se/wp-content/uploads/fillistor/Protokoll/KS-Protokoll/KS-Protokoll-2025/Protokoll-kommunstyrelsen-2025-10-21-%C2%A7%C2%A7-135-167.pdf"
+title = "Gagnefs kommun, kommunstyrelsen, protokoll 2025-10-21, KS § 153 'Hissberget vindkraftpark - yttrande'"
+publisher = "Gagnefs kommun"
+accessed = 2026-12-17
+supports = ["rejection.decision_body", "capacity.turbine_count", "capacity.basis", "location.basis", "developer"]
+quote = "Anta yttrande ”Avgränsningssamråd för Hissberget Vindkraftspark – Gagnefs kommun” samt översända Gagnef kommuns yttrande till Vasa Vind. ... Vasa Vind AB har under 2024-2025 planerat för som mest tio vindkraftverk vid Hissberget med en maximal totalhöjd på 260 meter"
+
+[[sources]]
+url = "https://www.gagnef.se/wp-content/uploads/fillistor/Protokoll/KF-Protokoll/KF-Protokoll-2026/Protokoll_kommunfullmaktige_2026-03-09_%C2%A7%C2%A7_1-49.pdf"
+title = "Gagnefs kommun, kommunfullmäktige, protokoll 2026-03-09, KF § 9 (medborgarförslag Annsjöberget/Hissberget) and § 14"
+publisher = "Gagnefs kommun"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.notes"]
+quote = "KF § 9 ... avstyra en vindkraftpark på Annsjöberget/Hissberget ... det utifrån denna inte finns utrymme för att genomföra vindkraftsetableringar på Annsjöberget och Hissberget. ... Protokollsutdrag, KS 251216 § 194"
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/beslutet-gagnef-sager-nej-till-vindkraftsparker"
+title = "Beslutet: Gagnef säger nej till vindkraftsparker (2025-10-09)"
+publisher = "Sveriges Radio P4 Dalarna"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "Gagnefs politiker säger nej till all storskalig vindkraft i framtiden."
+
+[[sources]]
+url = "https://www.vasavind.se/projekt/hissberget-2/"
+title = "Hissberget (project page)"
+publisher = "Vasa Vind"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "location.basis", "rejection.final", "developer"]
+quote = "belägen på Hissberget, Annsjöberget, Björkbodberget och Kättjarbodberget på gränsen mellan Gagnefs och Leksands kommuner ... upp till tio vindkraftverk med en maximal totalhöjd om 260 meter ... Projektet är för närvarande pausat och en tillståndsansökan kommer därför inte att lämnas in enligt den preliminära tidplanen"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO622 (Hissberget), with turbine records TIO622-TIV*"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "developer", "capacity.turbine_count"]
+quote = "PROJNAMN: Hissberget; Status: Samråd inför tillståndsansökan; KOMKOD: Gagnef; ELID: SE3; ORGNAMN: Vasa Vind; Akt_verk: 10; SAMR_INL: 2024-04-23; SAMR_DNR: 5789-2024, 5493-2025; SAMR_BESLUT_BMP: 2024-08-01; turbines: 10 Aktuell, one with TOTALHOJD 260"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021-2025 (Westander, 2026-02-23), section 8 'Kommunala beslut 2025'"
+publisher = "Green Power Sweden / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.stage"]
+quote = "Dalarna Gagnef Samråd Veto ... Dalarna Leksand Samråd Veto ... Dalarna Leksand Samråd Veto"
+
+[review]
+reviewed_by = "agent: 15A-review-R13"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-fetched and checked verbatim: SR P4 Dalarna 2025-09-10 (published 10 sep 2025; 'En enig kommunstyrelse i Leksand säger nej till vindkraftsplanerna på Hissberget och Långsberget'), Siljan News 2025-09-10, SR 2025-10-09, Gagnef KS 2025-10-21 § 153 (decision is only to adopt and send the yttrande; the yttrande text, 2025-10-08, is not in the protocol), Gagnef KF 2026-03-09 § 9 (KF decision 'Anse medborgarförslaget besvarat'; the 'inte finns utrymme' sentence is the förvaltning's assessment in the motivering, based on KS 251216 § 194) and § 14 ('helt vägledande'), Vasa Vind page ('Projektet är för närvarande pausat och en tillståndsansökan kommer därför inte att lämnas in enligt den preliminära tidplanen'), Westander 2025 rows (Gagnef 3 samråd + 1 ansökan veto, Leksand 2 samråd veto). Leksand protocol URL still 403 (needs human browser check); §§ 110/111 and the 2025-09-08 date confirmed from a search index of that protocol. VBK TIO622 envelope midpoint re-converted: 60.5667, 14.9624 (matches). Capacity est 10 x 6.6 (260 m, >250 m band) fine. Continuation (LEAD-DECISIONS #5): Vasa Vind says 'paused', VBK still Samråd; no positive evidence of continuation, so main table at refusal confidence medium is right. No overlap with Långsberget (separate areas ~13 km apart) or Rosberget. CHANGED: decision_body wording (KF answered a medborgarförslag rather than 'adopting' a veto); added the KS chair's 'formal veto may follow' and the search-index confirmation of §§ 110/111 to notes. Caveat: the decisive no is a samråd-stage yttrande; the Gagnef yttrande text itself was not read."

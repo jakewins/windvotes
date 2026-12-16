@@ -1,0 +1,88 @@
+schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 15A lieutenant: out of scope (LEAD-DECISIONS #3/#6). No formal kommun body decision was found (SR: a KS majority 'vill säga nej'); SVT 2026-08-16 says the plans stopped after a Försvarsmakten objection. Reviewer R13 disputed it. Upside risk: Westander H1 2026 probably counts it (Uppsala 1 veto / 30 turbines). NEEDS SIGN-OFF with the party-majority stops."
+slug = "galleraberget"
+name = "Galleråberget energipark (Zephyr)"
+kind = "onshore"
+developer = "Zephyr Renewable AB (559369-0414)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO718). Älvkarleby (Uppsala län) is wholly in SE3."
+county = "Uppsala"
+municipality = "Älvkarleby"
+
+[location]
+lat = 60.595
+lon = 17.527
+precision_km = 3
+basis = "Midpoint of the Vindbrukskollen TIO718 project-area envelope (SWEREF99 TM E 636892-639891, N 6716654-6723935), converted to WGS84 by us (same inverse Gauss-Krüger as tools/compute-production sweref99tm_to_wgs84). The VBK turbine records carry no coordinates. Zephyr places the park east of Dalälven, and SVT places it in the forest between Gårdskär, Långsand and Älvkarleby."
+
+[capacity]
+turbine_count = 30
+nameplate_mw = 240.0
+turbine_mw = 8.0
+basis = "Developer stated: Zephyr's project page gives up to 30 turbines, max total height 285 m, 'Installerad effekt (vind): 240 MW' (about 750 GWh/yr from wind), plus 100 MW solar on up to 120 ha and a battery store, which are not counted here. 240/30 = 8.0 MW per turbine. VBK has 30 positions with no heights. INDEX used an estimate of 30 x 6.8 = 204 MW. Hub height not stated."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Älvkarleby kommunstyrelse: a majority (per SVT, all seven parties that replied, including KS chair Katrin Jakobsson (S)) said no during the samråd. No formal KS or KF decision or samrådsyttrande on Galleråberget was found."
+decision_date = 2026-01-19
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "decision_date is the date of SR's report that a majority of the kommunstyrelse wanted to say no. It is not the date of a formal decision. Timeline. Zephyr filed the samråd with Länsstyrelsen Uppsala 2025-10-16 (VBK SAMR_DNR 7804-2025; BMP decision 2025-12-17). The public samråd ran from late 2025 to 2026-03-01. SR P4 Uppsala (2026-01-19): 'En majoritet av kommunstyrelsen vill dock säga nej'; the politicians worried their no would carry less weight because Energimyndigheten had proposed the area as a riksintresse for wind. SVT (2026-01-23): all seven parties that answered were against it (Miljöpartiet did not reply); the developer wanted to brief the kommun on the samråd results before the kommun took a position. A check of the Älvkarleby KS protocols for 2025-11-12, 2025-12-17 (scanned, only the opening pages viewed), 2026-02-04, 2026-03-11/12, 2026-04-15 and 2026-06-10, and the KF protocols for 2026, found no decision on Galleråberget. The only related KS item is the 2025-11-12 § 197 yttrande saying the kommun does not support Energimyndigheten's proposed riksintresse for land-based wind in the kommun. So the 'no' is a stated position of the KS majority and all parties, not a formal kommun body decision. Zephyr then dropped the wind part: 'Efter en samlad bedömning av det som kommit fram i samrådet har vi beslutat att inte fortsätta utreda förutsättningarna eller gå vidare med en tillståndsansökan om vindkraft' (project page, status 'Pausat'; VBK 'Inte aktuellt eller återkallad'). Competing cause: SVT (2026-08-16) reports that the plans were stopped after Försvarsmakten objected (possible significant harm to a riksintresse for totalförsvaret). So whether the decisive stop was the kommun's no or the defence objection is open. Zephyr cites only the samråd. INDEX lists this row as Uncertain. Westander's H1 2026 note (Uppsala 1 veto / 30 turbines, per the INDEX reviewer) was not re-read by this author, so it is not cited. Refusal confidence low-medium; lead decision needed."
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/nej-till-vindkraftpark-i-alvkarleby-sager-politikerna"
+title = "Politikerna eniga: Nej till energipark med vindkraftverk (2026-01-19)"
+publisher = "Sveriges Radio P4 Uppsala"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.decision_body", "rejection.grounds", "capacity.turbine_count"]
+quote = "Ett företag vill bygga upp till 30 vindkraftverk i Älvkarleby kommun. ... En majoritet av kommunstyrelsen vill dock säga nej."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/uppsala/politiker-enade-i-motstand-mot-vindkraftpark-planeras-i-alvkarleby"
+title = "Politiker enade i motstånd mot vindkraftpark som planeras i Älvkarleby (2026-01-23)"
+publisher = "SVT Nyheter Uppsala"
+accessed = 2026-12-17
+supports = ["rejection.decision_body", "rejection.stage", "rejection.notes"]
+quote = "Det är orimligt att den ska upptas av vindkraftverk."
+
+[[sources]]
+url = "https://zephyrenergi.se/projekt/galleraberget/"
+title = "Galleråberget (project page; zephyr.no/se/projekt/galleraberget/ redirects here)"
+publisher = "Zephyr Energi AB"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "capacity.turbine_mw", "rejection.final", "developer", "location.basis"]
+quote = "Installerad effekt (vind): 240 MW ... upp till 30 vindkraftverk med en maximal totalhöjd om 285 meter ... har vi beslutat att inte fortsätta utreda förutsättningarna eller gå vidare med en tillståndsansökan om vindkraft."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/uppsala/vindkraftsplanerna-stoppas-i-alvkarleby-forsvaret-sager-nej"
+title = "Vindkraftsplanerna stoppas i Älvkarleby - Försvaret säger nej (2026-08-16)"
+publisher = "SVT Nyheter Uppsala"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "skulle kunna påverka eller ge påtaglig skada för riksintresset"
+
+[[sources]]
+url = "https://www.alvkarleby.se/download/18.5e917d4d19a7bb0e43bfb37/1763643572447/KS_2025-11-12-Protokoll%20kommunstyrelsen%202025-11-12.pdf"
+title = "Älvkarleby kommun, kommunstyrelsen, protokoll 2025-11-12, § 197 'Energimyndighetens förslag till riksintresseanspråk för havs- och landbaserad vindkraft'"
+publisher = "Älvkarleby kommun"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "inte tillstyrka Energimyndighetens riksintresseanspråk för landbaserad vindkraft inom kommunen"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO718 (Galleråberget), with turbine records TIO718-TIV*"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "developer", "rejection.final"]
+quote = "PROJNAMN: Galleråberget; Status: Inte aktuellt eller återkallad; KOMKOD: Älvkarleby; ELID: SE3; ORGNAMN: Zephyr Renewable AB; ORGNR: 559369-0414; SAMR_INL: 2025-10-16; SAMR_DNR: 7804-2025; SAMR_BESLUT_BMP: 2025-12-17; turbines: 30 Ej aktuell"
+
+[review]
+reviewed_by = "agent: 15A-review-R13"
+reviewed_on = 2026-12-17
+verdict = "disputed"
+notes = "Re-fetched and checked verbatim: SR P4 Uppsala 2026-01-19 ('En majoritet av kommunstyrelsen vill dock säga nej' - a stated wish, not a decision); SVT 2026-01-23 (Jakobsson (S): 'Det är orimligt att den ska upptas av vindkraftverk'); SVT 2026-08-16 ('Planerna ... stoppas efter att Försvarsmakten motsatt sig etableringen'; FM: 'skulle kunna påverka eller ge påtaglig skada för riksintresset'); Zephyr page (status PAUSAT; 'Installerad effekt (vind): 240 MW'; 30 x 285 m; 'har vi beslutat att inte fortsätta utreda ... vindkraft'; 'Vi ser nu över möjligheten till annan energiproduktion'). Älvkarleby KS 2025-11-12 § 197 quote is in the author's copy. VBK TIO718 envelope midpoint re-converted: 60.5952, 17.527 (matches). Capacity is developer-stated (240 MW / 30 = 8.0 MW), is_estimate = false correct. I found no formal KS/KF decision or samrådsyttrande on Galleråberget (author's protocol check stands; no other source surfaced). CHANGED: Zephyr URL to zephyrenergi.se (old zephyr.no URL redirects); added in_scope = false and lead_decision per LEAD-DECISIONS #3, which names Galleråberget explicitly. DISPUTED (in the sense of out of scope): developer stop with a Försvarsmakten objection as the reported cause and only a stated KS-majority position from the kommun; Zephyr's own reason ('samlad bedömning av det som kommit fram i samrådet') covers both. Upside note for the lead: Westander H1 2026 (Uppsala 1 veto / 30 turbines) probably counts this as a veto, and INDEX's reviewer recommended IN."

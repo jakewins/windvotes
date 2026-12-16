@@ -1,0 +1,94 @@
+schema_version = 1
+slug = "lejmyran"
+name = "Lejmyran (Galileo Empower)"
+kind = "onshore"
+developer = "Galileo Empower AB (559289-0460)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO969). The site is south of Björbo in Gagnefs kommun, Dalarna, which is wholly in SE3."
+county = "Dalarna"
+municipality = "Gagnef"
+
+[location]
+lat = 60.417
+lon = 14.747
+precision_km = 3
+basis = "Midpoint of the Vindbrukskollen TIO969 project-area envelope (SWEREF99 TM E 483193-488963, N 6694736-6700909), converted to WGS84 by us (same inverse Gauss-Krüger as tools/compute-production sweref99tm_to_wgs84). The VBK turbine records carry no coordinates. Galileo's samrådsunderlag places the area south of Björbo and Gåsholmen, about 35 km west of Borlänge."
+
+[capacity]
+turbine_count = 24
+nameplate_mw = 163.2
+turbine_mw = 6.8
+basis = "estimate: 24 turbines x 6.8 MW. Galileo's samrådsunderlag (2025-01-31): up to 24 turbines, max total height 300 m, about 450 GWh/yr; no MW stated (its noise/shadow calculations use a Vestas V172-7.2 MW, and V162-6.2 MW in one study). VBK has 24 positions (Akt_verk 24), no heights. For a >250 m tip the RULES.md band is 6.5-7 MW; we use 6.8 (range 156-168 MW; 173 MW with the V172). INDEX used 6.6 (158 MW) with tip unknown; the samrådsunderlag now gives 300 m. Hub height not stated."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Gagnefs kommunstyrelse 2025-12-16 § 201 (proposal), on which Gagnefs kommunfullmäktige 2026-03-09 § 16 answered an SD motion to reject the planned parks ('besvarad'), with the reasoning that there are no conditions for wind on 'Mejdåsen' (= the Lejmyran area, inferred), Annsjöberget and Långsberget; based on the KS allmänna utskott's 'Politiska strategiska vägval - Energiplan' of 2025-10-07"
+decision_date = 2025-12-16
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "Timeline. Galileo filed the samråd with Länsstyrelsen Dalarna 2024-09-20 (VBK SAMR_DNR 12551-2024, BMP decision 2024-12-05); avgränsningssamråd with samrådsunderlag dated 2025-01-31 (SMHI replied 2025-02-24). Planned in operation 2029. No permit application was filed: Gagnef's samrådsredogörelse for the energy plan (2026-03) says only Rosberget got as far as a formal application, 'De övriga projekten kom aldrig så långt med en formell ansökan till Länsstyrelsen'. The kommun's no. The KS allmänna utskott adopted 'Politiska strategiska vägval - Energiplan' on 2025-10-07 (SR 2025-10-09: Gagnef says no to all large-scale wind). KF 2026-03-09 § 16, on KS 2025-12-16 § 201, answered an SD motion (2025-06-12) to reject the planned wind projects: 'inte finns förutsättningar för att genomföra vindkraftsetableringar på Mejdåsen, Annsjöberget och Långsberget'. Inference: 'Mejdåsen' means Lejmyran. Galileo's samrådsunderlag puts Mejdåsen's viewing tower inside the Lejmyran area (north-west of Kapplaberget, the area's highest point), and residents' comments on the energy plan call it 'vindkraftparken på Mejdåsen i Björbo' and 'vindkraftspark vid Lejmyren i Björbo'. Annsjöberget is in the Hissberget area and Långsberget is its own Vasa Vind project, so Mejdåsen is the only name that can mean Lejmyran. No Gagnef yttrande on the Lejmyran samråd itself was found: there is no Lejmyran item in the 2025 KS protocols. The decision_date is the KS meeting that proposed the KF answer. The KF adopted it on 2026-03-09, and Westander's 2025 list (3 Gagnef samråd-stage vetoes) probably counts Lejmyran in 2025, so the date could also be argued as 2025-10-07 (vägval) or 2026-03-09 (KF). The KS 2025-12-16 protocol itself was not read (it was not on Gagnef's 2025 KS protocol list or index when checked; the index has no Lejmyran item), so the KS date rests on the KF protocol's beslutsunderlag 'Protokollsutdrag, KS 251216 § 201' (reviewer R13). Status: Galileo's project page still says the project is in samråd, but its text is stale (it still says Galileo 'kommer bjuda in till ett samråd'), so it is not positive evidence of continuation under LEAD-DECISIONS #5. VBK still shows 'Samråd'. final = false because a samråd-stage no is not a formal 16:4 decision and the project has not been withdrawn. Refusal confidence medium (LEAD-DECISIONS #5)."
+
+[[sources]]
+url = "https://www.gagnef.se/wp-content/uploads/fillistor/Protokoll/KF-Protokoll/KF-Protokoll-2026/Protokoll_kommunfullmaktige_2026-03-09_%C2%A7%C2%A7_1-49.pdf"
+title = "Gagnefs kommun, kommunfullmäktige, protokoll 2026-03-09, KF § 16 'Motion om att avslå de planerade vindkraftsetableringarna snarast' and § 14"
+publisher = "Gagnefs kommun"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds"]
+quote = "det utifrån denna inte finns förutsättningar för att genomföra vindkraftsetableringar på Mejdåsen, Annsjöberget och Långsberget. ... Protokollsutdrag, KS 251216 § 201"
+
+[[sources]]
+url = "https://galileoempower.se/wp-content/uploads/2025/04/Lejmyran_samradsunderlag-lejmyran-vindpark-2025-01-31.pdf"
+title = "Samrådsunderlag Lejmyran vindpark (2025-01-31)"
+publisher = "Galileo Empower AB"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "location.basis", "rejection.notes", "developer"]
+quote = "Verksamhetsområdet beräknas rymma upp till 24 vindkraftsverk, med maximal totalhöjd 300 meter. ... Nordväst om Kapplaberget står Mejdåsens utsiktstorn 22 meter högt"
+
+[[sources]]
+url = "https://galileoempower.se/projekt/lejmyran/"
+title = "Lejmyran (project page)"
+publisher = "Galileo Empower"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "rejection.final", "developer"]
+quote = "Projektet planeras för cirka 24 vindkraftverk vilket skulle motsvara en möjlig elproduktion på upp till 450 GWh/år. ... Projektet befinner sig för närvarande i samrådsfas."
+
+[[sources]]
+url = "https://www.gagnef.se/wp-content/uploads/2026/03/Samradsredogorelse-for-Energiplan-2025-2030-vinter-2025.pdf"
+title = "Samrådsredogörelse för Energiplan 2025-2030 (vinter 2025)"
+publisher = "Gagnefs kommun"
+accessed = 2026-12-17
+supports = ["rejection.stage", "rejection.notes"]
+quote = "Än har enbart processen med vindkraftsetableringen vid Rosberget utanför Mockfjärd kommit så pass långt att kommunen haft den formella möjligheten att lämna sitt veto. De övriga projekten kom aldrig så långt med en formell ansökan till Länsstyrelsen. ... vindkraftparken på Mejdåsen i Björbo"
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/beslutet-gagnef-sager-nej-till-vindkraftsparker"
+title = "Beslutet: Gagnef säger nej till vindkraftsparker (2025-10-09)"
+publisher = "Sveriges Radio P4 Dalarna"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.notes"]
+quote = "Gagnefs politiker säger nej till all storskalig vindkraft i framtiden."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO969 (Lejmyran), with turbine records TIO969-TIV*"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "developer", "capacity.turbine_count"]
+quote = "PROJNAMN: Lejmyran; Status: Samråd inför tillståndsansökan; KOMKOD: Gagnef; ELID: SE3; ORGNAMN: Galileo Empower AB; ORGNR: 559289-0460; Akt_verk: 24; SAMR_INL: 2024-09-20; SAMR_DNR: 12551-2024; SAMR_BESLUT_BMP: 2024-12-05; PDRIFT: 2029-12-31"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021-2025 (Westander, 2026-02-23), section 8 'Kommunala beslut 2025'"
+publisher = "Green Power Sweden / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.stage"]
+quote = "Dalarna Gagnef Samråd Veto / Dalarna Gagnef Ansökan Veto / Dalarna Gagnef Samråd Veto / Dalarna Gagnef Samråd Veto"
+
+[review]
+reviewed_by = "agent: 15A-review-R13"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-fetched/checked verbatim: Gagnef KF 2026-03-09 § 16 ('inte finns förutsättningar för att genomföra vindkraftsetableringar på Mejdåsen, Annsjöberget och Långsberget'; KF decision 'Anse motionen besvarad', the sentence is the förvaltning's assessment in the motivering); Galileo samrådsunderlag 2025-01-31 ('upp till 24 vindkraftsverk, med maximal totalhöjd 300 meter'; 'Nordväst om Kapplaberget står Mejdåsens utsiktstorn 22 meter högt'; noise runs with V172-7.2 MW); Gagnef samrådsredogörelse ('De övriga projekten kom aldrig så långt...'; residents' 'vindkraftparken på Mejdåsen i Björbo' and 'Lejmyren i Björbo'); Galileo project page (24 turbines, 450 GWh, 'samrådsfas'); Westander 2025 Gagnef rows; SR 2025-10-09. Gagnef KS 2025 protocol index has only Hissberget (§ 153) and Långsberget (§ 154) wind items, so no Lejmyran yttrande exists in 2025 KS protocols. Mejdåsen = Lejmyran inference is sound (tower inside the area; the other two named sites are Vasa Vind's). VBK TIO969 envelope midpoint re-converted: 60.4171, 14.7472 (matches). Capacity est 24 x 6.8 (300 m, >250 m band) fine. CHANGED: decision_body wording; notes now say the KS 2025-12-16 protocol was not read and that the Galileo page text is stale. Caveats: the 'veto' is a KF motion answer with a förvaltning assessment naming 'Mejdåsen', not a samrådsyttrande to the developer; decision_date (2025-12-16) could equally be 2025-10-07 or 2026-03-09 (year 2025 matches Westander's 3 Gagnef samråd vetoes); refusal confidence medium is the most it can carry."

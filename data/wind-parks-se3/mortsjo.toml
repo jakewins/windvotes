@@ -1,0 +1,96 @@
+schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 15A lieutenant: out of scope (conservative; same category as Högsjön). No kommun body decided on Mörtsjö: Chalmers 2026's '2024-04 Nej' matches only a draft wind plan; the adopted plan (KF 2025-09-24 § 98) did not decide on it and the developer withdrew without giving a reason. Reviewer R13 disputed it. NEEDS SIGN-OFF."
+slug = "mortsjo"
+name = "Mörtsjö (SR Energy)"
+kind = "onshore"
+developer = "SR Energy AB (Scandinavian Renewable Energy, formerly Stena Renewable; 556711-9549)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO897). The site straddles Finspång (Östergötland) and Hallsberg (Örebro län), both wholly in SE3."
+county = "Östergötland"
+municipality = "Finspång"
+
+[location]
+lat = 58.934
+lon = 15.607
+precision_km = 4
+basis = "Midpoint of the Vindbrukskollen TIO897 project-area envelope (SWEREF99 TM E 530983-538856, N 6529919-6535723), converted to WGS84 by us (same inverse Gauss-Krüger as tools/compute-production sweref99tm_to_wgs84). That envelope covers the 2021 area of 34 positions (27 in Finspång, 7 in Hallsberg; the mean of the positions is 58.932, 15.599). The 2023 project is the southern part of that area, so the true centre is a little south of this point, about 6 km north-east of Hjortkvarn."
+
+[capacity]
+turbine_count = 12
+nameplate_mw = 81.6
+turbine_mw = 6.8
+basis = "estimate: 12 turbines x 6.8 MW. SR Energy's 2023 samrådsunderlag (2023-03-30): the reduced project area of about 1 080 ha 'bedöms maximalt kunna rymma 12 vindkraftverk med en totalthöjd om 270 meter', about 276 GWh/yr. SR Energy expects 7-9 MW for 270 m machines. The 2021 samråd had 2 700 ha with an example layout of 34 turbines x 270 m (= VBK's 34 positions). For a >250 m tip the RULES.md band is 6.5-7 MW; we use 6.8 (range 78-84 MW; up to 108 MW at SR Energy's 9 MW). INDEX used 26 turbines (177 MW), inferred from the Westander Östergötland 2021-24 residual. The developer's last definition of the project is 12. Hub height not stated."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Finspångs kommun (Chalmers/Westander code a kommun 'Nej' to Mörtsjö in 2024-04; the decision document was not found). Related: Finspång's tematiskt tillägg om vindkraft (TÖP), whose April 2024 working draft left Mörtsjö out; KS proposed it 2025-08-27 § 218 and KF adopted it 2025-09-24 § 98 (the KS case text says there are no suitable areas for large-scale wind, but KF voted down an M/SD tilläggsyrkande to state that in the decision). No kommun body decided on Mörtsjö itself"
+decision_date = 2024-04-01
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Only the month is known (2024-04), so decision_date is set to the first of the month. Timeline: SR Energy held a samråd in spring 2021 (VBK SAMR_INL 2021-07-08, dnr 12942-2021; 34 turbines x 270 m). A new samråd followed on 2023-03-30 for the southern part only (12 x 270 m), with an application planned for the turn of 2023/2024. In November-December 2023 SR Energy paused the project until Finspång's vindbruksplan (TÖP) was ready. The opponents' group RVVR reports the project manager said the decision to pause was primarily to wait for the TÖP. RVVR also reports (2024-04-14) that the TÖP plan proposal going to KF identifies some areas where the kommun could tillstyrka wind, and Mörtsjö is not one of them. Johnsson/Westander (Chalmers 2026, Appendix 3) list 'Finspång, SR Energy, Mörtsjö, 2024-04, Nej'. This most likely codes the kommun's position in the TÖP work, not a decision on an application. No KS/KF protocol on Mörtsjö itself was found. The TÖP was on samråd 2024-09-02 to 2024-10-31 and on granskning 2025-03-01 to 2025-04-30. The KS proposed its adoption on 2025-08-27 (§ 218); its case description says there are no suitable areas for large-scale wind in Finspång. KF adopted the TÖP on 2025-09-24 (§ 98) and voted down an M/SD tilläggsyrkande that would have written 'det inte finns några lämpliga områden för storskalig vindkraft i kommunen' into the decision (reviewer R13). The KS case text also says SR Energy submitted comments in the 2025 granskning, so the developer was still engaged in spring 2025. RVVR's 2024-04-14 post itself says 'inget beslut ännu fattats i kommunfullmäktige', so the Chalmers 2024-04 'Nej' matches a working draft of the beredning, not a decision by a kommun body (reviewer R13). VBK now shows the project as 'Inte aktuellt eller återkallad', and SR Energy's Mörtsjö page has been removed (it redirects to the home page). final = true for that reason. Refusal confidence medium: the only direct source for a 'Nej' is Chalmers 2026. The stop was the developer pausing for, and then being excluded by, the kommun's wind plan, rather than a formal veto on an application. Westander's Östergötland 2021-24 count fits one more veto (INDEX), but its residual is 26 turbines, which matches neither 34 (2021) nor 12 (2023), so the match is weak. Part of the 2021 area (7 of 34 positions) is in Hallsberg, Örebro län. No Hallsberg decision was found."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Hur 19 olika faktorer samvarierat med kommunala beslut om landbaserad vindkraft (Johnsson, Westander, 2026), Appendix 3: De 48 besluten"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds", "developer", "municipality"]
+quote = "Finspång          SR Energy                           Mörtsjö                           2024-04    Nej"
+
+[[sources]]
+url = "https://rvvr.se/wp-content/uploads/2023/04/Samradsunderlag-vindpark-Mortsjo-230330-slutv.pdf"
+title = "Vindpark Mörtsjö, samrådsunderlag (2023-03-30)"
+publisher = "SR Energy (via Sweco), hosted by Rättvisa Vindar vid Regna"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "location.basis", "developer", "rejection.notes"]
+quote = "Projektområdet bedöms maximalt kunna rymma 12 vindkraftverk med en totalthöjd om 270 meter ... Våren 2021 genomförde SR Energy ett samråd för vindpark Mörtsjö. Projektområdets dåvarande yta var på totalt 2700 ha och innehöll en exempellayout på 34 vindkraftverk"
+
+[[sources]]
+url = "https://rvvr.se/sr-energy-invantar-finspangs-kommuns-vindbruksplan/"
+title = "SR Energy inväntar Finspångs kommuns vindbruksplan (2023-11-20)"
+publisher = "Rättvisa Vindar vid Regna (opponents' association)"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "SR Energy att lägga sina planer i Mörtsjö på is primärt i avvaktan på det tematiska tillägg till översiktsplan(Vindbruksplan) som nu bereds i Finspångs kommun"
+
+[[sources]]
+url = "https://rvvr.se/positiva-signaler-nar-det-galler-projekt-mortsjo/"
+title = "Positiva signaler när det gäller Projekt Mörtsjö (2024-04-14)"
+publisher = "Rättvisa Vindar vid Regna (opponents' association)"
+accessed = 2026-12-17
+supports = ["rejection.notes", "rejection.decision_date"]
+quote = "Man har i detta planförslag identifierat ett antal områden i kommunen där man skulle kunna tänka sig att tillstyrka massiv, industriell vindkraft. Mörtsjö är inte ett av dessa områden."
+
+[[sources]]
+url = "https://finspang.se/download/18.3cd9dcb9198e61095d062e07/1756730959668/2025-08-27%20Protokoll%20kommunstyrelsen.pdf"
+title = "Finspångs kommun, kommunstyrelsen, protokoll 2025-08-27, 2025-§ 218 'Antagande av tematiskt tillägg till översiktsplanen - Vindkraft'"
+publisher = "Finspångs kommun"
+accessed = 2026-12-17
+supports = ["rejection.decision_body", "rejection.notes", "rejection.final"]
+quote = "Detta innebär att det inte finns några lämpliga områden för storskalig vindkraft i kommunen."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO897 (Mörtsjö), with turbine records TIO897-TIV*"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "developer", "rejection.final"]
+quote = "PROJNAMN: Mörtsjö; Status: Inte aktuellt eller återkallad; KOMKOD: Finspång; ELID: SE3; ORGNAMN: SR Energy AB; ORGNR: 556711-9549; SAMR_INL: 2021-07-08; SAMR_DNR: 12942-2021; turbines: 34 Ej aktuell, TOTALHOJD 270 (27 Finspång, 7 Hallsberg)"
+
+[[sources]]
+url = "https://finspang.se/download/18.2363659319986cb81f83ac6f/1759231585704/Protokollsutdrag%20fr%C3%A5n%20Kommunfullm%C3%A4ktiges%20sammantr%C3%A4de%20den%2024%20september%202025%20%C2%A7%2098.pdf"
+title = "Finspångs kommun, kommunfullmäktige, protokollsutdrag 2025-09-24, 2025-§ 98 'Antagande av tematiskt tillägg till översiktsplanen - Vindkraft'"
+publisher = "Finspångs kommun"
+accessed = 2026-12-17
+supports = ["rejection.decision_body", "rejection.notes"]
+quote = "Att anta tematiskt tillägg till översiktsplanen gällande vindkraft ... yrkade på bifall till kommunstyrelsens förslag med ett tillägg om att detta innebär att det inte finns några lämpliga områden för storskalig vindkraft i kommunen. ... Inge Jacobssons (M) tilläggsyrkande avslås"
+
+[review]
+reviewed_by = "agent: 15A-review-R13"
+reviewed_on = 2026-12-17
+verdict = "disputed"
+notes = "Checked: Chalmers 2026 Appendix 3 row 'Finspång SR Energy Mörtsjö 2024-04 Nej' verbatim (Appendix 3 lists 'beslut (i alla faser) som kommunerna har tagit'); samrådsunderlag 2023-03-30 quotes verbatim (12 x 270 m on ~1 080 ha; 2021: 2 700 ha, 34 turbines); RVVR 2023-11-20 and 2024-04-14 quotes verbatim; KS 2025-08-27 § 218 sentence verbatim (it is in the case description); VBK TIO897 envelope midpoint re-converted: 58.9342, 15.6066 (matches). Capacity estimate (12 x 6.8, >250 m band) fine. CHANGED: added KF 2025-09-24 § 98 (TÖP adopted; KF rejected the tilläggsyrkande stating there are no suitable areas) as a source and in decision_body/notes; noted that RVVR 2024-04-14 says no decision had been taken, that SR Energy still commented in the 2025 granskning, and that the Westander 26-turbine residual does not match 12 or 34. DISPUTED: no kommun body ever decided on Mörtsjö. The developer paused (2023-11/12) to wait for the kommun's wind plan; the 2024-04 'Nej' that Chalmers codes matches only a working draft; the adopted TÖP excludes the area but KF explicitly declined to state a general no; the developer's later withdrawal (VBK 'Inte aktuellt', page removed) gives no reason. This is weaker than Högsjön (which at least had a KS chair's public veto threat), which the lieutenant put out of scope under LEAD-DECISIONS #6. Recommendation: in_scope = false (Uncertain), NEEDS SIGN-OFF together with Högsjön; if the lead keeps it IN, refusal confidence should be low, not medium."
