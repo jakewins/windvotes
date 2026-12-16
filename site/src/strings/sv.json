@@ -26,7 +26,8 @@
     "bill_detail",
     "daily_y",
     "thr_cols",
-    "daily_heading"
+    "daily_heading",
+    "method_repo_pre"
   ],
   "title": "Stoppad vindkraft och elpriset i SE4",
   "description": "Hur hade elpriset i SE4 sett ut om fler av de stoppade vindkraftsparkerna hade byggts? Räknat kvart för kvart med riktiga priser och väder.",
@@ -131,10 +132,11 @@
     "Vinden kommer från en vädermodell, inte från mätningar vid verk.",
     "Vinden för det sista dygnet kommer från den senaste väderprognosen, eftersom det ännu inte finns något utfall."
   ],
-  "files_h": "Data och kod",
   "footer_data": "Datafiler från commit [[manifest#git_head|sha7]].",
   "footer_repo": "Källkod och data",
   "footer_licence": "Licens: TODO (bestäms före publicering).",
   "bill_nojs": "Om [[sim#pct/{P}|pctpt]] av de stoppade vindparkerna hade byggts ([[sim#variants/{V}/n_parks_at_pct/{P}|int]] av [[sim#variants/{V}/n_parks|int]]).",
-  "bill_detail": "Modellerad novemberräkning [[household#year|year]] för en villa med luft/vattenvärmepump blir [[household#saving_kr/{P}|int]] kr lägre. Det är elpriset och elhandlarens påslag med moms, utan elnät och energiskatt, för den som har kvartspris. <a href=\"#method\">Så räknade vi ↓</a>"
+  "bill_detail": "Modellerad novemberräkning [[household#year|year]] för en villa med luft/vattenvärmepump blir [[household#saving_kr/{P}|int]] kr lägre. Det är elpriset och elhandlarens påslag med moms, utan elnät och energiskatt, för den som har kvartspris. <a href=\"#method\">Så räknade vi ↓</a>",
+  "method_repo_pre": "Hela modellen, med data och källor, är öppen på",
+  "method_repo_link": "GitHub"
 }
