@@ -219,3 +219,34 @@ cache and the period end differ.
   outputs, for example to `$TMPDIR`. A test on 2026-12-16 with two dummy points (Karlstad
   onshore, off Gotland on a sea cell) wrote 7300-row files whose schema and `ts_utc` equal
   `triton.pqt`.
+
+### SE3 build (2026-12-17)
+
+- 122 files (one per `data/wind-parks-se3/*.toml`) plus `locations-se3.csv`, run by the
+  lieutenant. Every file has 7 300 rows from 2026-09-30T22:00Z to 2026-12-15T22:45Z, with no
+  nulls. The `ts_utc` values equal the SE4 files'.
+- **Mean wind over the period**, median across parks (range in brackets):
+
+  | kind | parks | cell | 100 m | 200 m | median per-park α (100→200 m) | requested point → grid cell |
+  |---|---|---|---|---|---|---|
+  | onshore | 106 | `land` | 6.9 m/s (6.2–8.6) | 8.9 m/s | 0.38 (0.21–0.43) | median 3.7 km, max 9.2 km (Kungbergen) |
+  | offshore | 16 | `sea` | 10.0 m/s (8.1–10.9) | 10.6 m/s | 0.07 (0.04–0.20) | median 5.1 km, max 9.0 km (Olof Skötkonung) |
+
+- **The lowest offshore 100 m means are at sheltered or near-coast sites.** Håkefjord 8.1,
+  Marviken 8.5, Vänerhavet (lake Vänern, `sea` cell) 8.5 and Simpevarp 8.8 m/s. These are
+  like the SE4 coastal cells (Taggen, Sjollen, Valgrundet). The highest are the Bothnian Sea
+  sites Sylen and Gävle Öst (10.9 m/s). Both are `in_scope = false`. The four sheltered
+  cells also have the highest offshore shear (median per-QH α 0.12–0.20, against 0.04–0.07
+  in open sea), like the SE4 coastal cells. (Reviewer check, 2026-12-17: all 16 offshore
+  parks are on `sea` cells, all 106 onshore on `land` cells; Vänerhavet's cell is 2.3 km
+  from its point, model elevation 59 m, i.e. the lake surface.)
+- Onshore inland shear is as strong as in SE4 (median α ≈ 0.38). The fixed-α central case in
+  step 4 is therefore again the lower choice.
+- **`stora-vadern.pqt` was overwritten.** Before this run, `data/weather/stora-vadern.pqt` was
+  a stale SE4-era file. Stora Vädern was moved from the SE4 main table to the uncertain list
+  (VBK ELID SE3), so the file was not in the SE4 TOMLs, the INDEX main table, `locations.csv`
+  or `vetoed-production.pqt`. Nothing in SE4 used it.
+  - The SE3 run overwrote it with the SE3 park of the same slug. The slug-collision guard did
+    not stop it: the guard checks SE4 TOML stems, INDEX.md main-table rows and `locations.csv`,
+    and the old file was in none of them.
+  - The file now belongs to SE3 and appears in `locations-se3.csv`.
