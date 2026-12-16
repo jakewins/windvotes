@@ -5,14 +5,14 @@ Step 6 in TASK.md. Made by `tools/simulate-parks-built/simulate_parks_built.py`:
     uv run --package simulate-parks-built simulate-parks-built
 
 It is deterministic (seeded) and rewrites everything in this folder from the inputs below,
-including this README. Runtime of the last run: 909 s. Status: Inputs are not flagged provisional.
+including this README. Runtime of the last run: 691 s. Status: Inputs are not flagged provisional.
 Reviewed adversarially on 2026-12-14 (research/review-6-sim.md): the numbers reproduce
 independently. The lead's decisions on that review (JOURNAL.md 2026-12-14) are applied:
 K = 2000, refuser variants and the "built all of X" table, Aurora as the only uncertain-zone
 park, the cap-level sensitivity and the median across draws. The daily-max output (method 7,
 `daily_max.pqt`, step 7e) was added afterwards and has not been reviewed adversarially yet.
-**Step 11 (user decision 2026-12-14):** beta is now {0.005, 0.011, 0.016, 0.022}
-(central 0.011, from history with DK controls; method 4), and the cap and the
+**Step 11 (user decision 2026-12-14):** beta was {0.010, 0.016, 0.022}
+(central 0.016, from history with DK controls), and the cap and the
 extrapolation flags use actual SE4 wind with the line at 2000 MW
 (method 4b). The step 11 changes were reviewed adversarially on 2026-12-14
 (research/review-11-beta-adoption.md, ok_with_fixes; every number reproduced; the fixes were copy
@@ -20,10 +20,10 @@ and docs).
 **Step 14 (user decision 2026-12-16, review-13a H1):** central beta 0.011
 (SE3 wind controlled, physically constrained; method 4), sweep
 {0.005, 0.011, 0.016, 0.022}, with 0.016 (the step-11
-central) kept as a named sensitivity. The cap rule now uses the new central beta. Not reviewed
-adversarially yet.
+central) kept as a named sensitivity. The cap rule now uses the new central beta. Reviewed
+adversarially on 2026-12-16 (research/review-14-beta-0011.md; every number reproduced).
 
-## Inputs (last run; git HEAD 3f0b8da (inputs/tool uncommitted or modified))
+## Inputs (last run; git HEAD 22619db (inputs/tool uncommitted or modified))
 
 | file | mtime | sha256[:16] |
 |---|---|---|
@@ -32,7 +32,7 @@ adversarially yet.
 | `data/market/headroom.pqt` | 2026-12-13 22:46 | `5180d998b1d0bceb` |
 | `data/market-history/q4_2026.pqt` | 2026-12-14 09:38 | `5a373c2dd57d3129` |
 | `data/market/se4_prodcons.pqt` | 2026-12-14 08:58 | `d6c54b41ba0d7772` |
-| `data/market/beta_history.csv` | 2026-12-16 14:35 | `f456bdeb8bba3c09` |
+| `data/market/beta_history.csv` | 2026-12-16 15:01 | `f456bdeb8bba3c09` |
 | `data/vetoed-production.pqt` | 2026-12-14 00:08 | `f0a009c7cf48b0b8` |
 | `data/vetoed-production-parks.csv` | 2026-12-14 00:08 | `c8a9073d204f2014` |
 | `data/wind-parks/INDEX.md` | 2026-12-13 23:23 | `6e9c96d63ed11326` |

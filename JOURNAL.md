@@ -1449,3 +1449,23 @@ who chose to decide after 13c, together with the SE3 question. The page is uncha
   Method: new "Varför 0,011" paragraph with the 0.016 sensitivity at 50 %; within-day
   sentences removed; s2 and objection 8 updated. Export 0 warnings, npm test ok.
 - **Write-up.** research/14-beta-0011.md. Adversarial review pending.
+
+## 2026-12-16 — reviewer: step 14 review (research/review-14-beta-0011.md)
+- **Verdict: numbers right, copy needed more honesty.** No high findings.
+- **Reproduced.** Own solver (bounds reparametrisation + NNLS): 0.0105 [0.0049, 0.0204], 3-day
+  [0.0038, 0.0223]; week 0.0113, day 0.0120. KKT holds: both constraints bind at the year-FE
+  point with positive multipliers. Re-runs on 22619db: beta_history.csv, sim, household and
+  site/data byte-identical (only run metadata). 0.016 rows equal the old page exactly. Page at
+  50 %: daily max 277.1, mean price 187.7, 53/64 days, bill 5 140 kr; 25 %: 288.3 / 198.5 /
+  49 / 5 380 kr; 100 %: 258.9 / 171.9 / 60 / 4 840 kr. Capped at 50 %: 201.1 (page int 201).
+- **M1 (fixed).** The "Varför" copy now says that both constraints bind (SE4 MW = Östdanmark
+  MW, SE3 none) and that the figure rests on the constraints, not on data alone.
+- **M2 (fixed).** The CI is labelled "ungefärlig"/"grov uppskattning" (boundary estimate).
+- **L.** 0.01049 rounds to 0.010; new test: page β within the year/week/day-FE range (L1).
+  Sim README step-11 sentence was templated from the new β's (fixed, L2). "Tidigare räknade
+  vi" → "En enklare skattning …" (L3). Double rounding of the capped price (L4, note);
+  se3_moves pairs β's from different specs (L5, note).
+- "Utan Danmark … större" holds with SE3 controlled (0.019 constrained, 0.0155 OLS without
+  DK). "Ungefär hälften till nästan det dubbla" is right (0.45/1.86); now tested.
+- **Open:** CI is indicative only (subsampling if a stricter interval is wanted); proofread
+  the longer "Varför" paragraph.

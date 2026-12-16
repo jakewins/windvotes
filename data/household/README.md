@@ -263,7 +263,7 @@ extraction); RB-FX, SCB-POP and the ERA5 data are fetched by the tool itself.
 
 <!-- results:start (written by tools/household-bill) -->
 
-Last run: 2026-12-16 (38 s). Population weights (SCB 2024):
+Last run: 2026-12-16 (37 s). Population weights (SCB 2024):
 Malmo 365 644, Helsingborg 152 091, Lund 131 590, Kristianstad 86 379, Karlskrona 66 301, Vaxjo 98 334, Halmstad 106 084, Kalmar 72 704.
 
 ### November 2026 bill (page model: central production, without Aurora, β 0.011, uncapped; median over 2000 draws)

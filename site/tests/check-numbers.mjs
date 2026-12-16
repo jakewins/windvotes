@@ -128,6 +128,14 @@ if (Math.abs(ws.beta.per_100mw_eur_ci95[0] - ws.beta.ci95[0] * 100) > 0.006 || M
 // step 14: week/day-FE variants of the constrained spec stay close to the central ("nästan densamma")
 for (const [k, fv] of Object.entries(ws.fe_variants || {})) if (Math.abs(fv.central - ws.beta.central) > 0.003) fail(`wind-spread ${k}-FE beta ${fv.central} is not close to ${ws.beta.central}`);
 if (Object.keys(ws.fe_variants || {}).length !== 2) fail("wind-spread lacks the week/day-FE variants");
+// step 14 review: 0.0105 rounds to 0.010 at three decimals, so the page's 0.011 is backed by the FE
+// variants (0.0105-0.0120): it must lie within the range of the year/week/day-FE estimates
+const feAll = [ws.beta.central, ...Object.values(ws.fe_variants || {}).map((f) => f.central)];
+if (!(Number(hm.beta) >= Math.min(...feAll) - 0.0005 && Number(hm.beta) <= Math.max(...feAll) + 0.0005)) fail(`page beta ${hm.beta} is outside the year/week/day-FE range ${Math.min(...feAll)}-${Math.max(...feAll)}`);
+// step 14 review: the copy says the CI runs "från ungefär hälften till nästan det dubbla" of the page beta
+{ const lo = ws.beta.ci95[0] / Number(hm.beta), hi = ws.beta.ci95[1] / Number(hm.beta);
+  if (!(lo >= 0.35 && lo <= 0.6 && hi >= 1.7 && hi < 2.0)) fail(`CI/page beta ${lo.toFixed(2)}-${hi.toFixed(2)} does not match "ungefär hälften till nästan det dubbla"`); }
+if (ws.beta.ci_approximate !== true) fail("the constrained beta's CI must be flagged approximate (the copy says ungefärlig)");
 // step 14: the named sensitivity 0.016 is above the page beta (and is its own row's estimate), and
 // gives lower prices and a lower bill at the quoted pct, which the copy calls "hälften"
 const bsn = data.sim.beta_sensitivity, hsn = data.household.sensitivity;

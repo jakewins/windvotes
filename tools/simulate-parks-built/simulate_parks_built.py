@@ -1194,8 +1194,8 @@ independently. The lead's decisions on that review (JOURNAL.md 2026-12-14) are a
 K = 2000, refuser variants and the "built all of X" table, Aurora as the only uncertain-zone
 park, the cap-level sensitivity and the median across draws. The daily-max output (method 7,
 `daily_max.pqt`, step 7e) was added afterwards and has not been reviewed adversarially yet.
-**Step 11 (user decision 2026-12-14):** beta is now {{{', '.join(beta_label(b) for b in BETAS)}}}
-(central {beta_label(BETA_CENTRAL)}, from history with DK controls; method 4), and the cap and the
+**Step 11 (user decision 2026-12-14):** beta was {{0.010, 0.016, 0.022}}
+(central 0.016, from history with DK controls), and the cap and the
 extrapolation flags use actual SE4 wind with the line at {OBSERVED_SE4_WIND_MAX_MW:.0f} MW
 (method 4b). The step 11 changes were reviewed adversarially on 2026-12-14
 (research/review-11-beta-adoption.md, ok_with_fixes; every number reproduced; the fixes were copy
@@ -1203,8 +1203,8 @@ and docs).
 **Step 14 (user decision 2026-12-16, review-13a H1):** central beta {beta_label(BETA_CENTRAL)}
 (SE3 wind controlled, physically constrained; method 4), sweep
 {{{', '.join(beta_label(b) for b in BETAS)}}}, with {beta_label(BETA_SENSITIVITY)} (the step-11
-central) kept as a named sensitivity. The cap rule now uses the new central beta. Not reviewed
-adversarially yet.
+central) kept as a named sensitivity. The cap rule now uses the new central beta. Reviewed
+adversarially on 2026-12-16 (research/review-14-beta-0011.md; every number reproduced).
 
 ## Inputs (last run; git HEAD {git_head()})
 
