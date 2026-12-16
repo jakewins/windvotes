@@ -6,6 +6,7 @@
     <p>{{ m | tx | safe }}</p>
     {%- endfor %}
     <h3>{{ str.thr_h }}</h3>
+    <p>{{ str.thr_note | tx | safe }}</p>
     <div class="table-wrap">
     <table class="thr">
       <thead><tr>{% for c in str.thr_cols %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
@@ -17,7 +18,6 @@
       </tbody>
     </table>
     </div>
-    <p class="note">{{ str.thr_note }}</p>
     <h3>{{ str.caveats_h }}</h3>
     <ul>{% for c in str.caveats %}<li>{{ c }}</li>{% endfor %}</ul>
   </details>

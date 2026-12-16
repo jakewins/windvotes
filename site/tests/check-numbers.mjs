@@ -94,14 +94,13 @@ for (const page of PAGES) {
   // editorial pass 4: prices are shown in kr/kWh (from the Riksbank rate), so "kr/kWh" is allowed
   // everywhere; any other "kr" still has to follow a household/rate span (krRe above).
   text = text.replace(/\bkr\/kWh\b/g, " ");
-  // and no EUR in reader-facing copy, except the method's unit sentence (the model and the
-  // downloads are in €/MWh) and the model's β in €/MWh per MW
-  { const ALLOWED_EUR = [/Modellen räknar i €\/MWh\./g, /Filerna att ladda ner har priserna i €\/MWh, utan moms\./g,
-      /\(i modellen\s+€\/MWh per MW\)/g, /\ben euro\b/g, /\bper euro\b/g, /\beuron\b/g];
+  // and no EUR in reader-facing copy, except the method's downloads sentence (in €/MWh) and the
+  // rates "… kr per euro" (editorial pass 6 dropped "Modellen räknar i €/MWh." and the β in €/MWh)
+  { const ALLOWED_EUR = [/Filerna att ladda ner har priserna i €\/MWh, utan moms\./g, /\bper euro\b/g];
     let t = text;
     for (const a of ALLOWED_EUR) t = t.replace(a, " ");
     for (const m of t.matchAll(/€|\bEUR\b|\beuro/gi)) fail(`${page}: EUR in reader copy: …${t.slice(Math.max(0, m.index - 50), m.index + 30)}…`);
-    if ((text.match(/€\/MWh/g) || []).length !== 3) fail(`${page}: expected exactly the 3 allowed €/MWh mentions in the method text`); }
+    if ((text.match(/€\/MWh/g) || []).length !== 1) fail(`${page}: expected exactly the 1 allowed €/MWh mention (the downloads) in the method text`); }
   // editorial pass 5: kr/kWh and öre/kWh prices are with VAT. The page says "med moms" (chart
   // note, table caption, Vems header, method) and "utan moms" only for the €/MWh downloads.
   { const t = text.replace(/Filerna att ladda ner har priserna i €\/MWh, utan moms\./g, " ");

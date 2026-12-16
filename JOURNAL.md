@@ -1668,3 +1668,44 @@ step.
 
 The remote isn't configured locally yet: a stale `.git/config.lock` (empty, from 13 Dec)
 blocks `git remote add`. Removing it needs the user. Until then, pushes go by URL.
+
+## 2026-12-16 — lead: editorial pass 6, method prose tightened (unreviewed)
+
+- **Brief (user).** Line-edit "Så räknade vi" as a critical news editor: cut every word that
+  does not earn its place, plainer words, keep the load-bearing caveats. Details, before/after
+  per paragraph and the unapplied recommendations: `research/editorial-method-edit.md`.
+- **Size.** The rendered section went from 1150 to 883 words (−23 %).
+- **Structure.**
+  - Priser and "Priser i kr/kWh" are now one paragraph.
+  - The 2 GW assumption and its capped comparison are a new paragraph, "Mycket vind.", after
+    "Varför just den siffran".
+  - The "dyr kvart" definition moved from Priser into `thr_note`, which is now an intro above
+    the table, rendered with `tx`.
+  - The caveats went from four bullets to three (the two wind-data bullets are merged).
+- **Cut.**
+  - "day-ahead", the QH count and "svensk tid".
+  - "Modellen räknar i €/MWh." and β in €/MWh per MW.
+  - "regression".
+  - The 2,1 GW sample maximum.
+  - The week/day-FE robustness sentence.
+  - The daily-max and mean-price pairs of the simpler estimate (the bill pair stays).
+  - The 15 °C balance temperature and the COP mechanics.
+  - Duplicates: vädermodell, November rate, median, 25 % moms.
+- **Kept (load-bearing).**
+  - Data and model sources.
+  - β with its controls, the two grid constraints, "vilar på kraven", the CI and the lag
+    filter.
+  - The 2 GW assumption with both capped pairs.
+  - The house calibration and what the bill includes and excludes.
+  - kr/kWh with 25 % moms at the dated rate, the November rate, and the downloads in €/MWh
+    without moms.
+- **Test.** check-numbers now allows exactly one €/MWh mention (the downloads sentence), not
+  three, and the unused "en euro"/"euron" allowances are gone. The no-js method guards are
+  unchanged and pass. npm test ok (468 spans).
+- **Open for the lead.**
+  - Drop the threshold table: "dyr kvart" is used nowhere else.
+  - Drop the lag-24 sentence and the simpler-estimate sentence.
+  - Fold Antagandena into the caveats.
+  - Shorten the bill calibration chain.
+  - The label "Mycket vind.".
+  - Proofread `method_repo_pre`, `method`, `thr_note` and `caveats`.
