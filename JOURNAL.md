@@ -1341,3 +1341,14 @@ step 13. Author, then adversarial review.
   - **L3.** Docstring day range fixed.
 - **Write-up and scratch.** Write-up in research/review-13a-se3-beta.md. Scratch code in /tmp/claude-1000/r13a/.
 - **Unchanged.** The page, the sim and TASK.md are unchanged. The β decision is for the lead/user.
+
+## 2026-12-16 — lead: 13a/13b reviewed; page-β question deferred
+
+Steps 13a (4e0f89b) and 13b (e1a5677) are reviewed and accepted:
+- **β_SE3SE2:** 0.015 [0.008, 0.023].
+- **Refused SE3 capacity:** 24.7 GW central [17.9, 36.2].
+
+Review-13a H1 recommends lowering the page β from 0.016 to 0.011 (SE3-controlled,
+physically constrained), with a sweep of {0.005, 0.011, 0.022}. I put this to the user,
+who chose to decide after 13c, together with the SE3 question. The page is unchanged. 13c
+(SE3 effect size, SE4 bracket from H2, capped/uncapped, bill translation) is dispatched.
