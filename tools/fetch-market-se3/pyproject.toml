@@ -1,0 +1,21 @@
+[project]
+name = "fetch-market-se3"
+version = "0.1.0"
+description = "Step 15A: SE3 (and SE4 full-period) production by type and consumption from eSett, SE3 day-ahead flows and price (Nord Pool), SE3 net position (JAO) -> data/market/se3_*.pqt, se4_prodcons_esett.pqt"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.27",
+    "numpy>=2.0",
+    "polars>=1.0",
+    "pyarrow>=17",
+]
+
+[project.scripts]
+fetch-market-se3 = "fetch_market_se3:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+include = ["fetch_market_se3.py"]

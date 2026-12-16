@@ -446,3 +446,149 @@ feasible, this one rescales the KKT system and always finds the feasible optimum
 `pooled_2021_2026 / lag24_spread_gt30 / c13_cons:se4_wind`. The old page row
 (`pooled_2021_2026 / lag24_spread_gt30 / c`, 0.0164) is the named sensitivity 0.016 ("SE3
 pooled with the rest of Sweden"); it is unchanged.
+
+## Step 15A additions (2026-12-17): SE3 inputs
+
+Made by `tools/fetch-market-se3/fetch_market_se3.py`:
+
+```
+export UV_CACHE_DIR=$TMPDIR/uv-cache
+uv run --package fetch-market-se3 fetch-market-se3 [--no-fetch]
+```
+
+Fetched 2026-12-16 23:03 CET (team access date 2026-12-17). Status: **reviewed** (adversarial
+review `research/review-15a-market.md`; its fixes are included below). The tool
+writes four new files and does not touch any other file here. Re-running re-downloads the eSett
+months that end within 7 days (recent eSett data are revised) and any Nord Pool day that is not
+`Final`; everything else comes from the cache.
+
+**Common grid.** One row per quarter-hour (QH) from 2026-10-01 00:00 CET to the end of the
+latest published day-ahead day, 2026-12-17 24:00 CET: **7492 QH**, `ts_utc`
+`2026-09-30T22:00Z … 2026-12-17T22:45Z`, QH start in UTC. 2026-10-25 (DST) has 100 QH. No grid
+gaps. Join on `ts_utc`.
+
+**Sources (free, no login), raw caches (gitignored):**
+
+| what | endpoint | raw cache | licence |
+|---|---|---|---|
+| production per type, MBA SE3 `10Y1001A1001A46L` / SE4 `10Y1001A1001A47J` | `https://api.opendata.esett.com/EXP16/Volumes?start&end&mba` (eSett Oy) | `data/raw/esett/15a/exp16_<SE3\|SE4>_<YYYY-MM>.json` | CC0 ("All data is provided in accordance with the Creative Commons CC Zero License", opendata.esett.com) |
+| consumption, same MBAs | `…/EXP15/Consumption?start&end&mba` | `data/raw/esett/15a/exp15_…json` | CC0 |
+| SE3 DA commercial flows per connection area | `https://dataportal-api.nordpoolgroup.com/api/DayAheadFlow?date=D&deliveryArea=SE3` | `data/raw/nordpool/15a/flows_SE3_D.json` | Nord Pool data portal: no licence stated; redistribution is the open plan M8 question |
+| DA prices for days not in the step-5 cache (2026-12-15 … 12-17) | `…/api/DayAheadPrices?date=D&market=DayAhead&deliveryArea=SE2,SE3,SE4,DK1,DK2,GER,LT,PL&currency=EUR` | `data/raw/nordpool/15a/prices_D.json` | as above (M8) |
+| JAO Nordic market-clearing net positions, days not in the step-5 cache (2026-10-01 … 10-11, 12-15 … 12-17) | `https://publicationtool.jao.eu/nordic/api/data/netPos?FromUtc&ToUtc&Skip=0&Take=100000` | `data/raw/jao/15a/netpos_D.json.gz` | JAO publication tool, public; no licence checked here |
+| read only, earlier caches | Nord Pool `data/raw/nordpool/{prices,flows}_D.json` (step 5, SE4 flows), JAO `data/raw/jao/netpos_D.json.gz` (step 5), energy-charts `data/raw/energy-charts/history/price_SE3_2026.json` (step 8) | – | see the sections above |
+
+eSett has no exchange/flow series (its open API has EXP01–EXP16: parties, prices, imbalance,
+consumption, production; checked `https://api.opendata.esett.com/openapi.json`).
+
+### `se3_prodcons.pqt` and `se4_prodcons_esett.pqt`
+
+eSett settlement data (actual metered production and consumption). The two files have the same
+columns. `se4_prodcons_esett.pqt` is the full-period SE4 counterpart of `se4_prodcons.pqt`
+(Nord Pool, 2026-12-06…13 only), which is not modified.
+
+**Units and resolution — read this before using the columns.**
+- Every `*_mw` value is the **mean MW over that QH** (eSett publishes MWh per settlement period;
+  the tool multiplies by 60/15 = 4, the same conversion as `fetch-market-history`).
+- All of Q4 2026 is **native 15-min** in eSett for both zones (`prod_native_resolution_min` =
+  `cons_native_resolution_min` = 15 in every published row). There are **no hourly values
+  repeated over 4 QH**: 0 of 1825 hours have four identical QH wind values in either zone.
+- Values are not interpolated or filled. A QH with no data is null.
+
+| column | meaning |
+|---|---|
+| `prod_wind_mw` | eSett `wind` + `windOffshore` (SE3: offshore is 0; SE4: offshore mean 59 MW, i.e. offshore is **included** here) |
+| `prod_wind_offshore_mw` | eSett `windOffshore` (already inside `prod_wind_mw`) |
+| `prod_solar_mw`, `prod_hydro_mw`, `prod_nuclear_mw` | eSett `solar`, `hydro`, `nuclear` (SE4 nuclear ≈ 0: ≤ 0.0001 MW) |
+| `prod_thermal_mw`, `prod_other_mw`, `prod_energy_storage_mw` | eSett `thermal`, `other`, `energyStorage` (storage discharge; ≥ 0 in the data) |
+| `prod_thermal_other_mw` | `thermal + other + energyStorage`. Comparable to `se4_prodcons.pqt`'s Nord Pool "gas + Other" (SE4, 12-06…13: mean 452 vs 449 MW, r 0.959) |
+| `prod_total_mw` | eSett `total`. Equals the sum of all types (null as 0) in every row |
+| `consumption_mw` | eSett EXP15 `total`, sign flipped so consumption is positive |
+| `consumption_metered_mw`, `consumption_profiled_mw`, `consumption_flex_mw` | the EXP15 parts (sign flipped; flex is 0) |
+| `prod_native_resolution_min`, `cons_native_resolution_min` | eSett settlement period of the row (15) |
+| `prod_guard`, `cons_guard` | `ok`, `not published`, or why the tool nulled the row (below) |
+| `source` | `eSett EXP16/EXP15 MBA <zone> (<EIC>)` |
+
+A null type column in the eSett JSON (SE3 `windOffshore`, SE4 `nuclear`, `flex`) is written as 0
+when the row's total is published: the totals equal the sum of the types with null as 0 in all
+7300 rows of both zones.
+
+**Guard** (eSett writes missing data as zeros and has published incomplete days before; see the
+market-history section). The tool nulls a whole column group (production or consumption) for:
+1. a local day with ≥ 4 QH whose total is exactly 0;
+2. a local day whose mean consumption is < 50 % of the median daily mean (an incomplete day;
+   nulls production as well);
+3. a single QH whose total is > 2× or < 0.5× the centred 9-QH rolling median (spike); for
+   consumption the same test is also applied to the `metered` and `profiled` parts (added in
+   review: an SE4 `profiled` spike moved the total only 1.86×).
+
+Hits in this download: only rule 3, **SE3 consumption on 2026-12-10 22:45Z (145 547 MW) and
+2026-12-12 23:00Z (93 929 MW)**: eSett `profiled` resp. `metered` spikes; and **SE4 consumption
+on 2026-12-10 23:00Z (5804 MW; `profiled` 3264 vs ≈ 515 MW in the neighbouring QH)**. Production
+is fine in those QH. One smaller suspect QH is kept: SE4 2026-12-14 07:00Z, `profiled` 1219 vs
+≈ 640 MW (total 4527 vs ≈ 3975 MW), below the 2× test. No day rule fired. **The days 2026-12-12 and 12-13 that the step-8 guard nulls in
+`q4_2026.pqt` are complete in this (newer) download**, so eSett re-published them.
+
+**Coverage:** production and consumption for both zones from 2026-10-01 00:00 CET to
+**2026-12-15 24:00 CET** (7300 QH; SE3 consumption 7298 and SE4 consumption 7299 after the spikes). The last 2 days
+(2026-12-16, 12-17, 192 QH) are not yet published by eSett and are null (`not published`).
+Recent days (about the last 7) can still be revised; re-run to update.
+
+**Checks** (printed by the tool):
+- SE3 `prod_wind_mw` equals `data/market-history/se_zones_q4_2026.pqt` `se3_wind_mw` (both
+  eSett): 6916 QH, mean |diff| 0.03 MW, max 1.9 MW (later revisions).
+- SE4 eSett against Nord Pool `se4_prodcons.pqt` (2026-12-06…13, 759–768 QH): wind 765 vs 703 MW
+  (r 0.973, MAE 89), total production 1314 vs 1257 (r 0.981), hydro 81 vs 82, solar 10 vs 9,
+  consumption 3109 vs 3047 (r 0.76, MAE 116). eSett is again ≈ 8 % higher on wind, as in step 8.
+- Balance, SE3: `prod_total_mw − consumption_mw − net_position_jao_mw` over 7266 QH: mean +62,
+  median +59, sd 335, p5/p95 −370/+545, MAE 229 MW. Against Nord Pool's SE3 total (5954 QH):
+  mean +65, sd 356, MAE 242. Not expected to close: the net position is the DA schedule, the
+  production/consumption are metered actuals (intraday and balancing trades; possibly losses or
+  other volumes outside eSett consumption, not checked). The error is smallest at lag 0 (sd 335
+  vs 344/347 at ±1 QH), so the time axes line up.
+- Balance, SE4 (against `se4_flows.pqt` total, 6147 QH): mean −4, sd 139, p5/p95 −226/+225,
+  MAE 107 MW.
+
+### `se3_flows.pqt`
+
+Day-ahead **commercial (scheduled) flows** of SE3 per border and the SE3 net position.
+**Sign: positive = export from SE3, negative = import into SE3.** (This is the opposite of
+`se4_flows.pqt`, whose columns are net import into SE4.) MW, QH.
+
+| column | source | meaning |
+|---|---|---|
+| `net_export_se2_mw`, `net_export_no1_mw` | Nord Pool SE3 flows | SE3→SE2, SE3→NO1 (AC) |
+| `net_export_fi_mw` | Nord Pool; JAO before 10-15 | SE3→FI, Fenno-Skan (HVDC; the only SE3–FI link) |
+| `net_export_dk1_mw` | Nord Pool; JAO before 10-15 | SE3→DK1, Konti-Skan (HVDC) |
+| `net_export_se4_ac_mw` | Nord Pool SE3 flows; before 10-15 the SE4 flow cache (`se4_flows.pqt`'s `net_import_se3_ac_mw`) | SE3→SE4 AC |
+| `net_export_se4_swl_mw` | Nord Pool; SE4 cache; JAO before 10-12 | SE3→SE4 South-West Link (HVDC) |
+| `net_export_se4_total_mw` | derived | `se4_ac + se4_swl` |
+| `net_export_total_mw` | Nord Pool SE3 `totalNetPosition` (sign flipped) | SE3 net export, all borders. Equals the sum of the 6 border columns (max diff 0.00) |
+| `net_position_jao_mw` | JAO netPos `hub_SE3` | SE3 market-clearing net position (positive = net injection = export). Equals Nord Pool's total within 0.18 MW (6116 QH) |
+| `net_export_{fi,dk1,se4_swl}_jao_mw` | JAO netPos `−hub_SE3_FS`, `−hub_SE3_KS`, `−hub_SE3_SWL` | the SE3 HVDC links from JAO's virtual hubs (hub value = injection into the SE3 AC grid, so export = −hub). Equal the Nord Pool columns within 0.05 MW |
+| `flows_source` | – | `nordpool_se3` (2026-10-15 … 12-17, 6148 QH), `nordpool_se4+jao_hvdc` (10-12 … 10-14, 288 QH), `jao_hvdc_only` (10-01 … 10-11, 1056 QH) |
+
+**Coverage and gaps:**
+- **SE3–SE2 and SE3–NO1 are missing for 2026-10-01 … 10-14** (1344 QH, coverage 0.821):
+  Nord Pool's free API returns 401 for delivery days more than ~63 days back (10-14 was already
+  401 on 2026-12-16), and no other free, no-login source gives these zonal AC borders (energy-charts
+  `cbet` is per neighbour country and sums SE1/SE2/SE3–NO; ENTSO-E needs a token).
+- SE3–SE4 AC is missing for 2026-10-01 … 10-11 (1056 QH, coverage 0.859).
+- FI, DK1 and the SWL are complete (JAO hubs cover every QH Nord Pool lacks).
+- `net_position_jao_mw`: 0.9957; 32 QH on 2026-11-06 have no JAO net positions (as in step 5).
+- `net_export_total_mw`: from 2026-10-15 only. Use `net_position_jao_mw` for the full period.
+- 2026-10-12 … 10-14 are available only via the SE4 cache + JAO (status `nordpool_se4+jao_hvdc`).
+- Where borders are missing, their **sum** still follows from the net position:
+  `net_position_jao_mw − (the non-null border columns)` = SE2 + NO1 (10-12 … 10-14), or
+  SE2 + NO1 + SE4 AC (10-01 … 10-11). The split between them does not.
+- Zero flows are written as `0.0` (not `-0.0`) since the review.
+
+### `se3_prices.pqt`
+
+`ts_utc`, `price_se3_eur_mwh` (DA, EUR/MWh) and `price_se3_source`. Complete (7492 QH).
+- `nordpool` for 2026-10-12 … 12-17 (6436 QH): the step-5 cache plus new days 12-15 … 12-17.
+  The step-5 `prices.pqt` stops at 12-14 and starts at 10-12.
+- `energy-charts (internal use only)` for 2026-10-01 … 10-11 (1056 QH), from the step-8 cache.
+  energy-charts equals Nord Pool exactly in all 6148 overlapping QH (max |diff| 0.0). **Licence:
+  the energy-charts SE3 licence string says "for private and internal use only" (see the
+  market-history README); do not republish these 1056 QH.**
