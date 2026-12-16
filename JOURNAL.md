@@ -1658,3 +1658,13 @@ mechanical change is covered by check-numbers, which checks every span at the re
 factor, so there was no separate review agent. Open: moms is applied to zone-spread
 quantities too (thresholds, β), for consistency. That is debatable, and I've flagged it to
 the user.
+
+## 2026-12-16 — user decision: public repo, licence risk accepted
+
+Pushed main to https://github.com/jakewins/windvotes (public). The user accepts the
+licence risk on the Nord Pool and energy-charts SE2/SE3/LT prices: if a publisher asks,
+we take the data down. That removes the push blocker. Deploying the site is a separate
+step.
+
+The remote isn't configured locally yet: a stale `.git/config.lock` (empty, from 13 Dec)
+blocks `git remote add`. Removing it needs the user. Until then, pushes go by URL.
