@@ -386,7 +386,7 @@ private and internal use only" (as SE3 and LT); Nord Pool redistribution is the 
 SE2 is used only as a floor inside the simulation and is not published. SE3 is below SE2 by
 more than €0.001 in 213 QH and equal (±€0.001) in 33 QH; on average SE3 is €95 above SE2.
 
-**Step 13a (2026-12-16, unreviewed): SE3 wind as its own regressor.** 415 more rows are appended
+**Step 13a (2026-12-16, reviewed in research/review-13a-se3-beta.md): SE3 wind as its own regressor.** 415 more rows are appended
 after the rows above, which are byte-identical (checked with `cmp`). Inputs:
 `data/market-history/se_zones_q4_<YYYY>.pqt` (eSett SE1–SE3 wind, energy-charts SE2 price).
 - **Spec `c13`:** SE4, SE3 and SE1+SE2 wind (eSett), DK1, DK2, DE wind, DE load, SE load, hour FE
@@ -407,3 +407,6 @@ Key rows:
   against 0.016 for spec (c). This is flagged in research/13a-se3-beta.md §5. The page and the sim
   are unchanged.
 - Readers of the page β filter on spec `c`, so they are not affected.
+- Review: with SE3 separate, the SE4 coefficient is only identified with a physical constraint.
+  With β_SE4 ≥ β_DK2 ≥ 0 and β_SE3 ≤ 0 on the spread, it is 0.0105 [0.005, 0.020]. Those
+  constrained fits are not rows in this CSV; they are in the review's scratch code.

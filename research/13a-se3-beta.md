@@ -1,6 +1,7 @@
 # Step 13a: how much does SE3 wind move prices?
 
-Agent: step 13a author, 2026-12-16. **Status: unreviewed.** Part of step 13 (SE3 scoping, TASK.md).
+Agent: step 13a author, 2026-12-16. **Status: reviewed** (research/review-13a-se3-beta.md; the
+review's corrections are marked "Review:" below). Part of step 13 (SE3 scoping, TASK.md).
 Code: `tools/fetch-market-history/fetch_market_history.py --se-zones` (data) and
 `tools/calibrate-headroom/history_beta.py` (`dk-history-beta`, function `step13a_rows`). Output:
 rows appended to `data/market/beta_history.csv` (the 195 earlier rows are byte-identical, checked
@@ -16,6 +17,11 @@ with `cmp` on the first 196 lines). Nothing in the sim, the page or the site cha
   by only 0.001. **SE4 falls by about the same as SE3 (0.016)**; the SE4−SE3 spread does not move
   (−0.000). For 13b, SE3 wind therefore lowers the SE4 price (the page's area) per MW by roughly as
   much as SE4 wind does under the page's β of 0.016.
+  **Review (H2): this SE4 number is not identified.** SE3 wind "lowers SE4" by 0.023 when
+  SE4−SE3 was congested the day before and by only 0.007 when it was coupled, which is
+  physically backwards. It is the same southern-weather confounding as the page-β problem.
+  For 13b, bound the SE4 effect of SE3 wind between 0 (NTC, link congested) and the SE3 drop.
+  Do not use the SE3 drop as the central SE4 effect.
 - **Sanity check (review-10 H1) passes on point estimates.** Per MW, SE3 wind moves the SE3 price
   more than SE4 wind does in every pooled sample (0.016–0.019 vs −0.002–0.012). The difference is
   significant only on all QH (0.018 [0.005, 0.032]). It fails in the point estimate in Q4 2026
@@ -227,6 +233,11 @@ hours. A linear β beyond about 3.9 GW total SE3 wind is extrapolation, as with 
   response ≈ 0). The simple proxy for 13b is that SE4 falls by the same € as SE3, while SE3−SE2 is
   open. Per MW this is about the page's SE4-wind β, so SE3 parks matter for SE4 prices per MW about
   as much as SE4 parks do. That holds only while SE3 sits above SE2, which was 75 % of Q4 2026 QHs.
+  **Review (H2): withdrawn as a central value.** The 0.016 SE4 response is not identified: in this
+  sample it is 0.023 when SE4−SE3 was congested 24 h earlier and 0.007 when it was coupled, which
+  is the reverse of the physics. Use a bracket for 13b: SE4 falls by 0 (link congested, NTC) up
+  to the SE3 drop (fully coupled). Do not add this to SE4 parks' own β as if it were separate
+  evidence.
 - Do not use 0.032 (step 10) for anything. The SE3-controlled β_SE3 for SE4 wind is 0.012
   [−0.006, 0.030].
 

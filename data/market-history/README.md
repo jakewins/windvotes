@@ -206,7 +206,8 @@ Made by the same tool in a separate mode. It does not touch `q4_<YYYY>.pqt`:
 uv run --package fetch-market-history fetch-market-history --se-zones --years 2021 2022 2023 2024 2025 2026
 ```
 
-Same grid as `q4_<YYYY>.pqt` (8836 QH, `ts_utc` = QH start). Status: unreviewed. Used by
+Same grid as `q4_<YYYY>.pqt` (8836 QH, `ts_utc` = QH start). Status: reviewed
+(research/review-13a-se3-beta.md: values match the raw eSett JSON; guard L1/L2 noted). Used by
 `dk-history-beta` (step 13a rows of `data/market/beta_history.csv`, research/13a-se3-beta.md).
 
 | column | unit | source | meaning |

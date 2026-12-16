@@ -1313,3 +1313,31 @@ step 13. Author, then adversarial review.
 - **Open.**
   - Browser checks: Mariestadstidningen, the Oskarshamn decision, the Gävle veto, the Erik Segersäll MW, the Långgrund MW, and the Poseidon Syd area.
   - Coordinates: Erik Segersäll vs Skidbladner, and Vidar vs Mareld.
+
+## 2026-12-16 — review: step 13a (SE3 wind β)
+- **Reproduced with an independent loader:**
+  - c13 on the step-6 sample: 9 387 QH / 200 days, β_SE4 0.0033 [−0.011, 0.018].
+  - Spec c on the same QH: 0.0161.
+  - β_SE3SE2: 0.0151 [0.0077, 0.0229], 19 756 QH / 366 days.
+- **Checks passed:**
+  - eSett SE1–SE3 values match the raw JSON. Units, EIC codes and the nulling of 12-12..15 are right.
+  - The old `beta_history.csv` rows are byte-identical, and the keys are unique. A rerun is byte-identical.
+  - `export-site-data` runs with 0 warnings. Only the manifest hash goes stale; it was reverted, not fixed.
+- **H1 (page β).** With SE3 separate, the data identify only β_SE4 + 1.44·β_SE3 ≈ 0.0076.
+  - Spec c equals imposing β_SE3 = β_SE12 = −0.0065, which is just outside the data CI.
+  - 0.003 needs SE3 wind to narrow SE4−SE3, which is the wrong sign physically.
+  - With β_SE4 ≥ β_DK2 ≥ 0 and β_SE3 ≤ 0: **0.0105 [0.005, 0.020]** (year FE). Week FE gives 0.011 and day FE 0.012. 2026 alone gives 0.012.
+  - Weather IV gives 0.006–0.014.
+  - The regional sum SE4+SE3+DK2 = 0.023 [0.010, 0.036] is robust.
+  - Recommendation: central **0.011**, sweep {0.005, 0.011, 0.022}, keep 0.016 as a named sensitivity. The fallback is in the review.
+- **H2.** "SE3 wind lowers SE4 by 0.016" is confounded: 0.023 when SE4−SE3 was congested the day before, 0.007 when it was coupled. It is withdrawn as a central value in the 13a doc. For 13b, use a bracket from 0 to the SE3 drop.
+- **M-items.**
+  - **M1.** 2026 drives the collapse (Nov–Dec). It is not a data error and not FB as such: FB without 2026 gives 0.018.
+  - **M2.** β_SE3SE2 0.015 stands. Constrained gives 0.017 and IV 0.020.
+  - **M3.** 13b will be floor- and extrapolation-driven above about 3.9 GW of SE3 wind.
+- **L-items.**
+  - **L1.** Guard rule (c) cannot see a single-zone dropout (none exists now).
+  - **L2.** The SE4 bad-day list is applied to SE1–SE3 without need (no effect).
+  - **L3.** Docstring day range fixed.
+- **Write-up and scratch.** Write-up in research/review-13a-se3-beta.md. Scratch code in /tmp/claude-1000/r13a/.
+- **Unchanged.** The page, the sim and TASK.md are unchanged. The β decision is for the lead/user.

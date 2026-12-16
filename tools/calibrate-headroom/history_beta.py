@@ -55,7 +55,7 @@ regressor (spec (c) structure on eSett data); `c13_nose3` keeps SE1+SE2 and omit
 per-year rows and leave-one-year-out pools (`pooled_2021_2026_excl_<Y>`), week-FE and
 day-FE variants (`c13_weekfe:..`, `c13_dayfe:..`) for the key outcomes, and spec (c) refitted on
 the c13 sample (`c_13asample`) so the effect of adding SE3 wind is not confounded with the
-sample change (SE1-SE3 eSett is null on 2026-12-12..14, where SE4 used Nord Pool). The step-13a
+sample change (SE1-SE3 eSett is null on 2026-12-12..15; SE4 used Nord Pool on 12-12/13). The step-13a
 rows are appended after all earlier rows, which stay byte-identical.
 
 CI: block bootstrap over local days (1-day and 3-day blocks), 2000 draws, seed 0, computed
