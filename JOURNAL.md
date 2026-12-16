@@ -1352,3 +1352,37 @@ Review-13a H1 recommends lowering the page β from 0.016 to 0.011 (SE3-controlle
 physically constrained), with a sweep of {0.005, 0.011, 0.022}. I put this to the user,
 who chose to decide after 13c, together with the SE3 question. The page is unchanged. 13c
 (SE3 effect size, SE4 bracket from H2, capped/uncapped, bill translation) is dispatched.
+
+## 2026-12-16 — agent: step 13c, SE3 scoping effect estimate (unreviewed)
+- **Output.** `research/13c-se3-effect.md`, written by `tools/se3-scoping` (`uv run --package se3-scoping se3-scoping`, ~30 s, byte-identical on rerun). Grid in `research/13c-se3-effect.csv`, per-draw check in `research/13c-se3-effect-perdraw.csv`. Page, sim, β and site are unchanged.
+- **Window.** Step-6 grid cut at the end of SE3 eSett wind: 2026-10-11 22:00 to 2026-12-11 23:00 UTC, local days 10-12..12-11, 5 860 QH / 61 days.
+- **Method.** Scaling, not draws: the 13b capacity × 0/25/50/100 %.
+  - Onshore CF = SE3 eSett / 4 555 MW (Green Power Sweden Q4 2025, "I drift"), mean 0.366.
+  - Offshore CF = counted SE4 offshore parks (×1.171), mean 0.514.
+  - SE3_new = SE3 − min((SE3−SE2)+, β32·added), β32 {0.010, 0.015, 0.020}.
+  - SE4 bracket: upper = SE4 falls by the SE3 drop; lower = only where |SE4−SE3| ≤ €0.5.
+  - Capped variant: total SE3 wind ≤ 3.87 GW.
+  - SE4 parks 50 % = pct_050 per-QH median (β4 0.016). At β4 0.011/0.010 it is re-drawn with the sim's own orders and checked against pct_050 and summary.pqt. A per-draw page-statistic check is in T5.
+- **Central (24.7 GW, β32 0.015, 50 %).**
+  - SE3 mean 138.1 → 84.2 (−39 %) uncapped, 112.4 (−19 %) capped.
+  - SE4 with SE3 parks only: upper −25 % / −12 %, lower 0 % (SE4 and SE3 coupled in only 2.2 % of QH).
+  - SE4 parks 50 % + SE3 parks 50 %, against SE4-only 179.8:
+    - upper −30 % uncapped / −14 % capped;
+    - lower −8 % uncapped / −3 % capped (β4 0.011: −29 / −14 / −4 / −2 %).
+- **Bill (November, electricity cost incl. VAT).** SE4 parks 50 %: 4 978 kr. Adding SE3 parks 50 %:
+  - upper 3 530 kr, lower 4 456 kr (uncapped);
+  - upper 4 318 kr, lower 4 756 kr (capped).
+- **Decision-rule input: large.** SE3 moves −12 % to −61 % in every variant. SE4 is above 2 % except lower+capped (−2 to −3 %).
+- **What drives it.**
+  - Extrapolation: total SE3 wind exceeds 3.87 GW in 81 % of QH at 50 %, and the cap removes 52 % of the SE3 effect.
+  - The SE2 floor: binds in 48 % of open QH uncapped. Q4 2026 SE3−SE2 was open 96 % of QH, mean €97.
+  - The SE4 bracket (−30 % vs −8 %).
+  - Capacity and β32 matter less.
+- **Weak points.**
+  - The SE4 pass-through is unidentified (review-13a H2).
+  - Q4 2026 is atypical for SE3−SE2.
+  - SE2 is fixed and there is no hydro response.
+  - Fraction scaling ignores park lumpiness.
+  - The offshore profile is borrowed from SE4.
+  - The SE3 capacity figure is end-2025 and was read from a chart label.
+  - The Energimyndigheten PxWeb could not be read (TLS chain; verification not disabled).
