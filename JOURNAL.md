@@ -1469,3 +1469,11 @@ who chose to decide after 13c, together with the SE3 question. The page is uncha
   DK). "Ungefär hälften till nästan det dubbla" is right (0.45/1.86); now tested.
 - **Open:** CI is indicative only (subsampling if a stricter interval is wanted); proofread
   the longer "Varför" paragraph.
+
+## 2026-12-16 — lead: step 14 accepted
+
+Step 14 (22619db) and its review fixes (5b8d280) are accepted. The page model is β 0.011
+(c13_cons). At 50 % built: mean daily max 277, mean price 187.7 €/MWh, November bill
+5 680 → 5 140 kr. The page now says outright that the estimate rests on the two physical
+constraints and that its range is approximate. Open: proofreading of the "Varför 0,011"
+paragraph; an m-out-of-n bootstrap if a stricter interval is ever wanted.
