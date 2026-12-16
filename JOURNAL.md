@@ -1645,3 +1645,16 @@ User edits to the hero:
 - **Open.** The threshold table header says only "öre/kWh, ungefär" (moms is stated in the
   method). A VAT-inclusive spread threshold ("dyr kvart" at cirka 14 öre) is a display
   convention; no one pays VAT on a zone difference. Proofread the changed keys.
+
+## 2026-12-16 — lead: editorial pass 5 accepted
+
+Pass 5 (3a9f465): every kr/kWh figure now includes 25 % moms (`display.vat`, Skatteverket,
+via the same price-factor path as the rate). Also in this pass: the chart description's
+days clause is dropped, the Vems header now reads "med moms", the method lead-in is "Varför
+just den siffran.", the "Priser i kr/kWh" paragraph is tightened, and the lede is shortened
+(user wording). The lead spot-checked the conversion at factor 14.2106 (daily max 3,94 vs
+4,28; Vems −0,12/−0,02/−0,50/−0,56; β 1,6 öre per 100 MW, CI 0,7–2,9): all correct. The
+mechanical change is covered by check-numbers, which checks every span at the recorded
+factor, so there was no separate review agent. Open: moms is applied to zone-spread
+quantities too (thresholds, β), for consistency. That is debatable, and I've flagged it to
+the user.
