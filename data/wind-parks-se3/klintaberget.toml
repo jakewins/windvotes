@@ -1,0 +1,78 @@
+schema_version = 1
+slug = "klintaberget"
+name = "Klintaberget (Holmen)"
+kind = "onshore"
+developer = "Holmen Energi AB (556524-8456)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO902, Klintaberg). The area straddles the Norrköping/Finspång border in Östergötland; both kommuner lie wholly in SE3."
+county = "Östergötland"
+municipality = "Norrköping"
+
+[location]
+lat = 58.827
+lon = 16.153
+precision_km = 2
+basis = "Mean of the 12 Vindbrukskollen turbine positions in Norrköping for TIO902 (the part that was decided; SWEREF99 TM mean N 6521277, E 566543), converted to WGS84 by us with the sweref99tm_to_wgs84 formula in tools/compute-production. The midpoint of the whole VBK area envelope (E 563955-568853, N 6517522-6524106) converts to 58.823, 16.150. The 6 Finspång positions have no coordinates in VBK."
+
+[capacity]
+turbine_count = 12
+nameplate_mw = 79.2
+turbine_mw = 6.6
+basis = "estimate: 12 turbines x 6.6 MW. Applied October 2021 for 18 turbines of 290 m (SVT; VBK 18 records, TOTALHOJD 290). Holmen withdrew the Finspång positions on 2022-05-05, and the application the kommun and the MPD decided covered 'maximalt 12 vindkraftverk' in Norrköping (KF 2023-04-24 § 54; VBK: 12 positions with KOMKOD Norrköping). turbine_count and nameplate_mw are the 12 decided turbines (SE4 karnebo convention); the applied maximum was 18. No source states MW (VBK PLAN_EFFEKT_TOT empty). 6.6 MW is inside the RULES.md 6.5-7 MW band for >250 m tip height (range 78-84 MW). If the withdrawn Finspång part (6 turbines) also counted, add about 40 MW (INDEX 'Uncertain'). Hub height unknown."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Norrköpings kommunfullmäktige (§ 54, KS 2022/0317, 2023-04-24: avstyrker; vote 45-40); the Miljöprövningsdelegationen, Länsstyrelsen Östergötland then refused the application (dnr 19201-2021, 2023-06-19)"
+decision_date = 2023-04-24
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd 2020 (VBK SAMR_INL 2020-09-02). Holmen filed on 2021-10-22 (dnr 19201-2021) together with Högsjön; Klintaberget was 18 turbines of 290 m. Holmen withdrew the Finspång part on 2022-05-05 and filed a revised application on 2022-06-21 (Holmen's document could not be re-read: holmen.com HTTP 500). Norrköping KS proposed on 2022-11-14 and KF declared on 2022-11-28 (§ 194, KS 2022/1024, 45-40) its intent to use the veto, because the 2013 wind supplement to the ÖP needed review and had not considered turbines as tall as 290 m. The MPD asked the kommun on 2023-01-23 to clarify its position. KF sent the question back to KS on 2023-03-27 (§ 41, minority återremiss to await the state inquiry 'Stärkta incitament för utbyggd vindkraft'); KS proposed avstyrkan on 2023-04-03 (§ 182); KF avstyrkte Holmen's application on 2023-04-24 (§ 54, 45-40; S, V, MP and C reserved). The MPD then refused the application on 2023-06-19 (VBK ANS_UTFALL Avslag; LAGAKRAFT 2023-07-10). decision_date is the KF avstyrkan (the municipal decision that blocked the permit); INDEX uses 2023 as the year, citing the MPD date. Not appealed per VBK (no OVERKL fields)."
+
+[[sources]]
+url = "https://www.norrkoping.se/download/18.35981d5318a212365dca40/1692951085930/Protokoll%20%20Kommunfullm%C3%A4ktige%202023-04-24.pdf"
+title = "Norrköpings kommunfullmäktige, sammanträdesprotokoll 2023-04-24, § 54 Återremiss - Kommunal tillstyrkan för vindkraftverk vid Klintaberget (KS 2022/0317)"
+publisher = "Norrköpings kommun"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "capacity.turbine_count"]
+quote = "§ 54 Återremiss- Kommunal tillstyrkan för vindkraftverk vid Klintaberget KS 2022/0317 Beslut Kommunfullmäktige avstyrker Holmen Energi ABs ansökan för vindkraftpark Klintaberget. ... om att få uppföra maximalt 12 vindkraftverk vid Klintaberget i Norrköpings kommun."
+
+[[sources]]
+url = "https://norrkoping.se/download/18.516180821872c3f41a26dd/1680159820964/_%20KS%202022_0011-19%20Protokoll%20%20Kommunfullm%C3%A4ktige%202022-11-28%201804771_46_1.PDF"
+title = "Norrköpings kommunfullmäktige, sammanträdesprotokoll 2022-11-28, § 194 Avsiktsförklaring för användande av kommunalt veto för vindkraftspark vid Klintaberget (KS 2022/1024)"
+publisher = "Norrköpings kommun"
+accessed = 2026-12-17
+supports = ["rejection.notes", "rejection.grounds"]
+quote = "Kommunfullmäktige deklarerar sin avsikt att Norrköpings kommun kommer att använda sitt veto vid en eventuell ansökan om etablering av en vindkraftspark vid Klintaberget ... Vidare har inte det tematiska tillägget beaktat konsekvenser av så pass höga vindkraftverk som nu planeras."
+
+[[sources]]
+url = "https://norrkoping.se/download/18.35981d5318a212365dcadb/1692957738295/Protokoll%20Kommunstyrelsen%202023-04-03.pdf"
+title = "Norrköpings kommunstyrelse, sammanträdesprotokoll 2023-04-03, § 182 Återremiss - Förfrågan om komplettering ... - Klintaberget"
+publisher = "Norrköpings kommun"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "Kommunstyrelsen föreslår kommunfullmäktige att avstyrka Holmen Energi ABs ansökan för vindkraftpark Klintaberget. ... Miljöprövningsdelegationen vid Länsstyrelsen Östergötland begärde 2023-01-23 ett förtydligande av kommunens ställningstagande"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO902 (Klintaberg); turbine records TIO902-TIV1..TIV18 in VBK_miljotillstand_vindkraftverk"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.notes", "capacity.turbine_count"]
+quote = "PROJNAMN: Klintaberg; Status: Tillståndsansökan avslagen; KOMKOD: Finspång; ELID: SE3; ORGNAMN: Holmen energi AB; ANS_INL: 2021-10-22; ANS_DNR: 19201-2021; ANS_BESLUT: 2023-06-19; ANS_UTFALL: Avslag; ANS_ATER: 2022-05-05; LAGAKRAFT: 2023-07-10 (18 turbine records, TOTALHOJD 290; 12 with KOMKOD Norrköping)"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/ost/s-i-finspang-sager-nej-till-vindkraftsplaner"
+title = "S i Finspång säger nej till vindkraftsplaner"
+publisher = "SVT Nyheter Öst"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "developer"]
+quote = "gällde den 32 vindkraftverk fördelade på 14 verk i området Högsjö i Finspångs kommun och 18 verk i området Klintaberget i Norrköpings kommun."
+
+[review]
+reviewed_by = "agent: 15A-review-R10"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-checked: downloaded the three Norrköping protocols. KF 2023-04-24 URL (on www.norrkoping.se) resolves to the real PDF (HTTP 200); § 54 text 'Kommunfullmäktige avstyrker Holmen Energi ABs ansökan för vindkraftpark Klintaberget' and 'maximalt 12 vindkraftverk' verbatim; Voteringsbilaga § 54: JA 45, NEJ 40; S, V, MP, C reserved. KF 2022-11-28 § 194 and KS 2023-04-03 § 182 quotes verbatim. SVT 2021-11-12 quote verbatim. VBK TIO902 fields match; 12 positions carry KOMKOD Norrköping and coordinates, the 6 others have no KOMKOD and 0,0 coordinates; our conversion of the 12 gives 58.827, 16.153 (matches). Polygon test: no overlap with Högsjön (TIO27); 6% overlap with Skybygget (TIO1004, Holmen samråd-stage area, inte aktuellt, no application). Holmen stated (SVT/SR 2022-05-06) that the Finspång withdrawal was to let the kommun make its wind plan, which supports keeping the Finspång part out. CHANGED: turbine_count 18 -> 12 so count and nameplate describe the same decided turbines (SE4 karnebo convention); the applied 18 stays in basis. The KF URL is canonical enough (it is the file the kommun serves); no other link found."

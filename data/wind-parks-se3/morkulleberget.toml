@@ -1,0 +1,87 @@
+schema_version = 1
+slug = "morkulleberget"
+name = "Östkinds häradsallmänning / Morkulleberget (Ramström Vind)"
+kind = "onshore"
+developer = "Firma Ramström Vind AB (556688-2683)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO106, Morkullberget). The site is in Norrköpings kommun, Östergötland, which lies wholly in SE3."
+county = "Östergötland"
+municipality = "Norrköping"
+
+[location]
+lat = 58.641
+lon = 16.723
+precision_km = 1
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO106 (SWEREF99 TM E 598544-601451, N 6500610-6501950), converted to WGS84 by us with the sweref99tm_to_wgs84 formula in tools/compute-production. The mean of the 4 VBK turbine positions converts to 58.641, 16.723."
+
+[capacity]
+turbine_count = 4
+nameplate_mw = 14.0
+turbine_mw = 3.5
+hub_height_m = 159
+basis = "Vindbrukskollen turbine records TIO106-TIV1..TIV4: planned effect 3.5 MW each, total height 229 m, hub height 159 m, rotor diameter 138 m. 4 turbines also per Chalmers 2023. The 3.5 MW rating is the VBK registered planned effect; it is low for a 138 m rotor (current machines of that size are 4-4.5 MW, which would give 16-18 MW)."
+is_estimate = false
+
+[rejection]
+decided_by = "court"
+decision_body = "Mark- och miljödomstolen (VBK overklagande decision 2022-04-26; court and case number not found, presumably Växjö tingsrätt, the MMD for Östergötland), upholding the refusal by Miljöprövningsdelegationen, Länsstyrelsen Östergötland (dnr 6715-2019, 2021-11-02)"
+decision_date = 2022-04-26
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Samråd 2018 (VBK SAMR_INL 2018-10-20). Ramström Vind applied on 2019-05-07 (dnr 6715-2019) for 4 turbines of 229 m on Östkinds häradsallmänning at Morkulleberget, west of Nävekvarn. The MPD refused on 2021-11-02 (VBK ANS_UTFALL Avslag). The refusal was appealed on 2021-11-19 and the appeal instance also refused on 2022-04-26 (VBK OVERKL_UTF Avslag); LAGAKRAFT 2022-10-25. Chalmers 2023 lists the 4 turbines as not permitted but not because of a veto, so this is a permit refusal, not a municipal veto. The MPD refused because white-tailed eagle, nightjar and osprey in the area risk collision, several threatened bat species occur, and the park would harm outdoor recreation (Sörmlandsleden, Nävsjömossen nature reserve) (NT 2021-11-05, SR 2021-11-09, RVNO 2021-11-08), so grounds = nature. The appeal ruling text was not found; it upheld the refusal (VBK OVERKL_UTF Avslag). This was the second county-board refusal on the site: an earlier 6-turbine plan (handled by Norrköping's byggnads- och miljöskyddsnämnd and overturned by Länsstyrelsen around 2017, SVT 2017-07-05) is not a separate row here; it would share a site group with this row and this row would stay the counted one. The court is not named in VBK or any source found. Östergötland belongs to the Växjö tingsrätt mark- och miljödomstol area, so the first appeal went there; the 2022-04-26 date coincides with an unrelated MÖD ruling (M 610-21, Aneby), and LAGAKRAFT came six months later (2022-10-25), which suggests a further MÖD leave-to-appeal step that was refused. An earlier 2011 project on Östkinds häradsallmänning (VBK TIO503) was inactive with no activity since 2012 and is not a refusal."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO106 (Morkullberget)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection", "rejection.decided_by", "rejection.decision_date"]
+quote = "PROJNAMN: Morkullberget; Status: Tillståndsansökan avslagen; KOMKOD: Norrköping; ELID: SE3; ORGNAMN: Firma Ramström Vind AB; ANS_INL: 2019-05-07; ANS_DNR: 6715-2019; ANS_BESLUT: 2021-11-02; ANS_UTFALL: Avslag; OVERKL_INL: 2021-11-19; OVERKL_BESL: 2022-04-26; OVERKL_UTF: Avslag; LAGAKRAFT: 2022-10-25"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO106-TIV1..TIV4"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count"]
+quote = "TIV_ID: TIO106-TIV4; STATUS: Ej aktuell; TOTALHOJD: 229; NAVHOJD: 159; ROTDIAMETER: 138; PLAN_EFFEKT_TOT: 3.5 (same values for TIV1-TIV3)"
+
+[[sources]]
+url = "https://www.nt.se/nyheter/norrkoping/artikel/trots-avslaget-de-vill-bygga-vindkraftverk-vi-har-vindkraft-i-andra-fageltata-omraden/rmxm326j"
+title = "Trots avslaget: De vill bygga vindkraftverk (published 2021-11-05)"
+publisher = "Norrköpings Tidningar (NT)"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.notes", "capacity.turbine_count"]
+quote = "Havsörnar är en av anledningarna till varför länsstyrelsen i Östergötland avslår Ramström vinds ansökan om att bygga fyra vindkraftverk vid Morkulleberget. ... I nästa ansökan hade vindkraftverken blivit färre men högre. Länsstyrelsen motiverar, än en gång, sitt avslag med att det finns havsörn, nattskärra och fiskgjuse i området som riskerar att ta skada."
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/faglarna-stoppar-vindkraftsplaner-i-kvarsebo"
+title = "Havsörn stoppar vindkraft – på Morkulleberget (published 2021-11-09)"
+publisher = "Sveriges Radio P4 Östergötland"
+accessed = 2026-12-17
+supports = ["rejection.grounds"]
+quote = "Länsstyrelsen motiverar även den här gången sitt avslag med att det finns havsörn, nattskärra och fiskgjuse i området som riskerar att flyga in i vindkraftverken."
+
+[[sources]]
+url = "https://rvno.se/lansstyrelsen-sager-nej-till-etablering-vid-morkulleberget/"
+title = "Länsstyrelsen säger nej till etablering vid Morkulleberget (published 2021-11-08)"
+publisher = "Rättvisa Vindar Norra Östergötland (opposition group)"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.notes"]
+quote = "I motiveringen anger länsstyrelsen bland annat att det i området  finns havsörn, nattskära och fiskgjuse som riskerar att ta skada. Också förekomsten av flera hotade arter av fladdermöss anges  liksom att etableringen skulle ha negativ inverkan på friluftslivet, inte minst eftersom både Sörmlandsleden och Nävsjömossens naturreservat finns i närområdet."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson/Westander, 2023), Bilaga: Veto per kommun"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["name", "rejection.decided_by", "capacity.turbine_count"]
+quote = "Östergötland  Norrköping  Östkinds häradsallmänning/Morkulleberget  2022  4    4 (columns: år slutligt beslut, antal verk i ursprunglig ansökan, godkända, ej fått tillstånd, ej fått tillstånd pga veto; veto column empty)"
+
+[review]
+reviewed_by = "agent: 15A-review-R10"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-checked: VBK TIO106 area and turbine records from the local export (ELID SE3; MPD avslag 2021-11-02; appeal avslag 2022-04-26; LAGAKRAFT 2022-10-25; 4 x 229 m, hub 159, rotor 138, 3.5 MW each); our conversion of the 4 positions gives 58.641, 16.723 (matches; between Kvarsebo and Nävekvarn as the press says). Chalmers 2023 row verbatim (no veto). Not a duplicate: Vikbolandet is 8 km away across Bråviken with no polygon overlap; the 2011 Östkinds Häradsallmänning area (TIO503) is about 9 km west. CHANGED: grounds other -> nature (MPD reasons per NT/SR/RVNO 2021: white-tailed eagle, nightjar, osprey, bats, friluftsliv); added the three sources; Chalmers source now supports decided_by (not a veto) instead of grounds; notes on the court and on the earlier 6-turbine refusal. Caveats: the appeal court is not named in any source (Växjö MMD by jurisdiction; not confirmed) and its reasons are unknown; the 2017 6-turbine refusal on the same site is not a row (it would be grouped with this one, so no MW effect)."

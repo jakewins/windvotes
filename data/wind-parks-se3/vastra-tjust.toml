@@ -1,0 +1,80 @@
+schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 15A lieutenant: out of scope (conservative). The only refusal source is one Chalmers 2026 table line (month, no deciding body); Westander's 2025 per-kommun list has no Västervik item; Länsstyrelsen still issued its BMP decision after the supposed 'Nej' and VBK still shows samråd. Reviewer R12 disputed it. Kept for the record."
+slug = "vastra-tjust"
+name = "Västra Tjust (Vattenfall)"
+kind = "onshore"
+developer = "Vattenfall Vindkraft AB (556731-0866)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vimmerby and Västervik kommuner lie wholly in SE3 (every VBK area in both has ELID SE3), and Vindbrukskollen records ELID = SE3 for Västra Tjust (TIO518, OMRID 0884-V-004). The site is on the northern border between the two kommuner, near Kinda kommun (Östergötland, also SE3)."
+county = "Kalmar"
+municipality = "Västervik / Vimmerby"
+
+[location]
+lat = 57.856
+lon = 16.099
+precision_km = 5
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO518 (SWEREF99 TM N 6407851-6418363, E 563379-567029), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). VBK has 27 positions but none with coordinates. The envelope is about 10.5 km N-S by 3.7 km E-W, so precision_km = 5. The samråd document places the area about 20 km NE of Vimmerby and 30 km NW of Västervik town, which fits."
+
+[capacity]
+turbine_count = 30
+nameplate_mw = 195.0
+turbine_mw = 6.5
+basis = "estimate: 30 turbines x 6.5 MW (RULES.md band 6.5-7 MW for >250 m tip; low end used). The samråd document of 2025-04-03, the one in consultation when the kommun said no, gives 'upp till 30 vindkraftverk' of 'maximalt 285 meter' and up to 790 GWh/yr (790 GWh / 195 MW = about 4 050 full-load hours, plausible for 285 m). Earlier figures were lower: Vattenfall's 2024 information folder says 'upp till 27 verk', and VBK records 27 positions (Akt_verk 27). INDEX.md used 27 x 6.5 = 176 MW. Not applied for; no rated effect in any source. Only part of the park lies in Västervik (the kommun that said no); the share of turbines per kommun was not found."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Västerviks kommun (body not identified; recorded as a 'Nej' by Johnsson & Westander, Chalmers 2026)"
+decision_date = 2025-05-01
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "DATE IS MONTH ONLY: Chalmers 2026 (Appendix 3, kommun decisions 'i alla faser' from 2024 to 2025-08-12) lists 'Västervik / Vattenfall / Västra Tjust / 2025-05 / Nej'; decision_date is set to the first of that month. Timeline: Vattenfall information meeting 2021-05-25; samråd filed 2025-01-31 (VBK, dnr 1095-2025); samråd document 2025-04-03 (up to 30 x 285 m in Vimmerby and Västervik); Länsstyrelsen decided betydande miljöpåverkan on 2025-05-19 (VBK SAMR_BESLUT_BMP). No permit application has been filed. REFUSAL CONFIDENCE MEDIUM: the 'Nej' rests on one source. We found no Västervik KS/KF protocol or news report of the decision (web searches 2026-12-17), Westander's 2025 per-kommun veto list (Kommunala vetot 2021-2025) has no Västervik item, and VBK still shows status 'Samråd inför tillståndsansökan' with 27 'Aktuell' positions. Vimmerby's position was not found. Vattenfall's project page https://projekt.vattenfall.se/vindkraft/landbaserad/vastra-tjust/ returns 403 to automated fetches: needs human browser check for the current status. final = false because the project is formally still in samråd and a kommun position at that stage can change (SE4 precedent: bivatrygg, fallnaveka). If Vimmerby supports the project, a Vimmerby-only park could still go ahead, so the lead may want to treat only the Västervik share as refused."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Johnsson & Westander, Faktorer kommunala vindkraftsbeslut (2026), Appendix 3 'De 48 besluten'"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "developer"]
+quote = "Västervik            Vattenfall                               Västra Tjust           2025-05   Nej"
+
+[[sources]]
+url = "https://projekt.vattenfall.se/siteassets/vindkraft/landbaserad/vastra-tjust/vastra-tjust-samradshandling-allmanheten-2025-04-03.pdf"
+title = "Samrådsunderlag Västra Tjust vindkraftpark (2025-04-03)"
+publisher = "Vattenfall Vindkraft Sverige AB"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "municipality", "rejection.stage", "location.basis"]
+quote = "Västra Tjust ligger på den norra gränsen mellan de två kommunerna, nära Kinda kommun. ... Som mest planeras upp till 30 vindkraftverk som inklusive rotorblad är maximalt 285 meter höga. ... Den planerade vindkraftparken förväntas producera upp till 790 GWh el/år."
+
+[[sources]]
+url = "https://group.vattenfall.com/se/siteassets/sverige/var-verksamhet/vindprojekt/vastra-tjust/informationsfolder-vastra-tjust-vindkraft.pdf"
+title = "Informationsfolder Västra Tjust vindkraft (2024)"
+publisher = "Vattenfall"
+accessed = 2026-12-17
+supports = ["capacity.basis"]
+quote = "Antalet vindkraftverk som vi kommer att ansöka om tillstånd för är ännu inte fastställt, men kan uppgå till upp till 27 verk."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO518 (Västra Tjust)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "developer", "rejection.notes"]
+quote = "TIO_ID: TIO518; PROJNAMN: Västra Tjust; Status: Samråd inför tillståndsansökan; KOMKOD: Vimmerby; Akt_verk: 27; ELID: SE3; ORGNAMN: Vattenfall Vindkraft AB; SAMR_INL: 2025-01-31; SAMR_DNR: 1095-2025; SAMR_BESLUT_BMP: 2025-05-19"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Westander, Kommunala vetot landbaserad vindkraft 2021-2025 (2026-02-23), list of 2025 vetoes per kommun"
+publisher = "Green Power Sweden / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "Kalmar                    Åtvidaberg               Ansökan               Veto"
+
+[review]
+reviewed_by = "agent: 15A-review-R12"
+reviewed_on = 2026-12-17
+verdict = "disputed"
+notes = "Re-read Chalmers 2026 Appendix 3 and Figure A1:36 table (Västervik, Vattenfall, Västra Tjust, 2025-05, Nej), the 2025-04-03 samrådsunderlag, the 2024 folder, VBK TIO518 and Westander's 'Kommunala vetot 2021-2025' 2025 per-kommun list. New web searches 2026-12-17 found no Västervik or Vimmerby decision. Facts in the file are correctly sourced; the problem is the refusal itself. Reasons to dispute: (1) the only source is a one-line table entry with month only and no deciding body; (2) Westander's own 2025 list (Westander co-authors Chalmers 2026) covers all phases (ansökan, samråd, före samråd) and has no Västervik item; its Kalmar rows are Kalmar x2, Nybro and 'Åtvidaberg'; (3) Chalmers 2026's kommun column is not reliable for this area: it lists Orreklint (Åtvidaberg, Östergötland) under 'Västervik' 2024-12; (4) after the supposed May 2025 'Nej', Länsstyrelsen still took the BMP decision (2025-05-19) and VBK still shows 'Samråd inför tillståndsansökan' with 27 'Aktuell' positions (record edited 2026-10-21), which is weak evidence the project continues; (5) VBK KOMKOD is Vimmerby, and the share in Västervik is unknown, so even a real Västervik 'Nej' may not stop the whole park. Recommend: Uncertain list (LEAD-DECISIONS #5/#6 spirit), not counted, until a Västervik KS/KF protocol or Vattenfall statement is found (Vattenfall project page needs human browser check). If kept, refusal confidence low-medium and the 30-turbine count (samråd 2025) vs INDEX 27 should be reconciled in INDEX. No field changes."

@@ -1,0 +1,79 @@
+schema_version = 1
+slug = "forshalla-hede"
+name = "Vindpark Forshälla (Rabbalshede Kraft)"
+kind = "onshore"
+developer = "Rabbalshede Kraft AB (556681-4652)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO919, 'Vindpark Forshälla'). Uddevalla kommun lies wholly in SE3."
+county = "Västra Götaland"
+municipality = "Uddevalla"
+
+[location]
+lat = 58.300
+lon = 11.976
+precision_km = 2
+basis = "Mean of the 17 Vindbrukskollen turbine positions TIO919-TIV1..TIV17 (SWEREF99 TM E 320187-325507, N 6463931-6468811), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The midpoint of the project-area envelope (E 319887-325791, N 6463653-6469089) converts to 58.303, 11.977. The area is large (about 21 km2, east of Uddevalla town towards Forshälla), hence 2 km precision."
+
+[capacity]
+turbine_count = 12
+nameplate_mw = 30.0
+turbine_mw = 2.5
+hub_height_m = 120
+basis = "Vindbrukskollen turbine records TIO919-TIV1..TIV17: planned effect 2.5 MW each, total height 170 m, hub height 120 m, rotor diameter 100 m. Darpö: '17vk, kommunalt veto mot 12, ansökan om 5vk'. The kommun's veto covered 12 of the 17 turbines, so the refused capacity is 12 x 2.5 = 30 MW. The company then cut the application to the 5 turbines the veto did not cover and later withdrew those too; no source gives a veto or other refusal as the reason for withdrawing the 5, so under the TASK.md definition (withdrawals with no stated veto reason are not refusals) they are not counted (changed by reviewer R03 from 17 / 42.5 MW). Upper case: Chalmers 2023 counts all 17 as not granted because of the veto (17 x 2.5 = 42.5 MW). Which 12 of the 17 VBK positions were vetoed is not known. Rabbalshede's 2013 prospectus listed 'Forshälla' at 13 turbines / 39 MW, so the layout changed during the process."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Uddevalla kommun (veto against 12 of 17 turbines); the case was then written off (avskrivning) by Länsstyrelsen Västra Götaland, miljöprövningsdelegationen, dnr 551-29279-2012, after Rabbalshede withdrew the reduced application"
+decision_date = 2015-03-23
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Application received 2010-01-25 (VBK ANS_INL; first dnr 551-1248-2010) for 17 turbines. Uddevalla kommun vetoed 12 of them; Rabbalshede reduced the application to 5 turbines and then withdrew it. The MPD wrote the case off on 2015-03-23 'pga kommunalt veto o återkallande' (Darpö); not appealed. This is an avskrivning after a stated municipal veto (the withdrawal is tied to the veto in the official case list), not a procedural avvisning. The date of the kommun's veto decision was not found; decision_date is the MPD avskrivning. VBK has no decision fields for TIO919 (status 'Inte aktuellt eller återkallad'). Chalmers 2023 lists 'Forshälla-Hede' 2015: 17 applied, 17 not granted, 17 because of the veto."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2015 Tillstånd till vindkraftverk på Forshälla-Hede 1:20 mfl, Uddevalla'"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.stage", "rejection.appealed", "capacity.turbine_count", "capacity.basis", "developer", "municipality"]
+quote = "Ink 2010-01-25: Rabbalshede Kraft, 17vk, kommunalt veto mot 12, ansökan om 5vk, därefter återkallande. MPD/Västra Götaland 2015-03-23; 29279-2012: Avskriver pga kommunalt veto o återkallande."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO919 (Vindpark Forshälla)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "municipality", "county", "rejection.final"]
+quote = "TIO_ID: TIO919; PROJNAMN: Vindpark Forshälla; Status: Inte aktuellt eller återkallad; KOMKOD: Uddevalla; ELID: SE3; ORGNAMN: Rabbalshede Kraft AB; ANS_INL: 2010-01-25; ANS_DNR: 551-1248-2010"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO919-TIV1 to -TIV17"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "location.lat", "location.lon"]
+quote = "TIO919-TIV1..TIV17: STATUS Ej aktuell; TOTALHOJD 170; NAVHOJD 120; ROTDIAMETER 100; PLAN_EFFEKT_TOT 2.5 (each); e.g. TIV1 X_KOORD 321524 Y_KOORD 6464688"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson, Westander, 2023-10-11), appendix of applications 2014-2022"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.decided_by", "capacity.turbine_count"]
+quote = "Västra Götaland   Uddevalla   Forshälla-Hede   2015   17   17   17"
+
+[[sources]]
+url = "https://nyemissioner.se/wp-content/uploads/rights-issues/1626/prospekt.pdf"
+title = "Rabbalshede Kraft AB (publ), Inbjudan till teckning av aktier, företrädesemission 2013 (prospectus), project table"
+publisher = "Rabbalshede Kraft AB"
+accessed = 2026-12-17
+supports = ["capacity.basis"]
+quote = "Forshälla 4   Uddevalla   13   39"
+
+[review]
+reviewed_by = "agent: 15A-review-R03"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Checked: the Darpö entry (local copy of arendelista-vindkraft.pdf) is verbatim ('17vk, kommunalt veto mot 12, ansökan om 5vk, därefter återkallande ... Avskriver pga kommunalt veto o återkallande'; SL line 'Överklagades inte/ej PT'). VBK TIO919 re-read from the local export (dbf): Uddevalla, ELID SE3, Rabbalshede, ANS_INL 2010-01-25, ANS_DNR 551-1248-2010, status 'Inte aktuellt eller återkallad', no decision fields; 17 positions all 170 m / 120 m / 100 m / 2.5 MW. Recomputed the turbine mean: 58.3004, 11.9763 (matches). Chalmers 2023 row 'Forshälla-Hede 2015 17 17 17' and the 2013 prospectus row 'Forshälla 4 Uddevalla 13 39' confirmed. Changes: (1) capacity cut from 17 turbines / 42.5 MW to the 12 vetoed turbines / 30 MW. The veto covered 12; the remaining 5 were withdrawn by the company with no stated veto reason, which TASK.md does not count as a refusal; the 17-turbine figure is kept in the basis as the Chalmers upper case. INDEX row 24 (17 / 42.5) needs the same change (-12.5 MW counted). (2) stage 'withdrawn' -> 'application': the veto was actually given on the application (it was not an expected veto), and the MPD wrote off the case because of the veto and the withdrawal. Caveats: the kommun's own veto date is not known (decision_date is the MPD avskrivning, 2015-03-23, and the veto itself may predate 2014; the decisive formal act is in 2015). The prospectus (13 turbines in 2013) shows the layout changed during the process, so whether the veto was on 12 of 17 or 12 of 13 turbines is not fully clear; Darpö says 17."

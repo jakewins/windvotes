@@ -1,0 +1,86 @@
+schema_version = 1
+slug = "borgvik"
+name = "Vindkraftpark Borgvik (Fortum)"
+kind = "onshore"
+developer = "Borgvik Vindkraft AB (wholly owned by Fortum Sverige AB)"
+bidding_zone = "SE3"
+bidding_zone_basis = "The site is in Grums and Säffle kommuner, Värmland, which lies wholly in SE3. The project has no Vindbrukskollen area, so no VBK ELID; Fortum's samråd document names the nearby Svenska kraftnät transmission substation as the assumed grid connection point (not named in the text)."
+county = "Värmland"
+municipality = "Grums (partly Säffle)"
+
+[location]
+lat = 59.305
+lon = 12.98
+precision_km = 5
+basis = "Estimate from place names; no VBK area or turbine coordinates are published. Fortum places the project area 'cirka 2 kilometer väster om Segmon' and the samråd document 'cirka 8 kilometer väster om Grums'; the Borgvik riksintresse (kulturmiljö) is 'ca 2,3 km norr om' the area, E18 about 0.3-0.4 km east and E45 about 0.9 km south. OpenStreetMap (Nominatim) gives Segmon at 59.2748, 13.0427 and Borgvik at 59.3503, 12.9560. The area (about 2 000 ha) therefore lies between them, roughly 59.28-59.33 N, 12.94-13.01 E; we use the middle."
+
+[capacity]
+turbine_count = 20
+nameplate_mw = 170
+turbine_mw = 8.5
+basis = "Fortum's project page: up to 20 turbines with a combined effect of about 170 MW (8.5 MW per turbine). The 2023 samråd document allowed up to 23 turbines of 275-300 m total height; the application (2024) was for up to 20. Hub height not stated."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Grums kommun (expected municipal veto: Chalmers 2026 records Grums' decision on Fortum's Borgvik as 'Nej' in 2025-06; Socialdemokraterna i Grums said no on 2025-06-16 per VF); Fortum withdrew the application in June 2025"
+decision_date = 2025-06-01
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "decision_date: only the month is known (Fortum: 'i juni 2025'; Chalmers 2026: '2025-06'), so the first of the month is used. Timeline: samråd spring 2023 (samrådsunderlag dated 2023-03-15; open house 2023-04-20 in Grums). The application was sent to Länsstyrelsen i Örebro (date not verified; INDEX says 2024-08). Fortum's page says Fortum decided in June 2025 to withdraw the application and gives no reason. Chalmers/Westander 2026 (Appendix 3, the 48 kommun decisions 2024 to 2025-08-12) lists 'Grums, Fortum, Borgvik, 2025-06, Nej', and Westander's 2025 list has a Grums application-stage veto ('Värmland Grums Ansökan Veto'), so both reports treat the stop as a municipal veto. The VF article of 2025-06-16 ('Socialdemokraterna i Grums säger nej till vindkraftpark i Borgvik') is paywalled (needs human browser check); no Grums KS/KF protocol was found. Chalmers 2026 also notes a 2023 Novus/Fortum poll with 54 % in favour of letting the project be tried."
+
+[[sources]]
+url = "https://www.fortum.com/se/om-oss/elproduktion/vindkraft/borgvik"
+title = "Vindkraftpark Borgvik"
+publisher = "Fortum"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "capacity.turbine_mw", "rejection.decision_date", "rejection.stage", "location.lat", "location.lon", "municipality", "developer"]
+quote = "Fortum har i juni 2025 beslutat att återkalla ansökan om miljötillstånd för vindkraftpark Borgvik. ... har potential att rymma upp till 20 vindkraftverk med en sammanlagd effekt på cirka 170 MW ... strax väster om Segmon, beläget i Grums och Säffle kommuner"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Hur 19 olika faktorer samvarierat med kommunala beslut om landbaserad vindkraft, Appendix 3 'De 48 besluten'"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2026-07-07"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.decision_body"]
+quote = "Grums Fortum Borgvik 2025-06 Nej"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025 (section 8, Kommunala beslut 2025)"
+publisher = "Westander Klimat och Energi / Svensk Vindenergi, 2026-02-23"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds"]
+quote = "Värmland Grums Ansökan Veto"
+
+[[sources]]
+url = "https://www.fortum.com/se/filer/samradsunderlag-borgvik"
+title = "Samrådsunderlag, Vindkraftpark Borgvik (2023-03-15)"
+publisher = "Borgvik Vindkraft AB / Fortum (WSP Sverige AB)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "bidding_zone", "county", "capacity.basis"]
+quote = "vid Borgvik, cirka 8 kilometer väster om Grums i Grums kommun, Värmlands län. Området som utreds ligger till största del inom Grums kommun, men även delvis inom Säffle kommun. ... upp till 23 vindkraftverk med en totalhöjd om 275- 300 meter ... projektet ligger nära Svenska kraftnäts stamnätsstation som också är den förmodade anslutningspunkten"
+
+[[sources]]
+url = "https://nominatim.openstreetmap.org/search?format=json&countrycodes=se&q=Segmon"
+title = "OpenStreetMap Nominatim geocoding: Segmon and Borgvik (Grums kommun)"
+publisher = "OpenStreetMap contributors"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon"]
+quote = "Segmon, Grums kommun, Värmlands län, Sverige: lat 59.2747878, lon 13.0426532; Borgvik, Grums kommun, Värmlands län, Sverige: lat 59.3502517, lon 12.9559679"
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/s-i-grums-sager-nej-till-vindkraftsparken-i-borgvik"
+title = "Förslaget: S i Grums säger nej till vindkraftsparken i Borgvik"
+publisher = "Sveriges Radio P4 Värmland, 2025-06-10"
+accessed = 2026-12-17
+supports = ["rejection.decision_body", "rejection.notes"]
+quote = "Socialdemokraterna i Grums föreslår att säga nej till vindkraftsparken i Borgvik ... ett beslut som ska diskuteras på medlemsmötet den 16 juni"
+
+[review]
+reviewed_by = "agent: 15A-review-R06"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read Fortum project page (withdrawal June 2025, no reason given; up to 20 turbines, about 170 MW; 2 km west of Segmon), Chalmers 2026 App. 3 ('Grums Fortum Borgvik 2025-06 Nej', verified in our extract) and Westander 2025 ('Värmland Grums Ansökan Veto'). CHANGE: added SR P4 Värmland 2025-06-10 (S i Grums proposal to say no, member meeting 16 June). No Grums KS/KF protocol found (searched); NWT 2025-07-01 'Stopp för vindkraft i Borgvik' returns 403 (needs human browser check). Caveat for the lieutenant: like Stömne, the veto is a party-majority decision (S 15 of 31 KF seats per search snippets) plus a withdrawal; Fortum gives no reason, but Chalmers 2026 records it as a kommun 'Nej' decision. Location: geocode plausible (between Segmon 59.27, 13.04 and Borgvik 59.35, 12.96; E18/E45 and 8 km west of Grums consistent); 5 km precision fair. No VBK area in Grums exists, so no SE3 doubt (Värmland all SE3)."

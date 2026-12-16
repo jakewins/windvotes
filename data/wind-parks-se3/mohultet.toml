@@ -1,0 +1,76 @@
+schema_version = 1
+slug = "mohultet"
+name = "Vindpark Mohultet, Finserud 1:7 m.fl. (Eolus)"
+kind = "onshore"
+developer = "Eolus Vind AB (556389-3956)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1160, OMRID 1785-V-007). The site is in Säffle kommun, Värmland, which lies wholly in SE3."
+county = "Värmland"
+municipality = "Säffle"
+
+[location]
+lat = 59.0556
+lon = 13.1724
+precision_km = 2
+basis = "Vindbrukskollen TIO1160. The project-area envelope (SWEREF99 TM E 393197-396367, N 6546111-6549117) has its midpoint at 59.0555, 13.1655, and the mean of the 9 VBK turbine positions converts to 59.0557, 13.1753 (sweref99tm_to_wgs84 in tools/compute-production, by us). We use the average of the two. The site is about 10 km east-north-east of Säffle town."
+
+[capacity]
+turbine_count = 7
+nameplate_mw = 17.5
+turbine_mw = 2.5
+hub_height_m = 105
+basis = "estimate: 7 turbines x 2.5 MW. The Darpö case list gives the application as 7 turbines of 150 m ('7vk/150m'). VBK holds 9 turbine positions (TIO1160-TIV1..TIV9), each with planned effect 2.5 MW, total height 150 m, hub height 105 m and rotor 90 m (9 x 2.5 = 22.5 MW). We take the turbine count from the application (Darpö) and the rating from VBK. 2.5 MW is below the RULES.md band for 2013-2015 applications (3.0-3.6 MW), but it is the registered planned effect and fits a 90 m rotor of the 2012 application; with the band (3.0-3.6 MW) the park would be 21-25 MW. is_estimate = true because count and rating come from different sources (VBK has 9 positions, Darpö 7 turbines)."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Säffle kommun ('kommunen emot', municipal veto); formal avslag by Miljöprövningsdelegationen, Länsstyrelsen i Örebro län (dnr 551-4501-2012), 'pga kommunalt veto'"
+decision_date = 2014-06-12
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Eolus held samråd from 2010 (VBK SAMR_INL 2010-08-20, dnr 551-4455-2010; BMP decision 2011-03-08). VBK gives the application as filed 2012-02-17 (Darpö: 'Ink 2012-06-01'), dnr 551-4501-2012, for 7 turbines of 150 m. Säffle kommun opposed it, and the MPD Örebro (which handles Värmland) refused it on 2014-06-12 because of the municipal veto. Not appealed; VBK LAGAKRAFT 2014-07-03. The date of the Säffle KS/KF decision was not found; decision_date is the MPD refusal, as for other veto-driven MPD refusals (e.g. `anhammar`). Chalmers 2023 lists Säffle/Mohultet 2014 with 7 of 7 turbines not granted because of the veto. Overlap flag for the lead: the Mohultet VBK area (TIO1160) and the Botilsäter area (TIO340, `botilsater`, Knappa och Botilsäter Vindkraft / Eurowind, 2 turbines) overlap heavily, and two pairs of turbine positions are within about 60-350 m of each other (e.g. TIO1160-TIV5 at E 393497 N 6546776 vs TIO340-TIV2 at E 393486 N 6546835). Both were refused by the same MPD on the same day. Reviewer R06 set site_group mohultet-botilsater (see [overlap])."
+
+[overlap]
+site_group = "mohultet-botilsater"
+counted = false
+reason = "Added by reviewer R06 (lieutenant flag 1). Competing projects on one site: the Botilsäter area (TIO340) lies almost entirely inside the Mohultet area (TIO1160) and VBK turbine positions nearly coincide (TIO340-TIV2 is 60 m from TIO1160-TIV5; recomputed by R06 from the VBK turbine layer). Both applications were filed the same day (Darpö 'Ink 2012-06-01') and refused by MPD Örebro the same day (2014-06-12) because of the Säffle veto, so both reached the same stage (a tie). Tie rule (LEAD-DECISIONS #1): the smaller nameplate, Botilsäter (4 MW), is counted; Mohultet (17.5 MW) is not."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2014 Tillstånd till vindkraftverk på Finserud 1:7 mfl (Vindpark Mohultet), Säffle'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.decision_body", "rejection.grounds", "rejection.appealed", "capacity.turbine_count", "developer", "name"]
+quote = "Ink 2012-06-01: Eolus, 7vk/150m, kommunen emot. MPD/Örebro 2014-06-12; 4501-2012: Avslag pga kommunalt veto. PE 2020-02-07: Överklagades inte."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Bilaga: Veto per kommun)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2023-10-11"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "capacity.turbine_count"]
+quote = "Värmland Säffle Mohultet 2014 7 7 7"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1160 (Mohultet)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date", "rejection.final"]
+quote = "TIO1160: PROJNAMN: Mohultet; Status: Tillståndsansökan avslagen; LANSKOD: Värmlands Län; KOMKOD: Säffle; ELID: SE3; ORGNAMN: Eolus Vind AB; ANS_INL: 2012-02-17; ANS_DNR: 551-4501-2012; ANS_BESLUT: 2014-06-12; ANS_UTFALL: Avslag; LAGAKRAFT: 2014-07-03"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1160-TIV1 to TIO1160-TIV9"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_mw", "capacity.hub_height_m", "location.lat", "location.lon"]
+quote = "TIO1160-TIV1 ... TIO1160-TIV9: STATUS: Ej aktuell; TOTALHOJD: 150; NAVHOJD: 105; ROTDIAMETER: 90; PLAN_EFFEKT_TOT: 2.5"
+
+[review]
+reviewed_by = "agent: 15A-review-R06"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read Darpö entry (verbatim) and Chalmers 2023 row (Säffle Mohultet 2014 7 7 7). VBK TIO1160 fields match (ELID SE3, ANS 2012-02-17, Avslag 2014-06-12); recomputed turbine mean 59.0557, 13.1753 from the VBK turbine layer: matches. MPD avslag pga kommunalt veto 2014-06-12 >= 2014: in scope. CHANGE: added [overlap] site_group mohultet-botilsater, counted = false (Botilsäter area almost inside this one, positions 60 m apart, same filing and refusal dates: tie -> smaller Botilsäter counted). Caveats: 7 vs 9 VBK positions; 2.5 MW is the VBK rating, below the RULES band; Säffle KS/KF decision date not found."

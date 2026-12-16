@@ -1,0 +1,69 @@
+schema_version = 1
+slug = "kungshult"
+name = "Kungshult (Tekniska verken)"
+kind = "onshore"
+developer = "Tekniska verken i Linköping Vind AB (556853-7038)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO472, Kungshult), in Tranås kommun (all VBK areas in Tranås are SE3)."
+county = "Jönköping"
+municipality = "Tranås"
+
+[location]
+lat = 58.096
+lon = 14.918
+precision_km = 1
+basis = "Mean of the 4 Vindbrukskollen turbine positions for TIO472 (SWEREF99 TM), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production); they span 58.088-58.103 N, 14.913-14.920 E. The VBK envelope midpoint (E 494504-495901, N 6437875-6440617) converts to 58.095, 14.919."
+
+[capacity]
+turbine_count = 4
+nameplate_mw = 26
+turbine_mw = 6.5
+basis = "estimate: 4 turbines x 6.5 MW. Tranås kommun: application for four turbines with a total height of at most 260 m; VBK has 4 positions, all 260 m, with no MW or hub height. 6.5 MW is the lower end of the RULES.md band of 6.5-7 MW for >250 m total height."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Tranås kommunfullmäktige (veto under 16 kap. 4 § MB, 33-7 with one abstention), applied by Miljöprövningsdelegationen, Länsstyrelsen Östergötlands län, which refused the application (dnr 10312-2025)"
+decision_date = 2026-02-11
+stage = "application"
+grounds = "municipal_veto"
+final = true
+notes = "Samråd with Länsstyrelsen Jönköping 2023 (VBK SAMR_INL 2023-05-03, dnr 3823-2023). Tekniska verken applied to the MPD Östergötland on 2025-06-05 (dnr 10312-2025) for four turbines of up to 260 m on Tranås Kungshult 6:1 and 1:5. Tranås kommunfullmäktige voted 33-7 (one abstention) on a Monday evening to say no, using the veto (tranas.se). The date of that meeting is not on the kommun's page; Tranås Tidning's report 'Beslut om Kungshult möttes av applåder' is dated 2025-12-09 (HTTP 403, needs a human browser check), so the KF meeting was very probably Monday 2025-12-08. Westander's list of 2025 kommun decisions has 'Jönköping Tranås Ansökan Veto'. The MPD then refused the application on 2026-02-11 (VBK). decision_date is the formal MPD refusal, following the SE4 convention for a veto applied by a later refusal (e.g. `stora-moshult`); the veto itself was in December 2025. appealed is left out: VBK records no appeal, and a KF veto cannot be appealed on its merits; we did not find confirmation either way. final = true on that basis."
+
+[[sources]]
+url = "https://tranas.se/beslut-i-korthet/kommunfullmaktiges-beslut-i-korthet-3/"
+title = "Kommunfullmäktiges beslut i korthet"
+publisher = "Tranås kommun"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.grounds", "capacity.turbine_count", "developer"]
+quote = "Med siffrorna 33-7 (en avstod) röstade kommunfullmäktige på måndagskvällen nej till en etablering. Tranås kommun använder därmed det kommunala vetot enligt 16 kap 4 § miljöbalken. ... där Tekniska verken ansökt om få uppföra fyra vindkraftverk med en totalhöjd på max 260 meter."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO472 (Kungshult)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "county", "municipality", "developer", "rejection.decision_date", "rejection.final", "location.lat", "location.lon"]
+quote = "TIO472: PROJNAMN: Kungshult; Status: Tillståndsansökan avslagen; KOMKOD: Tranås; ELID: SE3; ORGNAMN: Tekniska verken i Linköping Vind; ANS_MYNDIGHETID: Östergötlands Län; ANS_INL: 2025-06-05; ANS_DNR: 10312-2025; ANS_BESLUT: 2026-02-11; ANS_UTFALL: Avslag"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO472-TIV1 to TIO472-TIV4"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIO472-TIV1 ... TIO472-TIV4: STATUS: Ej aktuell; TOTALHOJD: 260; NAVHOJD: (empty); PLAN_EFFEKT_TOT: (empty)"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025 (section 8, Kommunala beslut 2025)"
+publisher = "Green Power Sweden / Westander Klimat och Energi, 2026-02-23"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "rejection.stage"]
+quote = "Jönköping                 Tranås                   Ansökan               Veto"
+
+[review]
+reviewed_by = "agent: 15A-review-R11"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-fetched tranas.se 'Kommunfullmäktiges beslut i korthet': 33-7 (en avstod) no on a Monday evening, veto under 16 kap 4 § MB, Tekniska verken, four turbines max 260 m: quote verbatim (no date on page). VBK TIO472 (ELID SE3, Tranås all SE3, ANS 2025-06-05 dnr 10312-2025, MPD Avslag 2026-02-11) and Westander 'Jönköping Tranås Ansökan Veto' verified. decision_date = MPD refusal per SE4 convention; 4 x 6.5 MW for 260 m tip in band. Caveat: KF date (probably 2025-12-08) rests on a 403 Tranås Tidning headline date. No changes."

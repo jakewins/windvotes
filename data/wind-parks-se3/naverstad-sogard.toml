@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "naverstad-sogard"
+name = "Sögårdsfjället change application, 12 x 180 m (Sögårdsfjället Vind / Rabbalshede Kraft)"
+kind = "onshore"
+developer = "Sögårdsfjället Vind AB (Rabbalshede Kraft AB, 556681-4652, per Vindbrukskollen)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for both Sögårdsfjället project areas (TIO1223 and TIO225). Tanum kommun in northern Bohuslän lies wholly in SE3."
+county = "Västra Götaland"
+municipality = "Tanum"
+
+[location]
+lat = 58.846
+lon = 11.623
+precision_km = 1.5
+basis = "Mean of the 14 Vindbrukskollen turbine positions of the 2011 permit layout (TIO1223-TIV1..TIV10 and TIO225-TIV1..TIV4; SWEREF99 TM E 303869-306127, N 6526942-6528775), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The 12-turbine change layout of 2014 is not in VBK; it is on the same property (Naverstads-Sögård 1:2 m.fl.)."
+
+[capacity]
+turbine_count = 12
+nameplate_mw = 39.6
+turbine_mw = 3.3
+basis = "estimate: 12 turbines x 3.3 MW. Count and height from Darpö: the 2014 change application asked for 12 turbines of 180 m. No MW is stated in any source found. RULES band for a 2013-2015 application with tip <=180 m is 3.0-3.6 MW; we use the midpoint 3.3 MW (range 36-43 MW). For comparison, the 2011 permit was for 14 turbines of 150 m, which VBK registers at 2.3 MW each (32.2 MW). Hub height not stated for the 180 m layout, so left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Tanums kommun (opposed the change: 'Kommunen motsätter sig'); formal refusal by Länsstyrelsen Västra Götaland, miljöprövningsdelegationen, dnr 551-11194-2014"
+decision_date = 2014-09-18
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Change application on an unbuilt permit (LEAD-DECISIONS #7: in scope, refusal confidence medium). History: the 2009 application (dnr 551-115068-2009) asked for 14 turbines of 180 m or alternatively 14 of 150 m; the MPD granted the 150 m alternative on 2011-06-30 (VBK TIO1223/TIO225, ANS_UTFALL Bifall). On 2014-03-24 Sögårdsfjället Vind applied under 24 kap. 8 § MB to change the conditions to 12 turbines of 180 m. The kommun opposed it, and the MPD refused on 2014-09-18 because the change was not covered by the existing permit and because of the kommun's veto ('Avslag, ändring av tillståndet omfattas inte, kommunens veto'). Not appealed (Darpö). The 2011 150 m permit was never built: VBK now marks both areas 'Inte aktuellt eller återkallad' and all 14 positions 'Ej aktuell', so no park was built on the site in any form. Chalmers 2023 lists 'Naverestads-Sögård' 2014: 12 applied, 12 not granted, 12 because of the veto. Caveat: the MPD gave two grounds, so the veto was one of two reasons; Chalmers counts it as a veto."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2014 Ändringstillstånd för vindkraftverk på Naverstads-Sögård 1:2 mfl, Tanum'"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.appealed", "capacity.turbine_count", "capacity.basis", "developer", "municipality", "name"]
+quote = "Ink 2014-03-24: Sögårdsfjället Vind, ansökte 14 vk/180m alt 14vk/150m, fick tillstånd 2011 för det senare, nu vill man ha villkorsändring enl 24:8 till 12vk/180m. Kommunen motsätter sig. MPD/Västra Götaland 2014-09-18; 11194-2014: Avslag, ändring av tillståndet omfattas inte, kommunens veto. SL 2020-02-07: Överklagades inte."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO1223 and TIO225 (Vindpark Sögårdsfjället)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "municipality", "county", "rejection.notes", "rejection.final"]
+quote = "TIO1223 and TIO225: PROJNAMN Vindpark Sögårdsfjället; Status Inte aktuellt eller återkallad; KOMKOD Tanum; ELID SE3; ORGNAMN Rabbalshede Kraft AB; ANS_INL 2009-12-23; ANS_DNR 551-115068-2009; ANS_BESLUT 2011-06-30; ANS_UTFALL Bifall"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1223-TIV1..TIV10 and TIO225-TIV1..TIV4"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "capacity.basis"]
+quote = "TIO1223-TIV1..10 and TIO225-TIV1..4: STATUS Ej aktuell; TOTALHOJD 150; NAVHOJD 100; ROTDIAMETER 101; PLAN_EFFEKT_TOT 2.3 (each); e.g. TIO1223-TIV1 X_KOORD 305932 Y_KOORD 6528775"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson, Westander, 2023-10-11), appendix of applications 2014-2022"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.decided_by", "capacity.turbine_count"]
+quote = "Västra Götaland   Tanum   Naverestads-Sögård   2014   12   12   12"
+
+[review]
+reviewed_by = "agent: 15A-review-R03"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Checked: Darpö entry verbatim (Ink 2014-03-24; 14 vk/180m alt 14vk/150m, permit 2011 for the latter; 24:8 change to 12vk/180m; 'Kommunen motsätter sig'; MPD 2014-09-18 dnr 11194-2014 'Avslag, ändring av tillståndet omfattas inte, kommunens veto'; not appealed). VBK TIO1223/TIO225 re-read: Tanum, ELID SE3, Rabbalshede, ANS_INL 2009-12-23, ANS_DNR 551-115068-2009, ANS_BESLUT 2011-06-30 Bifall, both 'Inte aktuellt', 10 + 4 positions at 150 m / 100 m / 101 m / 2.3 MW. Recomputed 14-position mean 58.8459, 11.6234 (matches). Chalmers 2023 'Naverestads-Sögård 2014 12 12 12' confirmed. Lead decision #7 applied correctly (change application on an unbuilt permit; nothing was ever built on the site). Caveats: (1) the MPD gave two grounds, and the first ('ändring av tillståndet omfattas inte') is close to a procedural ground: the change was outside what a 24:8 condition change can cover, so the application might have failed even with the kommun's support; refusal confidence medium is right. (2) Capacity 12 x 3.3 MW is an estimate inside the RULES band for 180 m in 2014 (36-43 MW). No changes."

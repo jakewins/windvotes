@@ -1,0 +1,79 @@
+schema_version = 1
+slug = "ljungskile-norra"
+name = "Vindpark Ljungskile Norra (Rabbalshede Kraft)"
+kind = "onshore"
+developer = "Rabbalshede Kraft AB (556681-4652)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO258, 'Ljungkile Norra'). Uddevalla kommun in Bohuslän lies wholly in SE3."
+county = "Västra Götaland"
+municipality = "Uddevalla"
+
+[location]
+lat = 58.262
+lon = 11.947
+precision_km = 1
+basis = "Mean of the five Vindbrukskollen turbine positions TIO258-TIV1..TIV5 (SWEREF99 TM E 320459-321413, N 6461470-6462127), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The midpoint of the project-area envelope (E 319089-321697, N 6461092-6462544) converts to 58.261, 11.939. The site is north-west of Ljungskile, south of Uddevalla town."
+
+[capacity]
+turbine_count = 5
+nameplate_mw = 17.5
+turbine_mw = 3.5
+hub_height_m = 120
+basis = "Vindbrukskollen turbine records TIO258-TIV1..TIV5: planned effect 3.5 MW each, total height 180 m, hub height 120 m, rotor diameter 112 m (5 x 3.5 = 17.5 MW). The Darpö case list gives '5 vk max' and no MW. Rabbalshede's 2013 rights-issue prospectus lists the project at 5 turbines / 15 MW (a flat 3 MW per turbine planning figure). We use the official register value."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Uddevalla kommun (veto: no tillstyrkan under 16 kap. 4 § MB); formal refusal by Länsstyrelsen Västra Götaland, miljöprövningsdelegationen, dnr 551-38095-2011"
+decision_date = 2014-03-03
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd filed 2010-12-06 (VBK SAMR_INL; dnr 551-21300-2010). Application filed 2011-12-30 for at most 5 turbines (Darpö; VBK ANS_INL). The MPD refused it on 2014-03-03 'pga kommunalt veto'; it was not appealed (Darpö: 'Överklagades inte'; VBK LAGAKRAFT 2014-03-24). Chalmers 2023 lists 5 turbines applied, 5 not granted, 5 not granted because of the veto (final decision 2014). The same MPD session refused the neighbouring Rabbalshede projects Ljungskile Hoven and Stenshult on the same veto ground; they are separate applications and separate sites (no overlap). The date of the Uddevalla kommun decision not to tillstyrka was not found; decision_date is the MPD refusal. Rabbalshede's 2013 prospectus notes that parts of its Uddevalla projects lay in a Försvarsmakten 'stoppområde' for Såtenäs airfield; that was not the stated reason for the refusal."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2014 Tillstånd till vindkraftverk på Forshälla 1:1 mfl, Uddevalla'"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.appealed", "capacity.turbine_count", "developer", "municipality"]
+quote = "Ink 2011-12-30: Rabbalshede Kraft, 5 vk max (Vindpark Ljungskile Norra). MPD/Västra Götaland 2014-03-03; 38095-2011: Avslag pga kommunalt veto. SL 2020-02-07: Överklagades inte."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO258 (Ljungkile Norra)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "municipality", "county", "rejection.decision_date", "rejection.final"]
+quote = "TIO_ID: TIO258; PROJNAMN: Ljungkile Norra; Status: Tillståndsansökan avslagen; KOMKOD: Uddevalla; ELID: SE3; ORGNAMN: Rabbalshede Kraft AB; SAMR_INL: 2010-12-06; ANS_INL: 2011-12-30; ANS_BESLUT: 2014-03-03; ANS_UTFALL: Avslag; LAGAKRAFT: 2014-03-24"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO258-TIV1 to -TIV5"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIO258-TIV1..TIV5: STATUS Ej aktuell; TOTALHOJD 180; NAVHOJD 120; ROTDIAMETER 112; PLAN_EFFEKT_TOT 3.5 (each); e.g. TIV1 X_KOORD 320716 Y_KOORD 6461470"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson, Westander, 2023-10-11), appendix of applications 2014-2022"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.decided_by", "capacity.turbine_count"]
+quote = "Västra Götaland   Uddevalla   Ljungskile Norra   2014   5   5   5"
+
+[[sources]]
+url = "https://nyemissioner.se/wp-content/uploads/rights-issues/1626/prospekt.pdf"
+title = "Rabbalshede Kraft AB (publ), Inbjudan till teckning av aktier, företrädesemission 2013 (prospectus), project table"
+publisher = "Rabbalshede Kraft AB"
+accessed = 2026-12-17
+supports = ["capacity.basis", "developer"]
+quote = "Ljungskile Norra   Uddevalla   5   15"
+
+[review]
+reviewed_by = "agent: 15A-review-R03"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Checked: Darpö entry (local copy) verbatim, including dnr 38095-2011, 'Avslag pga kommunalt veto' and 'SL 2020-02-07: Överklagades inte'. VBK TIO258 re-read from the local dbf: name 'Ljungkile Norra', Uddevalla, ELID SE3, Rabbalshede 556681-4652, SAMR_INL 2010-12-06, ANS_INL 2011-12-30, ANS_BESLUT 2014-03-03 Avslag, LAGAKRAFT 2014-03-24; five positions 180 m / 120 m / 112 m / 3.5 MW. Recomputed turbine mean 58.2619, 11.9473 (matches). Chalmers 2023 row 'Ljungskile Norra 2014 5 5 5' and 2013 prospectus row 'Ljungskile Norra Uddevalla 5 15' confirmed, as is the prospectus 'stoppområde för Såtenäs' remark. Same MPD session as Ljungskile Norra/Hoven and Stenshult (2014-03-03); the three are separate VBK areas about 2-6 km apart, no overlap. Refusal is a genuine 16 kap. 4 § veto at the application stage, decided 2014-03-03 (>= 2014). No SE4 duplicate. Capacity from the register (not an estimate) is right. No changes. Caveat: the kommun's own decision date is unknown; it may predate 2014, but the formal refusal is 2014."

@@ -1,0 +1,77 @@
+schema_version = 1
+slug = "skansen-2021"
+name = "Skansen, 1st application (Tekniska verken)"
+kind = "onshore"
+developer = "Tekniska verken i Linköping Vind AB (556853-7038)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO823). The site is in eastern Avesta kommun, Dalarna (SE3); the developer's 2024 MKB for the same site names Horndal, 7 km away, as the stamnät connection point."
+county = "Dalarna"
+municipality = "Avesta"
+
+[location]
+lat = 60.255
+lon = 16.587
+precision_km = 3
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO823 (SWEREF99 TM E 585517-590121, N 6677336-6684188, about 16 km2), converted to WGS84 by us. The 25 VBK turbine records have no coordinates."
+
+[capacity]
+turbine_count = 26
+nameplate_mw = 171.6
+turbine_mw = 6.6
+basis = "estimate: 26 turbines x 6.6 MW. Avesta KS SPU 2024-10-28 states the 2020 application had at most 26 turbines and the same maximum total height as the 2024 application, 260 m (Chalmers/Westander 2023 also gives 26; VBK has 25 turbine records). No source states MW. For a >250 m tip the 6.5-7 MW band applies; 6.6 MW is used, the same as for skansen-2025 (range 169-182 MW). Consistent with the MKB: about 700 GWh/yr for the 2020 area vs about 400 GWh/yr for 16 x 260 m. INDEX used 26 x 3.3 = 86 MW. Not counted in totals (see [overlap])."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Avesta kommun: kommunstyrelsens planeringsutskott (Ks PNU) decided to recommend kommunfullmäktige not to tillstyrka the application (date and paragraph not found); Tekniska verken withdrew the application before a KF or MPD decision"
+decision_date = 2021-01-28
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd 2018-11-20; permit application filed 2020-10-01 (VBK dnr 16908-2020); withdrawn 2021-01-28 (VBK ANS_ATER). The developer's own 2024 MKB says the application was withdrawn 'eftersom den inte hade stöd hos de lokala politikerna, och därmed saknade förutsättningarna för en kommunal tillstyrkan'. Chalmers/Westander 2023 counts all 26 turbines as not permitted 'pga veto' (final decision year 2021). Avesta KS SPU 2024-10-28 says the application was withdrawn because the then Ks PNU had decided to recommend KF not to tillstyrka; that PNU protocol was not found. Stage is 'application' (a kommun body came out against a filed application, which was then withdrawn), following the SE4 tonshult convention. decision_date is the withdrawal date (VBK ANS_ATER). Re-application: Tekniska verken came back on a smaller, overlapping area (Skansen II, VBK TIO221, 16-18 turbines x 260 m, application 2024-05-03), which Avesta avstyrkte and the MPD refused on 2026-02-12 (slug skansen-2025)."
+
+[overlap]
+site_group = "avesta-skansen"
+counted = false
+reason = "Same developer and same site as Skansen II (skansen-2025), which got further in permitting (MPD avslag 2026-02-12); the 2021 application was withdrawn before a decision, so it is not counted."
+
+
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Bilaga: Veto per kommun)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi (Johnsson, Henryson, Westander, Magnusson), 2023-10-11"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "capacity.turbine_count"]
+quote = "Dalarna                   Avesta                      Skansen                                    2021           26                         26             26"
+
+[[sources]]
+url = "https://gamla.tekniskaverken.se/siteassets/tekniska-verken/om-oss/vindkraft/miljokonsekvensbeskrivning-skansen-2024.pdf"
+title = "Miljökonsekvensbeskrivning, Vindkraftsparken Skansen i Avesta kommun (Bilaga C, 2024)"
+publisher = "Tekniska verken i Linköping Vind AB"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.stage", "rejection.notes", "capacity.basis", "bidding_zone"]
+quote = "Under år 2020 ansökte Tekniska verken om tillstånd för vindkraftsprojektet Skansen ... I början av 2021 drogs tillståndsansökan tillbaka eftersom den inte hade stöd hos de lokala politikerna, och därmed saknade förutsättningarna för en kommunal tillstyrkan. ... Uppskattad normalårsproduktion Cirka 400 GWh / Cirka 700 GWh"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO823 and TIO221 (Skansen)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "developer", "rejection.decision_date"]
+quote = "TIO823: PROJNAMN: Skansen; Status: Inte aktuellt eller återkallad; KOMKOD: Avesta; ELID: SE3; ORGNAMN: Tekniska verken i Linköping Vind; SAMR_INL: 2018-11-20; ANS_INL: 2020-10-01; ANS_DNR: 16908-2020; ANS_ATER: 2021-01-28. TIO221: ANS_INL: 2024-05-03; ANS_BESLUT: 2026-02-12; ANS_UTFALL: Avslag"
+
+[[sources]]
+url = "https://www.avesta.se/globalassets/for-alla-sidor/kommun-och-demokrati/moten-handlingar-och-protokoll/protokoll/ks-spu/2024/protokoll-spu-2024-10-28.pdf"
+title = "Avesta kommun, kommunstyrelsens samhällsplaneringsutskott, protokoll 2024-10-28 (vindkraftsprojektet Skansen, begäran om komplettering)"
+publisher = "Avesta kommun"
+accessed = 2026-12-17
+supports = ["rejection.decision_body", "rejection.stage", "rejection.decided_by", "capacity.turbine_count", "capacity.basis"]
+quote = "Samma företag ansökte år 2020 om tillstånd för ett större projekt inom samma område. I början av 2021 drogs ansökan tillbaka, med anledning av att dåvarande Ks PNU beslöt att rekommendera Kf att inte tillstyrka parken. ... Antalet verk var då maximalt 26 och nu 16 st, men maximal höjd är densamma, 260 meter."
+
+[review]
+reviewed_by = "agent: 15A-review-R07"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Tekniska verken MKB 2024 re-read: §4.4.2 'drogs tillståndsansökan tillbaka eftersom den inte hade stöd hos de lokala politikerna, och därmed saknade förutsättningarna för en kommunal tillstyrkan'; Table 4: 2020 area 16 km2 and about 700 GWh, against 11 km2 and about 400 GWh in 2024. Chalmers 2023 row 'Skansen 2021 26 26 26' confirmed. VBK TIO823: applied 2020-10-01, ANS_ATER 2021-01-28, SE3, midpoint 60.2546, 16.5867, which matches. NEW SOURCE: Avesta KS SPU 2024-10-28 says the 2020 application was withdrawn 'med anledning av att dåvarande Ks PNU beslöt att rekommendera Kf att inte tillstyrka parken' and 'Antalet verk var då maximalt 26 ... men maximal höjd är densamma, 260 meter'. CHANGES: (1) capacity 26 x 6.0 = 156 MW -> 26 x 6.6 = 171.6 MW. The author's raise from INDEX's 86 MW was right in direction, but the 2020 tip height is now sourced (260 m), so the >250 m band applies, and 6.6 MW matches skansen-2025. (2) stage 'withdrawn' -> 'application': a filed application, a kommun body formally against it, then withdrawal (consistent with SE4 tonshult). (3) decision_body names Ks PNU. Overlap: site_group avesta-skansen; skansen-2021 counted=false and skansen-2025 counted=true. This is consistent: skansen-2025 got further (MPD avslag against a withdrawal), so the tie-break on size is not needed. Validated together with skansen-2025.toml. Caveats: the Ks PNU decision date and paragraph were not found, so the date is the withdrawal date."

@@ -1,0 +1,77 @@
+schema_version = 1
+slug = "margreteholm-ryfors"
+name = "Margreteholm / Ryfors vindbrukspark (9 x 250 m)"
+kind = "onshore"
+bidding_zone = "SE3"
+bidding_zone_basis = "Mullsjö kommun lies wholly in SE3 by Vindbrukskollen: all five VBK areas in Mullsjö have ELID SE3, including the Ryfors area TIO620 that holds the nine 250 m positions used here."
+county = "Jönköping"
+municipality = "Mullsjö"
+
+[location]
+lat = 57.938
+lon = 13.802
+precision_km = 2
+basis = "Mean of the nine Vindbrukskollen turbine positions in TIO620 (Ryfors) with total height 250 m (TIO620-TIV1..TIV9, SWEREF99 TM), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production); they span 57.926-57.948 N, 13.790-13.812 E. We assume these nine positions are the vetoed 9 x 250 m layout (the count and height match); the other eight TIO620 positions are 150 m. Margreteholm (OSM) is at 57.930, 13.824, about 1.5 km away."
+
+[capacity]
+turbine_count = 9
+nameplate_mw = 54
+turbine_mw = 6.0
+basis = "estimate: 9 turbines x 6.0 MW. SVT (2021-09-29) and Chalmers 2023 give 9 turbines; SVT gives 250 m total height. 6.0 MW is the midpoint of the RULES.md band of 5.5-6.5 MW for 220-250 m. VBK's nine 250 m positions have hub heights of 157-179 m and carry the old 3.0 MW / 100 m rotor values from the 2013 permit, which do not fit a 250 m turbine, so we do not use them. (INDEX used 9 x 4.5 = 41 MW because the height was then unknown.)"
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Mullsjö kommunfullmäktige"
+decision_date = 2021-09-28
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Background: Mullsjö KF said yes in 2011 (21-13) to 17 turbines at Margreteholm (HS Kraft and Ryfors Bruk; energinyheter.se). The Ryfors permit (VBK TIO620, BayWa r.e., MPD Östergötland 2013-05-06, upheld 2013-08-27) was never built; VBK now lists it as 'Inte aktuellt eller återkallad'. A new application for nine 250 m turbines at Margreteholm followed. Mullsjö kommunfullmäktige voted no on Tuesday 2021-09-28 (SVT, published 2021-09-29, 'under tisdagen'): Mullsjö Framtid, SD, KD, M and L voted against the application and for using the veto; S and C were in favour. The decision cannot be appealed by the company. decision_date is that KF vote (the date is inferred from 'tisdagen' in an article of Wednesday 2021-09-29). Chalmers 2023 lists 'Mullsjö Margreteholm/Ryfors vindbrukspark' with final decision year 2022 and 9 of 9 turbines not granted because of the veto, so the formal end (perhaps the MPD's refusal, or a veto on a revised application) came in 2022; that step was not found. A search snippet of a paywalled JP article (https://www.jp.se/mullsjo/forsoker-med-nya-vindkraftverk-trots-tydliga-beskedet-det-ar-en-onodig-ansokan/, HTTP 403, needs human browser check) says that 'Ryfors Vindkraft AB' filed a revised application after the September no and still held a permit for 16 turbines of 150 m; developer is left out until that is checked. Flag for the lead (LEAD-DECISIONS #7): this was a new or change application on a site with a valid but unbuilt permit. SVT (2021-09-29) says the sixteen lower turbines were still 'beviljade' at the time of the veto, and VBK gives the Ryfors permit a start-by date (IGANGTID) of 2024-11-28; it was never built and VBK now lists it as 'Inte aktuellt'. Treated as in #7 (Naverstad-Sögård): IN, refusal confidence medium, flag 'new/change application on unbuilt 2013 permit'. The nine 250 m VBK positions in TIO620 (with the old 3.0 MW values) suggest the 250 m layout was registered under the Ryfors permit area, i.e. probably a change application. Nameplate 54 MW (9 x 6.0, 250 m band) replaces INDEX's 41 MW (9 x 4.5, height unknown); decision_date 2021-09-28 (KF vote) vs INDEX/Chalmers year 2022 (later formal end, not found) - INDEX should be updated by the lead."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/jonkoping/mullsjo-rostade-nej-till-vindkraftspark"
+title = "Mullsjö röstade nej till höga vindkraftsverk"
+publisher = "SVT Nyheter Jönköping"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.decision_body", "rejection.grounds", "rejection.appealed", "capacity.turbine_count", "capacity.basis"]
+quote = "Mullsjö politikerna röstade under tisdagen nej till nio 250 meters höga vindkraftsverk vid Margareteholm utanför Mullsjö. ... Beslutet i fullmäktige går inte att överklaga av vindkraftsföretaget. ... Vad som kommer att hända med de sexton mindre som är beviljade är oklart."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Bilaga: Veto per kommun)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi (Johnsson, Henryson, Westander, Magnusson), 2023-10-11"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "capacity.turbine_count", "name"]
+quote = "Jönköpings län   Mullsjö           Margreteholm/Ryfors vindbrukspark            2022            9                         9              9"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO620 (Ryfors) and the other Mullsjö areas"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "county", "municipality", "rejection.notes"]
+quote = "TIO620: PROJNAMN: Ryfors; Status: Inte aktuellt eller återkallad; KOMKOD: Mullsjö; ELID: SE3; ORGNAMN: BayWa r.e. Scandinavia AB; ANS_BESLUT: 2013-05-06; ANS_UTFALL: Bifall; OVERKL_BESL: 2013-08-27; OVERKL_UTF: Bifall; LAGAKRAFT: 2019-11-28; IGANGTID: 2024-11-28"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO620-TIV1 to TIO620-TIV17"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "location.precision_km"]
+quote = "TIO620-TIV1..TIV9: STATUS: Ej aktuell; TOTALHOJD: 250; NAVHOJD: 157-179; ROTDIAMETER: 100; PLAN_EFFEKT_TOT: 3.0. TIO620-TIV10..TIV17: TOTALHOJD: 150; NAVHOJD: 110"
+
+[[sources]]
+url = "https://www.energinyheter.se/20190804/5988/mullsjo-sager-ja-till-vindkraft?page=0%2C3"
+title = "Mullsjö säger ja till vindkraft"
+publisher = "Energinyheter.se (2011-09-29)"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "Det är HS Kraft och Ryfors Bruk som tillsammans vill bygga 50-60 vindkraftverk i kommunen. ... Kommunfullmäktiges beslut gällde 17 vindkraftverk vid Margreteholm."
+
+[review]
+reviewed_by = "agent: 15A-review-R11"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-fetched SVT 2021-09-29: quote verbatim; the article also says 'Vad som kommer att hända med de sexton mindre som är beviljade är oklart', so at the time of the veto the 2013 Ryfors permit (16-17 turbines of 150 m, VBK TIO620, BayWa, bifall 2013, upheld 2013-08-27) was still valid but unbuilt; added that sentence to the quote. So this is a new or change application on a site with an unbuilt permit: LEAD-DECISIONS #7 applies (IN, refusal confidence medium, flag). The permit was never built and has lapsed (VBK 'Inte aktuellt', IGANGTID 2024-11-28), so no built-park exclusion. Capacity: 54 MW (9 x 6.0, midpoint of 5.5-6.5 band for 250 m) is better grounded than INDEX's 41 MW (height then unknown); the lead should update INDEX. Date: 2021-09-28 KF vote (SVT 'under tisdagen', published Wed 2021-09-29) vs Chalmers final year 2022; the 2022 formal step (perhaps MPD refusal of a revised application; JP snippet, 403) was not found; a Habo/Mullsjö miljönämnd protocol of 2021-10-14 on the Ryfors application (now 404) shows the application was still live after the KF no. Under the SE4 convention the later formal refusal date would be used if found. Developer left out (Ryfors Vindkraft AB per paywalled JP snippet; needs human browser check). Zone SE3 (Mullsjö all SE3, VBK). Changes: SVT quote extended; notes flag rewritten per #7."

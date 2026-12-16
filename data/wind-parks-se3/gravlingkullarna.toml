@@ -1,0 +1,71 @@
+schema_version = 1
+slug = "gravlingkullarna"
+name = "Grävlingkullarna (SR Energy)"
+kind = "onshore"
+developer = "SR Energy AB (556711-9549)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1260, OMRID 1782-V-002). The site is in Filipstad kommun, Värmland, which lies wholly in SE3."
+county = "Värmland"
+municipality = "Filipstad"
+
+[location]
+lat = 59.694
+lon = 14.401
+precision_km = 5
+basis = "Vindbrukskollen TIO1260. The project-area envelope (SWEREF99 TM E 462688-469262, N 6607216-6627242) has its midpoint at 59.6922, 14.3956; the mean of the 33 VBK turbine positions converts to 59.6954, 14.4065 (sweref99tm_to_wgs84 in tools/compute-production, by us). We use the average. The area is long (about 20 km north-south), so precision is 5 km; the 18-turbine application layout is not known."
+
+[capacity]
+turbine_count = 18
+nameplate_mw = 54.0
+turbine_mw = 3.0
+hub_height_m = 119
+basis = "estimate: 18 turbines x 3.0 MW. Chalmers 2023 gives 18 turbines in the original application. VBK holds 33 turbine positions (TIO1260-TIV1..TIV33), each with planned effect 3.0 MW, total height 175 m, hub height 119 m, rotor 112 m (33 x 3.0 = 99 MW, which is also the figure Global Energy Monitor repeats); the 33-position layout probably reflects the 2012 samråd. We take the count from Chalmers and the rating and hub height from VBK. 3.0 MW is at the low end of the RULES.md band for 2013-2015 applications (3.0-3.6 MW); with 3.6 MW the park would be 65 MW. INDEX says 200 m tip height; VBK says 175 m, and we found no source for 200 m."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Filipstad kommun (expected municipal veto; Chalmers 2023 counts all 18 turbines as not granted because of the veto); the developer withdrew the application (VBK ANS_ATER 2015-11-26)"
+decision_date = 2015-11-26
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd from 2012 (VBK SAMR_INL 2012-05-28, dnr 4363-2012). The permit application was filed on 2015-01-29 (dnr 551-595-2015) and withdrawn on 2015-11-26 (VBK ANS_ATER). Chalmers/Westander 2023 list Filipstad/Grävlingkullarna 2015 with 18 turbines applied, 18 not granted, and 18 'som ej fått tillstånd pga veto', i.e. they classify the stop as caused by the municipal veto. The fragment author reported a Vindkraftsnyheter item of 2015-11-26 in which the Filipstad S group said it would say no ('Vi anser att vi har ingen majoritet i fullmäktige för det här så vi kommer att säga nej'), and an NA article of 2015-11-27 ('Ingen vindkraft på Grävlingkullarna'). We could not re-read either: na.se returns 403 to automated fetches (needs human browser check) and the Vindkraftsnyheter item was not found by search. The veto link therefore rests on Chalmers 2023 plus the VBK withdrawal date. No kommun protocol was found. INDEX names the developer 'Stena/SR Energy'; VBK names SR Energy AB, which we use."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Bilaga: Veto per kommun)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2023-10-11"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "rejection.stage", "capacity.turbine_count"]
+quote = "Värmland Filipstad Grävlingkullarna 2015 18 18 18 (columns: År slutligt beslut; Antal verk i ursprunglig ansökan; Totalt antal verk som ej fick tillstånd; Antal verk som ej fått tillstånd pga veto)"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1260 (Grävlingkullarna)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date", "rejection.final"]
+quote = "TIO1260: PROJNAMN: Grävlingkullarna; Status: Inte aktuellt eller återkallad; LANSKOD: Värmlands Län; KOMKOD: Filipstad; ELID: SE3; ORGNAMN: SR Energy AB; ANS_INL: 2015-01-29; ANS_DNR: 551-595-2015; ANS_ATER: 2015-11-26"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1260-TIV1 to TIO1260-TIV33"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_mw", "capacity.hub_height_m", "location.lat", "location.lon"]
+quote = "TIO1260-TIV1 ... TIO1260-TIV33: STATUS: Ej aktuell; TOTALHOJD: 175; NAVHOJD: 119; ROTDIAMETER: 112; PLAN_EFFEKT_TOT: 3.0"
+
+[[sources]]
+url = "https://www.filipstad.se/download/18.27447c4614b71012d482a5/1424412532376/KF150212.pdf"
+title = "Filipstads kommun, kommunfullmäktige, sammanträdesprotokoll 2015-02-12 (allmänhetens frågestund; motion on revising the vindbruksplan)"
+publisher = "Filipstads kommun"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "föreligger en stark intressekonflikt i områdena runt Grävlingkullarna och Kungbergen ... Vi föreslår en revidering av vindbruksplanen i sin helhet som starkt begränsar möjligheten till etableringar av storskaliga vindparker inom Filipstads kommun."
+
+[review]
+reviewed_by = "agent: 15A-review-R06"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read Chalmers 2023 row (Filipstad Grävlingkullarna 2015 18 18 18: all 18 not granted because of the veto) and VBK TIO1260 (ELID SE3, ANS 2015-01-29, ANS_ATER 2015-11-26); turbine mean recomputed 59.6954, 14.4065: matches. Withdrawal linked to the veto by Chalmers (acceptable per lieutenant flag 4). CHANGE: added Filipstad KF protocol 2015-02-12 (motion citing strong opposition at Grävlingkullarna and Kungbergen) as context. Caveats: no kommun decision or press item re-read (na.se 403); 18-turbine layout unknown, MW = band low end (3.0 MW VBK rating)."

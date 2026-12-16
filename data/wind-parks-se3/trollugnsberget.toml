@@ -1,0 +1,102 @@
+schema_version = 1
+slug = "trollugnsberget"
+name = "Trollugnsberget (OX2)"
+kind = "onshore"
+developer = "OX2 AB (556675-7497)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1031, Smedjebacken). Smedjebacken kommun in southern Dalarna lies wholly in SE3."
+county = "Dalarna"
+municipality = "Smedjebacken"
+
+[location]
+lat = 60.193
+lon = 15.678
+precision_km = 4
+basis = "Vindbrukskollen TIO1031. Mean of the 30 VBK turbine positions (SWEREF99 TM E 533217-544051, N 6670409-6676995) converts to 60.1928, 15.6782; the project-area envelope midpoint (E 532682-544298, N 6670049-6677203) converts to 60.1982, 15.6942 (EPSG:3006 to WGS84 with tools/compute-production sweref99tm_to_wgs84, by us). The park has two sub-areas (west and east) about 11 km apart end to end, hence the wider precision. North-east part of Smedjebacken kommun."
+
+[capacity]
+turbine_count = 27
+nameplate_mw = 220
+turbine_mw = 8.15
+basis = "Developer stated: OX2's project page gives max 27 turbines, max 295 m and 220 MW (about 8.1 MW per turbine). The application as filed in 2023 (MKB 2023-06-27) was for at most 30 turbines of 295 m, with installed effect 'ej anges i nuläget' and production computed for 8-10 MW turbines; VBK holds 30 positions at 295 m. Smedjebacken's 2026 summary says the MPD referral covered 'maximalt 27 vindkraftverk', so 27 is the layout that was decided. With 30 turbines at the same rating it would be about 245 MW. The MKB's noise/shadow examples use a 170 m rotor on a 210 m hub or a 200 m rotor on a 195 m hub, so hub height is not fixed and is left out."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Smedjebackens kommunfullmäktige (2025-12-15 § 78: would not tillstyrka any further project until there is a model for compensating the local community), then Länsstyrelsen i Dalarnas län, miljöprövningsdelegationen (avslag 2026-01-08, dnr 9043-2023), upheld on appeal 2026-06-01 (VBK OVERKL_UTF 'Avslag'; court ruling not seen)"
+decision_date = 2026-06-01
+stage = "appeal"
+grounds = "municipal_veto"
+appealed = true
+final = true
+notes = "Timeline. Samråd 2022-10-19 (VBK, dnr 14456-2022); application to the MPD Dalarna 2023-06-27 (dnr 9043-2023; MKB for 30 turbines x 295 m), later 27 turbines. The MPD asked Smedjebacken for its 16 kap. 4 § MB position. Kommunfullmäktige on 2025-12-15 § 78 decided that the kommun is positive to contributing to wind power but does not want to tillstyrka any further project before there is a model for compensating the local community (the same wording as KF 2024-06-24 § 41 on Siksberget). The MPD refused the application on 2026-01-08. The refusal was appealed (VBK OVERKL_INL 2026-01-26; VBK does not name the appellant, presumably OX2) and the appeal was rejected on 2026-06-01 (VBK OVERKL_BESL/OVERKL_UTF 'Avslag'; LAGAKRAFT 2026-06-01). The kommun's arbetsutskott on 2026-03-31 § 48 reopened the question in general terms ('Frågan lämnas öppen') because of the new state compensation for wind-power kommuner, but no new tillstyrkan was found. Neither the MPD decision nor the court ruling was seen. We code grounds as municipal_veto because: kommunstyrelsen on 2025-12-09 § 171, answering the MPD's 16 kap. 4 § referral on dnr 9043-2023, proposed that the kommun would not tillstyrka (KF adopted this 2025-12-15 § 78); without a tillstyrkan a permit cannot be given (16 kap. 4 § MB); the MPD refused three weeks later; and Nya Ludvika Tidning (2026-01-16, per the INDEX review; 403 to our fetch) reports the kommun's failure to tillstyrka as the main ground. The same KF wording was followed by an MPD refusal of Siksberget (KF 2024-06-24 § 41, MPD 2025-06-17). Westander's 2025 list has one application-stage veto in Smedjebacken, which fits this decision. decided_by is the municipality (veto as cause), as in the SE4 file `stora-moshult`; INDEX had 'county_board->court' with grounds unknown. decision_date is the final instance (appeal), as INDEX does; the MPD refusal was 2026-01-08 and the veto 2025-12-15. Caveat on finality: VBK's LAGAKRAFT equals the appeal decision date, which is likely a placeholder; no further appeal was found. The court instance (MMD or MÖD) and case number were not found."
+
+[[sources]]
+url = "https://www.smedjebacken.se/download/18.b72bfdc19d24e1d9ef22f50/1775048885630/Protokoll%20au%202026-03-31%20%C2%A7%2039-63.pdf"
+title = "Smedjebackens kommun, kommunstyrelsens arbetsutskott, sammanträdesprotokoll 2026-03-31, § 48 Ställningstagande vindkraftsprojekt (Dnr 2026/00172)"
+publisher = "Smedjebackens kommun"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.grounds", "rejection.decision_body", "capacity.turbine_count", "developer"]
+quote = "Miljöprövningsdelegationen skickade en förfrågan till kommunen om ställningstagande till OX2:s ansökan, som omfattade uppförande och drift av maximalt 27 vindkraftverk med en maximal totalhöjd om 295 meter. Kommunfullmäktige beslöt 2025-12-15 § 78 att Smedjebackens kommun ställer sig positiv till att bidra till vindkraftsutbyggnad men att kommunen inte vill tillstyrka något ytterligare projekt innan det finns en modell för ersättning till lokalsamhället. Miljöprövningsdelegationen beslöt 2026-01-08 att avslå OX2 AB:s ansökan"
+
+[[sources]]
+url = "https://www.smedjebacken.se/download/18.2069563719afccef1b15e54/1765285386464/Protokoll%20ks%20%C2%A7%20155-185.pdf"
+title = "Smedjebackens kommun, kommunstyrelsen, sammanträdesprotokoll 2025-12-09, § 171 Remiss ansökan om tillstånd till vindkraftspark Trollugnsberget - fråga om tillstyrkan enligt 16:4 Miljöbalken (Dnr 2025/00304)"
+publisher = "Smedjebackens kommun"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "rejection.decision_body", "rejection.notes"]
+quote = "Kommunstyrelsens förslag till kommunfullmäktige Kommunen vill inte tillstyrka något ytterligare vindkraftsprojekt innan det finns en modell för ersättning till lokalsamhället. Ärendebeskrivning OX2 AB har hos miljöprövningsdelegationen vid Länsstyrelsen i Dalarnas län ansökt om tillstånd enligt miljöbalken för uppförande av vindkraftspark Trollugnsberget i Smedjebackens kommun. Miljöprövningsdelegationen efterfrågar kommunens ställningstagande enligt 16 kap. 4 § miljöbalken angående tillstyrkan av ansökan med dnr 9043–2023."
+
+[[sources]]
+url = "https://www.nyaludvikatidning.se/2026-01-16/bakslag-for-ox2-ansokan-om-vindkraft-avslas/"
+title = "Bakslag för OX2 - ansökan om vindkraft avslås (2026-01-16)"
+publisher = "Nya Ludvika Tidning"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.decided_by"]
+quote = "Huvudskälet är att Smedjebackens kommun – som har vetorätt – två gånger valt att vare sig tillstyrka eller avstyrka projektet."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1031 (Trollugnsberget)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "rejection.decision_date", "rejection.appealed", "rejection.final", "developer", "county", "municipality"]
+quote = "PROJNAMN: Trollugnsberget; Status: Tillståndsansökan avslagen; KOMKOD: Smedjebacken; ELID: SE3; ORGNAMN: OX2 AB; ANS_INL: 2023-06-27; ANS_DNR: 9043-2023; ANS_BESLUT: 2026-01-08; ANS_UTFALL: Avslag; OVERKL_INL: 2026-01-26; OVERKL_BESL: 2026-06-01; OVERKL_UTF: Avslag; LAGAKRAFT: 2026-06-01"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1031-TIV*"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "capacity.basis"]
+quote = "30 positions TIO1031-TIV*: STATUS Ej aktuell; TOTALHOJD 295; KOMKOD Smedjebacken; FABRIKATID Uppgift saknas"
+
+[[sources]]
+url = "https://www.ox2.com/projects/trollugnsberget"
+title = "Trollugnsberget (project page)"
+publisher = "OX2"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "capacity.turbine_mw"]
+quote = "a maximum of 27 wind turbines ... a maximum height of 295 meters ... 220 MW"
+
+[[sources]]
+url = "https://www.ox2.com/files/Troll_MKB.pdf"
+title = "Miljökonsekvensbeskrivning Trollugnsberget vindpark (2023-06-27)"
+publisher = "OX2"
+accessed = 2026-12-17
+supports = ["capacity.basis"]
+quote = "Vindparken omfattar maximalt 30 vindkraftverk på fasta positioner ... Den maximala totalhöjden är 295 meter. ... Installerad effekt kommer vara beroende av vilken turbin som slutligen upphandlas och kan ej anges i nuläget."
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021-2025 (Westander, 2026-02-23), section 8 'Kommunala beslut 2025'"
+publisher = "Green Power Sweden / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.grounds"]
+quote = "Dalarna Smedjebacken Ansökan Veto"
+
+[review]
+reviewed_by = "agent: 15A-review-R08"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Checked: re-read VBK TIO1031 (gpkg in data/raw/vindbrukskollen): SE3, OX2 AB 556675-7497, ANS_INL 2023-06-27, dnr 9043-2023, ANS_BESLUT 2026-01-08 Avslag, OVERKL_INL 2026-01-26, OVERKL_BESL 2026-06-01 Avslag, LAGAKRAFT 2026-06-01; 30 positions at 295 m. Recomputed the turbine mean (60.1928, 15.6782): matches. Downloaded the Smedjebacken AU 2026-03-31 protocol: § 48 text matches the quote (lightly elided); it states the KF 2025-12-15 § 78 position and the MPD avslag 2026-01-08 but not the MPD's reason, and says 'maximalt 27 vindkraftverk' (so 27, as decided, is right; the protocol says OX2 applied 'under 2025', which conflicts with VBK's 2023 and is probably the revised layout). Main question (did the MPD refuse because of the missing tillstyrkan?): the MPD decision itself was not found online. Added Smedjebacken KS 2025-12-09 § 171 (downloaded, quote verified): it is the kommun's direct answer to the MPD's 16:4 referral on dnr 9043-2023, declining to tillstyrka. Added Nya Ludvika Tidning 2026-01-16 as cited by the INDEX review ('Huvudskälet är att Smedjebackens kommun ... valt att vare sig tillstyrka eller avstyrka'); it returned 403 to my fetch, so I did not see it myself (needs human browser check). With these, municipal_veto is well supported; the decision chain is municipality -> MPD -> court. Changed: 'OX2 appealed' to an unattributed appeal (VBK does not name the appellant). Westander 2025 'Smedjebacken Ansökan Veto' confirmed in the local text. OX2 page re-fetched: still says max 27, max 295, 220 MW, 'Under development' (no mention of the refusal). Caveats: court instance and case number unknown; LAGAKRAFT equal to OVERKL_BESL looks like a placeholder."

@@ -1,0 +1,80 @@
+schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 15A lieutenant: out of scope (conservative; LEAD-DECISIONS #6). The 'no' came from the Social Democrats in Norberg and Smedjebacken; no KS/KF decision was found and the developer paused without giving a reason. Reviewer R08 disputed it. NEEDS SIGN-OFF with the other party-majority stops."
+slug = "styggtjarnsberget"
+name = "Styggtjärnsberget (Fornybar by Eolus Hydro Rein)"
+kind = "onshore"
+developer = "Eolus Vind AB (556389-3956) with Hydro Rein ('Fornybar by Eolus Hydro Rein')"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO862). The site straddles Smedjebacken (Dalarna) and Norberg (Västmanland), both wholly in SE3."
+county = "Dalarna"
+municipality = "Smedjebacken"
+
+[location]
+lat = 60.093
+lon = 15.727
+precision_km = 3
+basis = "Midpoint of the Vindbrukskollen TIO862 project-area envelope (SWEREF99 TM E 538051-542852, N 6659528-6664313), converted to WGS84 by us (tools/compute-production sweref99tm_to_wgs84). The VBK turbine records carry no usable coordinates. Eolus' samrådsunderlag places the area about 7 km north of Fagersta and 6 km west of Norberg, across the Smedjebacken/Norberg border."
+
+[capacity]
+turbine_count = 12
+nameplate_mw = 79.2
+turbine_mw = 6.6
+basis = "estimate: 12 turbines x 6.6 MW. Eolus' project page: max 12 turbines, max 280 m total height, about 295 GWh/yr; no MW stated. VBK has 18 positions at 280 m, 12 'Aktuell' and 6 'Ej aktuell' (Akt_verk 12); SVT also says 12 turbines. For a >250 m tip the RULES.md band is 6.5-7 MW; we use 6.6 (range 78-84 MW). Hub height not stated."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Norbergs kommun (Chalmers/Westander code it as a kommun 'Nej' in 2025-06 at the samråd stage; the decision document itself was not found); the Social Democrats in Smedjebacken (majority party) said no in September 2025"
+decision_date = 2025-06-01
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "Only the month is known (2025-06), so decision_date is set to the first of the month. Timeline. Eolus filed the samråd in 2022 (VBK SAMR_INL 2022-10-21, dnr 14602-2022; BMP decision 2022-12-15; samrådsunderlag 2022-11-22); a second dnr 4957-2025 shows a further samråd in 2025. SVT (2025-09-18): in spring 2025 the developer was about to file its application but needed a further samråd; Norberg's Social Democrats had said no to the park earlier that summer, and on 2025-09-18 S in Smedjebacken also said no. Johnsson/Westander (Chalmers 2026, Appendix 3) list 'Norberg, Eolus/Hydro Rein, Styggtjärnsberget, 2025-06, Nej', and Westander's 2025 list has samråd-stage vetoes in both Norberg and Smedjebacken. Eolus' project page now shows the project as 'paused'. Refusal confidence medium: no kommun protocol was read for either kommun, and Norberg's 'no' may have been a party/majority statement rather than a KF decision; the project is paused, not withdrawn. final = false because a samråd-stage veto is not a formal decision and the project could resume. Municipality is given as Smedjebacken because VBK registers the area there (KOMKOD Smedjebacken); part of the area is in Norberg, Västmanland."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Hur 19 olika faktorer samvarierat med kommunala beslut om landbaserad vindkraft (Johnsson, Westander, 2026-07-07), Appendix 3: De 48 besluten"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds", "developer"]
+quote = "Norberg   Eolus/Hydro Rein   Styggtjärnsberget   2025-06   Nej"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/dalarna/s-i-smedjebacken-sager-nej-till-vindkraft-pa-styggtjarnsberget"
+title = "S i Smedjebacken säger nej till vindkraft på Styggtjärnsberget (2025-09-18)"
+publisher = "SVT Nyheter Dalarna"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.notes", "capacity.turbine_count", "developer"]
+quote = "Vindkraftsparken Styggtjärnsberget är ett område med 12 verk som sträcker sig över gränsen mellan kommunerna. ... partikollegorna i grannkommunen Norberg sagt nej till samma park tidigare i somras"
+
+[[sources]]
+url = "https://www.eolus.com/en/projects/styggtjarnsberget"
+title = "Styggtjärnsberget (project page)"
+publisher = "Eolus"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "rejection.final"]
+quote = "paused ... max 12 st ... max 280 m ... 295 GWh ... in the municipalities of Smedjebacken and Norberg"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO862 (Styggtjärnsberget), with turbine records TIO862-TIV*"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "developer", "capacity.basis"]
+quote = "PROJNAMN: Styggtjärnsberget; Status: Samråd inför tillståndsansökan; KOMKOD: Smedjebacken; ELID: SE3; ORGNAMN: Eolus Vind AB; Akt_verk: 12; SAMR_INL: 2022-10-21; SAMR_DNR: 14602-2022 4957-2025; turbines: 12 Aktuell + 6 Ej aktuell, TOTALHOJD 280"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021-2025 (Westander, 2026-02-23), section 8 'Kommunala beslut 2025'"
+publisher = "Green Power Sweden / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.stage"]
+quote = "Dalarna Smedjebacken Samråd Veto ... Västmanland Norberg Samråd Veto"
+
+[review]
+reviewed_by = "agent: 15A-review-R08"
+reviewed_on = 2026-12-17
+verdict = "disputed"
+notes = "Checked: VBK TIO862 (gpkg) SE3, Eolus Vind AB 556389-3956, SAMR_INL 2022-10-21, SAMR_DNR '14602-2022 4957-2025', BMP 2022-12-15, Akt_verk 12, 18 positions at 280 m (12 Aktuell, 6 Ej aktuell, no usable coordinates); the envelope midpoint 60.0929, 15.7273 matches. Chalmers 2026 Appendix 3 row and Westander 2025 'Smedjebacken Samråd Veto' / 'Norberg Samråd Veto' are confirmed in the local text copies. Re-fetched SVT 2025-09-18: the 'no' in both kommuner came from the Social Democrats ('Det var Socialdemokraterna i Smedjebacken som bestämde sig för nej', after 'partikollegorna i grannkommunen Norberg'); the article does not say that either is a majority or a formal decision, and says the question goes to the fullmäktige only if an application is filed. The developer said only 'Nu måste vi först analysera situationen'. Re-fetched Eolus' page: status 'paused', no reason given, no mention of a veto. Chalmers' method counts samråd-stage majority statements as vetoes only where the project 'då inte har drivits vidare'. Why disputed: under LEAD-DECISIONS #6 a party/majority statement counts only if the developer stopped citing it or a body formally avstyrkte; neither is shown here (Eolus paused without a stated reason, no KS/KF decision found in either kommun). Recommend moving to Uncertain (or keeping at refusal confidence low) unless a Norberg or Smedjebacken protocol, or an Eolus statement linking the pause to the kommuner, is found. decision_date 2025-06-01 is month-only (Chalmers '2025-06'). No field changes made."

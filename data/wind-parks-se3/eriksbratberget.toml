@@ -1,0 +1,62 @@
+schema_version = 1
+slug = "eriksbratberget"
+name = "Eriksbråtberget, Gunnarskogs-Lövnäs 1:13 m.fl. (LandInfra)"
+kind = "onshore"
+developer = "LandInfra Energy 1 AB (559413-5625)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1033 'Erikbråtberget', OMRID 1784-V-002). The site is in Gunnarskog, Arvika kommun, Värmland, which lies wholly in SE3."
+county = "Värmland"
+municipality = "Arvika"
+
+[location]
+lat = 59.8718
+lon = 12.6703
+precision_km = 2
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO1033 (SWEREF99 TM E 368374-370760, N 6638026-6640715), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The restart area TIO1403 has the identical envelope."
+
+[capacity]
+turbine_count = 9
+nameplate_mw = 76.5
+turbine_mw = 8.5
+basis = "Vindbrukskollen turbine records TIO1033-TIV1..TIV9: planned effect 8.5 MW each, total height 300 m; 9 x 8.5 = 76.5 MW. Hub height not stated. (The 2026 restart TIO1403 registers 9 x 10 MW = 90 MW at 300 m.)"
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Arvika kommunstyrelse, 2026-02-18 § 33 (Dnr KS/2025:927): 'Ansökan avstyrks.' (16 kap. 4 § MB request from Länsstyrelsen i Örebro län, dnr 17202-2025); the developer withdrew the application on 2026-02-24 (VBK ANS_ATER)"
+decision_date = 2026-02-18
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd 2023-2024 (VBK SAMR_INL 2023-11-29, dnr 10211-2023; BMP 2024-03-27). LandInfra applied to the MPD Örebro on 2025-11-06 (dnr 17202-2025). The MPD asked the kommun for its 16 kap. 4 § MB decision on 2025-11-11. Arvika kommunstyrelse decided on 2026-02-18 (§ 33) that the application is avstyrkt; S, SD, ArvP, M and KD backed avstyrkan, V, MP and C reserved themselves in favour of tillstyrkan. The application was withdrawn on 2026-02-24 (VBK). INDEX says a KF vote was due on 2026-03-09; we did not verify that. CAVEAT for the lead: VBK has a new samråd area 'Erikbråtberget 2' (TIO1403, Eriksbråtberget Vindkraft AB 559484-6767, SAMR_INL 2026-11-02, dnr 10989-2026, 9 turbines x 300 m, 90 MW) with exactly the same polygon. This is positive evidence that the project continues on the same site. LEAD-DECISIONS #5 says such cases (e.g. Avundsåsen) go to Uncertain, not the main table; INDEX nevertheless keeps this row counted (treating TIO1403 as a restart, not a refusal). The lead should decide. final = true refers to this application (withdrawn), not to the site."
+
+[[sources]]
+url = "https://www.arvika.se/download/18.4572a53e19c47afbe0e24771/1771592340855/Protokoll%20KS%202026-02-18.pdf"
+title = "Arvika kommun, kommunstyrelsen, sammanträdesprotokoll 2026-02-18, § 33 (Dnr KS/2025:927)"
+publisher = "Arvika kommun"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.decision_body", "rejection.grounds", "rejection.stage", "developer", "municipality"]
+quote = "Länsstyrelsen i Örebro län, dnr 17202-2025 - Begäran om kommunens beslut enligt 16 kap 4 § miljöbalken om vindkraft Eriksbråtberget, Arvika kommun. Kommunstyrelsens beslut: Ansökan avstyrks. ... Landinfra Energy 1 AB har, till Miljöprövningsdelegationen vid Länsstyrelsen i Örebro, ansökt om tillstånd enligt miljöbalken för vindkraftverk på fastigheten Gunnarskogs-Lövnäs 1:13 m.fl."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO1033 (Erikbråtberget) and TIO1403 (Erikbråtberget 2)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.final", "rejection.notes"]
+quote = "TIO1033: PROJNAMN: Erikbråtberget; Status: Inte aktuellt eller återkallad; KOMKOD: Arvika; ELID: SE3; ORGNAMN: LandInfra Energy 1 AB; ANS_INL: 2025-11-06; ANS_DNR: 17202-2025; ANS_ATER: 2026-02-24. TIO1403: PROJNAMN: Erikbråtberget 2; Status: Samråd inför tillståndsansökan; ELID: SE3; ORGNAMN: Eriksbråtberget Vindkraft AB; Akt_verk: 9; PLAN_EFFEKT_TOT: 90.0; SAMR_INL: 2026-11-02"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1033-TIV1 to TIO1033-TIV9"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.turbine_count"]
+quote = "TIO1033-TIV1 ... TIO1033-TIV9: STATUS: Ej aktuell; TOTALHOJD: 300; PLAN_EFFEKT_TOT: 8.5"
+
+[review]
+reviewed_by = "agent: 15A-review-R06"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read Arvika KS protocol 2026-02-18 § 33 (Dnr KS/2025:927) from the PDF: 'Kommunstyrelsens beslut: Ansökan avstyrks.', reservations V, MP, C; decision sent to Länsstyrelsen i Örebro, so KS itself issued the 16:4 MB decision (not a proposal to KF): decision_date and body correct. VBK TIO1033 / TIO1403 fields confirmed in our VBK extract (identical envelope; TIO1403 9 x 10 MW at 300 m, samråd 2026-11-02). Per the lieutenant convention, the restart 'Erikbråtberget 2' after the avstyrkan and withdrawal is a re-application, not continuation under LEAD-DECISIONS #5: kept. Note: if Erikbråtberget 2 is later refused it joins this site_group; if it is granted this row must drop out (later approved on the same site). No changes."

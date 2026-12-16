@@ -1,0 +1,71 @@
+schema_version = 1
+slug = "brataparken"
+name = "Bråtaparken (CRC Vindkraft)"
+kind = "onshore"
+developer = "CRC Vindkraft AB (556700-3545)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Gullspångs kommun, Västra Götaland, which lies wholly in SE3; Vindbrukskollen records ELID = SE3 for the project area (TIO1218)."
+county = "Västra Götaland"
+municipality = "Gullspång"
+
+[location]
+lat = 58.877
+lon = 14.152
+precision_km = 1
+basis = "Mean of the 7 Vindbrukskollen turbine positions of TIO1218 (SWEREF99 TM N 6525368-6527891, E 450476-451914), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production): 58.8765, 14.1519. VBK area centroid 58.8775, 14.1536. The MMD places the site between Vänern and Skagern, on the property Bråta 2:4 m.fl."
+
+[capacity]
+turbine_count = 7
+nameplate_mw = 21.0
+turbine_mw = 3.0
+hub_height_m = 130
+basis = "7 turbines x 3.0 MW. The MPD permit (as described in the MMD judgment) covered seven turbines of at most 190 m total height. The applicant described a maximum of 190 m total height and 130 m hub height, an expected 2-3 MW per turbine, and used the Sinovel SL3000 (3 MW, 130 m hub) as reference turbine; VBK registers 3.0 MW planned effect per position (VBK hub 113 m, rotor 130 m). Hub height 130 m is the applicant's stated maximum. With 2 MW turbines it would be 14 MW."
+is_estimate = false
+
+[rejection]
+decided_by = "court"
+decision_body = "Vänersborgs tingsrätt, mark- och miljödomstolen (mål M 2571-13)"
+decision_date = 2014-02-03
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Samråd 2011 (VBK SAMR_INL 2011-03-04). Application 2012-02-22 (dnr 551-5480-2012). The MPD Västra Götaland granted a permit for 7 turbines of max 190 m on 2013-06-14. Västergötlands Ornitologiska Förening, Skaraborgs Naturskyddsförening and Gullspångs Naturskyddsförening appealed. On 2014-02-03 the MMD Vänersborg set the permit aside and refused the application: the site lies just south of the area between Vänern and Skagern described as valuable for birds (osprey, honey buzzard, white-tailed eagle, whooper swan migration), and the company's bird study (from Gullspång water tower, 11-12 km away, covering only 2 of 7 turbines) did not show that the species would not be harmed (reversed burden of proof, 2 kap. 1 § MB). Not a municipal veto (the company cited the kommun's översiktsplan in support). Appeal deadline was 2014-02-24, which equals VBK's LAGAKRAFT; we found no MÖD ruling on Bråta, so the MMD judgment is treated as final. Not in the Darpö list or in Chalmers 2023 (which covers only decisions with a first instance after 2014-01-01)."
+
+[[sources]]
+url = "https://birdlife.se/wp-content/uploads/2018/12/Mark-och-milj%C3%B6domstolen_Br%C3%A5ta_2014-02-03.pdf"
+title = "Vänersborgs tingsrätt, mark- och miljödomstolen, dom 2014-02-03, mål M 2571-13 (Bråta 2:4, Gullspång)"
+publisher = "Vänersborgs tingsrätt (hosted by BirdLife Sverige)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.appealed", "capacity.turbine_count", "capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "developer", "municipality"]
+quote = "Med bifall till överklagandena upphäver mark- och miljödomstolen länsstyrelsens beslut och avslår ansökan. ... sju vindkraftverk med de uppskattade maximala dimensionerna om 190 m totalhöjd och 130 m navhöjd. Beroende på leverantör kommer vindkraftverken sannolikt ha en generatoreffekt på ca 2-3 MW vardera."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1218 (Bråtaparken)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date", "rejection.final"]
+quote = "PROJNAMN: Bråtaparken; Status: Tillståndsansökan avslagen; KOMKOD: Gullspång; ELID: SE3; ORGNAMN: CRC Vindkraft AB; ANS_DNR: 551-5480-2012; ANS_BESLUT: 2013-06-14; ANS_UTFALL: Bifall; OVERKL_BESL: 2014-02-03; OVERKL_UTF: Avslag; LAGAKRAFT: 2014-02-24"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1218-TIV1,3,4,7,8,9,10"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_mw", "capacity.nameplate_mw", "location.lat", "location.lon"]
+quote = "TIO1218-TIV1: TOTALHOJD 190; NAVHOJD 113; ROTDIAMETER 130; PLAN_EFFEKT_TOT 3.0 (7 positions, all 3.0 MW); STATUS: Ej aktuell"
+
+[[sources]]
+url = "https://birdlife.se/fagelskydd/vindkraft/arenden-och-domar/"
+title = "Ärenden och domar (vindkraft): 'Beslut från mark- och miljödomstolen angående en planerad vindkraftpark vid Bråta, Gullspång, 2014-02-03'"
+publisher = "BirdLife Sverige"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.decision_date"]
+quote = "Beslut från mark- och miljödomstolen angående en planerad vindkraftpark vid Bråta, Gullspång, 2014-02-03"
+
+[review]
+reviewed_by = "agent: 15A-review-R04"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-fetched the MMD judgment (BirdLife copy, M 2571-13, 2014-02-03). All quoted sentences are verbatim: \"Med bifall till överklagandena upphäver mark- och miljödomstolen länsstyrelsens beslut och avslår ansökan\", 7 turbines with an estimated maximum of 190 m total and 130 m hub, \"ca 2-3 MW vardera\", and Sinovel SL3000 (3 MW, 130 m hub) as the reference turbine. The site borders the valuable bird area between Vänern and Skagern, so grounds = nature is right (this resolves the INDEX caveat that grounds were unknown). VBK TIO1218 re-read: ELID SE3, CRC Vindkraft 556700-3545, ANS_BESLUT 2013-06-14 Bifall, OVERKL_INL 2013-07-25, OVERKL_BESL 2014-02-03 Avslag, LAGAKRAFT 2014-02-24; 7 positions, 190 m, 3.0 MW. My conversion gives 58.8765, 14.1519, as in the file. Decision date 2014-02-03 is on or after the 2014-01-01 cutoff. No changes. Minor: VBK hub height 113 m vs the 130 m in the application text; the file uses the applicant's figure and says so."

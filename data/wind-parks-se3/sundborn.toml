@@ -1,0 +1,63 @@
+schema_version = 1
+slug = "sundborn"
+name = "Sundborn Windpark"
+kind = "onshore"
+developer = "Sundborn Vind AB (556765-4602)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1335). The site is west of Logärden in Falu kommun, Dalarna, which is in SE3."
+county = "Dalarna"
+municipality = "Falun"
+
+[location]
+lat = 60.635
+lon = 15.928
+precision_km = 4
+basis = "Mean of the 10 Vindbrukskollen turbine positions for TIO1335 (SWEREF99 TM E 548538-552301, N 6718876-6726506), converted to WGS84 by us; they span 60.603-60.671 N, 15.886-15.957 E (a northern and a southern group)."
+
+[capacity]
+turbine_count = 10
+nameplate_mw = 33
+turbine_mw = 3.3
+hub_height_m = 135
+basis = "estimate: 10 turbines x 3.3 MW. HFD states the application was for ten turbines at 186 m total height (the MPD cut this to 8 turbines at 150 m). VBK turbine records: TOTALHOJD 186, NAVHOJD 135, ROTDIAMETER 100 for all 10. No source states MW. The 2011 application with a 100 m rotor points to a roughly 2.5-3.3 MW machine, so 3.3 MW (upper end of the 3.0-3.6 MW band for early applications) is used; the 8 x 150 m MPD layout would be about 24-26 MW."
+is_estimate = true
+
+[rejection]
+decided_by = "government"
+decision_body = "Regeringen (Löfven II), Miljödepartementet, beslut M2015/00352/Me; upheld on rättsprövning by Högsta förvaltningsdomstolen (mål 6702-19, 2020-05-12)"
+decision_date = 2019-10-03
+stage = "appeal"
+grounds = "other"
+appealed = true
+final = true
+notes = "Application filed 2011-09-02 (VBK dnr 551-6446-2011) for 10 turbines of 186 m. Länsstyrelsen Dalarna's MPD granted 8 turbines (3 north, 5 south) on 2013-07-03, limited to 150 m to protect Sundbornsåns dalgång (riksintresse for kulturmiljövården, part of the Falun/Kopparbergslagen world heritage site). The company, an association and property owners appealed; Nacka MMD referred the case to the government under 21 kap. 7 § MB, supporting the 3 northern turbines at 186 m. The government set aside the MPD permit and refused the whole application on 2019-10-03 because the park would 'påtagligt skada riksintresset Sundbornsåns dalgång'. The HFD upheld the government decision on 2020-05-12. Grounds: cultural heritage / world heritage riksintresse (recorded as 'other'). Not a municipal veto. VBK gives OVERKL_BESL 2019-10-10 and LAGAKRAFT 2020-05-12; the HFD judgment dates the government decision 2019-10-03, which is used here."
+
+[[sources]]
+url = "https://www.domstol.se/globalassets/filer/domstol/hogstaforvaltningsdomstolen/2020/domar-och-beslut/6702-19.pdf"
+title = "Högsta förvaltningsdomstolens dom 2020-05-12, mål 6702-19 (rättsprövning av regeringens beslut M2015/00352/Me)"
+publisher = "Högsta förvaltningsdomstolen"
+accessed = 2026-12-17
+supports = ["rejection", "developer", "capacity.turbine_count", "municipality"]
+quote = "Regeringens (Miljödepartementet) beslut den 3 oktober 2019, M2015/00352/Me ... tillstånd att uppföra och driva en gruppstation med tio vindkraftverk ... Regeringen ... beslutade att upphäva miljöprövningsdelegationens beslut och att avslå bolagets ansökan om tillstånd. ... Högsta förvaltningsdomstolen förklarar att regeringens beslut ska stå fast."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1335 (Sundborn Windpark)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "county", "municipality", "rejection.notes"]
+quote = "TIO1335: PROJNAMN: Sundborn Windpark; Status: Tillståndsansökan avslagen; KOMKOD: Falun; ELID: SE3; ORGNAMN: Sundborn Vind AB; ANS_INL: 2011-09-02; ANS_BESLUT: 2013-07-03; ANS_UTFALL: Bifall; OVERKL_BESL: 2019-10-10; OVERKL_UTF: Avslag; LAGAKRAFT: 2020-05-12"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1335-TIV1 to TIO1335-TIV10"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "capacity.turbine_count", "capacity.hub_height_m"]
+quote = "TIV_ID: TIO1335-TIV2 (one of 10); PROJNAMN: Sundborn Windpark; STATUS: Ej aktuell; TOTALHOJD: 186; NAVHOJD: 135; ROTDIAMETER: 100; Y_KOORD: 6725972; X_KOORD: 551921"
+
+[review]
+reviewed_by = "agent: 15A-review-R07"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "HFD 6702-19 (2020-05-12) read in full text: 'Regeringens (Miljödepartementet) beslut den 3 oktober 2019, M2015/00352/Me'; 'gruppstation med tio vindkraftverk'; the MPD granted 8 limited to 150 m instead of 186 m; the government decided 'att upphäva miljöprövningsdelegationens beslut och att avslå bolagets ansökan', because the park would 'påtagligt skada riksintresset Sundbornsåns dalgång'; HFD: 'regeringens beslut ska stå fast'. The date is the decision date in the government decision as cited by HFD (2019-10-03). VBK's OVERKL_BESL 2019-10-10 is probably the date it was registered or sent; the file is right to use the HFD date. Grounds 'other' (cultural heritage riksintresse; the enum has no heritage value); stage appeal; decided_by government; final after HFD. VBK TIO1335 (SE3, Falun, 10 turbines at 186 m, hub 135 m, rotor 100 m) and the area centroid 60.6373, 15.9217 agree with the file's turbine mean 60.635, 15.928 within precision. MW: 3.3 MW is below the 4-4.5 MW band for a 180-200 m tip, but the 100 m rotor of a 2011 application supports about 2.5-3.3 MW, so the deviation is justified and stated. No change."

@@ -1,0 +1,100 @@
+schema_version = 1
+slug = "hycklinge-2024"
+name = "Vindpark Hycklinge, re-application (Fred. Olsen)"
+kind = "onshore"
+developer = "Fred Olsen Renewables AB (556591-2077)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO28, Vindpark Hycklinge). The site is about 5 km south-east of Horn in Kinda kommun, Östergötland, which lies wholly in SE3."
+county = "Östergötland"
+municipality = "Kinda"
+
+[location]
+lat = 57.853
+lon = 15.914
+precision_km = 2
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO28 (SWEREF99 TM E 551144-557369, N 6409547-6415830), converted to WGS84 by us with the sweref99tm_to_wgs84 formula in tools/compute-production. The mean of the 22 VBK turbine positions converts to 57.850, 15.921."
+
+[capacity]
+turbine_count = 22
+nameplate_mw = 160.6
+turbine_mw = 7.3
+hub_height_m = 185
+basis = "Vindbrukskollen turbine records TIO28-TIV1..TIV22: planned effect 7.3 MW each and total height 270 m, so 22 x 7.3 = 160.6 MW. The developer's page confirms up to 22 turbines of at most 270 m; it gives no MW. The application's noise annex (2024-08-14) models 22 Siemens Gamesa SG 6.6-170 with hub height 185 m and rotor 170 m; hub_height_m is taken from it. With the 6.6 MW model turbine the park would be 145.2 MW."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Kinda kommunfullmäktige (did not tillstyrka the location; meeting of Monday 2025-10-13, after kommunstyrelsen announced the veto at the end of September 2025)"
+decision_date = 2025-10-13
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Fred. Olsen filed the permit application with Länsstyrelsen Östergötland in October 2024 (VBK ANS_INL 2024-10-24, dnr 17198-2024) for up to 22 turbines of at most 270 m, about 5 km south-east of Horn. Kommunstyrelsen announced at the end of September 2025 that Kinda would use its veto (Corren 2025-10-01: 'Dagen efter att kommunstyrelsen meddelat att Kinda kommun kommer att lägga in ett veto'; SVT 2025-10-05). Kommunfullmäktige took the final decision on Monday 2025-10-13 (Corren 2025-10-15: 'Det beslutet togs på måndagens fullmäktige'; the day is inferred from that article's publication date; Oskarshamns-Nytt 2025-10-14 also refers to 'gårdagens debatt i kommunfullmäktige i Kinda'). The company then withdrew the whole application (VBK ANS_ATER 2025-11-17). The KF protocol was not located (kinda.se archive is JS-only, needs a human browser check). Westander's 2025 veto list has 'Östergötland Kinda Ansökan Veto'. This is the third project on the Horn site: Gröninge (vetoed 2014) and Fred. Olsen's own first Hycklinge application (8 turbines, KF veto 2020-06-15, withdrawn 2021, slug hycklinge-2019); SVT (2025-10-05) notes Kinda had used its veto against two earlier parks there."
+
+[overlap]
+site_group = "kinda-horn"
+counted = false
+reason = "Same site as Gröninge 2014 and Hycklinge 2019/2021; all three were vetoed at application stage, and under the tie rule the smallest nameplate (hycklinge-2019, est 44 MW) is counted. Counting this 160.6 MW application instead would add about 117 MW."
+
+[[sources]]
+url = "https://fredolsenrenewables.com/all-projects/hycklinge"
+title = "Vindpark Hycklinge (project page)"
+publisher = "Fred. Olsen Renewables"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.grounds", "capacity.turbine_count", "developer"]
+quote = "Under oktober 2024 lämnades tillståndsansökan för vindpark Hycklinge in till länsstyrelsen. Ansökan omfattade upp till 22 vindkraftverk med en totalhöjd om upp till som mest 270 meter ... En majoritet i Kinda kommuns kommunfullmäktige beslutade dock att inte tillstyrka lokaliseringen i oktober 2025. Bolaget har därav återkallat ansökan för vindpark Hycklinge i sin helhet."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO28 (Vindpark Hycklinge)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.notes"]
+quote = "PROJNAMN: Vindpark Hycklinge; Status: Inte aktuellt eller återkallad; KOMKOD: Kinda; ELID: SE3; ORGNAMN: Fred Olsen Renewables AB; ANS_INL: 2024-10-24; ANS_DNR: 17198-2024; ANS_ATER: 2025-11-17"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO28-TIV1..TIV22"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.turbine_count"]
+quote = "TIV_ID: TIO28-TIV9; PROJNAMN: Vindpark Hycklinge; STATUS: Ej aktuell; TOTALHOJD: 270; PLAN_EFFEKT_TOT: 7.3 (22 records, all TOTALHOJD 270 and PLAN_EFFEKT_TOT 7.3)"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025 (Westander/Kaufmann, 2026-02-23), list of 2025 decisions"
+publisher = "Westander Klimat och Energi / Svensk Vindenergi"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds"]
+quote = "Östergötland  Kinda  Ansökan  Veto"
+
+[[sources]]
+url = "https://www.corren.se/nyheter/kinda/artikel/ordningsvakter-och-hetsig-debatt-nar-kansliga-beslutet-fattades/l687088r"
+title = "Ordningsvakter och hetsig debatt när känsliga beslutet fattades (published 2025-10-15)"
+publisher = "Östgöta Correspondenten (Corren)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.decision_date"]
+quote = "Nu är det klart. Kinda kommun använder sig av den kommunala vetorätten i fråga om planerna på en vindkraftsetablering i de södra delarna av kommunen. Det beslutet togs på måndagens fullmäktige. ... Kinda kommun använder sig av vetorätten och skrotar planerna på en vindkraftspark sydost om Horn."
+
+[[sources]]
+url = "https://www.corren.se/nyheter/kinda/artikel/magdalena-skont-att-det-inte-blir-nagon-vindkraftspark/r514x9qj"
+title = "Lättnaden efter vindkraftsbeslutet (published 2025-10-01)"
+publisher = "Östgöta Correspondenten (Corren)"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "Dagen efter kommunstyrelsens besked att Kinda kommun lägger in sitt veto mot Fred Olsen Renewables planer på en vindkraftspark söder om Horn"
+
+[[sources]]
+url = "https://fredolsenrenewables.com/media/4sqdrgu1/bilaga-3l-ljudimmissionsberaekning-hycklinge-240814.pdf"
+title = "Bilaga 3L Ljudimmissionsberäkning, Vindpark Hycklinge (2024-08-14)"
+publisher = "Fred. Olsen Renewables"
+accessed = 2026-12-17
+supports = ["capacity.hub_height_m", "capacity.basis", "capacity.turbine_count"]
+quote = "Beräkning av A-vägd ekvivalent ljudnivå utomhus utförs för vindpark Hycklinge med 22 vindkraftverk av verkstyp Siemens Gamesa SG 6.6-170 med totalhöjd 270 m, rotordiameter 170 m och navhöjd 185 m."
+
+[review]
+reviewed_by = "agent: 15A-review-R10"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-checked: Fred. Olsen project page (fetched; quote verbatim, reordered to page order), VBK TIO28 area and 22 turbine records (270 m, PLAN_EFFEKT_TOT 7.3 each = 160.6 MW), Westander 2025 list line. Location: our conversion of the 22 positions gives 57.850, 15.921 (matches). Overlap: TIO28 is 99% inside Gröninge TIO600 and contains all of TIO249; same site. Tie rule correctly leaves this row uncounted (hycklinge-2019 smallest). CHANGED: month-only date 2025-10-01 -> 2025-10-13, the KF meeting (Corren 2025-10-15 'måndagens fullmäktige'; consistent with Oskarshamns-Nytt 2025-10-14 'gårdagens debatt i kommunfullmäktige i Kinda'); decision_body names the KS announcement and the KF meeting; added two Corren sources; moved decision_date support off the developer page (it only gives the month). Added hub_height_m = 185 from the application's noise annex (verified: 22 x SG 6.6-170, 270 m, hub 185 m); with that 6.6 MW model turbine the park would be 145.2 MW instead of the VBK 160.6 MW. Uncounted either way."

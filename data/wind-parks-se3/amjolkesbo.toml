@@ -1,0 +1,67 @@
+schema_version = 1
+slug = "amjolkesbo"
+name = "Åmjölkesbo, re-application (Billyvind)"
+kind = "onshore"
+developer = "Billyvind AB (556705-6931)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO889, Åmjölkesbo). Vetlanda kommun is split between SE3 and SE4; the project-level VBK field decides."
+county = "Jönköping"
+municipality = "Vetlanda"
+
+[location]
+lat = 57.467
+lon = 15.429
+precision_km = 0.5
+basis = "The single Vindbrukskollen turbine position TIO889-TIV1 (SWEREF99 TM), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production): 57.4667, 15.4289. The VBK envelope midpoint (E 525587-525849, N 6369185-6369433) converts to 57.466, 15.429."
+
+[capacity]
+turbine_count = 1
+nameplate_mw = 5.6
+turbine_mw = 5.6
+basis = "Vindbrukskollen turbine record TIO889-TIV1: planned effect 5.6 MW, total height 240 m; no hub height or rotor given."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Vetlanda kommun ('Nej', 2024-12, per Chalmers 2026), followed by refusal by Miljöprövningsdelegationen, Länsstyrelsen Östergötlands län (2025-04-28, dnr 6682-2022) and refusal of the appeal on 2025-06-17 (VBK; court and case number not found)"
+decision_date = 2025-06-17
+stage = "appeal"
+grounds = "municipal_veto"
+appealed = true
+final = true
+notes = "Samråd with Länsstyrelsen Jönköping 2021 (VBK SAMR_INL 2021-09-20, dnr 8766-2021). Billyvind applied to the MPD Östergötland on 2022-04-22 (dnr 6682-2022) for one turbine of 240 m on the site of its refused 2014 application (slug `amjolkesbo-2017`). Vetlanda kommun said no in December 2024 (Chalmers 2026, Appendix 3: 'Vetlanda Billyvind Åmjölkesbo 2024-12 Nej'). The MPD refused on 2025-04-28; an appeal filed 2025-05-20 was refused on 2025-06-17, and VBK gives LAGAKRAFT 2026-01-14. decision_date is the final appeal refusal, following the SE4 convention for vetoes applied by a later formal refusal (e.g. `stora-moshult`); the veto itself was in 2024-12 (exact day not found). Not checked: the MPD decision and the appeal ruling texts (not found online); so the link 'refused because of the veto' rests on Chalmers 2026 plus the sequence of dates."
+
+[overlap]
+site_group = "vetlanda-amjolkesbo"
+counted = true
+reason = "Kept as in INDEX.md (LEAD-DECISIONS #1). Re-application by the same developer on the same site (TIO889 lies inside the 2014 area TIO243). Both were refused at appeal stage (a tie), so the smaller nameplate (this one, 5.6 MW, vs about 12.6 MW) is counted."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Faktorer kommunala vindkraftsbeslut, Appendix 3 'De 48 besluten'"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi (Johnsson, Westander), 2026-07-07"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "rejection.decision_body"]
+quote = "Vetlanda             Billyvind                                Åmjölkesbo             2024-12   Nej"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO889 (Åmjölkesbo)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "county", "municipality", "developer", "rejection.decision_date", "rejection.appealed", "rejection.final", "location.lat", "location.lon"]
+quote = "TIO889: PROJNAMN: Åmjölkesbo; Status: Tillståndsansökan avslagen; KOMKOD: Vetlanda; ELID: SE3; ORGNAMN: Billyvind AB; ANS_MYNDIGHETID: Östergötlands Län; ANS_INL: 2022-04-22; ANS_DNR: 6682-2022; ANS_BESLUT: 2025-04-28; ANS_UTFALL: Avslag; OVERKL_INL: 2025-05-20; OVERKL_BESL: 2025-06-17; OVERKL_UTF: Avslag; LAGAKRAFT: 2026-01-14"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, record TIO889-TIV1"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIO889-TIV1: STATUS: Ej aktuell; TOTALHOJD: 240; NAVHOJD: (empty); PLAN_EFFEKT_TOT: 5.6"
+
+[review]
+reviewed_by = "agent: 15A-review-R11"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read VBK TIO889 (ELID SE3, Billyvind, ANS 2022-04-22 dnr 6682-2022, MPD Avslag 2025-04-28, OVERKL Avslag 2025-06-17, LAGAKRAFT 2026-01-14; 1 turbine 240 m / 5.6 MW) and Chalmers 2026 Appendix 3 ('Vetlanda Billyvind Åmjölkesbo 2024-12 Nej', verified in our extract). Counted in vetlanda-amjolkesbo (tie at appeal, smaller): rule applied correctly. Caveats: the appeal decision came 4 weeks after filing and the appeal body is unknown (possibly a leave/dismissal step; VBK only says Avslag); the MPD and appeal texts were not found, so the veto link rests on Chalmers 2026 + date sequence. No changes."

@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "tretjarnsberget"
+name = "Tretjärnsberget (OX2)"
+kind = "onshore"
+developer = "OX2 AB"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO22). The site is in the north-west of Köpings kommun, Västmanland, which lies wholly in SE3. No grid-connection statement from the developer was found."
+county = "Västmanland"
+municipality = "Köping"
+
+[location]
+lat = 59.650
+lon = 15.663
+precision_km = 4
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO22 (SWEREF99 TM E 533979-540803, N 6608567-6616447, area about 28 km2), converted to WGS84 by us. The 25 VBK turbine records for TIO22 have no coordinates (0,0), so the envelope midpoint is used."
+
+[capacity]
+turbine_count = 25
+nameplate_mw = 170
+turbine_mw = 6.8
+basis = "estimate: 25 turbines x 6.8 MW. Köpings kommun's tjänsteskrivelse states up to 25 turbines with a maximum height of 300 m and about 850 GWh per year; the 25 VBK turbine records give TOTALHOJD 300 m. No source states MW. 6.8 MW is within the 6.5-7 MW band used for >250 m total height onshore turbines. Hub height unknown."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Köpings kommun: the political majority signalled a no in January 2022, after which OX2 stopped the samråd; kommunstyrelsen then handled a proposal to avstyrka (KS 2022/75, meeting 2022-04-14)"
+decision_date = 2022-01-01
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "decision_date is the month only (January 2022, when OX2 understood the majority would say no and ended the project); the first of the month is used. History: OX2 contacted the kommun in 2020; samråd filed with Länsstyrelsen Västmanland 2021-05-31 (VBK dnr 3122-2021); myndighetssamråd 2021-06-30; public samråd December 2021. In January 2022 OX2 'uppfattat att majoriteten av politikerna i Köpings kommun avser att i säga nej' and chose to stop the samråd process and further development. The kommun's samhällsbyggnadsförvaltning then wrote a tjänsteskrivelse (2022-03-21) proposing that KS avstyrka, citing the undisturbed, quiet character of the area, nearby riksintresse wetlands (Kaxmossen, Dundermossen, Havregärdet) and wildlife; the KS agenda for 2022-04-14 (item 13, 'Avstyrkan, uppförande av vindkraftverk vid Tretjärnsberget') carries the proposal that 'OX2 ABs ärende ... är avslutat'. The KS protocol itself was not found, so the formal KS wording is not confirmed. No permit application was filed. Stage set to 'withdrawn' (developer stopped because of an expected veto, which the kommun's own document states); INDEX has 'consultation'. VBK status: 'Inte aktuellt eller återkallad'."
+
+[[sources]]
+url = "https://koping.se/download/18.5149466b180029a335b2977/1649400280755/13.1%20Tj%C3%A4nsteskrivelse%20avstyrkan%20OX2%20Tretj%C3%A4rnsberget.pdf"
+title = "Tjänsteskrivelse 2022-03-21, KS 2022/75: Besked enligt miljöbalken 16 kap 4 § huruvida Köpings kommun tillstyrker eller avstyrker uppförande av vindkraftverk vid Tretjärnsberget"
+publisher = "Köpings kommun, Samhällsbyggnadsförvaltningen"
+accessed = 2026-12-17
+supports = ["rejection", "developer", "capacity.turbine_count", "municipality"]
+quote = "Då OX2 AB i januari 2022 uppfattat att majoriteten av politikerna i Köpings kommun avser att i säga nej till en vindpark i området kring Tretjärnsberget, valde OX2 AB att avbryta samråds-processen och avsluta vidare utveckling av projektet. ... upp till 25 vindkraftverk med en höjd om maximalt 300 meter"
+
+[[sources]]
+url = "https://koping.se/download/18.5149466b180029a335b296b/1649400280076/00.%20%C3%84rendelista.pdf"
+title = "Kallelse, Kommunstyrelsen 2022-04-14 (KS 2022/45), item 13"
+publisher = "Köpings kommun"
+accessed = 2026-12-17
+supports = ["rejection.decision_body", "rejection.notes"]
+quote = "13 Avstyrkan, uppförande av vindkraftverk vid Tretjärnsberget. Diarienummer: KS 2022/75. Förslag till beslut: OX2 ABs ärende kring utbyggnad av vindkraftverk vid Tretjärnsberget är avslutat."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO22 (Tretjärnsberget)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality"]
+quote = "TIO22: PROJNAMN: Tretjärnsberget; Status: Inte aktuellt eller återkallad; LANSKOD: Västmanlands Län; KOMKOD: Köping; ELID: SE3; SAMR_INL: 2021-05-31; SAMR_DNR: 3122-2021"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO22-TIV1 to TIO22-TIV25"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count"]
+quote = "TIO22-TIV1 ... TIO22-TIV25; PROJNAMN: Tretjärnsberget; STATUS: Ej aktuell; TOTALHOJD: 300; Y_KOORD/X_KOORD: 0"
+
+[review]
+reviewed_by = "agent: 15A-review-R07"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read the Köping tjänsteskrivelse 2022-03-21 (KS 2022/75) as text: the OX2 sentence ('Då OX2 AB i januari 2022 uppfattat att majoriteten av politikerna i Köpings kommun avser att i säga nej ... valde OX2 AB att avbryta samråds-processen'), the 25 turbines, the 300 m and the 850 GWh are verbatim. The proposal is 'att avstyrka' or, as an alternative, 'att ärendet ... är avslutat'. The KS 2022-04-14 kallelse item 13 quote is verbatim; its proposal is the 'avslutat' wording. VBK TIO22: ELID SE3, Köping, status 'Inte aktuellt eller återkallad', samråd 2021-05-31, 25 turbines at 300 m, envelope midpoint 59.6495, 15.6634, which matches the file. Lead decision #6 is met: a kommun document links the developer's stop to the majority's expected no. Stage 'withdrawn' is right (no application filed; the developer stopped first). No change. Caveats: the KS 2022-04-14 protocol was not found (searched), so it is not confirmed whether KS formally avstyrkte or only closed the case. The date is month-only (January 2022). MW is a band estimate (6.8 MW, >250 m)."

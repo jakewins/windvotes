@@ -1,0 +1,79 @@
+schema_version = 1
+slug = "ljungskile-hoven"
+name = "Vindpark Ljungskile Hoven (Rabbalshede Kraft)"
+kind = "onshore"
+developer = "Rabbalshede Kraft AB (556681-4652)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO84, 'Ljungkile-Hoven'). Uddevalla kommun in Bohuslän lies wholly in SE3."
+county = "Västra Götaland"
+municipality = "Uddevalla"
+
+[location]
+lat = 58.242
+lon = 11.971
+precision_km = 1
+basis = "Mean of the four Vindbrukskollen turbine positions TIO84-TIV2, -TIV3, -TIV4, -TIV7 (SWEREF99 TM E 321827-322790, N 6459092-6459813), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The midpoint of the project-area envelope (E 321362-323751, N 6458346-6460468) converts to 58.241, 11.977. The site (Hoven 1:1) is north of Ljungskile."
+
+[capacity]
+turbine_count = 4
+nameplate_mw = 16.0
+turbine_mw = 4.0
+hub_height_m = 125
+basis = "Vindbrukskollen turbine records TIO84-TIV2/3/4/7: planned effect 4.0 MW each, total height 180 m, hub height 125 m, rotor diameter 115 m (4 x 4.0 = 16 MW). The Darpö case list gives '4 vk max' and no MW. Rabbalshede's 2013 prospectus lists 4 turbines / 12 MW (a flat 3 MW per turbine planning figure). We use the official register value."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Uddevalla kommun (veto: no tillstyrkan under 16 kap. 4 § MB); formal refusal by Länsstyrelsen Västra Götaland, miljöprövningsdelegationen, dnr 551-3600-2012"
+decision_date = 2014-03-03
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd filed 2010-12-06 (VBK SAMR_INL; samråd dnr 551-21301-2010). Application received 2012-02-06 for at most 4 turbines (Darpö). The MPD refused it on 2014-03-03 'pga kommunalt veto'; not appealed (Darpö: 'Överklagades inte'; VBK LAGAKRAFT 2014-03-24). Chalmers 2023 lists 'Ljungskilen Hoven' 2014: 4 applied, 4 not granted, 4 not granted because of the veto. Refused the same day as the neighbouring Ljungskile Norra and Stenshult applications (separate sites, no overlap). The date of the kommun's own decision was not found; decision_date is the MPD refusal."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2014 Tillstånd till vindkraftverk på Hoven 1:1, Uddevalla'"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.appealed", "capacity.turbine_count", "developer", "municipality"]
+quote = "Ink 2012-02-06: Rabbalshede Kraft, 4 vk max (Vindpark Ljungskile Hoven) MPD/Västra Götaland 2014-03-03; 3600-2012: Avslag pga kommunalt veto. SL 2020-02-07: Överklagades inte."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO84 (Ljungkile-Hoven)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "municipality", "county", "rejection.decision_date", "rejection.final"]
+quote = "TIO_ID: TIO84; PROJNAMN: Ljungkile-Hoven; Status: Tillståndsansökan avslagen; KOMKOD: Uddevalla; ELID: SE3; ORGNAMN: Rabbalshede Kraft AB; ANS_BESLUT: 2014-03-03; ANS_UTFALL: Avslag; LAGAKRAFT: 2014-03-24"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO84-TIV2, -TIV3, -TIV4, -TIV7"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIO84-TIV2/3/4/7: STATUS Ej aktuell; TOTALHOJD 180; NAVHOJD 125; ROTDIAMETER 115; PLAN_EFFEKT_TOT 4.0 (each); e.g. TIV2 X_KOORD 321827 Y_KOORD 6459092"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson, Westander, 2023-10-11), appendix of applications 2014-2022"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.decided_by", "capacity.turbine_count"]
+quote = "Västra Götaland   Uddevalla   Ljungskilen Hoven   2014   4   4   4"
+
+[[sources]]
+url = "https://nyemissioner.se/wp-content/uploads/rights-issues/1626/prospekt.pdf"
+title = "Rabbalshede Kraft AB (publ), Inbjudan till teckning av aktier, företrädesemission 2013 (prospectus), project table"
+publisher = "Rabbalshede Kraft AB"
+accessed = 2026-12-17
+supports = ["capacity.basis", "developer"]
+quote = "Ljungskile Hoven   Uddevalla   4   12"
+
+[review]
+reviewed_by = "agent: 15A-review-R03"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Checked: Darpö entry verbatim (dnr 3600-2012, Ink 2012-02-06, 'Avslag pga kommunalt veto', not appealed). VBK TIO84 re-read: 'Ljungkile-Hoven', Uddevalla, ELID SE3, SAMR_INL 2010-12-06 (samråd dnr 551-21301-2010), ANS_BESLUT 2014-03-03 Avslag, LAGAKRAFT 2014-03-24 (no ANS_INL in VBK, so the application date rests on Darpö, as the file says). Positions TIV2/3/4/7: 180 m / 125 m / 115 m / 4.0 MW; recomputed mean 58.2416, 11.9709 (matches). Chalmers 2023 'Ljungskilen Hoven 2014 4 4 4' and prospectus '4 12' confirmed. Same MPD session as Ljungskile Norra/Hoven and Stenshult (2014-03-03); the three are separate VBK areas about 2-6 km apart, no overlap. No changes. Caveat: kommun decision date unknown."

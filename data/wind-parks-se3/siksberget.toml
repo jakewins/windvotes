@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "siksberget"
+name = "Siksberget (SR Energy)"
+kind = "onshore"
+developer = "SR Energy AB (556711-9549)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1178). The site is in Smedjebackens kommun, Dalarna, outside the SE2 parts of Dalarna."
+county = "Dalarna"
+municipality = "Smedjebacken"
+
+[location]
+lat = 60.252
+lon = 15.301
+precision_km = 3
+basis = "Mean of the 20 Vindbrukskollen turbine positions for TIO1178 (SWEREF99 TM E 513794-519627, N 6676324-6682182), converted to WGS84 by us; they span 60.224-60.277 N, 15.249-15.355 E. The project-area envelope midpoint converts to 60.250, 15.300."
+
+[capacity]
+turbine_count = 20
+nameplate_mw = 132
+turbine_mw = 6.6
+basis = "estimate: 20 turbines x 6.6 MW. The KF protocol states an application for at most 20 turbines with a maximum total height of 270 m; the 20 VBK turbine records give TOTALHOJD 280 m. No source states MW. 6.6 MW is within the 6.5-7 MW band for >250 m total height. Hub height unknown."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Smedjebackens kommunfullmäktige (2024-06-24 § 41, dnr 2023/00181) refused to tillstyrka; the avslag was then formally issued by Miljöprövningsdelegationen, Länsstyrelsen Dalarnas län (dnr 4788-2023) on 2025-06-17"
+decision_date = 2025-06-17
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd filed 2021-12-16 (VBK dnr 22023-2021); permit application to Länsstyrelsen Dalarna 2023-04-04 (dnr 4788-2023) for up to 20 turbines of at most 270 m. The MPD asked the kommun for its 16 kap. 4 § position; miljö- och byggnadsnämnden passed it to KS (2024-05-08 § 36), KSAU 2024-05-28 § 86, KS 2024-06-11 § 90, and KF decided on 2024-06-24 § 41: 'Kommunen vill dock inte tillstyrka något ytterligare projekt innan det finns en modell för ersättning till lokalsamhället.' The MPD then refused the application on 2025-06-17 (VBK ANS_UTFALL Avslag, laga kraft 2025-07-17). decision_date follows the index convention (veto followed by MPD avslag takes the MPD date); the veto itself is 2024-06-24. Chalmers/Westander 2026 lists 'Siksberget 2025-06 Nej'. Re-start: SR Energy filed a new samråd 'Siksberget 2' on the same area on 2025-09-24 (VBK TIO1072, dnr 8434-2025, 20 turbines x 270 m, BMP 2025-12-10). Under the lead's rules this is a re-application after a completed veto episode, so this row stays in scope; if Siksberget 2 is later refused it joins this site."
+
+[[sources]]
+url = "https://smedjebacken.se/download/18.798b51601900fd830ecbad3/1719487782654/Protokoll%20KF%202024-06-24.pdf"
+title = "Sammanträdesprotokoll, Kommunfullmäktige 2024-06-24, § 41 Förfrågan om tillstyrkande av ansökan om vindkraft - Vindpark Siksberget"
+publisher = "Smedjebackens kommun"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.grounds", "capacity.turbine_count", "developer", "municipality"]
+quote = "Smedjebackens kommun är positiv till att bidra till vindkraftsutbyggnad. Kommunen vill dock inte tillstyrka något ytterligare projekt innan det finns en modell för ersättning till lokalsamhället. ... Ansökan omfattar uppförande och drift av maximalt 20 vindkraftverk med en maximal totalhöjd om 270 meter."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO1178 (Siksberget) and TIO1072 (Siksberget 2)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "county", "municipality", "developer", "rejection.decision_date", "rejection.stage", "rejection.notes"]
+quote = "TIO1178: PROJNAMN: Siksberget; Status: Tillståndsansökan avslagen; KOMKOD: Smedjebacken; ELID: SE3; ORGNAMN: SR Energy AB; ANS_INL: 2023-04-04; ANS_DNR: 4788-2023; ANS_BESLUT: 2025-06-17; ANS_UTFALL: Avslag; LAGAKRAFT: 2025-07-17. TIO1072: PROJNAMN: Siksberget 2; Status: Samråd inför tillståndsansökan; SAMR_INL: 2025-09-24; Akt_verk: 20"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, 20 records TIO1178-TIV*"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "capacity.turbine_count"]
+quote = "TIV_ID: TIO1178-TIV5 (one of 20); PROJNAMN: Siksberget; STATUS: Ej aktuell; TOTALHOJD: 280; Y_KOORD: 6680135; X_KOORD: 515468"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Hur 19 olika faktorer samvarierat med kommunala beslut om landbaserad vindkraft (Appendix 3: De 48 besluten)"
+publisher = "Chalmers / Westander Klimat och Energi (Johnsson, Westander), 2026-07-07"
+accessed = 2026-12-17
+supports = ["rejection.grounds"]
+quote = "Smedjebacken         SR Energy                                Siksberget             2025-06   Nej"
+
+[review]
+reviewed_by = "agent: 15A-review-R07"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Smedjebacken KF 2024-06-24 § 41 (dnr 2023/00181) read as text: 'Smedjebackens kommun är positiv till att bidra till vindkraftsutbyggnad. Kommunen vill dock inte tillstyrka något ytterligare projekt innan det finns en modell för ersättning till lokalsamhället' and 'maximalt 20 vind-kraftverk med en maximal totalhöjd om 270 meter' are verbatim (line-break hyphen only). The MBN 2024-05-08 § 36 handover is also confirmed. VBK TIO1178: SE3, MPD avslag 2025-06-17; midpoint 60.2498, 15.3, which matches. Chalmers 2026 'Siksberget 2025-06 Nej' confirmed. Stage 'application', decided_by municipality, with the MPD date as decision_date; this follows the convention used for skansen-2025. Siksberget 2 (TIO1072, same envelope, samråd 2025-09-24) is a re-start after a completed episode (lead note in INDEX), so the row stays IN. No change. MW is a band estimate (VBK says 280 m, the application 270 m)."

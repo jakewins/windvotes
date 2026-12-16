@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "nyckelhult"
+name = "Nyckelhult, Skogaholm 5:1 (Gamesa)"
+kind = "onshore"
+developer = "Gamesa Energy Sweden AB"
+bidding_zone = "SE3"
+bidding_zone_basis = "The site is in Hallsberg and Askersund kommuner, Örebro län, which lies wholly in SE3 (every Örebro län area in Vindbrukskollen has ELID = SE3, e.g. Odensvi TIO320 in Hallsberg and Norra Hunna TIO1054 in Askersund). The project has no VBK area of its own."
+county = "Örebro"
+municipality = "Askersund / Hallsberg"
+
+[location]
+lat = 58.975
+lon = 15.126
+precision_km = 5
+basis = "Estimate from place names; no VBK area or turbine coordinates were found. Darpö names the site 'Skogaholm 5:1 (Nyckelhult), Hallsberg och Askersund'. OpenStreetMap (Nominatim) gives Norra Nyckelhult at 58.9833, 15.1266 and Södra Nyckelhult at 58.9666, 15.1260 (both Askersund kommun, near the Hallsberg border); we use their midpoint with 5 km precision."
+
+[capacity]
+turbine_count = 11
+nameplate_mw = 36.3
+turbine_mw = 3.3
+basis = "estimate: 11 turbines x 3.3 MW. Darpö gives the 2012 application as '9vk eller 11vk/192m' and the re-tried application (2015) as '9 alt 11vk'; we take the maximum, 11, as in INDEX. Chalmers 2023 lists 9 turbines in the original application (9 x 3.3 = 29.7 MW would be the conservative alternative). No MW stated. A 192 m tip in a 2012 application matches e.g. a 114 m rotor on a 135 m hub (2.0-2.6 MW class) or a 128 m rotor (4.5 MW class); RULES.md gives 3.0-3.6 MW for 2013-2015-era applications and 4-4.5 MW for 180-200 m tips. We use 3.3 MW as in INDEX (range for 11 turbines 33-50 MW). Hub height not stated."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Hallsberg and Askersund kommuner ('båda kommunerna avstyrker numera', municipal veto); formal avslag by Miljöprövningsdelegationen, Länsstyrelsen i Örebro län (dnr 3945-2015), 'pga kommunalt veto'"
+decision_date = 2015-10-21
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Gamesa applied on 2012-11-30 (dnr 8652-2012) for 9 or 11 turbines of 192 m; the kommuner would not accept turbines taller than 150 m. On 2014-11-27 the MPD Örebro granted 2 turbines of 150 m and refused the rest because of the kommuner's conditional tillstyrkan. On appeal the MMD at Nacka (M 19-15, 2015-06-11) set this aside: a kommun must either tillstyrka or avstyrka and cannot attach conditions, and the case was sent back. Back at the MPD (new dnr 3945-2015, from 2015-06-11) both kommuner now avstyrkte, and the MPD refused the application on 2015-10-21 because of the municipal veto. Not appealed. The earlier 2-turbine permit never became final, so nothing was built. Chalmers 2023 lists Hallsberg/Askersund Nyckelhult 2015 with 9 of 9 turbines not granted because of the veto. The dates of the Hallsberg and Askersund KS/KF decisions were not found. No VBK area exists, so location is approximate."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2014 Tillstånd till vindkraftverk på Skogaholm 5:1 (Nyckelhult), Hallsberg och Askersund'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.decision_body", "rejection.grounds", "rejection.appealed", "rejection.notes", "capacity.turbine_count", "developer", "municipality"]
+quote = "Ink 2012-11-30: Gamesa Energy, 9vk eller 11vk/192m, kommunerna ville inte släppa fram högre vk än 150m. MPD/Örebro 2014-11-27; 8652-2012: Tillstånd 2vk/150m ... MMD/Nacka 2015-06-11; M 19-15: ... kommunen måste antingen av- eller tillstyrka, kan inte villkora, återförvisning ... Ink 2015-06-11: Gamesa Energy Sweden, 9 alt 11vk, båda kommunerna avstyrker numera. MPD/Örebro 2015-10-21; 3945-2015: ... avslag pga kommunalt veto. PE 2020-02-07: Överklagades inte."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Bilaga: Veto per kommun)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2023-10-11"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "capacity.basis", "bidding_zone"]
+quote = "Örebro län Hallsberg/Askersund Nyckelhult 2015 9 9 9"
+
+[[sources]]
+url = "https://nominatim.openstreetmap.org/search?format=json&countrycodes=se&q=Nyckelhult"
+title = "OpenStreetMap Nominatim geocoding: Norra and Södra Nyckelhult (Askersund)"
+publisher = "OpenStreetMap contributors"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon"]
+quote = "Södra Nyckelhult, Askersunds kommun, Örebro län, 694 96, Sverige: lat 58.9665731, lon 15.1259792; Norra Nyckelhult, Askersunds kommun, Örebro län, 694 96, Sverige: lat 58.9833296, lon 15.1265960"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade (neighbouring Örebro län areas)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone"]
+quote = "TIO320: PROJNAMN: Odensvi; KOMKOD: Hallsberg; ELID: SE3. TIO1054: PROJNAMN: Norra Hunna; KOMKOD: Askersund; ELID: SE3"
+
+[review]
+reviewed_by = "agent: 15A-review-R06"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read Darpö (both entries verbatim: 2014-11-27 MPD 2 vk granted, MMD Nacka M 19-15 2015-06-11 remand, new dnr 3945-2015, MPD 2015-10-21 avslag pga kommunalt veto, not appealed) and Chalmers 2023 (9 9 9). Location (flag 5): Nominatim re-fetched (Norra/Södra Nyckelhult confirmed); midpoint plausible near the Hallsberg/Askersund border. No VBK area within 9 km; Gamesa's built Norra Hunna (TIO1054) is 18 km away, a separate case, so the 2-turbine 2014 permit was not built here. No changes. Caveat: turbine count 11 (max alternative) vs Chalmers 9; MW band estimate."

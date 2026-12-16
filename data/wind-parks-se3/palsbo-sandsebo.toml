@@ -1,0 +1,71 @@
+schema_version = 1
+slug = "palsbo-sandsebo"
+name = "Palsbo / Sandsebo 2:13 (E.ON / RWE)"
+kind = "onshore"
+developer = "E.ON Wind Sweden AB (applicant per Darpö); Vindbrukskollen now lists RWE Renewables Sweden AB (556938-6864)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO541, Palsbo). Gislaved kommun is split between SE3 and SE4 (VBK areas 4 SE3 / 4 SE4 per the 15A r5 fragment); the project-level VBK field decides."
+county = "Jönköping"
+municipality = "Gislaved"
+
+[location]
+lat = 57.524
+lon = 13.877
+precision_km = 2
+basis = "Mean of the 8 Vindbrukskollen turbine positions for TIO541 (SWEREF99 TM), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production); they span 57.518-57.532 N, 13.867-13.890 E. The VBK envelope midpoint (E 431813-433889, N 6375208-6377220) converts to 57.524, 13.879."
+
+[capacity]
+turbine_count = 8
+nameplate_mw = 32
+turbine_mw = 4.0
+hub_height_m = 150
+basis = "Vindbrukskollen turbine records TIO541-TIV1..TIV8: planned effect 4.0 MW each, total height 200 m, hub height 150 m, rotor 120 m; 8 x 4.0 = 32 MW. Darpö confirms the 2013 application was for 8 turbines. The earlier (2012) application had been for 37, later 15, turbines (Chalmers 2023 still counts 37); this row uses the 8-turbine application that was finally refused."
+is_estimate = false
+
+[rejection]
+decided_by = "court"
+decision_body = "Mark- och miljödomstolen vid Växjö tingsrätt (M 1797-15, 2016-02-29), upholding the refusal by Miljöprövningsdelegationen, Länsstyrelsen Östergötlands län (2015-03-31, dnr 11343-2013)"
+decision_date = 2016-02-29
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "History (Darpö): a first application for 37, later 15, turbines (dnr 5354-12) was refused by the MPD on 2013-06-19 and remanded by Växjö MMD (M 2930-13). E.ON then filed a new application on 2013-11-18 for 8 turbines (dnr 11343-2013). Länsstyrelsen Jönköping and BirdLife/SOF avstyrkte on bird grounds. The MPD Östergötland refused again on 2015-03-31 because of protected bird species. The company appealed; Växjö MMD refused the appeal on 2016-02-29 (M 1797-15): the company had not shown that the park would not affect the population status of protected bird species. Not appealed further (Darpö 'Överklagades inte/ej PT'; VBK LAGAKRAFT 2016-03-21). Not a municipal veto: Chalmers 2023 lists Palsbo/Sandsebo (2016) with 37 applied and 37 not granted, none because of the veto. The Vaggeryd part of the original Palsbo project (VBK TIO1273) was withdrawn in 2013, before the study period."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2015 Tillstånd till vindkraftverk på Sandsebo 2:13 mfl, Gislaved'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.decision_body", "rejection.grounds", "rejection.appealed", "capacity.turbine_count", "developer"]
+quote = "Ink 2013-11-18: E.ON Wind Sweden, 8vk/-. ... MPD/Östergötland 2015-03-31; 11343-2013: Tidigare avslag (2013-06-19; 5354-12) till 37/15vk, återförvisning av MMD/Växjö (M 2930-13), nu avslag igen mht skyddsvärda fågelarter. MMD/Växjö 2016-02-29; M 1797-15: Bolaget klagade"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO541 (Palsbo)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "county", "municipality", "developer", "rejection.decision_date", "rejection.final", "location.lat", "location.lon"]
+quote = "TIO541: PROJNAMN: Palsbo; Status: Tillståndsansökan avslagen; KOMKOD: Gislaved; ELID: SE3; ORGNAMN: RWE Renewables Sweden AB; ANS_INL: 2013-11-18; ANS_DNR: 11343-2013; ANS_BESLUT: 2015-03-31; ANS_UTFALL: Avslag; OVERKL_BESL: 2016-02-29; OVERKL_UTF: Avslag; LAGAKRAFT: 2016-03-21"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO541-TIV1 to TIO541-TIV8"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIO541-TIV1 ... TIO541-TIV8: STATUS: Ej aktuell; TOTALHOJD: 200; NAVHOJD: 150; ROTDIAMETER: 120; PLAN_EFFEKT_TOT: 4.0 (same for all 8)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Bilaga: Veto per kommun)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi (Johnsson, Henryson, Westander, Magnusson), 2023-10-11"
+accessed = 2026-12-17
+supports = ["rejection.grounds"]
+quote = "Jönköpings län   Gislaved          Palsbo/Sandsebo                              2016           37                         37"
+
+[review]
+reviewed_by = "agent: 15A-review-R11"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-read Darpö (first application 37/15 refused 2013-06-19 and remanded; new 8-turbine application 2013-11-18 refused by MPD 2015-03-31 on bird grounds; MMD Växjö M 1797-15 2016-02-29 refused the company's appeal; not appealed further), VBK TIO541 (ELID SE3, 8 x 200 m / 4.0 MW, LAGAKRAFT 2016-03-21) and Chalmers 2023 (37 not granted, not veto). Decisive refusal 2016 >= 2014; court/appeal/nature/final correct. The 2013 refusal was remanded, so no pre-2014 decisive refusal. Vaggeryd part TIO1273 withdrawn 2013 (ANS_ATER 2013-01-29 in our extract) correctly left out. Using the 8-turbine (32 MW) application rather than Chalmers' 37 is right: it was the application refused. No changes."

@@ -1,0 +1,77 @@
+schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 15A lieutenant: out of scope. 63 % of its area and 2 of 3 positions lie inside Strängsered (TIO383), granted by the county board 2026-01-20 (under appeal): a site later approved is not a refusal. It lies wholly inside Gullered (same site_group); Gullered/Högshult is the counted member. Revisit if the Strängsered permit is quashed."
+slug = "ekesbo"
+name = "Vindpark Ekesbo (Svenska Vindbolaget)"
+kind = "onshore"
+developer = "Svenska Vindbolaget AB (556759-9013)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Ulricehamns kommun, Västra Götaland, which lies wholly in SE3; Vindbrukskollen records ELID = SE3 for the project area (TIO1114)."
+county = "Västra Götaland"
+municipality = "Ulricehamn"
+
+[location]
+lat = 57.792
+lon = 13.633
+precision_km = 1
+basis = "Mean of the 3 Vindbrukskollen turbine positions of TIO1114 (SWEREF99 TM N 6405902-6406495, E 418622-418811), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production): 57.7917, 13.6331. VBK area centroid 57.7927, 13.6323."
+
+[capacity]
+turbine_count = 3
+nameplate_mw = 9.0
+turbine_mw = 3.0
+basis = "Vindbrukskollen turbine records TIO1114-TIV1..3: planned effect 3.0 MW each, total height 180 m (no hub height recorded). Darpö gives the application as '3vk 180m'. The MW figure is the VBK registered planned effect (same treatment as SE4 `hyllstorp`); no permit text with MW was found."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Ulricehamns kommun (avstyrkan; body and date not found); Miljöprövningsdelegationen, Länsstyrelsen Västra Götaland, refused because of the veto (dnr 551-14037-2012)"
+decision_date = 2014-05-28
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd 2011 (VBK SAMR_INL 2011-06-20, BMP 2011-07-07). Application filed 2012-04-27 for 3 turbines of 180 m ('Vindpark Ekesbo'). The MPD refused on 2014-05-28 'pga kommunalt veto'; not appealed (Darpö; VBK LAGAKRAFT 2014-05-28). Chalmers 2023 counts all 3 turbines as refused because of the veto. Note the Darpö list's headings are crossed: this Svenska Vindbolaget project sits under the heading 'Gullered 7:1 mfl', and the Green Extreme Gullered/Högshult project under 'Ekesbo 1:4'. Overlap flag for the lead: the 3 Ekesbo positions lie inside the envelope of the Green Extreme Gullered area (VBK TIO808, 5 positions) and its 2010 samråd layout (TIO635), about 0.4-0.6 km from the nearest Gullered positions. The two projects competed for the same site and were both vetoed in 2014 at the application stage. Reviewer R04 confirmed the overlap (the Ekesbo VBK area lies 100 % inside the Gullered area TIO808) and added the overlap table (counted = false; see below). Site caveat: VBK TIO383 Strängsered (Tekniska verken, 5 x 250 m) was granted by the MPD on 2026-01-20 and appealed (OVERKL_INL 2026-02-08); 63 % of the Ekesbo area and 2 of its 3 positions lie inside it. INDEX.md moved Ekesbo to Uncertain for that reason (a site later approved is not a lost site)."
+
+[overlap]
+site_group = "ulricehamn-gullered-ekesbo"
+counted = false
+reason = "Same site as `gullered-hogshult` (Green Extreme): the whole Ekesbo VBK area (TIO1114) lies inside the Gullered application area (TIO808) and its 2010 samråd area (TIO635), and the two applications (2011-12-06 and 2012-04-27) were before the MPD at the same time. Both were refused because of the municipal veto at the application stage. On the plain tie rule Ekesbo (9 MW) would be counted. But the lead takes Ekesbo out of scope, because 63 % of its area (2 of 3 positions) lies inside Strängsered (TIO383, granted 2026-01-20, under appeal), a site later approved. So Gullered/Högshult is the counted member of the group."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), p. 31, entry '2014 Tillstånd till vindkraftverk på Gullered 7:1 mfl, Ulricehamn'"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.appealed", "capacity.turbine_count", "developer", "name"]
+quote = "Ink 2012-04-27: Svenska Vindbolaget, 3vk 180m (Vindpark Ekesbo). MPD/Västra Götaland 2014-05-28; 14037-2012: Avslag pga kommunalt veto. SL 2020-02-07: Överklagades inte."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1114 (Vindpark Ekesbo)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date", "rejection.final"]
+quote = "PROJNAMN: Vindpark Ekesbo; Status: Tillståndsansökan avslagen; KOMKOD: Ulricehamn; ELID: SE3; ORGNAMN: Svenska Vindbolaget AB; ANS_INL: 2012-04-27; ANS_BESLUT: 2014-05-28; ANS_UTFALL: Avslag"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1114-TIV1..3"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIO1114-TIV1 TOTALHOJD 180 PLAN_EFFEKT_TOT 3.0 Y_KOORD 6406495 X_KOORD 418811; TIV2 180, 3.0, 6405902, 418622; TIV3 180, 3.0, 6406465, 418780; STATUS: Ej aktuell"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Chalmers 2023 report on municipal veto 2014-2022, appendix table (p. 67): applied / granted / not granted / not granted because of veto"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.decided_by"]
+quote = "Västra Götaland   Ulricehamn   Ekesbo   2014   3   3   3"
+
+[review]
+reviewed_by = "agent: 15A-review-R04"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-checked on 2026-12-17. Darpö entry verbatim (it sits under the heading Gullered 7:1 mfl; the headings of the two Ulricehamn entries are crossed, as the author says). Chalmers 2023 row (3/3/3) verbatim. VBK TIO1114 re-read: ELID SE3, Svenska Vindbolaget 556759-9013, ANS_INL 2012-04-27, ANS_BESLUT 2014-05-28 Avslag, LAGAKRAFT 2014-05-28; 3 turbines 180 m, 3.0 MW each; my conversion gives 57.7917, 13.6331, as in the file. The refusal facts are sound. Lead flag (2) verified with a polygon test: 100 % of the Ekesbo area and all 3 positions lie inside the Gullered application area TIO808, and both applications were pending at the same time, so the two share a site. Strängsered finding (confirmed): 63 % of the Ekesbo area and 2 of its 3 positions lie inside VBK TIO383 Strängsered (Tekniska verken, 5 x 250 m, MPD Bifall 2026-01-20, appealed 2026-02-08, not final); one Strängsered position is about 180 m from Ekesbo TIV3. Following the lieutenant (Ekesbo out of scope as a site later approved; the lieutenant sets in_scope), I added [overlap] site_group = \"ulricehamn-gullered-ekesbo\" with counted = false and Gullered/Högshult as the counted member. On the plain tie rule Ekesbo would have been counted. Caveat: if the Strängsered permit is quashed, Ekesbo returns to scope and, under the tie rule, becomes the counted member instead of Gullered."

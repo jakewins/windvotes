@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "avro"
+name = "Ävrö 1:16 (E.ON)"
+kind = "onshore"
+developer = "E.ON Wind Sweden AB (applicant); Vindbrukskollen now lists RWE Renewables Sweden AB (556938-6864), which took over E.ON's onshore wind"
+bidding_zone = "SE3"
+bidding_zone_basis = "Oskarshamn kommun is split between SE3 and SE4. Vindbrukskollen records ELID = SE3 for the Ävrö project area (TIO1309, OMRID 0882-V-003). The site is on Ävrö, just east of Oskarshamn town on the coast. The SE4 index (data/wind-parks/INDEX.md) lists Ävrö only as SE3 and has no row for it."
+county = "Kalmar"
+municipality = "Oskarshamn"
+
+[location]
+lat = 57.4235
+lon = 16.685
+precision_km = 1
+basis = "Mean of the three Vindbrukskollen turbine positions TIO1309-TIV1..TIV3 (SWEREF99 TM N 6365436-6365912, E 601002-601516; mean N 6365731, E 601189), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The project-area envelope midpoint converts to 57.423, 16.686."
+
+[capacity]
+turbine_count = 3
+nameplate_mw = 9.0
+turbine_mw = 3.0
+basis = "estimate: 3 turbines x 3.0 MW (RULES.md band 3.0-3.6 MW for a 2011-2014 application with 150 m tip height; low end used). Darpö's case list gives '3vk/150m'. VBK has the three positions but no height, hub height or rated effect (all empty). No source states MW. With 3.6 MW it would be 10.8 MW."
+is_estimate = true
+
+[rejection]
+decided_by = "county_board"
+decision_body = "Miljöprövningsdelegationen, Länsstyrelsen i Kalmar län (dnr 7733-11)"
+decision_date = 2014-04-17
+stage = "application"
+grounds = "nature"
+appealed = false
+final = true
+notes = "E.ON Wind Sweden applied on 2011-12-19 for 3 turbines of 150 m on Ävrö 1:16. The MPD Kalmar refused the application because of the effect on bird life ('Avslag pga påverkan på fågellivet'). The refusal was not appealed (Darpö: 'PP 2021-05-10: Överklagades inte'). DATE IS INFERRED: Darpö prints the decision date as '2014-24-17', which is not a valid date. Darpö lists the MPD Kalmar cases of 2014 in date order, and the Ävrö entry sits between Ellanda (MPD Kalmar 2014-04-17) and Vennebjörka (MPD Kalmar 2014-05-08), so the likely date is 2014-04-17 (a '04' mistyped as '24'); review R12 re-read the Darpö text and confirms the order (preceding entry MPD Kalmar 2014-04-03, then Ellanda 2014-04-17, Ävrö, Vennebjörka 2014-05-08), but a transposed '2014-04-24' would fit the order equally well, so the date is uncertain within 2014-04-17..2014-05-08; it is certainly in 2014 (Chalmers 2023 appendix also gives year 2014). VBK gives no decision date (no ANS_BESLUT) and an older dnr 551-6146-10 (probably the 2010-2011 samråd; VBK SAMR_INL 2011-09-23); status 'Inte aktuellt eller återkallad', all three positions 'Ej aktuell'. Not a municipal veto: the Chalmers 2023 appendix lists Ävrö with 3 turbines not granted and none in its 'due to veto' column. No re-application on the site found in VBK. The MPD decision itself was not found online; a human could request dnr 551-7733-11 from Länsstyrelsen Kalmar to confirm the exact date."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2014 Tillstånd till vindkraftverk på Ävrö 1:16, Oskarshamn'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.appealed", "capacity.turbine_count", "developer", "name"]
+quote = "Ink 2011-12-19: E.ON Wind Sweden, 3vk/150m. MPD/Kalmar 2014-24-17; 7733-11; Avslag pga påverkan på fågellivet. PP 2021-05-10: Överklagades inte."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1309 (Ävrö)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "municipality", "county", "developer"]
+quote = "TIO_ID: TIO1309; PROJNAMN: Ävrö; Status: Inte aktuellt eller återkallad; KOMKOD: Oskarshamn; ELID: SE3; ORGNAMN: RWE Renewables Sweden AB; SAMR_INL: 2011-09-23"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1309-TIV1..TIV3"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "capacity.turbine_count"]
+quote = "TIO1309-TIV1: STATUS Ej aktuell, Y_KOORD 6365436, X_KOORD 601002; TIO1309-TIV2: 6365845, 601048; TIO1309-TIV3: 6365912, 601516"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Johnsson & Westander, Kommunala vetot – landbaserad vindkraft (2023), appendix of applications 2014-2022"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "capacity.turbine_count", "rejection.grounds"]
+quote = "Kalmar län       Oskarshamn   Ävrö                                    2014            3                         3"
+
+[review]
+reviewed_by = "agent: 15A-review-R12"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read Darpö (Naturvårdsverket ärendelista, local copy), Chalmers 2023 appendix and the VBK gpkg (TIO1309). Quotes verbatim. Refusal: MPD Kalmar avslag (birds), not appealed, final; not a veto, not an avvisning. Zone: VBK ELID SE3 (Oskarshamn split), not in the SE4 data set as a row. Location: own conversion of the 3 VBK positions gives 57.4235, 16.6850 (matches). Capacity est 3 x 3.0 MW for 150 m tip is the RULES band (low end). Date: the Darpö list order (2014-04-03, Ellanda 2014-04-17, Ävrö, Vennebjörka 2014-05-08) confirms a date in 2014-04-17..2014-05-08; 2014-04-17 vs a transposed 2014-04-24 cannot be told apart, recorded in notes. Changed: added the alternative-date caveat to rejection.notes. Caveat: exact decision date inferred from a typo; year 2014 is certain, so scope is not affected."

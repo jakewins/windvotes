@@ -16,7 +16,7 @@ PARKS_DIR = Path(__file__).resolve().parents[2] / "data" / "wind-parks"
 PARKS_DIRS = {"SE4": PARKS_DIR, "SE3": PARKS_DIR.parent / "wind-parks-se3"}
 # (lat range, lon range, wording) per zone. SE3 includes Gotland and the Baltic east to ~20.5 E.
 BOUNDS = {"SE4": ((54.5, 58.0), (11.0, 18.5), "southern Sweden"),
-          "SE3": ((55.9, 61.6), (10.5, 21.0), "SE3 (55.9-61.6 N, 10.5-21.0 E)")}
+          "SE3": ((55.9, 61.6), (10.0, 21.0), "SE3 (55.9-61.6 N, 10.0-21.0 E)")}
 
 ENUMS = {
     "kind": {"onshore", "offshore"},

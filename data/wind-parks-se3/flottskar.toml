@@ -1,0 +1,55 @@
+schema_version = 1
+slug = "flottskar"
+name = "Flottskär (Vindströmmen)"
+kind = "onshore"
+developer = "Vindströmmen AB (556761-9357)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO797). The site is in Tierps kommun, Uppsala län, which lies wholly in SE3."
+county = "Uppsala"
+municipality = "Tierp"
+
+[location]
+lat = 60.4845
+lon = 18.0308
+precision_km = 0.5
+basis = "Single Vindbrukskollen turbine position TIO797-TIV1 (SWEREF99 TM), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The midpoint of the VBK project-area envelope (E 666408-666667, N 6709027-6709255) converts to the same point (60.4845, 18.0308)."
+
+[capacity]
+turbine_count = 1
+nameplate_mw = 3.6
+turbine_mw = 3.6
+hub_height_m = 125
+basis = "estimate: 1 turbine x 3.6 MW. VBK turbine record TIO797-TIV1 gives model N117 (Nordex), total height 184 m, hub height 125 m, rotor 117 m, and no planned MW. The Nordex N117 was sold as 2.4, 3.0 and 3.6 MW variants; we use the largest, 3.6 MW, because the model is stated. This is below the RULES.md 180-200 m band (4-4.5 MW) that INDEX used (4.2 MW), because no N117 variant reaches that rating."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Mark- och miljödomstolen (on appeal of the Länsstyrelsen Uppsala län miljöprövningsdelegation refusal, dnr 4860-2020); the court and case number were not found, but Uppsala län belongs to the Nacka tingsrätt mark- och miljödomstol circuit"
+decision_date = 2021-06-08
+stage = "appeal"
+grounds = "other"
+appealed = true
+final = true
+notes = "Per Vindbrukskollen TIO797: Vindströmmen AB filed a permit application for one turbine (N117, 184 m) on 2020-06-10 (dnr 4860-2020). The first-instance decision on 2020-12-18 was 'Avslag'. The company appealed on 2021-01-04; the appeal decision on 2021-06-08 was also 'Avslag', and the refusal gained legal force on 2021-06-29 (LAGAKRAFT). The grounds of refusal were not found: no decision text, court ruling or press coverage could be located, so grounds = 'other' means 'unknown', not a specific reason. The project is not in the Chalmers 2023 veto appendix (which lists no Uppsala län rows), so it is unlikely the kommun voted on tillstyrkan; this is not treated as a municipal veto. The appellate body is inferred to be a mark- och miljödomstol from the VBK 'OVERKL' (överklagande) fields; this needs a human check of the court database. No later application on the site is in VBK."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO797 (Flottskär)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection.decided_by", "rejection.decision_date", "rejection.stage", "rejection.appealed", "rejection.final", "rejection.notes"]
+quote = "TIO797: PROJNAMN: Flottskär; Status: Tillståndsansökan avslagen; KOMKOD: Tierp; ELID: SE3; ORGNAMN: Vindströmmen AB; ANS_INL: 2020-06-10; ANS_DNR: 4860-2020; ANS_BESLUT: 2020-12-18; ANS_UTFALL: Avslag; OVERKL_INL: 2021-01-04; OVERKL_BESL: 2021-06-08; OVERKL_UTF: Avslag; LAGAKRAFT: 2021-06-29"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, record TIO797-TIV1"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.hub_height_m", "capacity.basis", "location.lat", "location.lon"]
+quote = "TIV_ID: TIO797-TIV1; STATUS: Ej aktuell; TOTALHOJD: 184; NAVHOJD: 125; ROTDIAMETER: 117; MODELL: N117; PLAN_EFFEKT_TOT: (empty)"
+
+[review]
+reviewed_by = "agent: 15A-review-R09"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read VBK TIO797 (ELID SE3, Tierp, Vindströmmen AB 556761-9357, ANS 2020-06-10 dnr 4860-2020, avslag 2020-12-18, OVERKL 2021-01-04/2021-06-08 avslag, LAGAKRAFT 2021-06-29) and TIO797-TIV1 (N117, 184/125/117 m, no MW); quotes match; recomputed position 60.4845, 18.0308: match. No overlapping VBK area, no SE3/SE4 duplicate. Capacity 3.6 MW (largest N117 variant) is a reasonable est; INDEX used 4.2. Remaining caveats: grounds unknown (web search found no decision text or press); appellate court and case number unidentified (Uppsala län MPD appeals go to Nacka MMD, so 'court' is inferred from the VBK OVERKL fields); refuser of the decisive step is a court/MPD, not a kommun. No changes."

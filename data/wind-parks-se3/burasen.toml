@@ -1,0 +1,75 @@
+schema_version = 1
+slug = "burasen"
+name = "Buråsen (Rabbalshede Kraft, 2013 application)"
+kind = "onshore"
+developer = "Rabbalshede Kraft AB (556681-4652)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO192, 'Buråsen'). Dals-Ed kommun in Dalsland lies wholly in SE3."
+county = "Västra Götaland"
+municipality = "Dals-Ed"
+
+[location]
+lat = 58.895
+lon = 11.806
+precision_km = 1.5
+basis = "Mean of the ten Vindbrukskollen turbine positions TIO192-TIV1..TIV10 (SWEREF99 TM E 315157-316975, N 6531476-6534039), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The midpoint of the project-area envelope converts to 58.896, 11.806. The site is south-west of Ed."
+
+[capacity]
+turbine_count = 10
+nameplate_mw = 42.0
+turbine_mw = 4.2
+basis = "estimate: 10 turbines x 4.2 MW. Count and height from Darpö: the 2013 application and the 2015 MPD permit were for 10 turbines of 200 m. No MW is stated in any source found (VBK turbine records for TIO192 have no height or effect). RULES band for 180-200 m tip is 4-4.5 MW; we use 4.2 MW (range 40-45 MW). Hub height unknown, left out."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Vänersborgs tingsrätt, mark- och miljödomstolen (mål M 1494-15)"
+decision_date = 2015-10-09
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Samråd 2012 (VBK SAMR_INL 2012-02-29). Application received 2013-12-27 for 10 turbines of 200 m (dnr 551-42516-2013). The MPD granted it on 2015-03-20 with conditions on noise, light and shadow (Darpö), so the kommun had not used its veto (Chalmers 2023 lists 10 not granted, none because of the veto). Private individuals and two Norwegian environmental associations appealed. MMD Vänersborg (M 1494-15, 2015-10-09) found that one association had standing and, on the merits, that the EIA did not settle the effects on black-throated diver (storlom), capercaillie (tjäder) and European nightjar (nattskärra), and refused the application. Laga kraft (Darpö; VBK LAGAKRAFT 2015-10-30). Note: VBK records ANS_UTFALL 'Avslag' for the 2015-03-20 MPD decision, which contradicts Darpö ('Tillstånd 10vk/200m'); we follow Darpö. Rabbalshede re-applied on the same site in 2019 as 'Ed SV / Buråsen' (10 x 230 m), which the MPD granted in 2020 and MMD refused in 2021 (row `ed-sv`)."
+
+[overlap]
+site_group = "dals-ed-burasen"
+counted = true
+reason = "Re-application on the same site (VBK TIO192 / TIO204). Both applications got the same distance (MPD permit, then refused by the MMD on appeal), so it is a tie on stage; under the overlap rule (LEAD-DECISIONS #1) the smaller nameplate is counted: Buråsen 2015 (est 42 MW) rather than Ed SV 2021 (est 60 MW)."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2015 Tillstånd till vindkraftverk vid Buråsen, Dals-Ed'"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.final", "capacity.turbine_count", "capacity.basis", "developer"]
+quote = "Ink 2013-12-27: Rabbalshede Kraft, 10vk/200m. MPD/Västra Götaland 2015-03-20; 42516-2013: Tillstånd 10vk/200m. ... MMD/Vänersborg 2015-10-09; M 1494-15: ... I sak ansåg domstolen att MKBn inte utredde klart påverkan på storlom, tjäder o nattskärra, varför ansökan avslogs. SL 2020-02-07: Laga kraft."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO192 (Buråsen)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "municipality", "county", "rejection.decision_date", "rejection.final"]
+quote = "TIO_ID: TIO192; PROJNAMN: Buråsen; Status: Tillståndsansökan avslagen; KOMKOD: Dals-Ed; ELID: SE3; SAMR_INL: 2012-02-29; ANS_INL: 2013-12-27; ANS_BESLUT: 2015-03-20; ANS_UTFALL: Avslag; OVERKL_BESL: 2015-10-09; OVERKL_UTF: Avslag; LAGAKRAFT: 2015-10-30"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO192-TIV1 to -TIV10"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "capacity.turbine_count"]
+quote = "TIO192-TIV1..TIV10: STATUS Ej aktuell; e.g. TIV1 X_KOORD 315824 Y_KOORD 6534039; TIV10 X_KOORD 316707 Y_KOORD 6531476 (no height or effect recorded)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson, Westander, 2023-10-11), appendix of applications 2014-2022"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "capacity.turbine_count"]
+quote = "Västra Götaland   Dals-Ed   Buråsen   2015   10      10   (veto column blank)"
+
+[review]
+reviewed_by = "agent: 15A-review-R03"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Validated together with ed-sv. Checked: Darpö entry verbatim (Ink 2013-12-27; MPD 2015-03-20 dnr 42516-2013 'Tillstånd 10vk/200m'; MMD 2015-10-09 M 1494-15, Norwegian association had standing, MKB did not settle storlom, tjäder, nattskärra, 'varför ansökan avslogs'; 'SL 2020-02-07: Laga kraft'). VBK TIO192 re-read: Dals-Ed, ELID SE3, applicant 'Projektör ej registrerad' (developer rests on Darpö, as the supports list says), SAMR_INL 2012-02-29, ANS_INL 2013-12-27, ANS_BESLUT 2015-03-20 recorded as 'Avslag' (contradicts Darpö's grant; the file follows Darpö, correctly, since an MMD appeal refusal requires a prior grant), OVERKL_BES 2015-10-09 Avslag, LAGAKRAFT 2015-10-30; ten positions with no height/effect; recomputed mean 58.8947, 11.8056 (matches). Chalmers 2023 row 'Buråsen 2015 10 _ 10' (veto column blank) confirmed: not a veto, court refusal on nature grounds. Overlap with ed-sv: the turbine means are 0.3 km apart and the layouts nearly coincide, so the same site_group is right; both are court refusals after an MPD permit (tie on stage), and Buråsen's estimated nameplate (10 x 4.2 = 42 MW, 200 m band) is smaller than Ed SV's (10 x 6.0 = 60 MW, 230 m band), so Buråsen counted / Ed SV not counted follows LEAD-DECISIONS #1. Both files carry the same site_group string and exactly one is counted. No changes."

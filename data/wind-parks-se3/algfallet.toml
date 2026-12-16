@@ -1,0 +1,89 @@
+schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 15A lieutenant: out of scope (LEAD-DECISIONS #6, SE4 Liasjön precedent). The only 'refusal' is an advisory referendum (61.7 % no); no kommun body decided (Chalmers 2026: 'Inget beslut taget'), no application was filed and VBK still shows samråd. Reviewer R06 disputed it."
+slug = "algfallet"
+name = "Älgfallet energipark (Cloudberry / Sveaskog)"
+kind = "onshore"
+developer = "Cloudberry Clean Energy AB (559346-1725), co-investing with Sveaskog"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO844, OMRID 1884-V-002). The site is in north-eastern Nora kommun, Örebro län, which lies wholly in SE3."
+county = "Örebro"
+municipality = "Nora"
+
+[location]
+lat = 59.5687
+lon = 15.1474
+precision_km = 3
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO844 (SWEREF99 TM E 506596-510060, N 6599858-6606797), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The area is about 7 km north-south. Sveaskog/Cloudberry describe it as a highland forest area in north-eastern Nora kommun, next to Cloudberry's three Munkhyttan turbines in Lindesberg."
+
+[capacity]
+turbine_count = 11
+nameplate_mw = 71.5
+turbine_mw = 6.5
+hub_height_m = 165
+basis = "estimate: 11 turbines x 6.5 MW. Sveaskog/Cloudberry: at most eleven turbines. VBK has 11 'Aktuell' positions with total height 250 m, hub height 165 m, rotor 170 m and manufacturer SiemensGamesa, no rating. RULES.md band for 220-250 m is 5.5-6.5 MW (60.5-71.5 MW); we use the top, 6.5 MW, because a 170 m Siemens Gamesa rotor is the SG 6.6-170 class. INDEX used 300 m and 6.8 MW (75 MW); VBK gives 250 m, and we found no source for 300 m."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Nora kommun: advisory referendum of 2025-11-09 (61.7 % no to wind power at Älgfallet); counted as a samråd-stage municipal veto by Westander 2025. No formal kommunfullmäktige decision found (Chalmers 2026: 'Inget beslut taget')."
+decision_date = 2025-11-09
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "Samråd from 2024-12 (VBK SAMR_INL 2024-12-19, dnr 8760-2024; BMP 2025-04-04). Sveaskog and Cloudberry announced a joint investment on 2025-07-01. Nora kommunfullmäktige decided in 2025 to hold an advisory referendum; on 2025-11-09 the question 'Ska Nora kommun tillåta den föreslagna etableringen av vindkraft i det utpekade området Älgfallet?' got 2 276 no votes (61.7 %) and 1 332 yes (36.1 %), turnout 43.5 %. The result was passed to kommunfullmäktige. Chalmers 2026 (table A1:7) records the outcome of the decision as 'Inget beslut taget'. SVT reports the S kommunalråd saying there is nothing to take a position on yet, because no formal application has been filed. Westander's 2025 list has one Nora item, 'Örebro Nora Samråd Veto', and its 2025 Örebro total (1 veto, 11 turbines) matches this project. VBK still shows 'Samråd inför tillståndsansökan' with 11 'Aktuell' positions. SCOPE WARNING for the lead: we found no formal municipal veto (no KS/KF avstyrkan) and no developer statement that the project is stopped; the only 'refusal' is an advisory referendum plus Westander's classification. Refusal confidence is low-medium; reviewer R06 marks it disputed (see [review]). The Nora KS protocol of 2025-11-12 and the kommun's statement on riksintresse wind areas could not be read (nora.se returned 404)."
+
+[[sources]]
+url = "https://lindenytt.com/nyheter/noraborna-rostade-nej-till-vindkraft-i-algfallet/"
+title = "Noraborna röstade nej till vindkraft i Älgfallet"
+publisher = "Lindenytt, 2025-11-11"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.decision_body", "rejection.stage"]
+quote = "2276 stycken röstade ”nej”, det är 61,68 procent av rösterna. ... Valnämnden lämnar nu över resultatet i den rådgivande folkomröstningen till kommunfullmäktige."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/orebro/folkomrostningen-om-vindkraft-i-nora-avgjord"
+title = "Folkomröstningen avgjord – nej till vindkraft i Nora"
+publisher = "SVT Nyheter Örebro, 2025-11-11 (updated 2026-02-05)"
+accessed = 2026-12-17
+supports = ["rejection.notes", "rejection.final"]
+quote = "Nej-sidan vann folkomröstningen om vindkraft i Nora. ... För att vi ska ha något att ta ställning till krävs formellt en ansökan."
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025 (sections 7-8)"
+publisher = "Westander Klimat och Energi / Svensk Vindenergi, 2026-02-23"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "rejection.stage"]
+quote = "Örebro Nora Samråd Veto; Samtliga kommunala beslut om vindkraft 2025, per län: Örebro 1 (11) 0 (0) 1 (11)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Hur 19 olika faktorer samvarierat med kommunala beslut om landbaserad vindkraft (Tabell A1:7, Folkomröstningar om vindkraft)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2026-07-07"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.notes"]
+quote = "Nora Älgfallet 2025-11-09 separat 43,5% 62 % 36 % -26 pe* Inget beslut taget"
+
+[[sources]]
+url = "https://mb.cision.com/Main/1495/4208457/3584109.pdf"
+title = "Sveaskog och Cloudberry investerar i gemensam energipark (press release, 2025-07-01)"
+publisher = "Sveaskog / Cloudberry Clean Energy"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "developer", "location.basis"]
+quote = "Projektet omfattar maximalt elva vindkraftverk i Älgfallet, ett höglänt skogsområde i nordöstra Nora kommun."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO844 (Älgfallet), and turbine records TIO844-TIV*"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.final", "capacity.hub_height_m", "capacity.turbine_count"]
+quote = "TIO844: PROJNAMN: Älgfallet; Status: Samråd inför tillståndsansökan; LANSKOD: Örebro Län; KOMKOD: Nora; Akt_verk: 11; ELID: SE3; ORGNAMN: cloudberry clean energy ab; SAMR_INL: 2024-12-19. Turbines (11): STATUS: Aktuell; TOTALHOJD: 250; NAVHOJD: 165; ROTDIAMETER: 170; FABRIKATID: SiemensGamesa"
+
+[review]
+reviewed_by = "agent: 15A-review-R06"
+reviewed_on = 2026-12-17
+verdict = "disputed"
+notes = "Re-read Lindenytt (referendum 2025-11-09, 61.68 % no, result passed to KF), SVT (S kommunalråd: a formal application is needed before the kommun takes a position), Chalmers 2026 Table A1:7 ('Inget beslut taget') and Westander 2025 ('Örebro Nora Samråd Veto'). Searched Nora KF/KS protocols (KF 2025-08-27 set the question; KF 2026-02-18 and 2026-03-25 contain no wind item; KS 2025-11-12 covers riksintresse remiss only): no formal body decision on Älgfallet, no application filed, no developer statement that the project stopped, VBK still Samråd with 11 Aktuell positions. Lieutenant flag 2 / LEAD-DECISIONS #6 and the SE4 Liasjön precedent: an advisory referendum is not a refusal -> DISPUTED; recommend in_scope = false (Uncertain). Location/capacity checks otherwise fine (VBK TIO844 ELID SE3; 250 m / 170 m rotor -> 6.5 MW band top)."

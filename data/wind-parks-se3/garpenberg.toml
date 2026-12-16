@@ -1,0 +1,78 @@
+schema_version = 1
+slug = "garpenberg"
+name = "Garpenberg (Fornybar by Eolus Hydro REIN)"
+kind = "onshore"
+developer = "Fornybar by Eolus Hydro REIN AB (559251-4003); Eolus and Hydro Rein"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO131). The site lies between Garpenberg and Horndal in Avesta and Hedemora kommuner, Dalarna, outside the SE2 parts of Dalarna."
+county = "Dalarna"
+municipality = "Avesta / Hedemora"
+
+[location]
+lat = 60.312
+lon = 16.327
+precision_km = 4
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO131 (SWEREF99 TM E 569498-577138, N 6685286-6688393), converted to WGS84 by us. VBK registers the area under Avesta; the 21 VBK turbine records (samråd layout) have no coordinates."
+
+[capacity]
+turbine_count = 17
+nameplate_mw = 140
+turbine_mw = 8.2
+basis = "Developer-stated 140 MW (energymagz: 'the planned 140-megawatt Garpenberg wind farm'). The application covers up to 17 turbines of at most 300 m (Eolus press release; Avesta SPU 2025-09-23) and about 410 GWh/yr. 140/17 = about 8.2 MW per turbine (derived, not stated). VBK still shows the 21-turbine samråd layout. Hub height unknown."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Avesta kommunfullmäktige (16 kap. 4 § MB, on a föreläggande from Nacka tingsrätt MMD); Hedemora kommun also avstyrkte its part"
+decision_date = 2025-10-01
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "decision_date is the month only (Avesta KF voted no in October 2025: after the KS SPU meeting of 2025-09-23 and before the energymagz report of 2025-10-22; the court had extended the kommun's deadline to 2025-10-27). The KF protocol was not found; KF met on 2025-10-20 per later KSAU references, which is probably the date but is not confirmed. History: samråd filed 2024-02-07 (VBK dnr 1924-2024, BMP 2024-04-18); permit application filed with Mark- och miljödomstolen, Nacka tingsrätt on 2025-06-30 for up to 17 turbines of 300 m. Both kommuner received föreläggande to tillstyrka or avstyrka. Hedemora avstyrkte first, citing a political decision not to tillstyrka anything before its new vindbruksplan; the developer then said it wanted to continue with the Avesta part. Avesta KS SPU (2025-09-23 § 58) proposed waiting for a national compensation model; KF then voted no (divided vote, M in favour of the park, S and C against). Eolus and Hydro Rein withdrew the application ('We respect the municipality's decision'). An Avesta SPU protocol of 2025-12-01 (file named 'extrainsatt spu 251103') refers to 'vindkraftsprojekten Garpenberg och Skansen, vilka Avesta kommun har sagt nej till'. Stage set to 'application' (formal veto on a filed application, then withdrawal); INDEX has 'withdrawn'. VBK still shows 'Samråd inför tillståndsansökan' because the application went to the court, not Länsstyrelsen. The Hedemora application-stage veto in the Westander 2025 list is probably this project."
+
+[[sources]]
+url = "https://energymagz.com/?p=40650"
+title = "Eolus and Hydro Rein Withdraw Garpenberg Wind Farm Application After Municipal Rejection"
+publisher = "EnergyMagz, 2025-10-22"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.stage", "capacity.nameplate_mw", "developer"]
+quote = "have withdrawn their permit application for the planned 140-megawatt Garpenberg wind farm ... after the Avesta municipal council voted to reject the project ... We respect the municipality's decision and are therefore withdrawing our application."
+
+[[sources]]
+url = "https://www.avesta.se/globalassets/for-alla-sidor/kommun-och-demokrati/moten-handlingar-och-protokoll/protokoll/ks-spu/2025/protokoll-spu-2025-09-23---digital-signatur.pdf"
+title = "Kommunstyrelsens samhällsplaneringsutskott, protokoll 2025-09-23, § 58 Ansökan om tillstånd för vindkraftsprojektet Garpenberg i Avesta och Hedemora kommuner"
+publisher = "Avesta kommun"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "rejection.decision_body", "rejection.notes", "municipality", "developer"]
+quote = "upp till 17 vindkraftverk, med en totalhöjd på maximalt 300 m, i ett område mellan Garpenberg och Horndal, i både Hedemora och Avesta kommuner ... Hedemora begärde först förlängd svarstid ... men efter några dagar tog de tillbaka sin begäran och avstyrkte istället etableringen."
+
+[[sources]]
+url = "https://www.avesta.se/globalassets/for-alla-sidor/kommun-och-demokrati/moten-handlingar-och-protokoll/protokoll/ks-spu/2025/protokoll-extrainsatt-spu-251103---digital-signatur.pdf"
+title = "Kommunstyrelsens samhällsplaneringsutskott, extra protokoll 2025-12-01 (förslag till riksintresse för vindbruk)"
+publisher = "Avesta kommun"
+accessed = 2026-12-17
+supports = ["rejection.decided_by"]
+quote = "Övriga två områden innehåller bland annat vindkraftsprojekten Garpenberg och Skansen, vilka Avesta kommun har sagt nej till politiskt."
+
+[[sources]]
+url = "https://via.tt.se/pressmeddelande/3986710/tillstandsansokan-for-garpenberg-vindkraftspark-inlamnad-ett-steg-i-provningsprocessen?publisherId=3236990"
+title = "Tillståndsansökan för Garpenberg vindkraftspark inlämnad – ett steg i prövningsprocessen"
+publisher = "Eolus (press release via TT), 2025-06-30"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "rejection.notes", "municipality"]
+quote = "bedöms kunna rymma upp till 17 vindkraftverk ... med en maximal totalhöjd om 300 meter ... i Avesta och Hedemora kommuner ... Mark- och miljödomstolen i Nacka"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO131 (Garpenberg)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "developer"]
+quote = "TIO131: PROJNAMN: Garpenberg; Status: Samråd inför tillståndsansökan; KOMKOD: Avesta; ELID: SE3; ORGNAMN: Fornybar by Eolus Hydro REIN AB; Akt_verk: 21; SAMR_INL: 2024-02-07; SAMR_DNR: 1924-2024"
+
+[review]
+reviewed_by = "agent: 15A-review-R07"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Avesta KS SPU 2025-09-23 § 58 read as text: 17 turbines, max 300 m, between Garpenberg and Horndal in both kommuner; the deadline was extended to 27 October; Hedemora 'avstyrkte istället etableringen' because of its political decision to wait for a vindbruksplan; the developer wished to continue with the Avesta part. SPU 2025-12-01 (file 'extrainsatt spu 251103'): 'vindkraftsprojekten Garpenberg och Skansen, vilka Avesta kommun har sagt' [nej till politiskt]. EnergyMagz 2025-10-22 re-read: 140 MW, the withdrawal after the Avesta council vote, and 'We respect the municipality's decision and are therefore withdrawing our application.' VBK TIO131: SE3, Avesta, midpoint 60.3121, 16.327, which matches. Stage 'application' is right (formal KF veto on an application filed with MMD Nacka, then withdrawal; tonshult convention). INDEX has 'withdrawn' and should be aligned. 140 MW is developer-stated per EnergyMagz; is_estimate=false is acceptable. No field changes. Caveats: the KF date is not confirmed (month-only 2025-10-01; probably 2025-10-20). Eolus's English project page still lists Garpenberg as 'Planning', max 18 turbines, COD 2032, and the developers said they await the national compensation model. That is a re-start after a completed (withdrawn) episode, so per the lead note the row stays IN, but the site may come back."

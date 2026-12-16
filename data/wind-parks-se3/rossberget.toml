@@ -1,0 +1,54 @@
+schema_version = 1
+slug = "rossberget"
+name = "Rossberget m.fl. (Dala Vind)"
+kind = "onshore"
+developer = "Dala Vind AB (556696-6940)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO159). The site is in Sollerö församling, Mora kommun, Dalarna; Mora is not one of the Dalarna areas in SE2 (Orsa and part of Rättvik)."
+county = "Dalarna"
+municipality = "Mora"
+
+[location]
+lat = 60.835
+lon = 14.426
+precision_km = 3
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO159 (SWEREF99 TM E 465397-472190, N 6742483-6746431), converted to WGS84 by us. The 9 VBK turbine records have no coordinates. The MÖD places the park about 7 km south-west of Gesunda and 17 km south-west of Mora."
+
+[capacity]
+turbine_count = 15
+nameplate_mw = 27
+turbine_mw = 3.0
+basis = "9 turbines x 3.0 MW. Dala Vind applied for 15 turbines (Rossberget, Davalberget, Lokberget, Kvarnstensberget); the MPD permitted 9 (nr 1-4 and 11-15), the ones Mora kommun had tillstyrkt, and the MÖD case concerned those 9. The developer stated only a maximum of 3 MW, 150 m total height and 100 m rotor per turbine, so 27 MW is the stated maximum for the permitted layout; the full 15 would be 45 MW. Hub height not stated."
+is_estimate = false
+
+[rejection]
+decided_by = "court"
+decision_body = "Svea hovrätt, Mark- och miljööverdomstolen (mål M 2504-13)"
+decision_date = 2014-04-03
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Application filed December 2008 (dnr 551-16650-08). Länsstyrelsen Dalarna's miljöprövningsdelegation granted 9 of 15 turbines on 2011-11-10. A neighbour appealed; Nacka tingsrätt MMD rejected the appeal on 2013-02-19 (M 6497-11). The MÖD set aside the MPD permit and refused the whole application on 2014-04-03 because the company had not shown the site met the localisation requirement of 2 kap. 6 § MB, given the area's importance for golden eagle (kungsörn) and other raptors and Naturvårdsverket's comments. The ruling cannot be appealed. Not a municipal veto: Mora kommun tillstyrkte the 9 turbines (it did not tillstyrka the other 6, which lay outside its vindbruksplan area). Decision date is inside scope (>= 2014-01-01). VBK TIO159 records ANS_BESLUT 2011-11-10 Bifall, OVERKL_BESL 2014-04-03 Avslag."
+
+[[sources]]
+url = "https://www.domstol.se/globalassets/filer/domstol/markochmiljooverdomstolen/avgoranden/2014/m-2504-13.pdf"
+title = "Mark- och miljööverdomstolen, dom 2014-04-03, mål M 2504-13 (with Nacka tingsrätt MMD dom M 6497-11 as bilaga)"
+publisher = "Svea hovrätt, Mark- och miljööverdomstolen"
+accessed = 2026-12-17
+supports = ["rejection", "developer", "municipality", "capacity.turbine_count", "capacity.nameplate_mw", "capacity.turbine_mw"]
+quote = "upphäver Mark- och miljööverdomstolen miljöprövningsdelegationens, Länsstyrelsen i Dalarnas län, beslut den 10 november 2011 (dnr 551-16650-08) samt avslår ansökan om tillstånd. ... uppföra 15 vindkraftverk på Rossberget, Davalberget, Lokberget samt Kvarnstensberget i Mora kommun ... tillstånd till uppförande utav nio vindkraftverk ... maximal effekt 3 MW, maximal höjd 150 meter"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO159 (Rossberget)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "rejection.decision_date"]
+quote = "TIO159: PROJNAMN: Rossberget; Status: Tillståndsansökan avslagen; KOMKOD: Mora; ELID: SE3; ORGNAMN: Dala Vind AB; ANS_INL: 2008-12-01; ANS_BESLUT: 2011-11-10; ANS_UTFALL: Bifall; OVERKL_BESL: 2014-04-03; OVERKL_UTF: Avslag"
+
+[review]
+reviewed_by = "agent: 15A-review-R07"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "MÖD M 2504-13 (2014-04-03) read in full text: 'upphäver ... beslut den 10 november 2011 (dnr 551-16650-08) samt avslår ansökan om tillstånd'; the application was for 15 turbines; the MPD granted 9; 'maximal effekt 3 MW, maximal höjd 150 meter'. The localisation under 2 kap. 6 § failed because of kungsörn and other raptors ('bolaget inte har visat att den valda platsen uppfyller kravet på en lämplig lokalisering'); the judgment cannot be appealed. Mora kommun tillstyrkte the 9 turbines (pp. 'de nio verk som Mora kommun tillstyrkt'), so the decision was made by a court on nature grounds, not a veto. Placement '7 km sydväst om ... Gesunda ... 17 km sydväst om Mora' confirmed. VBK TIO159 (SE3, Mora, OVERKL 2014-04-03 Avslag) matches; midpoint 60.8348, 14.426, which matches. The date is >= 2014-01-01, so in scope. No change. Note: turbine_count is the 15 applied, while nameplate 27 MW is the 9 granted then refused (the INDEX convention for reduced layouts; the full application would be 45 MW)."

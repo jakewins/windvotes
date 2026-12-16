@@ -1,0 +1,62 @@
+schema_version = 1
+slug = "odensvi-hallsberg"
+name = "Odensvi (SR Energy)"
+kind = "onshore"
+developer = "SR Energy AB (556711-9549)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO320, OMRID 1861-V-010). The site is in Hallsberg kommun, Örebro län (by Dovra sjöar, on the Askersund border), which lies wholly in SE3."
+county = "Örebro"
+municipality = "Hallsberg"
+
+[location]
+lat = 59.0127
+lon = 14.9416
+precision_km = 1
+basis = "Vindbrukskollen TIO320. The project-area envelope (SWEREF99 TM E 495703-497594, N 6540226-6542477) has its midpoint at 59.0122, 14.9416; the mean of the 7 VBK turbine positions converts to 59.0131, 14.9416 (sweref99tm_to_wgs84 in tools/compute-production, by us). We use the average."
+
+[capacity]
+turbine_count = 3
+nameplate_mw = 19.8
+turbine_mw = 6.6
+basis = "estimate: 3 turbines x 6.6 MW. SR Energy's project page and SVT give 3 turbines of 270 m total height (VBK holds 7 positions with no heights or ratings, probably from the samråd). RULES.md band for >250 m is 6.5-7 MW (19.5-21 MW); we use 6.6 MW as in INDEX. Hub height not stated."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Mark- och miljödomstolen (Nacka tingsrätt, presumably; case number not found) refused the application on appeal in autumn 2024, after Miljöprövningsdelegationen, Länsstyrelsen i Örebro län (dnr 3509-2021) had refused it on 2023-03-01"
+decision_date = 2024-11-05
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Samråd 2020 (VBK SAMR_INL 2020-03-31). SR Energy applied on 2021-04-23 (dnr 3509-2021) for 3 turbines of 270 m at Odensvi by Dovra sjöar. Hallsberg kommun was positive (no veto); Askersund kommun was critical because of the Dovra sjöar nature reserve. The MPD Örebro refused the application on 2023-03-01 because the location breaches the Miljöbalk: several bat species at high risk, some red-listed, live in the area. SR Energy appealed (VBK OVERKL_INL 2023-03-20). SR Energy says the MMD refused the case in autumn 2024 and that the judgment was not appealed and has gained legal force; SR Energy has paused the project. decision_date: the MMD judgment date was not found (no judgment on domstol.se; searched 2026-12-17). We use VBK's LAGAKRAFT date 2024-11-05, the date the refusal became final; the judgment itself was probably about three weeks earlier (mid-October 2024). VBK's OVERKL_BESL 2023-03-20 equals the appeal filing date and is a placeholder. decided_by = court because the court's refusal was the final one (MPD refusal upheld); INDEX writes this as 'county_board→court'."
+
+[[sources]]
+url = "https://www.srenergy.se/projekt/odensvi"
+title = "Odensvi (project page)"
+publisher = "SR Energy AB"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.stage", "rejection.appealed", "rejection.final", "capacity.turbine_count", "capacity.basis"]
+quote = "Beslutet överklagades och prövades av Mark- och miljödomstolen (MMD) som avslog ärendet hösten 2024. ... Domen i MMD har inte överklagats, och därmed har den vunnit laga kraft. ... Antal verk: 3 ... Totalhöjd: 270 meter"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/orebro/vindkraftverk-i-odensvi-far-avslag-olamplig-placering-enligt-lansstyrelsen-fladdermoss-stoppar"
+title = "Vindkraftverk i Odensvi får avslag – olämplig placering enligt länsstyrelsen: fladdermöss stoppar"
+publisher = "SVT Nyheter Örebro, 2023-03-02"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.notes", "capacity.turbine_count", "municipality"]
+quote = "Länsstyrelsen avslår ansökan om vindkraftparken, på grund av att placeringen strider mot Miljöbalken ... tre nya, 270 meter höga, vindkraftverk i Odensvi vid Dovra sjöar ... I området finns nämligen flera fladdermusarter som har stor risk att påverkas av verken ... Hallsbergs kommun, inom vilken vindkraftverken skulle byggas, är positiva till byggplanerna."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO320 (Odensvi)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date", "rejection.final"]
+quote = "TIO320: PROJNAMN: Odensvi; Status: Tillståndsansökan avslagen; LANSKOD: Örebro Län; KOMKOD: Hallsberg; ELID: SE3; ORGNAMN: SR Energy AB; ANS_INL: 2021-04-23; ANS_DNR: 3509-2021; ANS_BESLUT: 2023-03-01; ANS_UTFALL: Avslag; OVERKL_INL: 2023-03-20; OVERKL_BESL: 2023-03-20; LAGAKRAFT: 2024-11-05"
+
+[review]
+reviewed_by = "agent: 15A-review-R06"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read SR Energy page (MPD avslag March 2023, MMD avslog autumn 2024, not appealed, laga kraft; 3 turbines, 270 m; Hallsberg tillstyrkte Sept 2021) and VBK TIO320 (ELID SE3, ANS 2021-04-23, Avslag 2023-03-01, LAGAKRAFT 2024-11-05); turbine mean recomputed 59.0131, 14.9416: matches. Refusal on nature (bats) grounds at MPD, upheld by MMD: a refused permit, in scope, no veto involved. decision_date is the VBK legal-force date as a proxy; MMD judgment number/date not found (domstol.se search). No changes."

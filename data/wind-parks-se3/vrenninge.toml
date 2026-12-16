@@ -1,0 +1,78 @@
+schema_version = 1
+slug = "vrenninge"
+name = "Vrenninge (Galileo Empower)"
+kind = "onshore"
+developer = "Vrenninge Vind AB (559374-0557), Galileo Empower"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO901). The site is on the Sala/Västerås border in Västmanland, which lies wholly in SE3."
+county = "Västmanland"
+municipality = "Sala / Västerås"
+
+[location]
+lat = 59.832
+lon = 16.422
+precision_km = 3
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO901 (SWEREF99 TM E 577695-581731, N 6631046-6636041, area about 6.5 km2), converted to WGS84 by us. VBK registers the area under Västerås; Galileo Empower describes it as on the border between Sala and Västerås. The 15 VBK turbine records have no coordinates."
+
+[capacity]
+turbine_count = 15
+nameplate_mw = 86
+turbine_mw = 5.8
+basis = "estimate: 86 MW for up to 15 turbines (about 5.7 MW each). Turbine count from Galileo Empower ('upp till 15 vindkraftverk', early-stage estimate) and VBK (Akt_verk 15). Galileo's project page shows the figure '86 MW' in its header (unlabelled; the Rosberget page shows '115 MW' in the same place, so it is a per-project capacity figure) and 'Ca 300 GWh el par år', which fits 86 MW at about 3 500 full-load hours. Because the MW figure is unlabelled it is kept as an estimate. No source gives total height. The band method (15 x 6.6 MW = 99 MW, as in INDEX) gives the upper end of the range 86-99 MW. Hub height unknown."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Sala kommun (veto in the samråd phase; deciding body and paragraph not found)"
+decision_date = 2025-06-01
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "decision_date is the month only (Chalmers/Westander 2026 lists 'Sala ... Vrenninge 2025-06 Nej'); the first of the month is used. A Sala Allehanda article dated 2025-05-20, 'Slutgiltigt nej till vindkraft i Svartådalen', appears (from search snippets) to report that Sala kommun used its veto against a wind park, but the page returned 403 and needs a human browser check; if it concerns Vrenninge the decision may be May 2025. History: samråd filed with Länsstyrelsen Västmanland 2025-02-26 (VBK dnr 1472-2025); Länsstyrelsen's BMP decision 2025-04-28. No permit application. Refusal confidence medium: the only verified evidence of the veto is the Chalmers 2026 appendix; no Sala protocol was found (KS 2025-09-10 handlingar and KSLU 2025-08-27 checked, no mention). VBK still shows 'Samråd inför tillståndsansökan' with 15 'Aktuell' turbines, and Galileo's project page still says 'I samrådsfas' without mentioning the veto. Part of the area may lie in Västerås, which has not decided; whether Galileo can continue on the Västerås side alone is unknown. Local opposition: Föreningen Bevara Svartådalen. Westander's list of 2025 kommun decisions has one Sala row, 'Samråd Veto', which matches this project (no other Sala project is in VBK); this supports the veto and the samråd stage but is from the same author group as Chalmers 2026."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Hur 19 olika faktorer samvarierat med kommunala beslut om landbaserad vindkraft (Appendix 3: De 48 besluten)"
+publisher = "Chalmers / Westander Klimat och Energi (Johnsson, Westander), 2026-07-07"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds", "developer", "municipality"]
+quote = "Sala            Galileo Empower                     Vrenninge                         2025-06    Nej"
+
+[[sources]]
+url = "https://galileoempower.se/projekt/vrenninge/"
+title = "Vrenninge"
+publisher = "Galileo Empower Sverige"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "municipality", "developer"]
+quote = "kunna hysa upp till 15 vindkraftverk ... på gränsen mellan Sala och Västerås kommun ... I samrådsfas"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO901 (Vrenninge)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "developer", "capacity.turbine_count"]
+quote = "TIO901: PROJNAMN: Vrenninge; Status: Samråd inför tillståndsansökan; KOMKOD: Västerås; ELID: SE3; ORGNAMN: Vrenninge Vind AB; Akt_verk: 15; SAMR_INL: 2025-02-26; SAMR_DNR: 1472-2025; SAMR_BESLUT_BMP: 2025-04-28"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021-2025 (Westander, 2026-02-23), section 8 'Kommunala beslut 2025'"
+publisher = "Green Power Sweden / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.stage", "rejection.grounds"]
+quote = "Västmanland            Sala             Samråd           Veto"
+
+[[sources]]
+url = "https://galileoempower.se/projekt/vrenninge/"
+title = "Vrenninge (page header figures)"
+publisher = "Galileo Empower Sverige"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.basis"]
+quote = "86 MW ... Upp till 15 vindkraftverk ... Ca 300 GWh el par år"
+
+[review]
+reviewed_by = "agent: 15A-review-R07"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Chalmers 2026 Appendix 3 row 'Sala Galileo Empower Vrenninge 2025-06 Nej' confirmed in the team text extract. Galileo page re-read: 'upp till 15 vindkraftverk', 'på gränsen mellan Sala och Västerås kommun', 'I samrådsfas'. The page text is stale (it describes 2024 fieldwork as future) and says nothing about the veto. There is no news, new samråd or other positive sign that the process continues, so under lead decision #5 the row stays in the main table at medium. VBK TIO901: ELID SE3, samråd 2025-02-26, 15 'Aktuell' turbines, envelope midpoint 59.8324, 16.422, which matches. Added: Westander 2025 list 'Västmanland Sala Samråd Veto' (supports the veto and the samråd stage; same author group as Chalmers). CHANGED capacity from 99 MW (15 x 6.6) to an 86 MW estimate (turbine_mw 5.8): Galileo's page header shows '86 MW' (unlabelled; per project, since Rosberget's page shows 115 MW) and 'Ca 300 GWh el par år', which agree. The band value of 99 MW is kept as the top of the range. Caveats: the veto has no kommun protocol (the Sala Allehanda article of 2025-05-20 needs a human browser check), so the date may be May rather than June 2025. Part of the area may lie in Västerås."

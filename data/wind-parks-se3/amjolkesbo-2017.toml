@@ -1,0 +1,75 @@
+schema_version = 1
+slug = "amjolkesbo-2017"
+name = "Åmjölkesbo 4:2, first application (Billyvind)"
+kind = "onshore"
+developer = "Billyvind AB (556705-6931)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO243, Åmjölkesbo). Vetlanda kommun is split between SE3 and SE4; the project-level VBK field decides. The re-application area (TIO889) is also SE3."
+county = "Jönköping"
+municipality = "Vetlanda"
+
+[location]
+lat = 57.466
+lon = 15.432
+precision_km = 1
+basis = "Mean of the 2 Vindbrukskollen turbine positions for TIO243 (SWEREF99 TM), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production): 57.462-57.469 N, 15.427-15.436 E. The VBK envelope midpoint (E 525173-526815, N 6368653-6370018) converts to 57.466, 15.433."
+
+[capacity]
+turbine_count = 3
+nameplate_mw = 12.6
+turbine_mw = 4.2
+basis = "estimate: 3 turbines x 4.2 MW. Darpö: application 2014-03-26 for 3 turbines of 200 m (Chalmers 2023 also 3). VBK has 2 positions with no height or MW. 4.2 MW is inside the RULES.md band of 4-4.5 MW for 180-200 m total height."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Vetlanda kommun (kommunstyrelsen considered that the application should be refused; the MMD read this as no tillstyrkan), applied by Mark- och miljödomstolen vid Växjö tingsrätt (M 1192-17, 2017-12-18) on the company's appeal against the refusal by Miljöprövningsdelegationen, Länsstyrelsen Östergötlands län (2017-02-15, dnr 3041-2014)"
+decision_date = 2017-12-18
+stage = "appeal"
+grounds = "municipal_veto"
+appealed = true
+final = true
+notes = "Billyvind applied on 2014-03-26 for 3 turbines of 200 m at Åmjölkesbo 4:2 mfl. Länsstyrelsen Jönköping and Vetlanda's miljönämnd wanted the application dismissed; Vetlanda kommunstyrelse was 'lite svajande' but considered it should be refused. The MPD Östergötland refused on 2017-02-15 because the underlag was still too weak (Natura 2000 and species) after several requests for completion. The company appealed; Växjö MMD (M 1192-17, 2017-12-18) refused the appeal, reading the kommun's position as not tillstyrka (unlike the MPD). Not appealed further (Darpö 'Överklagades inte/ej PT'). Chalmers 2023 lists Vetlanda Åmjölkesbo (2017) with 3 applied, 3 not granted, all 3 because of the veto, so it is classed as a municipal veto. VBK TIO243 records only the MPD decision (ANS_BESLUT 2017-02-15, Avslag). Billyvind re-applied for one turbine on the same site (TIO889, slug `amjolkesbo`), refused 2025; see [overlap]."
+
+[overlap]
+site_group = "vetlanda-amjolkesbo"
+counted = false
+reason = "Kept as in INDEX.md (LEAD-DECISIONS #1). Re-application by the same developer on the same site: the 2025 area TIO889 lies inside this area's envelope. Both were refused at appeal stage (a tie), so the smaller nameplate (the 2025 one-turbine application, 5.6 MW) is counted and this 2017 row is not."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2017 Tillstånd till vindkraftverk på Åmjölkesbo 4:2 mfl, Vetlanda'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.decision_body", "rejection.grounds", "rejection.appealed", "capacity.turbine_count", "developer"]
+quote = "Ink 2014-03-26: Billyvind, 3vk/200m ... KS/Vetlanda lite svajande, men anser att den ska avslås. MPD/Östergötland 2017-02-15; 3041-2014: Avslår ansökan ... MMD/Växjö 2017-12-18; M 1192-17: Bolaget överklagade, men MMD tolkade kommunens inställning som att den inte tillstyrkte (till skillnad från MPD)."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Bilaga: Veto per kommun)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi (Johnsson, Henryson, Westander, Magnusson), 2023-10-11"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "capacity.turbine_count"]
+quote = "Jönköpings län   Vetlanda          Åmjölkesbo                                   2017            3                         3              3"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO243 and TIO889 (Åmjölkesbo)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "county", "municipality", "developer", "location.lat", "location.lon", "overlap"]
+quote = "TIO243: PROJNAMN: Åmjölkesbo; Status: Tillståndsansökan avslagen; KOMKOD: Vetlanda; ELID: SE3; ORGNAMN: Billyvind AB; ANS_MYNDIGHETID: Östergötlands Län; ANS_INL: 2014-03-26; ANS_DNR: 3041-2014; ANS_BESLUT: 2017-02-15; ANS_UTFALL: Avslag"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO243-TIV1 and TIO243-TIV2"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon"]
+quote = "TIO243-TIV1, TIO243-TIV2: STATUS: Ej aktuell; TOTALHOJD: (empty); PLAN_EFFEKT_TOT: (empty)"
+
+[review]
+reviewed_by = "agent: 15A-review-R11"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read Darpö entry (verbatim apart from line joins) and Chalmers 2023 (3/3/3 veto, 2017). MPD refused 2017-02-15 on weak underlag; MMD M 1192-17 2017-12-18 refused the appeal reading the kommun as not tillstyrka; Chalmers counts it as veto, so decided_by municipality / stage appeal is defensible (medium: the MPD's own ground was underlag). VBK TIO243 ELID SE3; TIO889 (2025) envelope inside TIO243's: same site, re-application. Tie at appeal stage -> smaller (2025, 5.6 MW) counted, this row not: correct. Caveat: VBK has 2 positions vs 3 applied; MW is a band estimate. No changes."

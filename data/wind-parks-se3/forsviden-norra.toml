@@ -1,0 +1,71 @@
+schema_version = 1
+slug = "forsviden-norra"
+name = "Forsviden Norra / Vindpark Forsvidar (wpd)"
+kind = "onshore"
+developer = "wpd Onshore Forsvidar AB (applicant per Darpö); Vindbrukskollen lists wpd Stormossen AB (556800-8691)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Gotland lies wholly in SE3, and Vindbrukskollen records ELID = SE3 for Forsviden Norra (TIO191, OMRID 0980-V-016)."
+county = "Gotland"
+municipality = "Gotland"
+
+[location]
+lat = 57.805
+lon = 18.664
+precision_km = 2
+basis = "Mean of the 16 Vindbrukskollen turbine positions TIO191-TIV1..TIV16 (SWEREF99 TM N 6410840-6414234, E 717051-718472; mean N 6412825, E 717668), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The project-area envelope midpoint converts to 57.802, 18.665. Hangvar/Forsviden area, north-east Gotland. VBK does not mark which 5 of the 16 positions were in the decided application."
+
+[capacity]
+turbine_count = 13
+nameplate_mw = 15.0
+turbine_mw = 3.0
+basis = "5 turbines x 3.0 MW. The 5 turbines of max 150 m are the layout the MPD granted and the MMD refused (Darpö: 'Tillstånd för 5vk/150m'). The 3.0 MW rating is the Vindbrukskollen registered planned effect for every position of TIO191 (PLAN_EFFEKT_TOT 3.0, TOTALHOJD 150), as in the SE4 file hyllstorp. turbine_count = 13 is the largest count applied for: Chalmers 2023 lists 'Forsvidar' with 13 turbines not granted, and Darpö says the application was for 5 'tidigare 8vk, men drogs tillbaka pga havsörn' (8 + 5 = 13). VBK shows 16 positions (16 x 3.0 = 48 MW, probably the samråd layout). We use the 5 decided turbines for nameplate, as INDEX does; 13 x 3.0 = 39 MW would be the upper bound."
+is_estimate = false
+
+[rejection]
+decided_by = "court"
+decision_body = "Nacka tingsrätt, mark- och miljödomstolen (M 528-15)"
+decision_date = 2016-06-23
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Samråd from 2010-11-04 (VBK, dnr 551-2494-10). Application received 2013-04-05 for 5 turbines of 150 m on Hangvar Austers 2:1 m.fl.; 8 earlier planned turbines had been dropped because of white-tailed eagles in the area. Länsstyrelsen (as a party), Naturskyddsföreningen and Gotlands Botaniska Förening opposed. MPD Stockholm granted 5 turbines on 2014-12-22 with no conditions on birds or bats. Naturskyddsföreningen, GBF, GOF and neighbours appealed, and Nacka MMD refused the application on 2016-06-23 (M 528-15) because of white-tailed eagles in the area. Darpö (Länsstyrelsen feedback 2020-02-06): 'Överklagades inte/ej PT', so the refusal is final. VBK: ANS_BESLUT 2014-12-22 Bifall, OVERKL_BESL 2016-06-23 Avslag, status 'Inte aktuellt eller återkallad'. Not a municipal veto (Chalmers 2023: 13 not granted, none due to veto). The neighbouring Forsviden Södra project (TIO934, another developer, Forsviden Vind AB) was filed in 2015 while this case was in court. It is a separate site, not a competing layout (review R12): the two VBK project-area polygons do not overlap at all (0 % by point sampling; only their bounding boxes overlap), no turbine position of either project lies inside the other's polygon, and the nearest Norra and Södra positions are 1.13 km apart. So both rows are counted and neither has an [overlap] table, as in INDEX.md rows 115-116."
+
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2014 Tillstånd till vindkraftverk på Hangvar Austers 2:1 mfl (Vindpark Forsvidar), Gotland'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.final", "capacity.nameplate_mw", "capacity.turbine_count", "developer", "name"]
+quote = "Ink 2013-04-05: wpd Onshore Forsvidar, 5vk/150 (tidigare 8vk, men drogs tillbaka pga havsörn i området) ... MPD/Stockholm 2014-12-22; 10704-2014: Tillstånd för 5vk/150m, inga villkor om fåglar eller fladdermöss… MMD/Nacka 2016-06-23; M 528-15: Naturskyddsföreningen, GBF, GOF o grannar klagade, MMD avslog tillståndsansökan pga förekomsten av havsörn i området. Lst 2020-02-06: Överklagades inte/ej PT."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO191 (Forsviden Norra)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date", "rejection.notes"]
+quote = "TIO_ID: TIO191; PROJNAMN: Forsviden Norra; Status: Inte aktuellt eller återkallad; KOMKOD: Gotland; ELID: SE3; ORGNAMN: wpd Stormossen AB; SAMR_INL: 2010-11-04; ANS_INL: 2013-04-05; ANS_BESLUT: 2014-12-22; ANS_UTFALL: Bifall; OVERKL_BESL: 2016-06-23; OVERKL_UTF: Avslag"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO191-TIV1..TIV16"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_mw", "capacity.nameplate_mw", "location.lat", "location.lon", "rejection.notes"]
+quote = "16 records TIO191-TIV*, all STATUS 'Ej aktuell', TOTALHOJD 150, PLAN_EFFEKT_TOT 3.0; e.g. TIO191-TIV10: Y_KOORD 6412698, X_KOORD 717116"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Johnsson & Westander, Kommunala vetot – landbaserad vindkraft (2023), appendix of applications 2014-2022"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "rejection.grounds"]
+quote = "Gotland                   Gotland                     Forsvidar                                  2016            13                        13"
+
+[review]
+reviewed_by = "agent: 15A-review-R12"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read Darpö (5vk/150 'tidigare 8vk, men drogs tillbaka pga havsörn'; MPD granted 5 on 2014-12-22; MMD Nacka M 528-15 2016-06-23 avslog pga havsörn; 'Överklagades inte/ej PT'), Chalmers 2023 (Forsvidar 2016, 13) and VBK TIO191 (ELID SE3; 16 positions, 150 m, 3.0 MW each). Own conversion 57.8049, 18.6636 (matches). OVERLAP DECISION: the [overlap] table (site_group gotland-forsviden) was REMOVED. Evidence: point-sampled polygon overlap of TIO191 and TIO934 is 0 % both ways (only the bounding boxes overlap); 0 of 16 Norra positions lie in the Södra polygon and 0 of 17 Södra positions in the Norra polygon; nearest positions 1.13 km apart; different developers (wpd vs Forsviden Vind AB); Södra was filed in 2015 while Norra was still before the MMD, i.e. a parallel project, not a re-application. They are adjacent separate parks, so both count (INDEX.md rows 115-116 already show both counted with '–'; LEAD-DECISIONS #1 still names gotland-forsviden, so the lieutenant should confirm). Also changed two supports entries from 'overlap' to 'rejection.notes'. Caveat: turbine_count 13 (Chalmers; 8 dropped before filing + 5) vs nameplate from the 5 decided turbines; the Darpö wording is ambiguous on whether 13 or 5 was ever applied for together (same pattern as haljelot). Nameplate 15 MW uses VBK's 3.0 MW per position."

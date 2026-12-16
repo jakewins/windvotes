@@ -1,0 +1,75 @@
+schema_version = 1
+slug = "ed-sv"
+name = "Ed SV / Buråsen (Rabbalshede Kraft, 2019 re-application)"
+kind = "onshore"
+developer = "Rabbalshede Kraft AB (556681-4652)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO204, 'Ed SV / Buråsen'). Dals-Ed kommun lies wholly in SE3."
+county = "Västra Götaland"
+municipality = "Dals-Ed"
+
+[location]
+lat = 58.895
+lon = 11.810
+precision_km = 1.5
+basis = "Mean of the ten Vindbrukskollen turbine positions TIO204-TIV1..TIV10 (SWEREF99 TM E 315107-317817, N 6531440-6534022), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The project-area envelope midpoint converts to 58.895, 11.812. Same site as `burasen`, south-west of Ed."
+
+[capacity]
+turbine_count = 10
+nameplate_mw = 60.0
+turbine_mw = 6.0
+basis = "estimate: 10 turbines x 6.0 MW. Count and total height (230 m) from the ten VBK turbine records for TIO204; no MW, hub height or rotor is recorded and no source found states MW. RULES band for 220-250 m tip is 5.5-6.5 MW; we use 6.0 MW (range 55-65 MW). Hub height unknown, left out."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Vänersborgs tingsrätt, mark- och miljödomstolen (mål M 1625-20)"
+decision_date = 2021-04-19
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Re-application on the Buråsen site after the 2015 refusal (row `burasen`). Samråd 2018 (VBK SAMR_INL 2018-08-24), application 2019-03-22 (dnr 12052-2019). The MPD granted it on 2020-03-06 (VBK ANS_UTFALL Bifall), so the kommun had tillstyrkt; this is NOT a municipal veto (Chalmers 2023 lists 'Ed SV' 2021 with 10 not granted and the veto column blank). After appeals (VBK OVERKL_INL 2020-05-07), MMD Vänersborg refused the application on 2021-04-19 (M 1625-20); a local opinion piece says it was the capercaillie (tjäder) leks that saved the area and that Rabbalshede asked MÖD for leave to appeal. VBK gives LAGAKRAFT 2021-10-01, which fits MÖD refusing leave to appeal; the MÖD decision itself was not found (a Dalslänningen headline list with it returns 403: needs human browser check). The MMD judgment itself was not found online. The sibling index fragment r2 attributed a 2021 Westander veto to Ed SV; the MPD permit shows that is wrong."
+
+[overlap]
+site_group = "dals-ed-burasen"
+counted = false
+reason = "Re-application on the same site as Buråsen (VBK TIO192 / TIO204). Both reached the same stage (MPD permit, then refused by MMD on appeal), a tie; under LEAD-DECISIONS #1 the smaller nameplate, Buråsen 2015 (est 42 MW), is counted and this row (est 60 MW) is not."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO204 (Ed SV / Buråsen)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "municipality", "county", "rejection.decided_by", "rejection.decision_date", "rejection.final", "rejection.notes"]
+quote = "TIO_ID: TIO204; PROJNAMN: Ed SV / Buråsen; Status: Tillståndsansökan avslagen; KOMKOD: Dals-Ed; ELID: SE3; ORGNAMN: Rabbalshede Kraft AB; ANS_INL: 2019-03-22; ANS_BESLUT: 2020-03-06; ANS_UTFALL: Bifall; OVERKL_INL: 2020-05-07; OVERKL_BESL: 2021-04-19; OVERKL_UTF: Avslag; LAGAKRAFT: 2021-10-01"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO204-TIV1 to -TIV10"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "location.lat", "location.lon"]
+quote = "TIO204-TIV1..TIV10: STATUS Ej aktuell; TOTALHOJD 230 (each); e.g. TIV1 X_KOORD 315835 Y_KOORD 6534022"
+
+[[sources]]
+url = "https://bulletin.nu/annika-borg-vindkraft-nej-tack"
+title = "Annika Borg: Vindkraft? Nej tack (opinion piece, 2021-05-30)"
+publisher = "Bulletin"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.decision_body", "rejection.notes"]
+quote = "I en dom nyligen från mark- och miljödomstolen i Vänersborg (M1625-20) var det dock just tjäderspelen som räddade naturområdet i Dals-Ed. ... De har begärt prövningstillstånd i mark- och miljööverdomstolen."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson, Westander, 2023-10-11), appendix of applications 2014-2022"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "capacity.turbine_count"]
+quote = "Västra Götaland   Dals-Ed   Ed SV   2021   10      10   (veto column blank)"
+
+[review]
+reviewed_by = "agent: 15A-review-R03"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Validated together with burasen (same site_group 'dals-ed-burasen'; ed-sv counted = false, burasen counted = true; consistent). Checked: VBK TIO204 re-read: 'Ed SV / Buråsen', Dals-Ed, ELID SE3, Rabbalshede, SAMR_INL 2018-08-24, ANS_INL 2019-03-22, ANS_DNR 12052-2019, ANS_BESLUT 2020-03-06 Bifall, OVERKL_INL 2020-05-07, OVERKL_BES 2021-04-19 Avslag, LAGAKRAFT 2021-10-01; ten positions, TOTALHOJD 230, no MW; recomputed mean 58.8947, 11.8103 (matches). Bulletin opinion piece re-fetched: quote verbatim; its datePublished is 2021-05-30, so I put that date in the source title (was 'about May 2021'). Chalmers 2023 'Ed SV 2021 10 _ 10' (veto column blank) confirmed: the MPD grant shows the kommun tillstyrkte, so this is a court refusal, not a veto. decision_date uses the MMD judgment (last ruling on the merits; MÖD most likely refused leave, LAGAKRAFT 2021-10-01), consistent with the SE4 rosendal precedent. Capacity estimate 6.0 MW per 230 m turbine is in the band. Change: Bulletin title date only."

@@ -1,0 +1,79 @@
+schema_version = 1
+slug = "stenshult-uddevalla"
+name = "Vindpark Stenshult (Rabbalshede Kraft)"
+kind = "onshore"
+developer = "Rabbalshede Kraft AB (556681-4652)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1356, 'Projekt Stenhult'). Uddevalla kommun lies wholly in SE3."
+county = "Västra Götaland"
+municipality = "Uddevalla"
+
+[location]
+lat = 58.266
+lon = 12.053
+precision_km = 1
+basis = "Mean of the six Vindbrukskollen turbine positions TIO1356-TIV1/4/6/8/9/10 (SWEREF99 TM E 326273-328112, N 6461650-6462438), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The midpoint of the project-area envelope (E 326058-328495, N 6461224-6462758) converts to 58.266, 12.056. The site (Stenshult 1:8) is in the east of Uddevalla kommun near the Lilla Edet border."
+
+[capacity]
+turbine_count = 6
+nameplate_mw = 21.0
+turbine_mw = 3.5
+hub_height_m = 120
+basis = "Vindbrukskollen turbine records for TIO1356 (6 positions): planned effect 3.5 MW each, total height 170 m, hub height 120 m, rotor diameter 101 m (6 x 3.5 = 21 MW). Darpö gives '6vk max 170m'. Rabbalshede's 2013 prospectus lists 6 turbines / 18 MW (flat 3 MW planning figure). We use the official register value."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Uddevalla kommun (veto: no tillstyrkan under 16 kap. 4 § MB); formal refusal by Länsstyrelsen Västra Götaland, miljöprövningsdelegationen, dnr 551-15418-2012"
+decision_date = 2014-03-03
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd filed 2010-05-28 (dnr 551-10002-2010) for a larger 'Projekt Stenhult' that also had 7 positions on the Lilla Edet side (VBK TIO922, same samråd dnr, now 'Inte aktuellt'; that 2010 layout is the same project's earlier stage, not a separate refusal). The application for the Uddevalla part, at most 6 turbines of 170 m, was received 2012-05-10. The MPD refused it on 2014-03-03 'pga kommunalt veto'; not appealed (Darpö; VBK LAGAKRAFT 2014-03-24). Chalmers 2023: 6 applied, 6 not granted, 6 because of the veto. Refused the same day as Ljungskile Norra and Ljungskile Hoven (separate sites). The kommun decision date was not found; decision_date is the MPD refusal."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2014 Tillstånd till vindkraftverk på Stenshult 1:8, Uddevalla'"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.appealed", "capacity.turbine_count", "developer", "municipality"]
+quote = "Ink 2012-05-10: Rabbalshede Kraft, 6vk max 170m (Vindpark Stenshult). MPD/Västra Götaland 2014-03-03; 15418-2012: Avslag pga kommunalt veto. SL 2020-02-07: Överklagades inte"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO1356 and TIO922 (Projekt Stenhult)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "municipality", "county", "rejection.decision_date", "rejection.final", "rejection.notes"]
+quote = "TIO1356: PROJNAMN Projekt Stenhult; Status Tillståndsansökan avslagen; KOMKOD Uddevalla; ELID SE3; ORGNAMN Rabbalshede Kraft AB; SAMR_DNR 551-10002-2010; ANS_INL 2012-05-10; ANS_DNR 551-15418-2012; ANS_BESLUT 2014-03-03; ANS_UTFALL Avslag. TIO922: Projekt Stenhult; KOMKOD Lilla Edet; SAMR_DNR 551-10002-2010; Inte aktuellt eller återkallad"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1356-TIV1/4/6/8/9/10"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIO1356-TIV1/4/6/8/9/10: STATUS Ej aktuell; TOTALHOJD 170; NAVHOJD 120; ROTDIAMETER 101; PLAN_EFFEKT_TOT 3.5 (each); e.g. TIV1 X_KOORD 326733 Y_KOORD 6462438"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson, Westander, 2023-10-11), appendix of applications 2014-2022"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.decided_by", "capacity.turbine_count"]
+quote = "Västra Götaland   Uddevalla   Stenshult   2014   6   6   6"
+
+[[sources]]
+url = "https://nyemissioner.se/wp-content/uploads/rights-issues/1626/prospekt.pdf"
+title = "Rabbalshede Kraft AB (publ), Inbjudan till teckning av aktier, företrädesemission 2013 (prospectus), project table"
+publisher = "Rabbalshede Kraft AB"
+accessed = 2026-12-17
+supports = ["capacity.basis", "developer"]
+quote = "Stenshult4   Uddevalla   6   18"
+
+[review]
+reviewed_by = "agent: 15A-review-R03"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Checked: Darpö entry verbatim (Ink 2012-05-10, '6vk max 170m', dnr 15418-2012, 'Avslag pga kommunalt veto'). VBK TIO1356 re-read: Uddevalla, ELID SE3, SAMR_DNR 551-10002-2010, ANS_INL 2012-05-10, ANS_DNR 551-15418-2012, ANS_BESLUT 2014-03-03 Avslag, LAGAKRAFT 2014-03-24; six positions 170 m / 120 m / 101 m / 3.5 MW; recomputed mean 58.2661, 12.0527 (matches). TIO922 (Lilla Edet, same samråd dnr, 7 positions of 180 m about 3-5 km further east, never applied for) is correctly treated as the earlier samråd layout, not a separate refusal. Chalmers 2023 'Stenshult 2014 6 6 6' and prospectus 'Stenshult4 Uddevalla 6 18' confirmed. Same MPD session as Ljungskile Norra/Hoven and Stenshult (2014-03-03); the three are separate VBK areas about 2-6 km apart, no overlap. No changes."

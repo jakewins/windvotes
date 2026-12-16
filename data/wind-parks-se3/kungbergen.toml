@@ -1,0 +1,71 @@
+schema_version = 1
+slug = "kungbergen"
+name = "Kungbergen (Eolus)"
+kind = "onshore"
+developer = "Eolus Vind AB (556389-3956)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1023, OMRID 1782-V-001). The site is in Filipstad kommun, Värmland, which lies wholly in SE3."
+county = "Värmland"
+municipality = "Filipstad"
+
+[location]
+lat = 59.786
+lon = 14.002
+precision_km = 2
+basis = "Vindbrukskollen TIO1023. The project-area envelope (SWEREF99 TM E 442228-445746, N 6625847-6629905) has its midpoint at 59.7854, 14.0022; the mean of the 18 VBK turbine positions converts to 59.7869, 14.0019 (sweref99tm_to_wgs84 in tools/compute-production, by us)."
+
+[capacity]
+turbine_count = 18
+nameplate_mw = 90.0
+turbine_mw = 5.0
+hub_height_m = 155
+basis = "Vindbrukskollen turbine records TIO1023-TIV1..TIV18: planned effect 5.0 MW each, total height 200 m, hub height 155 m, rotor 140 m; 18 x 5.0 = 90 MW. Chalmers 2023 confirms 18 turbines in the application. Caveat: 5.0 MW with a 140 m rotor is high for an application filed 2013-12-31 (RULES.md band for 180-200 m is 4-4.5 MW, giving 72-81 MW); the VBK figures may have been updated later in the process. We keep the registered value, as for other VBK-rated rows."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Filipstad kommun (municipal veto per Chalmers 2023, 18 of 18 turbines not granted because of the veto); the developer withdrew the application (VBK ANS_ATER 2016-03-03)"
+decision_date = 2016-03-03
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd 2013 (VBK SAMR_INL 2013-12-04, dnr 551-7875-2013). The permit application was filed on 2013-12-31 (VBK ANS_DNR '2013/216') and withdrawn on 2016-03-03 (VBK ANS_ATER). Chalmers/Westander 2023 list Filipstad/Kungbergen with the year of final decision 2016 and 18 of 18 turbines not granted because of the veto. No kommun protocol, press item or Eolus statement was found (web searches 2026-12-17), so the veto link rests on Chalmers 2023 alone (refusal confidence medium-high, as in INDEX). decision_date is the withdrawal date from VBK."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Bilaga: Veto per kommun)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2023-10-11"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "rejection.stage", "capacity.turbine_count"]
+quote = "Värmland Filipstad Kungbergen 2016 18 18 18 (columns: År slutligt beslut; Antal verk i ursprunglig ansökan; Totalt antal verk som ej fick tillstånd; Antal verk som ej fått tillstånd pga veto)"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1023 (Kungbergen)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date", "rejection.final"]
+quote = "TIO1023: PROJNAMN: Kungbergen; Status: Inte aktuellt eller återkallad; LANSKOD: Värmlands Län; KOMKOD: Filipstad; ELID: SE3; ORGNAMN: Eolus Vind AB; ANS_INL: 2013-12-31; ANS_DNR: 2013/216; ANS_ATER: 2016-03-03"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1023-TIV1 to TIO1023-TIV18"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIO1023-TIV1 ... TIO1023-TIV18: STATUS: Ej aktuell; TOTALHOJD: 200; NAVHOJD: 155; ROTDIAMETER: 140; PLAN_EFFEKT_TOT: 5.0"
+
+[[sources]]
+url = "https://www.filipstad.se/download/18.27447c4614b71012d482a5/1424412532376/KF150212.pdf"
+title = "Filipstads kommun, kommunfullmäktige, sammanträdesprotokoll 2015-02-12 (allmänhetens frågestund; motion on revising the vindbruksplan)"
+publisher = "Filipstads kommun"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "föreligger en stark intressekonflikt i områdena runt Grävlingkullarna och Kungbergen ... Vi föreslår en revidering av vindbruksplanen i sin helhet som starkt begränsar möjligheten till etableringar av storskaliga vindparker inom Filipstads kommun."
+
+[review]
+reviewed_by = "agent: 15A-review-R06"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read Chalmers 2023 (Filipstad Kungbergen 2016 18 18 18) and VBK TIO1023 (ELID SE3, SAMR 2013-12-04, ANS_INL 2013-12-31, ANS_DNR '2013/216', ANS_ATER 2016-03-03); turbine mean recomputed 59.7869, 14.0019: matches. CHANGE: added Filipstad KF 2015-02-12 protocol (Kungbergen opposition in frågestund and motion). Lieutenant flag 4 (5.0 MW for a 2013 application): the VBK record is odd - application only 4 weeks after samråd start and a dnr in kommun format, and 5.0 MW / 140 m rotor / 200 m tip is ahead of 2013 onshore practice, so the registered layout probably reflects a later revision; no source confirms what was filed in 2013. Kept 90 MW as the registered value (is_estimate false per the VBK-rated convention), but the lieutenant may prefer the 180-200 m band (4-4.5 MW, 72-81 MW). Veto link rests on Chalmers only."

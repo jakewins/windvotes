@@ -1,0 +1,78 @@
+schema_version = 1
+slug = "fagremo-2022"
+name = "Fägremo 240 m (Rabbalshede Kraft)"
+kind = "onshore"
+developer = "Rabbalshede Kraft AB (556681-4652)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Töreboda kommun, Västra Götaland, which lies wholly in SE3; Vindbrukskollen records ELID = SE3 for the project area (TIO347)."
+county = "Västra Götaland"
+municipality = "Töreboda"
+
+[location]
+lat = 58.812
+lon = 14.331
+precision_km = 2
+basis = "Mean of the 10 Vindbrukskollen turbine positions of TIO347 (SWEREF99 TM E 460538-462140, N 6517611-6520759), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production): 58.8121, 14.3307; positions span 58.797-58.826 N, 14.317-14.345 E. Envelope midpoint converts to 58.8101, 14.3291."
+
+[capacity]
+turbine_count = 10
+nameplate_mw = 40
+turbine_mw = 4.0
+basis = "estimate: 10 turbines x 4.0 MW = 40 MW, the capacity GlobalData (Power Technology) gives for the 10-turbine Rabbalshede project; it is a third-party database figure, not a permit text, hence is_estimate. Turbine count from VBK (10 records) and SVT 2019 (10 turbines of 240 m). The RULES band for 220-250 m tip (5.5-6.5 MW) would give 60 MW (the INDEX figure); 4.0 MW per turbine fits a 2019 application better but is not confirmed. VBK records carry no height or MW. Hub height unknown."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Mark- och miljödomstolen on appeal (VBK OVERKL_UTF Avslag; presumably Vänersborgs tingsrätt; case number and ruling not found)"
+decision_date = 2022-08-11
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Application filed 2019-07-12 with Länsstyrelsen Västra Götaland (dnr 28848-2019) for 10 turbines of about 240 m west of lake Unden. The MPD granted it on 2020-10-15 (VBK ANS_UTFALL Bifall); it was appealed (OVERKL_INL 2020-10-16), and the appeal ended in Avslag on 2022-08-11 (VBK), laga kraft 2022-08-25. Grounds = 'nature' (changed in review from 'other'): the Mariestads-Tidningen article of 2022-08-12, the day after the VBK appeal decision, is headlined 'Stopp för vindkraftpark: ”Tjädern riskerar att påverkas på ett förbjudet sätt”' (capercaillie, species-protection ban); the article body (403/paywall) and the ruling itself were not read (needs human browser check), so the link of the headline to Fägremo rests on the date, the URL and search-result summaries. SVT (2019-10-15) reports Töreboda kommunstyrelse had so far been positive, and Chalmers 2023 does not list this project, so it is not a municipal veto. Same site as the older Fägremo permit (VBK TIO144, Töreboda Vind AB, 18 turbines, change permit to 185 m in 2014/2015, never built, now 'Inte aktuellt'); the two VBK areas largely overlap. That earlier project was granted, not refused, so it does not form a competing refused row."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO347 (Fägremo, Rabbalshede) and TIO144 (Fägremo, Töreboda Vind)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection", "rejection.decided_by", "rejection.decision_date", "rejection.appealed", "rejection.final"]
+quote = "TIO347: PROJNAMN: Fägremo; Status: Tillståndsansökan avslagen; KOMKOD: Töreboda; ELID: SE3; ORGNAMN: Rabbalshede Kraft AB; ANS_INL: 2019-07-12; ANS_DNR: 28848-2019; ANS_BESLUT: 2020-10-15; ANS_UTFALL: Bifall; OVERKL_INL: 2020-10-16; OVERKL_BESL: 2022-08-11; OVERKL_UTF: Avslag; LAGAKRAFT: 2022-08-25. TIO144: Töreboda Vind AB; Status: Inte aktuellt eller återkallad"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO347-TIV1 to TIO347-TIV10"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "location.lat", "location.lon", "location.precision_km"]
+quote = "TIV_ID: TIO347-TIV1 ... TIO347-TIV10; PROJNAMN: Fägremo; STATUS: Ej aktuell; TOTALHOJD: (empty); PLAN_EFFEKT_TOT: (empty)"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/vast/vindkraftparken-hotar-turismen-i-tiveden"
+title = "Vindkraftparken hotar turismen i Tiveden"
+publisher = "SVT Nyheter Väst, 2019-10-15"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "rejection.notes"]
+quote = "Rabbalshede kraft vill bygga 10 vindkraft i området väster om sjön Unden. Varje vindkraftverk ska vara 240 meter höga. ... Tidigare planerades för 18 stycken 185 meter höga verk."
+
+[[sources]]
+url = "https://www.power-technology.com/marketdata/power-plant-profile-fagremo-wind-project-sweden/"
+title = "Power plant profile: Fagremo Wind Project, Sweden"
+publisher = "Power Technology (GlobalData)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw"]
+quote = "40MW onshore wind power project ... consists of 10 turbines ... being developed and currently owned by Rabbalshede Kraft"
+
+[[sources]]
+url = "https://www.mariestadstidningen.se/2022/08/12/stopp-for-vindkraftpark-tjadern-riskerar-att-paverkas-pa-ett-forbjudet-satt/"
+title = "Stopp för vindkraftpark: ”Tjädern riskerar att påverkas på ett förbjudet sätt” (headline only; article 403/paywall, needs human browser check)"
+publisher = "Mariestads-Tidningen, 2022-08-12"
+accessed = 2026-12-17
+supports = ["rejection.grounds"]
+quote = "Stopp för vindkraftpark: ”Tjädern riskerar att påverkas på ett förbjudet sätt”"
+
+[review]
+reviewed_by = "agent: 15A-review-R05"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "VBK TIO347 re-read (ELID SE3, MPD Bifall 2020-10-15, appeal Avslag 2022-08-11, laga kraft 2022-08-25); overlaps 72 % with the older granted, never-built TIO144 Fägremo (Töreboda Vind), which is an earlier grant, not a later approval, so this remains a refusal. SVT 2019-10-15 and Power Technology (40 MW, 10 turbines) re-fetched; quotes verbatim. CHANGE: grounds 'other' -> 'nature' with the Mariestads-Tidningen 2022-08-12 headline added as a source ('Tjädern riskerar att påverkas på ett förbjudet sätt'), published the day after the VBK appeal decision; article body and ruling not read (403/paywall), case number still unknown. Not a municipal veto (KS positive per SVT; MPD permit implies tillstyrkan; Chalmers 2023 does not list it). 40 MW is a third-party figure; RULES band would give 60 MW."

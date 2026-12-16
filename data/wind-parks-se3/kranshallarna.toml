@@ -1,0 +1,86 @@
+schema_version = 1
+slug = "kranshallarna"
+name = "Kranshällarna energipark, Skultuna (Rabbalshede Kraft)"
+kind = "onshore"
+developer = "Rabbalshede Kraft AB (556681-4652)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO453). The site is between Skultuna and Surahammar in Västerås kommun, Västmanland, which lies wholly in SE3."
+county = "Västmanland"
+municipality = "Västerås"
+
+[location]
+lat = 59.731
+lon = 16.329
+precision_km = 4
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO453 (SWEREF99 TM E 571981-577517, N 6618549-6625777, area about 23 km2), converted to WGS84 by us. The 28 VBK turbine records have no coordinates."
+
+[capacity]
+turbine_count = 28
+nameplate_mw = 190
+turbine_mw = 6.8
+basis = "estimate: 28 turbines x 6.8 MW (wind only; the planned solar and battery parts are not counted). Turbine count from SVT and Liberalerna Västerås (28 vindkraftverk) and the 28 VBK turbine records; VBK gives TOTALHOJD 290 m for each. No source states MW. 6.8 MW is within the 6.5-7 MW band for >250 m total height. Hub height unknown."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Västerås kommun: a political majority (M, SD, L and KD) said in the samråd phase that they would say no; no formal kommun decision. Rabbalshede Kraft then withdrew."
+decision_date = 2026-03-02
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "decision_date is the SVT publication date (2026-03-02) of the report that Rabbalshede had dropped the project; the exact withdrawal date was not found. History: samråd filed with Länsstyrelsen Västmanland 2024-12-20 (VBK dnr 7298-2024), BMP decision 2025-02-25. The project combined 28 turbines of 290 m with solar and battery storage. During 2025 L, KD, M and SD said no; S, C, V and MP said they would wait for a formal application. Rabbalshede's Tobias Nylander told SVT: 'Vi fick politisk majoritet emot oss redan i samrådsfasen', and that a permit application was not worth the time and money without political support in Västerås. No permit application was filed and no formal 16 kap. 4 § decision was taken, so refusal confidence is medium (withdrawal citing the expected veto, as allowed by the scope rules). VBK status is now 'Inte aktuellt eller återkallad'. Westander's list of 2025 kommun decisions has one Västerås row, 'Samråd Veto', which is most likely this project: Westander counts the parties' stated no in 2025 as a samråd-stage veto. decision_date stays at the 2026 withdrawal report because no single 2025 decision date is known."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/vastmanland/politiskt-motstand-stoppar-vindkraftspark-i-skultuna-foretaget-inte-vart"
+title = "Politiskt motstånd stoppar vindkraftspark i Skultuna – företaget: ”Inte värt”"
+publisher = "SVT Nyheter Västmanland"
+accessed = 2026-12-17
+supports = ["rejection", "developer", "capacity.turbine_count", "name"]
+quote = "Det blir inga vindkraftssnurror i Kranshällarna mellan Skultuna och Surahammar. ... Vi fick politisk majoritet emot oss redan i samrådsfasen. (Publicerad 2 mars 2026)"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/vastmanland/trogt-for-vindkraft-i-vastmanland"
+title = "Trögt för vindkraft i Västmanland"
+publisher = "SVT Nyheter Västmanland"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.stage"]
+quote = "Företaget som vill bygga en park mellan Skultuna och Surahammar har dragit sig ur efter att flera politiska partier i Västerås sa att de skulle säga nej till parken."
+
+[[sources]]
+url = "https://vasteras.liberalerna.se/pdf-to-post/pdf/4252"
+title = "Vindkraftpark i Skultuna"
+publisher = "Liberalerna Västerås"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "rejection.decision_body"]
+quote = "en energipark av den här typen som innebär 28 vindkraftverk, solkraft och batterilagring ... Ett tydligt nej från flera partier, inklusive Kristdemokraterna, Moderaterna och Sverigedemokraterna"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO453 (Kranshällarna)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "developer"]
+quote = "TIO453: PROJNAMN: Kranshällarna; Status: Inte aktuellt eller återkallad; KOMKOD: Västerås; ELID: SE3; ORGNAMN: Rabbalshede Kraft AB; SAMR_INL: 2024-12-20; SAMR_DNR: 7298-2024; SAMR_BESLUT_BMP: 2025-02-25"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, 28 records TIO453-TIV*"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count"]
+quote = "TIV_ID: TIO453-TIV5 (one of 28); PROJNAMN: Kranshällarna; STATUS: Ej aktuell; TOTALHOJD: 290"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021-2025 (Westander, 2026-02-23), section 8 'Kommunala beslut 2025'"
+publisher = "Green Power Sweden / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds"]
+quote = "Västmanland            Västerås         Samråd           Veto"
+
+[review]
+reviewed_by = "agent: 15A-review-R07"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "SVT 2026-03-02 re-read: 'Det blir inga vindkraftssnurror i Kranshällarna mellan Skultuna och Surahammar' and Nylander: 'Vi fick politisk majoritet emot oss redan i samrådsfasen', plus that an application was not worth it without political support in Västerås. M, SD, L and KD said no; S, C, V and MP would wait. This SVT article does name the project (INDEX's note that SVT does not name it refers only to the 2026-04-13 'Trögt' article, whose quote is also verbatim). Liberalerna PDF re-read: '28 vindkraftverk, solkraft och batterilagring' and 'Ett tydligt nej från flera partier, inklusive Kristdemokraterna, Moderaterna och Sverigedemokraterna' are verbatim. VBK TIO453: SE3, Västerås, 28 turbines at 290 m, midpoint 59.7312, 16.3294, which matches. Lead decision #6 is met: the developer stopped and cited the political majority. Added: Westander 2025 'Västmanland Västerås Samråd Veto', which counts it as a 2025 samråd veto. No field changes. Caveats: no formal kommun decision, so medium; the date is the SVT report date, and Westander puts the veto in 2025; MW is a band estimate; wind part only."

@@ -1,0 +1,88 @@
+schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 15A lieutenant: out of scope (conservative; LEAD-DECISIONS #6, SE4 Liasjön precedent). No municipal body voted; the developer's stated reason was to let the kommun make its wind plan (SVT, SR 2022-05-06), though Chalmers and Westander count it as a veto. Reviewer R10 disputed it. NEEDS SIGN-OFF together with the other party-majority stops."
+slug = "hogsjon"
+name = "Högsjön (Holmen)"
+kind = "onshore"
+developer = "Holmen Energi AB (556524-8456)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO27, Högsjön). The site is north of Finspång, Östergötland, which lies wholly in SE3."
+county = "Östergötland"
+municipality = "Finspång"
+
+[location]
+lat = 58.827
+lon = 15.648
+precision_km = 2
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO27 (SWEREF99 TM E 534648-540223, N 6518681-6523056), converted to WGS84 by us with the sweref99tm_to_wgs84 formula in tools/compute-production. The mean of the 14 VBK turbine positions converts to 58.824, 15.650."
+
+[capacity]
+turbine_count = 14
+nameplate_mw = 92.4
+turbine_mw = 6.6
+basis = "estimate: 14 turbines x 6.6 MW. 14 turbines (SVT, Chalmers 2023, and 14 VBK turbine records) with a total height of 290 m (VBK TOTALHOJD 290 for all 14). No source found states MW (VBK PLAN_EFFEKT_TOT is empty). 6.6 MW is inside the RULES.md 6.5-7 MW band for >250 m tip height (range 91-98 MW). Holmen's technical description (holmen.com) returned HTTP 500 and needs a human browser check. Hub height unknown."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Finspångs kommun (kommunstyrelsens ordförande Ulrika Jeansson (S) announced that the kommun would use its veto); Holmen withdrew the application"
+decision_date = 2022-05-05
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd 2020 (VBK SAMR_INL 2020-09-02). Holmen filed one application in late October 2021 covering 32 turbines in two areas: 14 at Högsjön in Finspång and 18 at Klintaberget (VBK: Högsjön dnr 19198-2021, Klintaberget dnr 19201-2021, both filed 2021-10-22). On 2021-11-12 SVT reported that the Social Democrats, the largest party in Finspång, had decided to say no, and the KS chair said that if Holmen kept pursuing the application the kommun would use its veto; L and SD in Finspång were also against. Holmen withdrew the Finspång part on 2022-05-05 (VBK ANS_ATER for TIO27 and the same date on TIO902). Chalmers 2023 records Högsjön as finally decided in 2022 with all 14 turbines not permitted because of the veto. No formal KF vote on Högsjön was found; the case is a withdrawal after a stated veto, so stage = withdrawn and decision_date = the withdrawal date. Holmen's own stated reason was to let the kommun make its wind plan: SVT 2022-05-06 ('Holmen drar tillbaka sina ansökningar om att bygga vindkraft i Finspång i väntan på att kommunen tar fram en vindkraftsplan') and SR P4 Östergötland 2022-05-06 ('Anledningen är att Finspångs kommunfullmäktige beslutat att göra en vindbruksplan'). Holmen's withdrawal letter (quoted by the opposition group RVNO, 2022-05-06) gives no reason. Holmen's own documents return HTTP 500 (needs human browser check). Klintaberget is a separate row (klintaberget): its Finspång positions were withdrawn the same day, and its Norrköping part was vetoed in 2023."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/ost/s-i-finspang-sager-nej-till-vindkraftsplaner"
+title = "S i Finspång säger nej till vindkraftsplaner"
+publisher = "SVT Nyheter Öst"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "capacity.turbine_count", "developer"]
+quote = "Publicerad 12 november 2021 ... gällde den 32 vindkraftverk fördelade på 14 verk i området Högsjö i Finspångs kommun och 18 verk i området Klintaberget i Norrköpings kommun. ... Om Holmen fortsätter att driva den aktuella ansökan kommer kommunen att utnyttja sin rätt till kommunalt veto, enligt Jeansson (S)."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson/Westander, 2023), Bilaga: Veto per kommun"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "capacity.turbine_count"]
+quote = "Östergötland  Finspång  Högsjön  2022  14    14  14 (columns: år slutligt beslut, antal verk i ursprunglig ansökan, godkända, ej fått tillstånd, ej fått tillstånd pga veto)"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO27 (Högsjön); turbine records TIO27-TIV1..TIV14 in VBK_miljotillstand_vindkraftverk"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date", "rejection.stage", "capacity.turbine_count"]
+quote = "PROJNAMN: Högsjön; Status: Inte aktuellt eller återkallad; KOMKOD: Finspång; ELID: SE3; ORGNAMN: Holmen energi AB; SAMR_INL: 2020-09-02; ANS_INL: 2021-10-22; ANS_DNR: 19198-2021; ANS_ATER: 2022-05-05 (14 turbine records, TOTALHOJD 290)"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/ost/holmen-lagger-vindkraftsplaner-i-finspang-pa-is"
+title = "Holmen lägger vindkraftsplaner i Finspång på is (published 2022-05-06)"
+publisher = "SVT Nyheter Öst"
+accessed = 2026-12-17
+supports = ["rejection.notes", "rejection.stage"]
+quote = "Holmen drar tillbaka sina ansökningar om att bygga vindkraft i Finspång i väntan på att kommunen tar fram en vindkraftsplan. ... – Ja, vi avvaktar så kommunen får ta fram sin plan i lugn och ro, säger Nils Ringborg, talesperson för Holmens vindkraft i Östergötland, till SVT."
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/holmen-tar-tillbaka-planer-pa-vindkraft-i-finspang"
+title = "Holmen tar tillbaka planer på vindkraft i Finspång (published 2022-05-06)"
+publisher = "Sveriges Radio P4 Östergötland"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "Holmen drar tillbaka sin ansökan om att bygga vindkraft i Finspångs kommun. Anledningen är att Finspångs kommunfullmäktige beslutat att göra en vindbruksplan som Holmen menar att kommunen ska få göra i lugn och ro."
+
+[[sources]]
+url = "https://rvno.se/holmen-drar-tillbaka-ansokan-om-hogsjon-och-delar-av-klintaberget/"
+title = "Holmen drar tillbaka ansökan om Högsjön och delar av Klintaberget (published 2022-05-06)"
+publisher = "Rättvisa Vindar Norra Östergötland (opposition group)"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.stage"]
+quote = "Igår meddelade Holmen att man återkallar hela sin ansökan gällande Högsjön norr om Finspång ... ”Holmen Energi AB återkallar härmed sin ansökan om tillstånd att upprätta vindkraftsanläggningen Högsjön, diarienummer 19198-2021, i dess helhet samt hemställer om att ärendet avskrivs från vidare handläggning.”"
+
+[review]
+reviewed_by = "agent: 15A-review-R10"
+reviewed_on = 2026-12-17
+verdict = "disputed"
+notes = "Re-checked: SVT 2021-11-12 (fetched; quote verbatim: S decided at a member meeting to say no; KS chair Jeansson (S): if Holmen continues 'kommer kommunen att utnyttja sin rätt till kommunalt veto'); Chalmers 2023 row 'Högsjön 2022 14 14 14' verbatim; VBK TIO27 (ELID SE3, 14 x 290 m, ANS_ATER 2022-05-05); our conversion of the 14 positions gives 58.824, 15.650 (matches). No overlap with any other VBK area. Capacity estimate band fine. ADDED the developer's stated reason, which the author could not check: SVT and SR (both 2022-05-06) say Holmen withdrew to let the kommun make its wind plan (SR: because KF had decided to make a vindbruksplan); RVNO quotes the withdrawal letter, which gives no reason. DISPUTED under LEAD-DECISIONS #6: no municipal body voted on the veto (a party decision plus the KS chair's statement), and the developer's own words give another reason (the wind plan), which is the Liasjön 'out' pattern; what links the stop to the veto is Chalmers/Westander coding it as 14 turbines stopped by veto (and it fits Westander's Östergötland 2021-24 total in INDEX) and the KS chair's public veto threat 6 months earlier. Recommendation: lead decides between IN at refusal confidence medium (as INDEX has it) and Uncertain. If it goes to Uncertain, the 6 withdrawn Finspång turbines of Klintaberget stay out for the same reason."

@@ -1,0 +1,78 @@
+schema_version = 1
+slug = "vartofta"
+name = "Vartofta Gård (Eolus)"
+kind = "onshore"
+developer = "Eolus Vind AB (556389-3956)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Falköpings kommun, Västra Götaland, which lies wholly in SE3; Vindbrukskollen records ELID = SE3 for the project area (TIO879). (Darpö and Chalmers place the project in 'Varberg', which is wrong: the court case concerns Vartofta 2:7 in Falköpings kommun. Varberg would also be SE3.)"
+county = "Västra Götaland"
+municipality = "Falköping"
+
+[location]
+lat = 58.085
+lon = 13.658
+precision_km = 1
+basis = "Mean of the 2 Vindbrukskollen turbine positions of TIO879 (SWEREF99 TM N 6438617-6439128, E 420611-421062), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production): 58.0847, 13.6575; same as the VBK area centroid. The MMD places the permitted turbine about 650 m west of Vartoftasjön."
+
+[capacity]
+turbine_count = 2
+nameplate_mw = 6.6
+turbine_mw = 3.3
+basis = "estimate: 2 turbines x 3.3 MW. Darpö gives the application as 2 turbines of 175 m ('2vk/175m'), applied 2013-12-13; the MMD judgment confirms a 175 m total height. No MW rating found (VBK has none); RULES band for 2013-2015 applications with tip <= 180 m (3.0-3.6 MW), midpoint 3.3 MW. Only one turbine was ever permitted (MPD), so 3.3 MW is the lower bound if one reads the refusal as of the permitted turbine only. Hub height not stated."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Vänersborgs tingsrätt, mark- och miljödomstolen (mål M 2752-15)"
+decision_date = 2016-01-26
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Eolus applied 2013-12-13 for 2 turbines of 175 m at Vartofta 2:7 (dnr 551-41046-2013). The MPD Västra Götaland granted 1 turbine ('Vartofta 1 (verk 1)') on 2015-06-17 and did not grant the second. Neighbours appealed. On 2016-01-26 the MMD Vänersborg set aside the permit: the site lies in a riksintresse for nature conservation, about 650 m from Vartoftasjön, a high-value bird site (breeding red kite and marsh harrier; curlew and wood sandpiper), judged a high-risk location with risk of collisions and habitat loss. Legally binding (Darpö: 'Laga kraft'; VBK LAGAKRAFT 2016-02-16). Not a municipal veto (Chalmers 2023 lists it with 2 turbines not granted and none because of the veto). Both Darpö and Chalmers label the kommun 'Varberg'; the court judgment and VBK show it is Falköping, so it must not be counted again for Halland."
+
+[[sources]]
+url = "https://birdlife.se/wp-content/uploads/2018/12/V%C3%A4nersborgs-TR-M-2752-15-Dom-2016-01-26.pdf"
+title = "Vänersborgs tingsrätt, mark- och miljödomstolen, dom 2016-01-26, mål M 2752-15 (Vartofta 2:7, Falköping)"
+publisher = "Vänersborgs tingsrätt (hosted by BirdLife Sverige)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.appealed", "developer", "municipality", "capacity.basis"]
+quote = "Mark- och miljödomstolen upphäver Miljöprövningsdelegationens vid Länsstyrelsen i Västra Götalands län beslut den 17 juni 2015, dnr 551-41046-2013, såvitt avser tillstånd till uppförande och drift av vindkraftverk, i beslutet benämnt ”Vartofta 1 (verk 1)”."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), p. 33, entry '2015 Tillstånd till vindkraftverk på Vartofta, Varberg'"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decision_date", "rejection.grounds", "rejection.final", "capacity.turbine_count", "capacity.basis"]
+quote = "Ink 2013-12-13: Eolus Vind, 2vk/175m. MPD/Västra Götaland 2015-06-17; 41046-2013: Tillstånd 1vk/175m ... MMD/Vänersborg 2016-01-26; M 2752-15: Enskilda överklagade. MMD: RI för naturvård, Vartoftasjön viktig fågellokal, flera arter, avslag på tillståndsansökan. SL 2020-02-07: Laga kraft."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO879 (Vartofta Gård)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date", "rejection.final"]
+quote = "PROJNAMN: Vartofta Gård; Status: Tillståndsansökan avslagen; KOMKOD: Falköping; ELID: SE3; ORGNAMN: Eolus Vind AB; ANS_DNR: 551-41046-2013; ANS_BESLUT: 2015-06-17; ANS_UTFALL: Bifall; OVERKL_BESL: 2016-01-26; OVERKL_UTF: Avslag; LAGAKRAFT: 2016-02-16"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO879-TIV1..2"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon"]
+quote = "TIO879-TIV1 Y_KOORD 6439128 X_KOORD 420611; TIO879-TIV2 Y_KOORD 6438617 X_KOORD 421062; STATUS: Ej aktuell"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Chalmers 2023 report on municipal veto 2014-2022, appendix table (p. 68): applied / granted / not granted / not granted because of veto"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "capacity.turbine_count"]
+quote = "Västra Götaland   Varberg   Vartofta   2016   2   2"
+
+[review]
+reviewed_by = "agent: 15A-review-R04"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-fetched the MMD judgment (BirdLife copy, M 2752-15, 2016-01-26). The quoted ruling is verbatim (\"upphäver ... beslut den 17 juni 2015, dnr 551-41046-2013 ... Vartofta 1 (verk 1)\"); Eolus Vind 556389-3956 is the counterparty; the site lies about 650 m west of Vartoftasjön in a riksintresse for nature conservation, with red kite and marsh harrier, so grounds = nature. Darpö entry verbatim; Chalmers row (2/2, veto column empty) verbatim. VBK TIO879 re-read: Falköping, ELID SE3, ANS_BESLUT 2015-06-17 Bifall, OVERKL_BESL 2016-01-26 Avslag, LAGAKRAFT 2016-02-16; my conversion gives 58.0847, 13.6575, as in the file. The author is right that Darpö and Chalmers label the kommun \"Varberg\" by mistake; one row only. Capacity 2 x 3.3 MW (est, band) is reasonable; one turbine was refused by the MPD and the other by the MMD. No changes."

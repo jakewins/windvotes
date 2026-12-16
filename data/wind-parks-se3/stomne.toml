@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "stomne"
+name = "Stömne (SR Energy / Stena Renewable)"
+kind = "onshore"
+developer = "SR Energy AB (556711-9549) per VBK; SVT names Stena Renewable AB as the planner"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO236, OMRID 1784-V-001). The site is in Arvika kommun, Värmland, which lies wholly in SE3."
+county = "Värmland"
+municipality = "Arvika"
+
+[location]
+lat = 59.421
+lon = 12.702
+precision_km = 2
+basis = "Vindbrukskollen TIO236. The project-area envelope (SWEREF99 TM E 367049-371852, N 6585717-6592907) has its midpoint at 59.4226, 12.6992; the mean of the 15 VBK turbine positions with coordinates (all 240 m) converts to 59.4203, 12.7056 (sweref99tm_to_wgs84 in tools/compute-production, by us). We use the average."
+
+[capacity]
+turbine_count = 15
+nameplate_mw = 90.0
+turbine_mw = 6.0
+basis = "estimate: 15 turbines x 6.0 MW. Chalmers 2023 gives 15 turbines in the application. VBK TIO236 holds 21 positions: 15 with coordinates and total height 240 m (the application layout) and 6 without coordinates at 280 m (hub 195 m, rotor 200 m; probably left over from the samråd, when SVT reported 21 turbines). No MW figure is registered. For 220-250 m total height RULES.md gives 5.5-6.5 MW; we use the midpoint 6.0 MW (range 82.5-97.5 MW). Hub height not stated for the 240 m positions, so left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Arvika kommun: majority in kommunfullmäktige for using the municipal veto after Socialdemokraterna i Arvika decided on 2020-02-18 to back it; the developer then withdrew the application (VBK ANS_ATER 2020-06-11)"
+decision_date = 2020-06-11
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd 2019 (VBK SAMR_INL 2019-01-11, dnr 343-2019) for up to 21 turbines. The permit application was filed on 2019-12-20 (dnr 8450-2019) for 15 turbines. SVT (2020-02-20) reported that Socialdemokraterna i Arvika had decided to say yes to the municipal veto, which gave the no side a majority in kommunfullmäktige ('Planerna stoppas'). The application was withdrawn on 2020-06-11 (VBK ANS_ATER) before a formal KF vote was found. Chalmers/Westander 2023 list Arvika/Stömne 2020 with 15 of 15 turbines not granted because of the veto. decision_date is the withdrawal date; the decisive political step was the S decision of 2020-02-18. No kommun protocol was read."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/varmland/socialdemokraterna-sager-nej-till-vindkraft-i-stomne"
+title = "Socialdemokraterna säger nej till vindkraft i Stömne"
+publisher = "SVT Nyheter Värmland, 2020-02-20"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.grounds", "developer"]
+quote = "beslutades att säga ja till det veto som Arvika kommun kan använda ... nej-sidan majoritet i kommunfullmäktige ... planera 21 vindkraftverk i Stömne"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Bilaga: Veto per kommun)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2023-10-11"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "capacity.turbine_count"]
+quote = "Värmland Arvika Stömne 2020 15 15 15"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO236 (Stömne)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date", "rejection.stage", "rejection.final"]
+quote = "TIO236: PROJNAMN: Stömne; Status: Inte aktuellt eller återkallad; LANSKOD: Värmlands Län; KOMKOD: Arvika; ELID: SE3; ORGNAMN: SR Energy AB; ANS_INL: 2019-12-20; ANS_DNR: 8450-2019; ANS_ATER: 2020-06-11"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO236-TIV1 to TIO236-TIV21"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "location.lat", "location.lon"]
+quote = "TIO236-TIV1 ... TIV15: STATUS: Ej aktuell; TOTALHOJD: 240 (with coordinates); TIO236-TIV16 ... TIV21: TOTALHOJD: 280; NAVHOJD: 195; ROTDIAMETER: 200; Y_KOORD: 0"
+
+[review]
+reviewed_by = "agent: 15A-review-R06"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read SVT 2020-02-20 (S decided to back the veto, giving the no side a KF majority; company named Stena Renewable AB; 21 turbines at samråd), Chalmers 2023 (Arvika Stömne 2020 15 15 15) and VBK TIO236 (ELID SE3, ANS 2019-12-20, ANS_ATER 2020-06-11; 21 rows, 15 with coordinates at 240 m, 6 at 280 m without coordinates); location recomputed 59.4203, 12.7056: matches. No changes. Caveat for the lieutenant: no formal KS/KF avstyrkan; the stop rests on a party-majority decision plus Chalmers' explicit veto classification (under LEAD-DECISIONS #6 this is stronger than Röknölen because Chalmers names the project, but no developer statement was found). MW is a 6.0 MW band estimate for 240 m."

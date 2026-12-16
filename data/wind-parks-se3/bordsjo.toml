@@ -1,0 +1,71 @@
+schema_version = 1
+slug = "bordsjo"
+name = "Bordsjö vindbrukspark (BayWa)"
+kind = "onshore"
+developer = "BayWa r.e. Scandinavia AB (556885-6503)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO581, Bordsjö Vindbrukspark), in Aneby kommun; every VBK area in Aneby has ELID SE3."
+county = "Jönköping"
+municipality = "Aneby"
+
+[location]
+lat = 57.850
+lon = 14.956
+precision_km = 3
+basis = "Mean of the 14 Vindbrukskollen turbine positions with coordinates for TIO581 (SWEREF99 TM; VBK has 15 turbine records), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production); they span 57.831-57.873 N, 14.936-14.974 E. The VBK envelope midpoint (E 495992-498646, N 6409585-6414727) converts to 57.852, 14.955."
+
+[capacity]
+turbine_count = 14
+nameplate_mw = 77
+turbine_mw = 5.5
+hub_height_m = 185
+basis = "estimate: 14 turbines x 5.5 MW. Chalmers 2023 gives 14 turbines applied (all 14 not granted). VBK has 15 turbine records, all total height 250 m, hub height 185 m, rotor 130 m, with no MW; the 15th position may be a layout alternative, so we keep 14 (15 x 5.5 = 82.5 MW would be the upper end). 5.5 MW is the lower end of the RULES.md band of 5.5-6.5 MW for 220-250 m total height; a 130 m rotor fits a roughly 5-6 MW machine."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Mark- och miljödomstolen (Växjö tingsrätt; case number not found), on appeal against the permit granted by Miljöprövningsdelegationen, Länsstyrelsen Östergötlands län (2019-06-13, dnr 13297-2016)"
+decision_date = 2021-02-10
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Samråd 2013 (VBK SAMR_INL 2013-11-08). BayWa applied to the MPD Östergötland on 2016-12-27 (dnr 13297-2016). The MPD granted a permit on 2019-06-13 (VBK ANS_UTFALL 'Bifall'). It was appealed (VBK OVERKL_INL 2019-06-26) and the appeal instance refused the application: VBK OVERKL_BESL 2021-02-10, OVERKL_UTF 'Avslag', LAGAKRAFT 2021-06-03 (the gap suggests a further appeal to MÖD that was not given leave, but this is not confirmed). Grounds: in MÖD M 610-21 (2022-04-26, Stora Lönhult, also in Aneby), appealing neighbours state that the nearby Bordsjö application was refused by the mark- och miljödomstolen because of the impact on birds. That is a party's statement, not the ruling itself, which we did not find; grounds = 'nature' is therefore medium confidence. Not a municipal veto: Chalmers 2023 lists Aneby Bordsjö with 14 applied and 14 not granted, none because of the veto. Chalmers gives the final decision year as 2020 while VBK gives 2021-02-10; we use the VBK date."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO581 (Bordsjö Vindbrukspark)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "county", "municipality", "developer", "rejection.decided_by", "rejection.decision_date", "rejection.appealed", "rejection.final", "location.lat", "location.lon"]
+quote = "TIO581: PROJNAMN: Bordsjö Vindbrukspark; Status: Tillståndsansökan avslagen; KOMKOD: Aneby; ELID: SE3; ORGNAMN: BayWa r.e. Scandinavia AB; ANS_INL: 2016-12-27; ANS_DNR: 13297-2016; ANS_BESLUT: 2019-06-13; ANS_UTFALL: Bifall; OVERKL_INL: 2019-06-26; OVERKL_BESL: 2021-02-10; OVERKL_UTF: Avslag; LAGAKRAFT: 2021-06-03"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO581-TIV*"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.hub_height_m", "capacity.basis", "location.lat", "location.lon"]
+quote = "TIO581 turbine records (15): STATUS: Ej aktuell; TOTALHOJD: 250; NAVHOJD: 185; ROTDIAMETER: 130; PLAN_EFFEKT_TOT: (empty)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Bilaga: Veto per kommun)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi (Johnsson, Henryson, Westander, Magnusson), 2023-10-11"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "rejection.grounds"]
+quote = "Jönköpings län            Aneby                         Bordsjö                             2020             14                        14"
+
+[[sources]]
+url = "https://www.domstol.se/globalassets/filer/domstol/markochmiljooverdomstolen/avgoranden/2022/m-610-21-dom-2022-04-26.pdf"
+title = "Mark- och miljööverdomstolen, dom 2022-04-26, mål M 610-21 (Lönhult Vind AB, Aneby)"
+publisher = "Svea hovrätt, Mark- och miljööverdomstolen"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.decided_by"]
+quote = "En ansökan om tillstånd till vindkraft i det närliggande Bordsjöområdet har avslagits av mark- och miljödomstolen med hänvisning till påverkan på fågellivet."
+
+[review]
+reviewed_by = "agent: 15A-review-R11"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read VBK TIO581 (ELID SE3, BayWa, ANS 2016-12-27 dnr 13297-2016, MPD Bifall 2019-06-13, OVERKL Avslag 2021-02-10, LAGAKRAFT 2021-06-03) and 15 turbine records (250 m, hub 185 m, rotor 130 m). Downloaded MÖD M 610-21 and extracted text: the Bordsjö sentence is verbatim and is part of the neighbours' (ML, RL, LR) submission, as the author says, so grounds = nature is medium confidence. Chalmers 2023 'Aneby Bordsjö 2020 14 / 14', no veto column: not a municipal veto. A permit granted then refused on appeal is a court refusal (decided_by court, stage appeal, final true): correct. Capacity 14 x 5.5 = 77 MW estimate is at the low end of the 250 m band; 6.0 would give 84 MW. Caveats: MMD case number and ruling not found (web search gave only M 610-21); Chalmers year 2020 vs VBK 2021-02-10. No changes."

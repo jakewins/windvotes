@@ -1,0 +1,80 @@
+schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 15A lieutenant: out of scope. The only refusal (KF veto 2021-09-28) was annulled by Förvaltningsrätten on 2021-12-13, which reinstated the earlier KS yes; no later refusal was found. Reviewer R03 disputed it."
+slug = "skottfjallet"
+name = "Skottfjället, new application 8 x 220 m (Arise)"
+kind = "onshore"
+developer = "Arise (VBK: Arise Windpower AB, holder of the earlier Skottfjället permit)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the Skottfjället project area of Arise's earlier permit (TIO655); the new application is on the same hill. Munkedal kommun in Bohuslän lies wholly in SE3."
+county = "Västra Götaland"
+municipality = "Munkedal"
+
+[location]
+lat = 58.496
+lon = 11.521
+precision_km = 2
+basis = "Mean of the 13 Vindbrukskollen turbine positions of the 2012 permit layout (TIO655-TIV1..TIV13; SWEREF99 TM E 296023-298546, N 6488108-6489933), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The 8-turbine layout of the new application is not in VBK; we assume it is on the same hill (Bohusläningen describes it as the same Skottfjället site that already had the 13-turbine permit), hence 2 km precision."
+
+[capacity]
+turbine_count = 8
+nameplate_mw = 48.0
+turbine_mw = 6.0
+basis = "estimate: 8 turbines x 6.0 MW. Count and height from Bohusläningen and Sveriges Radio coverage (Arise sought an environmental permit for eight turbines of 220 m). No MW figure found. RULES band for 220-250 m tip is 5.5-6.5 MW; we use 6.0 MW (range 44-52 MW). Hub height unknown, left out. For comparison, the 2012 permit (never built) was for 13 turbines of 150 m; VBK gives 2.5 MW for 12 of the 13 positions."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Munkedals kommunfullmäktige (voted the proposal to tillstyrka down on 2021-09-28); the KF decision was annulled by Förvaltningsrätten in December 2021 (laglighetsprövning)"
+decision_date = 2021-09-28
+stage = "application"
+grounds = "municipal_veto"
+appealed = true
+final = false
+notes = "Arise held a 2009 application for 13 turbines of 150 m on Skottfjället (VBK TIO655, dnr 551-56279-2009), granted by the MPD on 2011-10-27 and on appeal on 2012-05-22, but never built; VBK now marks it 'Inte aktuellt eller återkallad' (IGANGTID 2022-06-14). Arise then applied for a new permit for 8 turbines of 220 m (about SEK 0.5 bn). Munkedal kommunstyrelse said yes in May 2021. After M, KD and SD changed position (SR 2021-09-05), kommunfullmäktige voted the proposal down on 2021-09-28, which stopped the project. The opposition (Liza Kettil, S) sought laglighetsprövning, and in December 2021 Förvaltningsrätten found the KF decision unlawful (no proper decision basis), so the May KS 'yes' formally stood again; the ruling could be appealed to Kammarrätten, and kommunalråd Christoffer Rungberg (M) said a new ärende was the most likely next step. We found no later KF/KS decision, no MPD decision and no VBK record of the new application, so what happened after December 2021 is unknown. Chalmers 2023 counts Skottfjället as a final 2021 decision with 8 of 8 turbines not granted because of the veto. final = false because the KF veto itself was annulled and no later refusal was found (refusal confidence medium in INDEX); the project has not proceeded as far as we can see. Barfendalsvanner.se (local opposition group) has more history; the page is very long and was only partly readable."
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/klart-nu-stoppas-vindkraftsparken-pa-skottfjall"
+title = "Klart: Nu stoppas vindkraftsparken på Skottfjället (P4 Väst, 2021-09-28)"
+publisher = "Sveriges Radio"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.decision_body", "rejection.grounds"]
+quote = "Förslaget röstades ner, trots att företaget som vill bygga vindkraftverken tidigare fått ja från kommunen."
+
+[[sources]]
+url = "https://bohuslaningen.se/nyheter/munkedal/beslut-om-stopp-f%C3%B6r-vindkraft-p%C3%A5-skottfj%C3%A4llet-rivs-upp-1.61388323"
+title = "Beslut om stopp för vindkraft på Skottfjället rivs upp (2021-12-13)"
+publisher = "Bohusläningen"
+accessed = 2026-12-17
+supports = ["rejection.final", "rejection.notes", "rejection.appealed", "capacity.turbine_count", "capacity.basis", "developer"]
+quote = "Det här innebär att det beslut som togs i maj gäller och att satsningen kan genomföras ... I maj i år sade kommunstyrelsen i Munkedal ja till den planerade satsningen på åtta vindkraftverk med en höjd av 220 meter vardera. ... Det mesta lutar åt att vi kommer att starta ett nytt ärende och ta fram underlag innan det är dags att ta beslut i frågan"
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/politikernas-tvarvandning-nej-till-vindkraft-pa-skottfjallet"
+title = "Politikernas tvärvändning: Nej till vindkraft på Skottfjället (P4 Väst, 2021-09-05)"
+publisher = "Sveriges Radio"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "Jag bedömer att vi har en majoritet i frågan så att det kommer att bli ett nej."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson, Westander, 2023-10-11), appendix of applications 2014-2022"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.decided_by", "capacity.turbine_count"]
+quote = "Västra Götaland   Munkedal   Skottfjället   2021   8   8   8"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade and _vindkraftverk, record TIO655 (Skottfjället, 2009 application)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "municipality", "county", "rejection.notes"]
+quote = "TIO655: PROJNAMN Skottfjället; Status Inte aktuellt eller återkallad; KOMKOD Munkedal; ELID SE3; ORGNAMN Arise Windpower AB; ANS_BESLUT 2011-10-27 Bifall; OVERKL_BESL 2012-05-22 Bifall; IGANGTID 2022-06-14; TIO655-TIV1..TIV13 Ej aktuell; 12 of the 13 with TOTALHOJD 150, PLAN_EFFEKT_TOT 2.5 (one position has no height or effect)"
+
+[review]
+reviewed_by = "agent: 15A-review-R03"
+reviewed_on = 2026-12-17
+verdict = "disputed"
+notes = "DISPUTED: recommend moving Skottfjället to Uncertain (not counted). The only refusal act found is the KF vote of 2021-09-28, and Förvaltningsrätten annulled it on laglighetsprövning (Bohusläningen 2021-12-13: 'Det beslut som tagits är olagligt'; 'Det här innebär att det beslut som togs i maj gäller och att satsningen kan genomföras'). An annulled decision has no legal effect, so the kommun's standing position after December 2021 was the KS 'yes' of May 2021. No later KS/KF veto, no Kammarrätt ruling, no MPD decision and no VBK record of the 8 x 220 m application were found, so there is no evidence of a refusal that is in force. Chalmers 2023 counts 8/8 as vetoed in 2021, but it gives no source and does not mention the annulment. The project does appear to have gone nowhere (no VBK registration; the old 2012 permit TIO655 is 'Inte aktuellt' and its start deadline passed in 2022), but a stalled project with no refusal in force is not a refusal under TASK.md. If the lead keeps it, final = false and refusal confidence low are right. Checked: re-fetched both SR articles (quotes verbatim; 2021-09-05 and 2021-09-28) and the Bohusläningen article (now at a new URL with the same text, published 2021-12-13, updated 2024-06-15). Note that SR quotes Liza Kettil about a yes given 'två år senare', which may mean the earlier kommun yes was about 2019, not only May 2021. VBK TIO655 re-read from the local dbf: fields match; turbine mean 58.4964, 11.5208 (matches); one of the 13 positions has no height or effect, so I corrected that wording. Changes: Bohusläningen quote extended so it actually supports capacity.turbine_count (8 x 220 m) and the May KS yes; TIO655 wording fixed. A web search found nothing after 2021. Capacity 8 x 6.0 MW (220 m, band 5.5-6.5) is fine as an estimate."

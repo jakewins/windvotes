@@ -1,0 +1,86 @@
+schema_version = 1
+slug = "hagasen"
+name = "Hagåsen vindpark near Gryten (Eolus / Kumbro Vind)"
+kind = "onshore"
+developer = "Eolus Vind AB (556389-3956), with Kumbro Vind AB (20 % stake from 2024-11)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1225, OMRID 1862-V-005). The site is in Degerfors kommun, Örebro län, which lies wholly in SE3. (Westander files Degerfors under Värmland; it is in Örebro län.)"
+county = "Örebro"
+municipality = "Degerfors"
+
+[location]
+lat = 59.239
+lon = 14.3315
+precision_km = 2
+basis = "Vindbrukskollen TIO1225. The project-area envelope (SWEREF99 TM E 460658-463141, N 6565179-6568481) has its midpoint at 59.2393, 14.3322; the mean of the 11 VBK turbine positions converts to 59.2387, 14.3308 (sweref99tm_to_wgs84 in tools/compute-production, by us). We use the average. SVT places it around lake Gryten, a few km west of Degerfors."
+
+[capacity]
+turbine_count = 11
+nameplate_mw = 74.8
+turbine_mw = 6.8
+basis = "estimate: 11 turbines x 6.8 MW. Eolus: 11 planned turbines, about 310 GWh a year; SVT: up to 300 m high; VBK: 11 positions with TOTALHOJD 300 and no rating. RULES.md band for >250 m is 6.5-7 MW (71.5-77 MW); we use 6.8 MW as in INDEX. 310 GWh/yr on 74.8 MW is a 47 % capacity factor, which suggests the developer had larger machines (about 7 MW+) in mind or quoted gross production. Hub height not stated."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Degerfors kommunfullmäktige, 2025-10-27 (municipal veto, 23 votes to 8, per an opponents' website; the veto itself confirmed by Länsposten 2025-11-07; protocol not seen)"
+decision_date = 2025-10-27
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "Samråd 2024 (VBK SAMR_INL 2024-05-03, dnr 3503-2024; BMP 2024-06-03). Eolus sold a 20 % stake to Kumbro Vind in November 2024. According to vindkraftsupplysningen.se (an anti-wind site), Degerfors kommunfullmäktige voted no to Hagåsen with 23 votes to 8 on 2025-10-27; only 7 S members and one MP did not back the veto, and the same decision removes the area from the wind plan. Westander's 2025 list has one Degerfors samråd-stage veto ('Värmland Degerfors Samråd Veto'), which matches. We could not read the Degerfors KF protocol (not found by search) or the Länsposten article of 2025-11-07 (paywall; needs human browser check), so the decision rests on a partisan secondary source plus Westander (refusal confidence medium-high). VBK still shows 'Samråd inför tillståndsansökan' with 11 'Aktuell' positions; no evidence of continuation was found. final = false because no application was ever filed and VBK has not closed the project (as for `bostorp-2025`). A 2021 Degerfors veto on a project 'in the same area' (Gryten) is mentioned in INDEX's Uncertain list; it may be an earlier attempt on this site."
+
+[[sources]]
+url = "https://vindkraftsupplysningen.se/landsbygd-kommun-nej"
+title = "Landsbygd och kommuner säger nej (entry 'Degerfors', 2025-10-27)"
+publisher = "Vindkraftsupplysningen (opponents' website)"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.decision_body", "rejection.grounds"]
+quote = "Nej till Hagåsen - Eolus - klubbat i Degerfors kommunfullmäktige med övertygande majoritet. 23 mot 8 i voteringen. 7 S och en Mp var de enda som inte stod bakom kommunalt veto."
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025 (section 8, Kommunala beslut 2025)"
+publisher = "Westander Klimat och Energi / Svensk Vindenergi, 2026-02-23"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.stage", "rejection.grounds"]
+quote = "Värmland Degerfors Samråd Veto"
+
+[[sources]]
+url = "https://www.eolus.com/en/wp-json/wp/v2/mfn_news/57664"
+title = "Eolus and Kumbro in joint wind power venture in Degerfors (press release, 2024-11-18)"
+publisher = "Eolus Vind AB"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "developer"]
+quote = "Kumbro Vind AB is acquiring a 20% stake in wind power project Hagåsen in Degerfors municipality, Sweden. ... The Hagåsen project consists of 11 planned wind turbines, with an annual electricity production of 310 GWh"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/orebro/protester-mot-vindkraftsplaner-i-degerfors"
+title = "Protester mot vindkraftsplaner i Degerfors"
+publisher = "SVT Nyheter Örebro, 2024-11-20"
+accessed = 2026-12-17
+supports = ["capacity.basis", "location.basis"]
+quote = "Det är bolagen Kumbro och Eolus vind som står bakom projektet ... elva vindkraftverk ... Upp till 300 meter höga."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1225 (Hagåsen), and turbine records TIO1225-TIV1..TIV11"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.final", "capacity.turbine_count"]
+quote = "TIO1225: PROJNAMN: Hagåsen; Status: Samråd inför tillståndsansökan; LANSKOD: Örebro Län; KOMKOD: Degerfors; Akt_verk: 11; ELID: SE3; ORGNAMN: Eolus Vind AB; SAMR_INL: 2024-05-03; SAMR_DNR: 3503-2024. Turbines: STATUS: Aktuell; TOTALHOJD: 300"
+
+[[sources]]
+url = "https://lansposten.se/2025/11/07/degerfors-sager-nej-till-vindkraft/"
+title = "Degerfors säger nej till vindkraft (open lead text; the rest is paywalled)"
+publisher = "Länsposten, 2025-11-07"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.grounds", "developer"]
+quote = "Det blir ingen vindkraftsetablering vid Hagåsen, väster om Gryten i Degerfors kommun. Kommunfullmäktige har använt sitt veto och avslagit vindkraftsbolaget Eolus ansökan om att få"
+
+[review]
+reviewed_by = "agent: 15A-review-R06"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read vindkraftsupplysningen (Degerfors 27 okt 2025, 23 mot 8, veto; no 2021 Gryten entry on that page now) and Westander 2025 ('Värmland Degerfors Samråd Veto'). Flag 6: found an independent source - Länsposten 2025-11-07 open lead text: KF used its veto against Eolus at Hagåsen west of Gryten. CHANGE: added Länsposten source, decision_body updated. KT-Kuriren debate pieces (403) reportedly confirm the 23-8 vote. VBK TIO1225 (ELID SE3, samråd); turbine mean recomputed 59.2387, 14.3308: matches. Caveats: Degerfors KF protocol not read; VBK still Samråd; MW band estimate (310 GWh hints at larger machines)."

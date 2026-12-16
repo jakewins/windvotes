@@ -1,0 +1,86 @@
+schema_version = 1
+slug = "stormossen-sandviken"
+name = "Stormossen (wpd)"
+kind = "onshore"
+developer = "wpd Stormossen AB (556800-8691)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO108). The area spans Sandviken and Hofors (Gävleborg) and Avesta (Dalarna), all wholly in SE3."
+county = "Gävleborg"
+municipality = "Sandviken"
+
+[location]
+lat = 60.367
+lon = 16.552
+precision_km = 4
+basis = "Vindbrukskollen TIO108. Mean of the 32 VBK turbine positions (SWEREF99 TM E 583279-589272, N 6689193-6697064) converts to 60.3670, 16.5524; the project-area envelope midpoint (E 583070-589687, N 6688860-6697466) converts to 60.3662, 16.5660 (EPSG:3006 to WGS84 with tools/compute-production sweref99tm_to_wgs84, by us). North-east of Horndal, where Sandviken, Hofors and Avesta meet."
+
+[capacity]
+turbine_count = 28
+nameplate_mw = 168
+turbine_mw = 6.0
+basis = "28 turbines (the application's main claim when the decisive vetoes came, per Avesta KS 2026-05-11: 'upp till 28 vindkraftverk, med en totalhöjd på maximalt 290 m') x 6.0 MW (the planned effect VBK registers for each TIO108 turbine) = 168 MW. As first filed in 2023 it was 'högst 32 vindkraftverk, varav 16 i Hofors' (Hofors KF 2024-06-25); VBK still holds 32 positions at 290 m and 6.0 MW (14 Sandviken, 12 Hofors, 6 Avesta), i.e. 192 MW. The cut from 32 to 28 was a developer change (Avesta's share went from 6 to 3; the 28 still include Hofors turbines, since the second-hand claim of 16 covers only Avesta and Sandviken), so, as in the SE4 file `karnebo`, the layout before the deciders is used. Range 168-192 MW. wpd's ~735 GWh/yr for 28 (about 26 GWh per turbine) suggests machines above 6.0 MW, so 168 MW is conservative; at 6.6 MW it would be 185 MW. Hub height not stated."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Hofors kommunfullmäktige (2024-06-25 § 83, veto for its part), Sandvikens kommun (veto announced by the S/C/L/V majority on Monday 2026-03-30; formal decision document not found) and Avesta kommun (kommunstyrelsen 2026-05-11 § 86 proposed that KF avstyrker); wpd then withdrew the application (2026-06-29)"
+decision_date = 2026-03-30
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Timeline. Samråd 2021-06-14 (VBK, dnr 4948-2021, BMP 2022-04-07). Application to the MPD Dalarna 2023-07-28 (dnr 10462-2023) for at most 32 turbines of 290 m in Avesta, Hofors and Sandviken. Hofors kommunfullmäktige on 2024-06-25 § 83 (S, M, KD, L against a motion to send it back) decided to use the kommunal veto and say no to the park (its 16 turbines per the protocol; VBK puts 12 in Hofors). wpd then cut the main claim to 28 turbines and added a second-hand claim of 16 turbines in Avesta and Sandviken (Avesta KS 2026-05-11). Branschaktuellt (2026-03-31) reports 'måndagens veto' by Sandvikens kommun against Stormossen (28 turbines) and Stormyran; the Monday was 2026-03-30 (our inference from the publication date), and the article quotes the governing parties (S, C, L, V) rather than a formal body, so the date and form are medium confidence (a search snippet of GD says wpd had not been notified by 2026-04-17; article not fetched, needs a human browser check: https://www.gd.se/sandviken/foretaget-kritisk-vi-har-inte-meddelats-om-nej-till-vindkraftparken/). Avesta kommunstyrelsen on 2026-05-11 § 86 proposed that kommunfullmäktige avstyrker; an opponents' site says Avesta KF voted no on 2026-05-25 (not read: TLS certificate mismatch on stormossen.se, so not fetched). wpd withdrew the application on 2026-06-29 (VBK ANS_ATER; status 'Inte aktuellt eller återkallad'). decision_date is the Sandviken veto, which left the project with no possible permit for most of its turbines (as INDEX); the Hofors veto (2024-06-25) and the withdrawal (2026-06-29) bracket it. Refusal confidence high (three kommuner said no; the withdrawal followed), date medium."
+
+[[sources]]
+url = "https://www.hofors.se/download/18.10dcaee2190495e5007965/1719579542202/Protokoll%20Kommunfullm%C3%A4ktige%202024-06-25.pdf"
+title = "Hofors kommun, kommunfullmäktige, sammanträdesprotokoll 2024-06-25, § 83 Vindkraftspark Stormossen"
+publisher = "Hofors kommun"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "rejection.decision_body", "capacity.basis", "developer"]
+quote = "Kommunfullmäktige beslutar att använda sig av det kommunala vetot och säga nej till vindkraftsetableringen i området Stormossen. ... WPD inkom i augusti 2023 med en ansökan ... Det handlar om sammanlagt högst 32 vindkraftverk, varav 16 i Hofors kommun, med en totalhöjd om högst 290 meter."
+
+[[sources]]
+url = "https://branschaktuellt.se/energi/249645-kommunen-stoppar-tva-vindkraftsparkerna/"
+title = "Kommunen stoppar vindkraftsparkerna (2026-03-31)"
+publisher = "Branschaktuellt"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.decided_by", "rejection.notes"]
+quote = "Sandvikens kommun sätter ned foten och lägger ett veto mot två vindkraftsprojekt. ... På Stormossen har Wpd Sweden planerat för 28 vindkraftverk. ... Hofors kommun lade ett veto mot den sistnämnda parken redan 2024, något som gjorde att bolaget anpassade planerna. ... Trots måndagens veto lämnar man dock dörren på glänt för framtida projekt."
+
+[[sources]]
+url = "https://www.avesta.se/globalassets/for-alla-sidor/kommun-och-demokrati/moten-handlingar-och-protokoll/protokoll/ks/2026/protokoll-kommunstyrelsen-20260511.pdf"
+title = "Avesta kommun, kommunstyrelsen, sammanträdesprotokoll 2026-05-11, § 86 Remiss om tillstyrkan för vindkraftspark Stormossen för Avesta, Sandviken och Hofors kommuner"
+publisher = "Avesta kommun"
+accessed = 2026-12-17
+supports = ["rejection.notes", "rejection.decision_body", "capacity.turbine_count", "capacity.nameplate_mw", "capacity.basis"]
+quote = "upp till 28 vindkraftverk, med en totalhöjd på maximalt 290 m ... Eftersom Hofors kommun redan har avstyrkt projektet har företaget även angett ett andrahandsyrkande som omfattar 16 vind kraftverk i Avesta och Sandvikens kommuner. ... Kommunstyrelsens föreslår kommunfullmäktige besluta att - Kommunfullmäktige i Avesta avstyrker"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO108 (Stormossen)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "rejection.stage", "rejection.final", "developer", "county", "municipality"]
+quote = "PROJNAMN: Stormossen; Status: Inte aktuellt eller återkallad; KOMKOD: Sandviken; ELID: SE3; ORGNAMN: wpd Stormossen AB; ANS_INL: 2023-07-28; ANS_DNR: 10462-2023; ANS_ATER: 2026-06-29"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO108-TIV*"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_mw", "capacity.basis", "location.lat", "location.lon"]
+quote = "32 positions TIO108-TIV*: STATUS Ej aktuell; TOTALHOJD 290; PLAN_EFFEKT_TOT 6.0; KOMKOD Sandviken (14), Hofors (12), Avesta (6)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Hur 19 olika faktorer samvarierat med kommunala beslut om landbaserad vindkraft (Johnsson, Westander, 2026-07-07), Appendix 3: De 48 besluten"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.grounds"]
+quote = "Hofors   Wpd   Stormossen   2024-06   Nej"
+
+[review]
+reviewed_by = "agent: 15A-review-R08"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Checked: VBK TIO108 (gpkg): SE3, Sandviken, wpd Stormossen AB 556800-8691, SAMR_INL 2021-06-14, BMP 2022-04-07, ANS_MYNDIGHETID Dalarnas Län, ANS_INL 2023-07-28, dnr 10462-2023, ANS_ATER 2026-06-29, status 'Inte aktuellt eller återkallad'; 32 positions, 290 m, 6.0 MW each, KOMKOD Sandviken 14 / Hofors 12 / Avesta 6. Recomputed the turbine mean (60.3670, 16.5524): matches. Downloaded Hofors KF 2024-06-25 § 83 and Avesta KS 2026-05-11 § 86: quotes verified (the Avesta referral arrived 2026-03-26; MPD gave Avesta until 2026-06-01). Re-fetched Branschaktuellt (2026-03-31): S, C, L, V; 28 turbines; 'måndagens veto'; Hofors' 2024 veto made the company adapt its plans. Changed capacity 32 x 6.0 = 192 MW -> 28 x 6.0 = 168 MW (the main claim at the decisive vetoes; SE4 `karnebo` precedent of using the layout the kommun decided on; this also matches `trollugnsberget`, which uses the decided 27, not VBK's 30); 192 MW kept as the upper range. INDEX (32 / 192) should be updated. Refusal is solid: Hofors formal KF veto, Sandviken's announced veto, Avesta KS avstyrkan proposal, then withdrawal. Caveats: decision_date 2026-03-30 is inferred from 'måndagens veto' and the Sandviken decision form is unknown; SE4 withdrawn rows mostly use the withdrawal date (`sallebraten`, `mosjoberg` = ANS_ATER), which here would be 2026-06-29 (same year, so totals are unaffected); the lieutenant may prefer that firmer date."

@@ -1,0 +1,62 @@
+schema_version = 1
+slug = "galmsjomyran"
+name = "Galmsjömyran (OX2 / NAS Projects, formerly Njordr)"
+kind = "onshore"
+developer = "Galmsjömyran Vindkraft AB (559449-9005); developed by Njordr, now OX2"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO791, Sandviken). Sandviken kommun (Gävleborg) lies wholly in SE3."
+county = "Gävleborg"
+municipality = "Sandviken"
+
+[location]
+lat = 60.653
+lon = 16.312
+precision_km = 3
+basis = "Vindbrukskollen TIO791. Mean of the 17 current ('Aktuell') VBK turbine positions (SWEREF99 TM E 568844-573900, N 6722925-6726831) converts to 60.6533, 16.3117; the project-area envelope midpoint (E 568454-574399, N 6721000-6727328) converts to 60.6474, 16.3062 (EPSG:3006 to WGS84 with tools/compute-production sweref99tm_to_wgs84, by us). West part of Sandviken kommun, near the Falun border."
+
+[capacity]
+turbine_count = 16
+nameplate_mw = 128
+turbine_mw = 8.0
+basis = "Developer stated: OX2's project page gives 'i dagsläget 16 turbiner', height 280, 128 MW (8 MW per turbine) and at least 450 GWh/yr. VBK lists 17 current positions at 280 m (Akt_verk 17) plus 19 dropped ('Ej aktuell') from earlier, larger layouts (OX2: reduced from 40 during samråd and permitting). turbine_count uses OX2's 16 so that it matches the stated 128 MW; with VBK's 17 at 8 MW it would be 136 MW. Hub height not stated."
+is_estimate = false
+
+[rejection]
+decided_by = "county_board"
+decision_body = "Länsstyrelsen i Dalarnas län, miljöprövningsdelegationen (dnr 17341-2022), on Försvarsmakten's objection"
+decision_date = 2025-06-05
+stage = "application"
+grounds = "defence"
+appealed = true
+final = false
+notes = "NOT FINAL: pending with the government. Timeline. Samråd 2020-10-07 (VBK, dnr 17244-2020). Sandviken kommun said yes (Chalmers 2026: 'Sandviken, Njordr/OX2, Galmsjömyran, 2024-03, Ja'), so this is not a municipal veto. A search snippet of a Falun document says Falun's political leadership said no to its 6 turbines of an early layout on 2021-10-19 (not verified; those positions were dropped and the project went ahead in Sandviken only). Application to the MPD Dalarna 2022-12-16. The MPD refused it on 2025-06-05 with reference to Försvarsmakten's assessment that the park could harm national interests for defence. The company appealed (VBK OVERKL_INL 2025-06-23); the mark- och miljödomstolen handed the case to the government in November 2025 for a decision on whether the park would cause 'påtaglig skada på försvarsintressena'. No government decision was found as of 2026-12-17 (VBK status 'Överklagad'). In scope per LEAD-DECISIONS #3/#4 (a formal county-board refusal on defence grounds, under appeal)."
+
+[[sources]]
+url = "https://www.ox2.com/sv/sverige/projekt/galmsjomyran/"
+title = "Galmsjömyran (project page)"
+publisher = "OX2"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.grounds", "rejection.appealed", "rejection.final", "capacity.nameplate_mw", "capacity.turbine_count", "capacity.turbine_mw", "capacity.basis"]
+quote = "MPD avslog ansökan med hänvisning till Försvarsmaktens bedömning ... Det beslutet har överklagats till Mark och Miljödomstolen (MMD) ... har överlämnat målet november 2025 till regeringen ... består i dagsläget av 16 turbiner ... 128 MW"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO791 (Galmsjömyran), with turbine records TIO791-TIV*"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "rejection.decision_date", "rejection.appealed", "rejection.decision_body", "capacity.basis", "developer", "county", "municipality"]
+quote = "PROJNAMN: Galmsjömyran; Status: Överklagad; KOMKOD: Sandviken; ELID: SE3; ORGNAMN: Galmsjömyran Vindkraft AB; Akt_verk: 17; ANS_MYNDIGHETID: Dalarnas Län; ANS_INL: 2022-12-16; ANS_DNR: 17341-2022; ANS_BESLUT: 2025-06-05; ANS_UTFALL: Avslag; OVERKL_INL: 2025-06-23; turbines: 17 Aktuell (TOTALHOJD 280, Sandviken) + 19 Ej aktuell"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Hur 19 olika faktorer samvarierat med kommunala beslut om landbaserad vindkraft (Johnsson, Westander, 2026-07-07), Appendix 3: De 48 besluten"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "Sandviken   Njordr/OX2   Galmsjömyran   2024-03   Ja"
+
+[review]
+reviewed_by = "agent: 15A-review-R08"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Checked: VBK TIO791 (gpkg): SE3, Sandviken, Galmsjömyran Vindkraft AB 559449-9005, SAMR_INL 2020-10-07, ANS_MYNDIGHETID Dalarnas Län, ANS_INL 2022-12-16, dnr 17341-2022, ANS_BESLUT 2025-06-05 Avslag, OVERKL_INL 2025-06-23, no OVERKL_BESL, status 'Överklagad', 17 Aktuell (280 m, Sandviken) + 19 Ej aktuell; CALPROD 360. Recomputed the turbine mean (60.6533, 16.3117): matches. Re-fetched OX2's Swedish page: MPD refusal 'med hänvisning till Försvarsmaktens bedömning', appeal to MMD, MMD handed the case to the government in November 2025, no government decision, 16 turbines, 280, 128 MW, 450 GWh, ownership OX2/NAS Projects; KF 'Ja' headline 2024-04-08 (matches Chalmers 'Sandviken 2024-03 Ja'). Changed: turbine_count 17 -> 16 and added turbine_mw = 8.0, so count and MW describe the same layout (OX2's current one); VBK's 17 stays in basis (136 MW at 17). In scope under LEAD-DECISIONS #3/#4 as a county-board refusal on defence grounds, not final. Caveat: the government may still grant it; the row should be revisited when it decides."

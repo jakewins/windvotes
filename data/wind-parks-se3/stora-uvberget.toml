@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "stora-uvberget"
+name = "Stora Uvberget, Näshulta (RES)"
+kind = "onshore"
+developer = "RES Renewable Norden AB (556616-0684)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO734). The site is at Näshulta in Eskilstuna kommun, Södermanland, which lies wholly in SE3."
+county = "Södermanland"
+municipality = "Eskilstuna"
+
+[location]
+lat = 59.2572
+lon = 16.3074
+precision_km = 2
+basis = "Mean of the 6 Vindbrukskollen turbine positions TIO734-TIV1..TIV6 (SWEREF99 TM), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production); positions span 59.251-59.263 N, 16.295-16.320 E. The VBK project-area envelope midpoint converts to 59.2552, 16.3241."
+
+[capacity]
+turbine_count = 6
+nameplate_mw = 39.6
+turbine_mw = 6.6
+basis = "estimate: 6 turbines x 6.6 MW (RULES.md band 6.5-7 MW for >250 m tip). Turbine count from the 6 VBK turbine records for TIO734 (no height or MW given there); 290 m total height from the SVT headline. Hub height unknown."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Eskilstuna kommun: the political majority, through kommunstyrelsens ordförande Jimmy Jansson (S), announced that the kommun would stop the park; no formal KS/KF vote was found. RES then withdrew the application at Länsstyrelsen Uppsala län (MPD, dnr 7547-2022)"
+decision_date = 2024-03-01
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "RES held samråd from 2020 (VBK SAMR_INL 2020-07-06, dnr 5559-2020, BMP 2020-10-02) and filed a permit application with the Uppsala län MPD on 2022-10-31 (dnr 7547-2022) for 6 turbines of about 290 m. The Länsstyrelse started the permit review in late January 2024. On Friday 2024-03-01 the political majority in Eskilstuna announced there would be no wind park on Stora Uvberget; KS chair Jimmy Jansson (S) cited poor dialogue with residents. RES said the decision came as a surprise. The application was withdrawn on 2024-03-13 (VBK ANS_ATER), so no MPD decision was made. decision_date is the announcement; the withdrawal date is 2024-03-13. Westander's permit statistics count Södermanland 2014-2025 as 3 applications / 34 turbines (Duvhällen 10 + Ånhammar 18 + Stora Uvberget 6), and its veto report counts 2 Södermanland vetoes 2021-2025 (17 turbines = 6 here + 11 at Högaberget). Chalmers 2026 lists Stora Uvberget (RES, Eskilstuna) as a kommunal decision 2024-03 'Nej'. No source states RES's reason for the 2024-03-13 withdrawal; the link to the kommun stop rests on timing (12 days later, with the MPD review under way), SVT ('som nu stoppas av kommunen') and the Westander/Chalmers veto classification. Earlier on the same site: an 8 x 150 m application (VBK TIO1311 'Uvberget', ANS_INL 2011-12-19, withdrawn 2012-04-10) - pre-2014 and with no refusal, so not a separate row."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/sormland/majoriteten-stoppar-290-meter-hoga-vindkraftverk-utanfor-eskilstuna-haller-inte"
+title = "Majoriteten stoppar 290 meter höga vindkraftverk utanför Eskilstuna"
+publisher = "SVT Nyheter Sörmland, 2024-03-01 (updated 2024-03-04)"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.decision_body", "rejection.grounds", "developer", "capacity.basis"]
+quote = "Det blir ingen vindkraftspark på Stora Uvberget i Näshulta utanför Eskilstuna, det meddelade den politiska majoriteten under fredagen. ... I slutet av januari inledde Länsstyrelsen i Uppsala en tillståndsprövning av planerna, som nu stoppas av kommunen."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Hur 19 olika faktorer samvarierat med kommunala beslut om landbaserad vindkraft (Johnsson/Westander, 2026-07-07), figure A1:36 table and appendix 3 'De 48 besluten'"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "rejection.decision_date", "developer"]
+quote = "RES Renewable Norden AB             Stora Uvberget          Eskilstuna                    2024-03         Nej"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO734 (Stora Uvberget)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection.stage", "rejection.notes"]
+quote = "TIO734: PROJNAMN: Stora Uvberget; Status: Inte aktuellt eller återkallad; KOMKOD: Eskilstuna; ELID: SE3; ORGNAMN: RES Renewable Norden AB; ANS_MYNDIGHETID: Uppsala Län; ANS_INL: 2022-10-31; ANS_DNR: 7547-2022; ANS_ATER: 2024-03-13"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO734-TIV1 to TIO734-TIV6"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIO734-TIV1 ... TIO734-TIV6: STATUS: Ej aktuell; MODELL: -; TOTALHOJD, NAVHOJD, PLAN_EFFEKT_TOT: (empty)"
+
+[review]
+reviewed_by = "agent: 15A-review-R09"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read VBK TIO734 (ELID SE3, RES, ANS_INL 2022-10-31, dnr 7547-2022, ANS_ATER 2024-03-13) and its 6 turbine records (no height/MW); recomputed turbine mean 59.2572, 16.3074: match. Re-fetched SVT 2024-03-01: quoted sentences verbatim; Jimmy Jansson (S) speaks for the majority; RES (Tobias Bogeskär) calls it a surprise and regrets not getting a formal process; the article does not mention a withdrawal. Lead decision #6 check: no source states RES withdrew because of the kommun position; the link is the 12-day timing with a live MPD case, SVT 'som nu stoppas av kommunen', and both Westander 2026 and Chalmers 2026 counting it as a kommunal veto (Chalmers row added as a source). I judge this adequate for IN at refusal confidence medium (INDEX says high; I would lower it), but the lieutenant should confirm against #6. Added note on the earlier TIO1311 'Uvberget' 2011 application on the same site (withdrawn 2012, pre-2014, no refusal; not a row). Capacity est 6 x 6.6 MW for 290 m is within the >250 m band; a 2020 samråd statement (Naturskyddsföreningen Eskilstuna yttrande, now 404) reportedly gave about 7 MW per turbine, consistent. No SE4/SE3 duplicate."

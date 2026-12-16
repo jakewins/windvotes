@@ -1,0 +1,78 @@
+schema_version = 1
+slug = "holmevattnet"
+name = "Vindpark Holmevattnet (Rabbalshede Kraft)"
+kind = "onshore"
+developer = "Rabbalshede Kraft AB (556681-4652)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for both project areas (TIO1058 in Dals-Ed and TIO1276 in Färgelanda). Both kommuner lie wholly in SE3."
+county = "Västra Götaland"
+municipality = "Dals-Ed (one turbine in Färgelanda)"
+
+[location]
+lat = 58.764
+lon = 11.842
+precision_km = 1
+basis = "Mean of the six Vindbrukskollen turbine positions (TIO1058-TIV1..TIV5 and TIO1276-TIV1; SWEREF99 TM E 316969-317904, N 6517209-6518827), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The site is around Holmevattnet, about 14 km south of Ed on the Dals-Ed/Färgelanda border."
+
+[capacity]
+turbine_count = 6
+nameplate_mw = 25.2
+turbine_mw = 4.2
+basis = "estimate: 6 turbines x 4.2 MW. Count and height from Darpö: '6vk max 200m'; VBK has six positions with no height or effect recorded. No MW is stated in any source found. RULES band for 180-200 m tip is 4-4.5 MW; we use 4.2 MW (range 24-27 MW). Hub height unknown, left out."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Svea hovrätt, Mark- och miljööverdomstolen (mål M 1413-16)"
+decision_date = 2016-12-21
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Samråd 2011 (VBK SAMR_INL 2011-12-27). Application received 2013-12-29 (Darpö; VBK ANS_INL 2013-12-27) for 6 turbines of at most 200 m (dnr 551-42500-2013). The MPD granted it on 2015-01-22, which it could only do with the kommuner's tillstyrkan, so this is not a municipal veto (Chalmers 2023: 6 not granted, veto column blank; the MÖD ruling also notes that both kommuner's 'Vindbruk Dalsland' plan marks the area as suitable for wind power). MMD Vänersborg changed conditions on 2016-01-29 (M 834-15). On appeal by neighbours, MÖD on 2016-12-21 set aside the MPD permit and refused the application under 2 kap. 6 § MB (site not shown to be suitable): a new 2016 bird survey found at least nine displaying capercaillie cocks and a lek of about 10 ha 150-750 m from the nearest turbine positions, and the company's surveys of nightjar (nattskärra) and red-throated diver (smålom) were deficient. MÖD rulings cannot be appealed (VBK LAGAKRAFT 2017-01-11). A new 'Holmevattnet hybridpark' (Zephyr Renewable, VBK TIO197, 4 x 285 m, 32 MW) went to samråd on the same site in 2025 and is still open; it is a different project and has not been refused, so no overlap group."
+
+[[sources]]
+url = "https://www.domstol.se/globalassets/filer/domstol/markochmiljooverdomstolen/avgoranden/2016/m-1413-16.pdf"
+title = "Mark- och miljööverdomstolen, dom 2016-12-21, mål M 1413-16, Vindpark Holmevattnet (with Vänersborgs tingsrätt MMD dom 2016-01-29, M 834-15, as bilaga A)"
+publisher = "Svea hovrätt, Mark- och miljööverdomstolen"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "rejection.final", "developer", "municipality"]
+quote = "Med ändring av punkterna 2 och 3 i mark- och miljödomstolens domslut upphäver Mark- och miljööverdomstolen Länsstyrelsens i Västra Götalands län, miljöprövningsdelegationen, beslut den 22 januari 2015, dnr 551-42500-2013, och avslår Rabbalshede Kraft AB:s ansökan om tillstånd till vindkraftsverksamhet ... Sammantaget med bristerna i utredningen beträffande nattskärra och smålom finner Mark- och miljööverdomstolen att sökanden inte har visat att platsen är lämplig"
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2015 Tillstånd till vindkraftverk på Västra Fjälla 2:4 mfl, Dals-Eds och Färjelanda'"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "rejection.notes", "rejection.grounds"]
+quote = "Ink 2013-12-29: Rabbalshede Kraft, 6vk max 200m (Vindpark Holmevattnet). MPD/Västra Götaland 2015-01-22; 42500-2013: Tillstånd, MMD/Vänersborg 2016-01-29; M 834-15: Villkorsändring… MÖD 2016-12-21; M 1413-16: Avslag pga tjäder, smålom o nattskärra…"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO1058 (Holmevattnet), TIO1276 and TIO197 (Holmevattnet hybridpark)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "municipality", "county", "rejection.decision_date", "rejection.notes"]
+quote = "TIO1058: PROJNAMN Holmevattnet; Status Tillståndsansökan avslagen; KOMKOD Dals-Ed; ELID SE3; ANS_INL 2013-12-27; OVERKL_BESL 2016-12-21; OVERKL_UTF Avslag; LAGAKRAFT 2017-01-11. TIO1276: ELID SE3; OVERKL_BESL 2016-12-21. TIO197: Holmevattnet hybridpark; Samråd inför tillståndsansökan; Zephyr Renewable AB; SAMR_INL 2025-06-18"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1058-TIV1..TIV5 and TIO1276-TIV1"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "capacity.turbine_count"]
+quote = "TIO1058-TIV1..TIV5 and TIO1276-TIV1: STATUS Ej aktuell; e.g. TIO1058-TIV1 X_KOORD 317245 Y_KOORD 6518827; TIO1276-TIV1 X_KOORD 317904 Y_KOORD 6517995 (no height or effect recorded)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson, Westander, 2023-10-11), appendix of applications 2014-2022"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "capacity.turbine_count"]
+quote = "Västra Götaland   Dals-Ed/Färjelanda   Holmevattnet   2016   6      6   (veto column blank)"
+
+[review]
+reviewed_by = "agent: 15A-review-R03"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Checked: re-downloaded MÖD M 1413-16 (2016-12-21). The domslut quote and the 'inte har visat att platsen är lämplig' passage are verbatim; the ruling also confirms at least nine displaying capercaillie cocks, a lek of about 10 ha 150-750 m from the nearest positions, both kommuner's Vindbruk Dalsland supplement marking the area suitable (so not a veto), and that the judgment cannot be appealed (5 kap. 5 § lagen om mark- och miljödomstolar). Darpö entry verbatim (Ink 2013-12-29; MPD 2015-01-22 dnr 42500-2013 Tillstånd; MMD 2016-01-29 M 834-15 Villkorsändring; MÖD 'Avslag pga tjäder, smålom o nattskärra'). VBK TIO1058/TIO1276 re-read: both 'Tillståndsansökan avslagen', ELID SE3, applicant not registered, OVERKL_BES 2016-12-21, LAGAKRAFT 2017-01-11; 5 + 1 positions; recomputed 6-position mean 58.7636, 11.8423 (matches). TIO197 (Zephyr hybridpark, 4 positions, 32 MW, samråd 2025-06-18) is on the same site but has not been refused, so no site_group is right for now. Chalmers 2023 row confirmed. No changes. Caveat: capacity is an estimate (6 x 4.2 MW, 200 m band)."

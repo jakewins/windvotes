@@ -1,0 +1,71 @@
+schema_version = 1
+slug = "fyrskog"
+name = "Vindkraftpark Fyrskog (Gothia Vind / EW 16 Fyrskog)"
+kind = "onshore"
+developer = "Gothia Vind AB (556714-2095)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Lerums kommun, Västra Götaland, which lies wholly in SE3; Vindbrukskollen records ELID = SE3 for the project area (TIO272)."
+county = "Västra Götaland"
+municipality = "Lerum"
+
+[location]
+lat = 57.875
+lon = 12.265
+precision_km = 2
+basis = "Mean of the 7 Vindbrukskollen turbine positions of TIO272 (SWEREF99 TM E 336878-338347, N 6416262-6419247), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production): 57.8748, 12.2649; positions span 57.859-57.886 N, 12.251-12.275 E. Midpoint of the VBK project-area envelope converts to 57.8727, 12.2629."
+
+[capacity]
+turbine_count = 7
+nameplate_mw = 18
+turbine_mw = 3.0
+hub_height_m = 124
+basis = "estimate: 6 turbines x 3.0 MW. Applied for 7 turbines of 185 m (Darpö); the MPD permit of 2016-11-24 covered 6 turbines of 185 m, which is what would have been built had the MMD not refused. The only turbine data in Vindbrukskollen (TIO272-TIV1 and -TIV2) give planned effect 3.0 MW, total height 180 m, hub height 124 m, rotor 112 m; the other 5 VBK records are blank. 3.0 MW is applied to all positions (hence is_estimate). Alternative: the RULES band for 180-200 m tip (4-4.5 MW) would give 6 x 4.2 = 25 MW, or 7 x 4.2 = 29 MW on the applied count (INDEX figure)."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Vänersborgs tingsrätt, mark- och miljödomstolen (mål M 4678-16)"
+decision_date = 2018-04-30
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Samråd 2012 (VBK SAMR_INL 2012-02-16, dnr 551-4830-2012). Application filed 2014-02-28 (dnr 551-7670-2014) for 7 turbines of 185 m ('EW 16 Fyrskog'). The MPD Västra Götaland granted 6 turbines of 185 m on 2016-11-24 with conditions on noise, shadow, lighting, protection zones, bat curtailment and aviation. Private individuals and Alefjälls naturskyddsförening appealed; the MMD Vänersborg (M 4678-16, 2018-04-30) accepted the EIA and the disturbance assessment but refused the permit because of the impact on birds and bats: capercaillie, osprey and serotine bat. Darpö records the ruling as laga kraft, so it was not changed on further appeal. Not a municipal veto. Data caveat: VBK has OVERKL_BESL 2018-01-01 (a placeholder date, equal to the record's creation date) and LAGAKRAFT 2018-01-22, which conflict with the Darpö ruling date; the Darpö date is used. Chalmers 2023 lists Fyrskog (2018) with 7 applied and 7 not granted, but with an empty veto column, consistent with a court refusal on nature grounds."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), p. 36, entry '2016 Tillstånd till vindkraftverk vid Fyrskog, Lerum'"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "rejection.appealed", "rejection.final", "capacity.turbine_count", "capacity.nameplate_mw", "name"]
+quote = "Ink 2014-02-28: EW 16 Fyrskog, 7vk/185m. MPD/Västra Götaland 2016-11-24; 7670-2014: Tillstånd 6vk/185m. ... MMD/Vänersborg 2018-04-30; M 4678-16: ... dock påverkan på fåglar o fladdermöss; tjäder. Fiskgjuse, sydfladdermus, därför avslag. SL 2020-02-07: Laga kraft."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO272 (Vindkraftpark Fyrskog)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection.notes"]
+quote = "PROJNAMN: Vindkraftpark Fyrskog; Status: Tillståndsansökan avslagen; KOMKOD: Lerum; ELID: SE3; ORGNAMN: Gothia Vind AB; ANS_INL: 2014-02-28; ANS_DNR: 551-7670-2014; OVERKL_BESL: 2018-01-01; OVERKL_UTF: Avslag"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO272-TIV1 to TIO272-TIV7"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count", "location.lat", "location.lon", "location.precision_km"]
+quote = "TIO272-TIV1 and TIO272-TIV2: TOTALHOJD 180; NAVHOJD 124; ROTDIAMETER 112; PLAN_EFFEKT_TOT 3.0; TIV3..TIV7: no height or effect; STATUS: Ej aktuell"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (appendix project list, p. 63)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2023-10-11"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "rejection.grounds"]
+quote = "Västra Götaland   Lerum   Fyrskog   2018   7   7"
+
+[review]
+reviewed_by = "agent: 15A-review-R05"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-read Darpö p.36 entry (local text): 7vk/185m applied, MPD permit 6vk/185m 2016-11-24, MMD M 4678-16 2018-04-30 refused for tjäder, fiskgjuse, sydfladdermus; SL 2020-02-07 laga kraft. Quote verbatim with ellipsis. Chalmers 2023 row (7 applied, 7 not granted, veto column blank) checked. VBK TIO272: ELID SE3, Lerum; no other VBK area (any status) overlaps the envelope, so no later approved/built park on the site. Capacity: 6 x 3.0 MW from the two VBK turbine ratings (180 m, hub 124) is accepted under the lead's rule that sourced per-turbine ratings beat INDEX bands (INDEX 29 MW band figure). Court refusal on nature grounds, decisive date 2018-04-30 >= 2014. No changes."

@@ -1,0 +1,71 @@
+schema_version = 1
+slug = "vavra-berg"
+name = "Vindpark Vävra Berg (Rabbalshede Kraft)"
+kind = "onshore"
+developer = "Rabbalshede Kraft AB (556681-4652)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1200, 'Vävra Berg'). Kungälv kommun lies wholly in SE3."
+county = "Västra Götaland"
+municipality = "Kungälv"
+
+[location]
+lat = 57.877
+lon = 11.801
+precision_km = 1
+basis = "Mean of the five Vindbrukskollen turbine positions TIO1200-TIV1..TIV5 (SWEREF99 TM E 309182-311432, N 6419255-6419592), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The project-area envelope midpoint converts to the same point. The site is west of Kungälv town."
+
+[capacity]
+turbine_count = 5
+nameplate_mw = 17.5
+turbine_mw = 3.5
+hub_height_m = 110
+basis = "Vindbrukskollen turbine records TIO1200-TIV1..TIV5: planned effect 3.5 MW each, total height 150 m, hub height 110 m, rotor diameter 112 m (5 x 3.5 = 17.5 MW). Rabbalshede's 2013 prospectus lists Vävra Berg at 5 turbines / 15 MW (a flat 3 MW per turbine planning figure). We use the official register value; the range is 15-17.5 MW."
+is_estimate = false
+
+[rejection]
+decided_by = "court"
+decision_body = "Vänersborgs tingsrätt, mark- och miljödomstolen (refused the permit); Mark- och miljööverdomstolen then refused leave to appeal. Case numbers not found."
+decision_date = 2015-01-23
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Application received 2010-05-14 (VBK; dnr 551-9335-2010) for 5 turbines. Rabbalshede's 2013 rights-issue prospectus says the permit had been granted after the period end but was not yet legally binding, so the MPD granted it in 2013 and it was appealed. The local Naturskyddsförening's yearbook for 2015 (printed before its 18 March 2015 meeting) reports that the environmental court ('Miljödomstolen') refused the project, mainly because of the effects on eagle owls (berguv) nesting in the area, and that MÖD chose not to take up the case. decision_date is the VBK decision date (ANS_BESLUT 2015-01-23, ANS_UTFALL Avslag, LAGAKRAFT 2015-02-13); VBK puts it in the first-instance fields, and it is not clear whether 2015-01-23 is the MMD judgment or the MÖD refusal of leave to appeal (the timing, with the yearbook out by March 2015 reporting both steps, fits the MÖD date better). The MMD and MÖD decisions themselves were not found online; needs a check of domstol.se / Vänersborgs tingsrätt by case number. Not in the Darpö list or the Chalmers 2023 appendix. Not a municipal veto: the MPD could not have granted without Kungälv's tillstyrkan."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1200 (Vävra Berg)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "municipality", "county", "rejection.decision_date", "rejection.final"]
+quote = "TIO_ID: TIO1200; PROJNAMN: Vävra Berg; Status: Tillståndsansökan avslagen; KOMKOD: Kungälv; ELID: SE3; ORGNAMN: Rabbalshede Kraft AB; ANS_INL: 2010-05-14; ANS_DNR: 551-9335-2010; ANS_BESLUT: 2015-01-23; ANS_UTFALL: Avslag; LAGAKRAFT: 2015-02-13"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1200-TIV1 to -TIV5"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIO1200-TIV1..TIV5: STATUS Ej aktuell; TOTALHOJD 150; NAVHOJD 110; ROTDIAMETER 112; PLAN_EFFEKT_TOT 3.5 (each); e.g. TIV1 X_KOORD 309182 Y_KOORD 6419562"
+
+[[sources]]
+url = "https://kungalv.naturskyddsforeningen.se/wp-content/uploads/sites/155/2016/03/error_i_rubrikerKungälvsbygden15_web_liten-conv.pdf"
+title = "Kungälvsbygden 2015 (årgång 38), 'Vävra berg är räddat!'"
+publisher = "Naturskyddsföreningen i Kungälv"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_body", "rejection.grounds", "rejection.appealed", "rejection.final"]
+quote = "står det nu klart att det inte blir någon vindkraftspark på Vävra berg. Detta sedan Miljödomstolen först gett projektet avlag, främst pga de negativa konsekvenser det skulle få på berguv som häckar i området, och Miljööverdomstolen sedan valt att inte ta upp fallet för prövning."
+
+[[sources]]
+url = "https://nyemissioner.se/wp-content/uploads/rights-issues/1626/prospekt.pdf"
+title = "Rabbalshede Kraft AB (publ), Inbjudan till teckning av aktier, företrädesemission 2013 (prospectus), project table and note 6"
+publisher = "Rabbalshede Kraft AB"
+accessed = 2026-12-17
+supports = ["capacity.basis", "rejection.notes", "developer"]
+quote = "Vävra Berg6   Kungälv   5   15 ... 6 Vindpark Vävra Berg har beviljats tillstånd efter periodens slut, projektet har ännu inte vunnit laga kraft."
+
+[review]
+reviewed_by = "agent: 15A-review-R03"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Checked: VBK TIO1200 re-read from the local dbf: Kungälv, ELID SE3, Rabbalshede, ANS_INL 2010-05-14, ANS_DNR 551-9335-2010, ANS_BESLUT 2015-01-23 Avslag, LAGAKRAFT 2015-02-13; five positions 150 m / 110 m / 112 m / 3.5 MW; recomputed mean 57.8768, 11.8009 (matches). Re-downloaded Kungälvsbygden 2015: the quote is verbatim (including the original typo 'avlag'), and the issue invites to the årsmöte on 2015-03-18, so both court steps happened before mid-March 2015. Prospectus note 6 ('Vindpark Vävra Berg har beviljats tillstånd efter periodens slut ...') and the '5 15' table row confirmed. Recoding to court / nature (berguv) is supported by the yearbook and is better than INDEX's '?'. Caveats on the date: LAGAKRAFT is exactly 21 days after 2015-01-23, which is the normal appeal window for an MMD judgment, but a MÖD refusal of leave takes effect at once, and the yearbook reports both steps by March 2015; so 2015-01-23 is more likely the MÖD leave refusal and the MMD judgment was earlier (probably 2014). Small residual risk: if the MMD judgment were before 2014-01-01 and is treated as the decisive refusal, the row would fall outside scope; the MPD grant came after the prospectus period end (2013), which makes an MMD ruling before 2014 unlikely but not impossible. Needs a human check of the MMD/MÖD case numbers (Vänersborgs tingsrätt). No changes to fields."

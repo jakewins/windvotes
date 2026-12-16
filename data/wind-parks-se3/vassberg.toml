@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "vassberg"
+name = "Våssberg (Zephyr)"
+kind = "onshore"
+developer = "Zephyr Renewable AB (559369-0414) / Zephyr Energi AB"
+bidding_zone = "SE3"
+bidding_zone_basis = "Borås kommun, Västra Götaland, which lies wholly in SE3; Vindbrukskollen records ELID = SE3 for the project area (TIO1284)."
+county = "Västra Götaland"
+municipality = "Borås"
+
+[location]
+lat = 57.628
+lon = 12.784
+precision_km = 1
+basis = "Mean of the 4 Vindbrukskollen turbine positions of TIO1284 (SWEREF99 TM E 366832-368615, N 6389133-6389922), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production): 57.6281, 12.7842. Envelope midpoint converts to 57.6291, 12.7848. About 3 km west of Viskafors (Zephyr)."
+
+[capacity]
+turbine_count = 4
+nameplate_mw = 24
+turbine_mw = 6.0
+basis = "Developer-stated: Zephyr's project page gives 4 turbines, max 250 m total height, installed capacity 24 MW, 80 GWh/yr. VBK has 4 turbine records of 250 m and CALPROD 80 GWh. Hub height not stated."
+is_estimate = false
+
+[rejection]
+decided_by = "county_board"
+decision_body = "Miljöprövningsdelegationen, Länsstyrelsen Västra Götaland (dnr 49585-2023)"
+decision_date = 2024-06-11
+stage = "application"
+grounds = "other"
+appealed = true
+final = false
+notes = "NOT FINAL (LEAD-DECISIONS #4: MPD refusal under appeal is IN with final = false). Samråd filed 2023-10-12 (dnr 39649-2023; Zephyr also held an avgränsningssamråd in winter 2021/22 and a supplementary one in autumn 2023). Application filed 2023-12-21 (dnr 49585-2023). Borås kommun tillstyrkte (Chalmers 2026: 'Ja', 2024-03), so not a municipal veto. The MPD refused on 2024-06-11 (VBK ANS_UTFALL Avslag); the refusal was appealed on 2024-06-27 and VBK shows status 'Överklagad' with no appeal decision. Zephyr's page still lists the project as 'Ej tillståndsgiven' with planned start 2028/2029. The grounds of the MPD refusal were not found (set to 'other', LEAD-DECISIONS #14). History: the same site (VBK TIO1355, Gamesa, 5 x 192 m) was granted by the MPD on 2014-08-28 and never built; that permit lapsed (Zephyr page), so it is not a refusal."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO1284 (Våssberg, Zephyr) and TIO1355 (Våssberg, 2014 permit)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection", "rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.appealed", "rejection.final"]
+quote = "TIO1284: PROJNAMN: Våssberg; Status: Överklagad; KOMKOD: Borås; ELID: SE3; ORGNAMN: Zephyr Renewable AB; Akt_verk: 4; CALPROD: 80.0; ANS_INL: 2023-12-21; ANS_DNR: 49585-2023; ANS_BESLUT: 2024-06-11; ANS_UTFALL: Avslag; OVERKL_INL: 2024-06-27. TIO1355: ANS_BESLUT: 2014-08-28; ANS_UTFALL: Bifall"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1284-TIV1 to TIO1284-TIV4"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "location.lat", "location.lon", "location.precision_km"]
+quote = "TIV_ID: TIO1284-TIV1 ... TIO1284-TIV4; PROJNAMN: Våssberg; STATUS: Aktuell; TOTALHOJD: 250"
+
+[[sources]]
+url = "https://zephyrenergi.se/projekt/vassberg/"
+title = "Våssberg"
+publisher = "Zephyr Energi AB"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.turbine_count", "developer", "rejection.final", "rejection.notes"]
+quote = "Kommun: Borås Vindkraftverk: 4 Totalhöjd: Maximalt 250 meter Årlig produktion: 80 GWh Installerad effekt: 24 MW Driftstart: Planerad 2028/2029 Tillståndshavare: Ej tillståndsgiven"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Faktorer kommunala vindkraftsbeslut, Appendix 3 'De 48 besluten' (Table A3:1)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2026"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.notes"]
+quote = "Borås   Zephyr   Våssberg   2024-03   Ja"
+
+[review]
+reviewed_by = "agent: 15A-review-R05"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "VBK TIO1284 re-read (ELID SE3, Borås, ANS 2023-12-21, ANS_BESLUT 2024-06-11 Avslag, OVERKL_INL 2024-06-27, status Överklagad, no appeal decision); 4 positions re-converted. Zephyr project page re-fetched (4 turbines, max 250 m, 24 MW, 'Ej tillståndsgiven'; the 2014 permit 'har ... löpt ut'). Chalmers 2026 'Våssberg 2024-03 Ja' and Borås miljö- och konsumentnämnd 2024-03-18 support show the kommun tillstyrkte, so county_board/other is right. IN under LEAD-DECISIONS #4 with final = false. Caveats: MPD grounds unknown (no decision text found); the Zephyr page still plans start 2028/2029, so the appeal could reverse the refusal. No changes."

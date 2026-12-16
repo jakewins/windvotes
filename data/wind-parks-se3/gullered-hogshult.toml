@@ -1,0 +1,75 @@
+schema_version = 1
+slug = "gullered-hogshult"
+name = "Gullered/Högshult (Green Extreme)"
+kind = "onshore"
+developer = "Greenextreme AB (556722-4596)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Ulricehamns kommun, Västra Götaland, which lies wholly in SE3; Vindbrukskollen records ELID = SE3 for the application area (TIO808 'Gullered') and the 2010 samråd area (TIO635 'Gullered-Högshult Vindkraftpark')."
+county = "Västra Götaland"
+municipality = "Ulricehamn"
+
+[location]
+lat = 57.791
+lon = 13.624
+precision_km = 2
+basis = "Mean of the 5 Vindbrukskollen turbine positions of TIO808 (SWEREF99 TM N 6403482-6408508, E 417072-419092), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production): 57.7911, 13.6238. VBK area centroid 57.7905, 13.6202. The 10 samråd positions of TIO635 average 57.7924, 13.6303."
+
+[capacity]
+turbine_count = 8
+nameplate_mw = 25.6
+turbine_mw = 3.2
+basis = "estimate: 8 turbines x 3.2 MW. Darpö gives the application as 8 turbines of 200 m ('8vk 200m'), with alternatives; Chalmers 2023 lists 8 applied, 8 refused because of the veto. VBK TIO808 holds only 5 positions, each 180 m total height, 120 m hub, 120 m rotor, 3.2 MW planned effect (one position without MW). We take the VBK-registered 3.2 MW rating for all 8 applied turbines. The RULES band for a 180-200 m tip (4-4.5 MW) would give 32-36 MW (INDEX used 8 x 4.2 = 34 MW); with only the 5 VBK positions it would be 16 MW. Hub height left out because the VBK 120 m belongs to the 180 m layout, not the 200 m alternative."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Ulricehamns kommun (first tillstyrkte alternative 1, then avstyrkte all alternatives; body and date not found); Miljöprövningsdelegationen, Länsstyrelsen Västra Götaland, refused because of the veto (dnr 551-35009-2011)"
+decision_date = 2014-09-18
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd 2010-11 (VBK TIO635, SAMR_INL 2010-11-17, BMP 2011-01-14; 10 positions of 150 m). Green Extreme applied 2011-12-06 for 8 turbines of 200 m ('Gullared/Högshult Vindkraftspark'). The kommun first tillstyrkte alternative 1 but then avstyrkte all alternatives. The MPD refused on 2014-09-18 'pga kommunalt veto'; not appealed (Darpö; VBK LAGAKRAFT 2014-10-09). The Darpö list's headings are crossed: this entry sits under 'Ekesbo 1:4', and the Svenska Vindbolaget Ekesbo project under 'Gullered 7:1 mfl'. Overlap flag for the lead: the 3 positions of `ekesbo` (VBK TIO1114) lie inside this project's area, 0.4-0.6 km from the nearest Gullered positions, so the two vetoed projects competed for the same site. Reviewer R04 confirmed the overlap (the Ekesbo area lies 100 % inside TIO808; both applications were pending at the MPD at the same time) and added the overlap table. This row is counted because the lead takes `ekesbo` out of scope over Strängsered. Site caveat: VBK TIO383 Strängsered (granted 2026-01-20, appealed, not final) covers 11 % of TIO808 and 1 of its 5 positions (TIV3, about 20 m from Strängsered TIV3)."
+
+[overlap]
+site_group = "ulricehamn-gullered-ekesbo"
+counted = true
+reason = "Same site as `ekesbo` (Svenska Vindbolaget): the whole Ekesbo VBK area (TIO1114) lies inside this application area (TIO808), and both applications were before the MPD at the same time. Both were refused because of the veto at the application stage (a tie, which would favour the smaller Ekesbo). The lead has taken Ekesbo out of scope because most of its area lies inside the later-granted Strängsered site (TIO383), so this row is the counted member. Only 11 % of this area and 1 of its 5 positions (TIV3) lie inside Strängsered, so the Gullered site as a whole was not later approved."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), p. 31, entry '2014 Tillstånd till vindkraftverk på Ekesbo 1:4, Ulricehamn'"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.appealed", "capacity.turbine_count", "capacity.basis", "developer", "name"]
+quote = "Ink 2011-12-06: Green Extreme, 8vk 200m (Gullared/Högshult Vindkraftspark), kommunen tillstyrkte först alternativ 1, men avstyrkte sedan alla alternativen. MPD/Västra Götaland 2014-09-18; 35009-2011: Avslag pga kommunalt veto."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO808 (Gullered) and TIO635 (Gullered-Högshult Vindkraftpark)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date", "rejection.final"]
+quote = "TIO808 PROJNAMN: Gullered; Status: Tillståndsansökan avslagen; KOMKOD: Ulricehamn; ELID: SE3; ORGNAMN: Greenextreme AB; ANS_INL: 2011-12-06; ANS_BESLUT: 2014-09-18; ANS_UTFALL: Avslag; LAGAKRAFT: 2014-10-09. TIO635 PROJNAMN: Gullered-Högshult Vindkraftpark; SAMR_INL: 2010-11-17"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO808-TIV1..5"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_mw", "capacity.basis", "location.lat", "location.lon"]
+quote = "TIO808-TIV1..5: TOTALHOJD 180; NAVHOJD 120; ROTDIAMETER 120; PLAN_EFFEKT_TOT 3.2 (TIV5: no value); STATUS: Ej aktuell"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Chalmers 2023 report on municipal veto 2014-2022, appendix table (p. 67): applied / granted / not granted / not granted because of veto"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.decided_by", "capacity.turbine_count"]
+quote = "Västra Götaland   Ulricehamn   Gullered/Högshult   2014   8   8   8"
+
+[review]
+reviewed_by = "agent: 15A-review-R04"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-checked on 2026-12-17. Darpö entry verbatim (listed under the heading Ekesbo 1:4; headings crossed). Chalmers 2023 row (8/8/8) verbatim. VBK TIO808 re-read: ELID SE3, Greenextreme 556722-4596, ANS_INL 2011-12-06, ANS_BESLUT 2014-09-18 Avslag, LAGAKRAFT 2014-10-09; 5 positions 180 m / 120 m hub / 3.2 MW (TIV5 no MW). My conversion of the 5 points gives 57.7911, 13.6238, as in the file. Capacity: 8 x 3.2 MW uses the VBK rating, which belongs to a 180 m layout, while Darpö gives 8 x 200 m. It is flagged as an estimate, which is acceptable under lead decision (1); the band would give 32-36 MW. Strängsered check (lieutenant request): VBK TIO383 Strängsered (granted 2026-01-20, under appeal) covers only 11 % of TIO808 and 1 of its 5 positions (TIV3, about 20 m from Strängsered TIV3). 54 % of the Strängsered area lies inside TIO808, but the other 89 % of the Gullered area and 4 of its 5 positions are outside any approved site. The Gullered site was therefore not, as a whole, later approved, and the row stays in scope. Changes: added [overlap] site_group = \"ulricehamn-gullered-ekesbo\", counted = true (Ekesbo, 100 % inside TIO808, is out of scope over Strängsered); updated the notes. Caveat: the 11 % partial overlap with a granted (not final) park; if Strängsered is quashed and Ekesbo returns, the tie rule would make Ekesbo the counted member."

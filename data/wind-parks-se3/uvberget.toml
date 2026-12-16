@@ -1,0 +1,80 @@
+schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 15A lieutenant: out of scope (LEAD-DECISIONS #5). The source it relies on says the project continues despite the kommun decision ('Projektet körs på trots kommunens beslut'), the developer still lists it as under study, and its size rests only on an opposition website. Reviewer R07 disputed it."
+slug = "uvberget"
+name = "Uvberget (Zephyr)"
+kind = "onshore"
+developer = "Zephyr Energi AB (Zephyr, Norway)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Location: Uvberget is next to Smedjebacken town in Dalarna, outside the SE2 parts of Dalarna (Orsa, part of Rättvik). The project is not in Vindbrukskollen; the other Smedjebacken projects there (Siksberget TIO1178, Trollugnsberget TIO1031, Styggtjärnsberget TIO862, Älgkullen TIO721) all have ELID = SE3."
+county = "Dalarna"
+municipality = "Smedjebacken"
+
+[location]
+lat = 60.158
+lon = 15.400
+precision_km = 3
+basis = "Top of Uvberget (Uvbergets utsiktstorn, Markmans väg; Naturkartan's directions link gives 60.1575, 15.3996). Zephyr describes the project as adjacent to the vindbruksplan area on Uvberget, where two older turbines stand (TheWindPower lists 'Uvbergets Hanna' at 60°08'24\" N, 15°24'00\" E). No project boundary or turbine positions were found, so precision is about 3 km."
+
+[capacity]
+turbine_count = 10
+nameplate_mw = 45
+turbine_mw = 6.0
+basis = "estimate: 7.5 turbines (midpoint of 5-10) x 6.0 MW = 45 MW; range 30-60 MW. The only size figures come from the local opposition site vindkraftsmedjebacken.se ('5-10 vindkraftverk', 'totalhöjd 250 meter'), reportedly matching Nya Ludvika Tidning (paywalled, 403). Zephyr's own page lists turbines, height and MW as 'Under utredning'. 6.0 MW is the midpoint of the 5.5-6.5 MW band for 220-250 m. turbine_count is the maximum mentioned. Soft figure: treat with care."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Smedjebackens kommun (kommunstyrelsen per vindkraftsmedjebacken.se; protocol not found)"
+decision_date = 2024-06-11
+stage = "early_dialogue"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Zephyr contacted landowners and the kommun in autumn 2023 about a park on Uvberget, next to the vindbruksplan area that holds two older turbines (2007/2010). On 2024-06-11 the kommun said no ('Zephyr får nobben av kommunen som då drar i handbromsen'), per vindkraftsmedjebacken.se, which shows the KS decision only as an image; Chalmers/Westander 2026 lists 'Smedjebacken Zephyr Uvberget 2024-06 Nej'. A Nya Ludvika Tidning article of 2024-06-26 ('Ville bygga vindsnurror på Uvberget – nekas') needs a human browser check (403). No samråd was filed with Länsstyrelsen and the project is not in Vindbrukskollen, so stage = early_dialogue. Zephyr's project page still says 'Under utredning' and does not mention the decision. The KF protocol of 2024-06-24 (which handled Siksberget) does not mention Uvberget. Refusal confidence medium; size and exact location soft. CONTINUATION (reviewer R07): the same opposition page says, in its 2024-06-24 entry, 'Projektet körs på trots kommunens beslut', and Zephyr's project page still presents the project as an ongoing early-stage study ('Under utredning'; avgränsningssamråd if the area is found suitable). That is positive evidence that the same project continues on the same site, so under lead decision #5 this row belongs in Uncertain, not the main table."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Hur 19 olika faktorer samvarierat med kommunala beslut om landbaserad vindkraft (Appendix 3: De 48 besluten)"
+publisher = "Chalmers / Westander Klimat och Energi (Johnsson, Westander), 2026-07-07"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds", "developer", "municipality"]
+quote = "Smedjebacken      Zephyr                              Uvberget                          2024-06    Nej"
+
+[[sources]]
+url = "https://vindkraftsmedjebacken.se/uvberget/"
+title = "Uvberget"
+publisher = "vindkraftsmedjebacken.se (local opposition website)"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.decision_body", "capacity.turbine_count", "capacity.basis"]
+quote = "2024-06-11 så får Zephyr nobben av kommunen som då drar i handbromsen. ... 2024-06-24 Niklas Kamgård som är projektledare på Zephyr informerar om projektet. ... Projektet körs på trots kommunens beslut. ... Det är 5-10 vindkraftverk ... med totalhöjd 250 meter"
+
+[[sources]]
+url = "https://zephyrenergi.se/projekt/uvberget"
+title = "Uvberget"
+publisher = "Zephyr Energi AB"
+accessed = 2026-12-17
+supports = ["developer", "location.basis", "capacity.basis"]
+quote = "i anslutning till utpekat vindbruksområde i kommunens vindbruksplan ... två tidigare tillståndgivna och etablerade vindkraftverk ... UNDER UTREDNING"
+
+[[sources]]
+url = "https://www.naturkartan.se/en/dalarnas-lan/uvbergets-utsiktstorn"
+title = "Uvbergets utsiktstorn – Vy över Norra Barken & Smedjebacken"
+publisher = "Naturkartan"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "bidding_zone"]
+quote = "Address: Markmans väg (top of Uvberget), 77750 Smedjebacken"
+
+[[sources]]
+url = "https://www.thewindpower.net/windfarm_en_4867_uvbergets-hanna.php"
+title = "Uvbergets Hanna (Sweden) wind farm"
+publisher = "The Wind Power"
+accessed = 2026-12-17
+supports = ["location.basis"]
+quote = "Latitude 60° 8' 24\" - Longitude 15° 24' 0\" ... City: Smedjebacken ... Operational (0,85 MW)"
+
+[review]
+reviewed_by = "agent: 15A-review-R07"
+reviewed_on = 2026-12-17
+verdict = "disputed"
+notes = "Chalmers 2026 Appendix 3 row 'Smedjebacken Zephyr Uvberget 2024-06 Nej' confirmed. vindkraftsmedjebacken.se re-read: '2024-06-11 så får Zephyr nobben av kommunen som då drar i handbromsen' (the KS decision is shown only as an image), '5-10 vindkraftverk', 'totalhöjd 250 meter'. BUT the same page's 2024-06-24 entry says Zephyr's project manager presented the project and 'Projektet körs på trots kommunens beslut'. Zephyr's own page still presents Uvberget as an ongoing early-stage study ('Under utredning'; it does not mention the decision; avgränsningssamråd planned if the area proves suitable). This is positive evidence that the same project continues on the same site, so under lead decision #5 it should go to Uncertain, not the main table. Size rests only on the opposition site (its Nya Ludvika Tidning article is 403), and the location is the hilltop, not a project boundary. Not in VBK; no samråd filed, so stage early_dialogue is right (INDEX says consultation). Zone SE3 is plausible (Smedjebacken; neighbouring VBK areas are SE3). Changes: extended the opposition-site quote and the notes with the continuation evidence. Recommend: move to Uncertain (or keep as a row with in_scope pending the lead); it already adds 0 MW in INDEX totals."

@@ -1,0 +1,79 @@
+schema_version = 1
+slug = "boarp-ulricehamn"
+name = "Boarp vindkraftpark (Vattenfall, Ulricehamn)"
+kind = "onshore"
+developer = "Vattenfall Vindkraft AB (556581-4273)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Ulricehamns kommun, Västra Götaland, which lies wholly in SE3; Vindbrukskollen records ELID = SE3 for the project area (TIO1099)."
+county = "Västra Götaland"
+municipality = "Ulricehamn"
+
+[location]
+lat = 57.729
+lon = 13.561
+precision_km = 3
+basis = "Midpoint of the Vindbrukskollen project-area envelope of TIO1099 'Boarp och Stigared Vindkraftpark' (SWEREF99 TM E 411304-417356, N 6396427-6402423), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production): 57.7293, 13.5614. The 25 TIO1099 turbine records carry zero coordinates, so no turbine-based centroid is possible."
+
+[capacity]
+turbine_count = 25
+nameplate_mw = 71.4
+turbine_mw = 4.2
+hub_height_m = 174
+basis = "estimate: 17 turbines x 4.2 MW = 71.4 MW. Applied for (up to) 25 turbines of 240 m: Vindbrukskollen TIO1099-TIV1..TIV25 (planned effect 4.2 MW, total height 240 m, hub 174 m, rotor 131 m; 25 x 4.2 = 105 MW) and Chalmers 2023 (25 applied). Vattenfall, quoted by Energiföretagen in 2020, says it planned 17 turbines at Boarp when the kommun stopped it. 17 is used for MW central, (a) as the reduced layout that would have been built (INDEX convention #7, as for Stigared and Västra Kinneskogen), and (b) because VBK's single area is named 'Boarp och Stigared' and 17 + 8 (Stigared's original count, Darpö/Chalmers) = 25, so the 105 MW figure may include Stigared's turbines; both readings give 17 for Boarp alone. The 4.2 MW rating is VBK's; is_estimate because the 17-turbine count is from a secondary source. Range 71-105 MW."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Ulricehamns kommun (avstyrkan; body and date not found); Miljöprövningsdelegationen, Länsstyrelsen Västra Götaland, refused (VBK ANS_UTFALL Avslag)"
+decision_date = 2019-01-11
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Application filed 2017-03-14 (VBK ANS_INL). The MPD refused on 2019-01-11; VBK LAGAKRAFT 2019-02-01, so it was not appealed. Chalmers 2023 lists Boarp (Ulricehamn, 2019) with 25 applied and all 25 not granted because of the municipal veto. No MPD decision text or kommun protocol was found; the Darpö list ends before this decision. Not the Eolus Boarp / Tofteryd-Skog project in Vaggeryd (Jönköping, SE3/SE4 boundary area), which is a different site. OVERLAP CAVEAT for the lead (INDEX Uncertain 'Boarp vs Stigared'): VBK has a single area 'Boarp och Stigared Vindkraftpark' with 25 positions of 240 m, while Darpö records a separate Vattenfall Stigared application (filed 2017-06-14, dnr 20684-2017, originally 8 x 240 m, refused 2018-12-19 because of the veto) and Chalmers lists Stigared (8) and Boarp (25) as two decisions. The two applications therefore are distinct, but whether the VBK layout merges them could not be checked: the VBK turbine points have no coordinates and the Boarp MKB was not reachable. The r2 fragment reports that Energi.se mentions 17 Boarp turbines; I could not find that source, but 17 + 8 = 25 would fit a merged VBK layout. REVIEW (R05): Energiföretagen (2020) quotes Vattenfall: 17 turbines at Boarp, stopped by the kommun 'i ett sent skede' (source added); MW central changed to 17 x 4.2 = 71.4. BT/UT headlines (403, not read) say Vattenfall applied for 'som mest 25' turbines of 240 m at Boarp south of Ulricehamn, which supports reading (a) (25 = Boarp's own application, reduced to 17) rather than a merged VBK layout. Boarp and Stigared are two applications (different dates, dnr, decision dates; Stigared was a Contellus project sold to Vattenfall in 2017 per Contellus's site, 429, not read) on adjacent parts of one multipart VBK area (5 polygons: two of ~4.3-4.5 km2 and three slivers of 0.02-0.18 km2), not competing for the same land, so no site_group between them. SEE gastared.toml: 2 of the 3 Gästared (2026) positions fall inside TIO1099 polygons (the large south-central part and an eastern sliver); which application those parts belonged to is unknown, so Boarp may share a site with Gästared (lead decision)."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (appendix project list, p. 64)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2023-10-11"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.grounds", "capacity.turbine_count", "name"]
+quote = "Västra Götaland   Ulricehamn   Boarp   2019   25   25   25"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1099 (Boarp och Stigared Vindkraftpark)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection.decision_date", "rejection.decision_body", "rejection.appealed", "rejection.final"]
+quote = "PROJNAMN: Boarp och Stigared Vindkraftpark; Status: Tillståndsansökan avslagen; KOMKOD: Ulricehamn; ELID: SE3; ORGNAMN: Vattenfall Vindkraft AB; ORGNR: 556581-4273; ANS_INL: 2017-03-14; ANS_BESLUT: 2019-01-11; ANS_UTFALL: Avslag; LAGAKRAFT: 2019-02-01"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1099-TIV1 to TIO1099-TIV25"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count"]
+quote = "TIV_ID: TIO1099-TIV1 ... TIO1099-TIV25; PROJNAMN: Boarp och Stigared Vindkraftpark; STATUS: Ej aktuell; TOTALHOJD: 240; NAVHOJD: 174; ROTDIAMETER: 131; PLAN_EFFEKT_TOT: 4.2 (all 25 records)"
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), p. 39, entry '2018 Tillstånd till vindkraftverk vid Stigared, Ulricehamn' (the separate Stigared application)"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "Ink 2017-06-14: Vattenfall Vindkraft Sverige, urspr 8vk/240m, sedan 5vk/220m. Ulricehamns kommun avstyrker. MPD/Västra Götaland 2018-12-19; 20684-2017: Avslag pga kommunalt veto."
+
+[[sources]]
+url = "https://www.energi.se/artiklar/sa-kan-vindkraften-vaxa-hallbart/"
+title = "Så kan vindkraften växa hållbart"
+publisher = "Energiföretagen Sverige (energi.se), last updated 2020-12-01"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.basis", "rejection.notes"]
+quote = "I Boarp, utanför Ulricehamn, planerade bolaget att bygga 17 vindkraftverk, men kommunen stoppade planerna i ett sent skede."
+
+[review]
+reviewed_by = "agent: 15A-review-R05"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "VBK TIO1099 area and 25 turbine records re-read from the local gpkg: 240 m / hub 174 / 4.2 MW, all X/Y = 0, area a 5-part multipolygon (parts of 4.32 and 4.54 km2 plus three slivers of 0.02-0.18 km2); ANS_INL 2017-03-14, ANS_BESLUT 2019-01-11 Avslag, LAGAKRAFT 2019-02-01. Chalmers 2023 'Boarp 2019 25 25 25' checked. CHANGE: nameplate 105 -> 71.4 MW (17 x 4.2), is_estimate = true, Energiföretagen 2020 source added ('I Boarp ... planerade bolaget att bygga 17 vindkraftverk, men kommunen stoppade planerna i ett sent skede'). Reason: either 25 was Boarp's own application later cut to 17 (BT/UT headlines 'Vattenfall söker tillstånd för 25 vindkraftverk', 'som mest 25 ... i Boarp söder om Ulricehamn', 403, not read) or VBK's 25 = 17 Boarp + 8 Stigared; both give 17 for Boarp alone, so Boarp no longer double-counts Stigared's turbines. Boarp and Stigared are separate applications (dates, dnr, decisions differ) and stay two counted rows with no site_group. Caveats: no kommun protocol or MPD text seen (decided_by municipality rests on Chalmers' veto column and the SU thesis citing UT 2018-11-23 that the kommun withdrew its tillstyrkan); Gästared (2026) overlaps part of the TIO1099 area, see stigared/gastared."

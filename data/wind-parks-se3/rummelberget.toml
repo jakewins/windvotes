@@ -1,0 +1,78 @@
+schema_version = 1
+slug = "rummelberget"
+name = "Rummelberget (Vasa Vind)"
+kind = "onshore"
+developer = "Vasa Vind AB"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1007, Hofors). Hofors (Gävleborg) and Hedemora (Dalarna) both lie wholly in SE3."
+county = "Gävleborg"
+municipality = "Hofors"
+
+[location]
+lat = 60.564
+lon = 16.174
+precision_km = 3
+basis = "Midpoint of the Vindbrukskollen TIO1007 project-area envelope (SWEREF99 TM E 561652-567031, N 6712905-6716472), converted to WGS84 by us (tools/compute-production sweref99tm_to_wgs84). Only 2 of the 11 VBK turbine records carry coordinates (mean 60.568, 16.180). Hofors KS: the study area is north of E16, about 3 km west of Hofors town, on the Hofors/Hedemora border."
+
+[capacity]
+turbine_count = 7
+nameplate_mw = 46.2
+turbine_mw = 6.6
+basis = "estimate: 7 turbines x 6.6 MW, the part stopped by the veto. Hofors KS 2024-04-29 § 87: 11 turbines in total, 7 in Hofors and 4 in Hedemora, max 260 m, about 250 GWh/yr. Hofors' veto covers only its 7; Vasa Vind restarted the Hedemora part as Pingstaberget (VBK TIO162, samråd 2026-06-11, 12 turbines x 260 m), which 'delvis överlappade' Rummelberget, so the 4 Hedemora turbines are not counted here. For a >250 m tip the RULES.md band is 6.5-7 MW; we use 6.6. With all 11 turbines it would be 72.6 MW (the INDEX figure). Hub height not stated."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Hofors kommunfullmäktige, 2024-05-21 (on kommunstyrelsen's proposal of 2024-04-29 § 87 to use the kommunal veto); KF protocol not read"
+decision_date = 2024-05-21
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "Timeline. Vasa Vind filed the samråd with Länsstyrelsen Gävleborg on 2023-11-14 (VBK, dnr 8561-2023; BMP decision 2023-12-12). Samråd with the public and the kommuner ran 2024-03-15 to 2024-04-30. Kommunstyrelsen on 2024-04-29 § 87 proposed that kommunfullmäktige 'säger nej till vindkraftsetablering i området Rummelberget' using the kommunal veto, citing visual dominance over Hofors town, the Edske masugn heritage area, Edsken housing and camping, and planned housing/LIS areas. Vasa Vind's pages say kommunfullmäktige took a position against the project on 2024-05-21 ('beslutade ... att inte tillstyrka projektet'), that it will not file the permit application in 2024 as planned, and that the Hofors part remains paused; development continued in Hedemora as Pingstaberget. Chalmers/Westander (2026) list 'Hofors, Vasa Vind, Rummelberget, 2024-05, Nej'. The KF protocol of 2024-05-21 was not found online (the 2024-04-23 KF protocol ends before § 51 and the 2024-06-25 one starts at § 69, which confirms a meeting in between). Stage: INDEX has early_dialogue; we use consultation because the formal samråd (with a BMP decision) was under way. final = false: the Hofors part is 'paused', not withdrawn. Nameplate counts only the 7 Hofors turbines (see capacity.basis); this differs from INDEX (11 turbines, 73 MW)."
+
+[[sources]]
+url = "https://hofors.se/download/18.4ff4980818df866912c6fcc/1714656008767/Protokoll%20Kommunstyrelsen%202024-04-29.pdf"
+title = "Hofors kommun, kommunstyrelsen, sammanträdesprotokoll 2024-04-29, § 87 Vindkraftpark Rummelberget"
+publisher = "Hofors kommun"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "rejection.notes", "capacity.turbine_count", "capacity.basis", "location.basis"]
+quote = "Kommunfullmäktige föreslås besluta att Hofors kommun lämnar sitt ställningstagande omgående genom att använda sig av det kommunala vetot och säger nej till vindkraftsetablering i området Rummelberget. ... Totalt planeras det för 11 vindkraftverk, varav 7 placeras i Hofors kommun och 4 i Hedemora med en maximal höjd på 260 meter."
+
+[[sources]]
+url = "https://www.vasavind.se/projekt/rummelberget-2/"
+title = "Rummelberget (project page)"
+publisher = "Vasa Vind"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.decided_by", "rejection.final", "rejection.stage", "capacity.basis"]
+quote = "Kommunfullmäktige i Hofors kommun tog den 21 maj 2024 ett ställningstagande mot projektet. ... lämna in tillståndsansökan till Miljöprövningsdelegationen på Länsstyrelsen under 2024 ... För information om utvecklingen av delområdet som är lokaliserat inom Hedemora kommun hänvisar vi till"
+
+[[sources]]
+url = "https://www.vasavind.se/projekt/pingstaberget/"
+title = "Pingstaberget (project page)"
+publisher = "Vasa Vind"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "capacity.basis", "rejection.final"]
+quote = "Den 21 maj 2024 beslutade kommunfullmäktige i Hofors kommun att inte tillstyrka projektet. ... Projekt Rummelberget inom Hofors kommun är fortsatt pausat."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Hur 19 olika faktorer samvarierat med kommunala beslut om landbaserad vindkraft (Johnsson, Westander, 2026-07-07), Appendix 3: De 48 besluten"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds"]
+quote = "Hofors   Vasa Vind   Rummelberget   2024-05   Nej"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO1007 (Rummelberget) and TIO162 (Pingstaberget)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "developer", "rejection.stage"]
+quote = "TIO1007 PROJNAMN: Rummelberget; Status: Samråd inför tillståndsansökan; KOMKOD: Hofors; ELID: SE3; ORGNAMN: Vasa Vind; Akt_verk: 11; SAMR_INL: 2023-11-14; SAMR_BESLUT_BMP: 2023-12-12. TIO162 PROJNAMN: Pingstaberget; KOMKOD: Hedemora; ELID: SE3; ORGNAMN: Vasa Vind AB; SAMR_INL: 2026-06-11; Akt_verk: 12"
+
+[review]
+reviewed_by = "agent: 15A-review-R08"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Checked: VBK TIO1007 (gpkg): SE3, Hofors, Vasa Vind, Akt_verk 11, CALPROD 250, SAMR_INL 2023-11-14, dnr 8561-2023, BMP 2023-12-12, 11 Aktuell positions (only 2 with coordinates; one in Hofors, one in Hedemora); TIO162 Pingstaberget: Hedemora, Vasa Vind AB, SAMR_INL 2026-06-11, 12 positions at 260 m. Envelope midpoint 60.5636, 16.1736 matches. Downloaded Hofors KS 2024-04-29 § 87: quote verified (11 turbines, 7 Hofors / 4 Hedemora, 260 m, ~250 GWh). Re-fetched both Vasa Vind pages. Changed: (1) turbine_count 11 -> 7 so it matches nameplate 46.2 = 7 x 6.6 (the file had 11 with a 7-turbine MW); (2) the Rummelberget quote was elided to read as 'no application ever'; the page actually says the application will not be filed 'under 2024' as planned, so quote and notes now say that, and the quote now includes the referral of the Hedemora sub-area to the Pingstaberget page. Note the Rummelberget page tile now says '6 st'. Capacity decision (7 vs 11): I agree with 7. Hofors' veto can only reach the 7 turbines in Hofors; Hedemora never vetoed, and Vasa Vind treats the Hedemora sub-area as continuing under Pingstaberget ('utvecklingen av delområdet ... inom Hedemora kommun'), i.e. the same live process, not a re-application after a finished veto. Under the lieutenant's convention and LEAD-DECISIONS #5 the Hedemora part is therefore not refused, and the vetoed Hofors part is 'fortsatt pausat' with no continuation. INDEX (11 turbines, 73 MW) should be updated to 7 / 46 MW. Caveats: the KF 2024-05-21 protocol was not seen (date from Vasa Vind and Chalmers '2024-05'); MW is an estimate (no rating stated)."

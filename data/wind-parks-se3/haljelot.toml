@@ -1,0 +1,75 @@
+schema_version = 1
+slug = "haljelot"
+name = "Häljelöt / Söderköping–Valdemarsvik (Söderköping Vind)"
+kind = "onshore"
+developer = "Söderköping Vind AB (556859-7875)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1028) and for the 2014 first-instance areas of the same application (TIO83, TIO40, TIO858). The site straddles Söderköping and Valdemarsvik kommuner, Östergötland, which lies wholly in SE3."
+county = "Östergötland"
+municipality = "Söderköping / Valdemarsvik"
+
+[location]
+lat = 58.2676
+lon = 16.6219
+precision_km = 5
+basis = "Mean of the 24 Vindbrukskollen turbine positions TIO1028-TIV1..TIV24 (SWEREF99 TM), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production); positions span 58.220-58.330 N, 16.589-16.676 E (a ~14 km north-south spread). The VBK project-area envelope midpoint converts to 58.2751, 16.6329. The 10 permitted turbines (7 in Söderköping, 3 in Valdemarsvik) are a subset; their exact positions were not extracted."
+
+[capacity]
+turbine_count = 24
+nameplate_mw = 40
+turbine_mw = 4.0
+basis = "estimate: 10 turbines x 4.0 MW. The original 2013 application was for up to 24 turbines (Darpö: 'ursprungligen 24vk'; VBK 24 positions); it was revised to 11 x 220 m in 2015, and the MPD permit of 2016 (the one the MÖD quashed) covered at most 10 turbines of at most 220 m, which we take as what would have been built. VBK TIO1028 holds exactly 10 positions at 220 m with planned effect 4.0 MW each (the other positions are 190 m / 3.0 MW or blank), so 4.0 MW is the registered rating for the 220 m turbines. This differs from INDEX (10 x 3.0 = 30 MW, from the area-wide VBK average 73/24). Hub height unknown."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Svea hovrätt, Mark- och miljööverdomstolen (mål M 4319-17)"
+decision_date = 2018-05-18
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Söderköping Vind filed on 2013-02-13 for 23-24 turbines of 220 m (dnr 1537-2013). The MPD Östergötland refused on 2014-11-07 (riksintresse for friluftsliv, scattered layout, white-tailed eagle); VBK records that first round as TIO83 (Häljelöt), TIO40 and TIO858 (avslag 2014-11-07/10). The company appealed and cut the application to 11 turbines; MMD Växjö (M 4665-14, 2015-10-08) remitted the case to the MPD. The MPD granted 10 turbines of max 220 m on 2016-08-24 (dnr 551-10543-15); MMD Växjö (M 4094-16, 2017-04-27) upheld the permit with changed conditions. On appeal by SOF (BirdLife Sverige) and neighbours, supported by Länsstyrelsen and Naturvårdsverket, the MÖD on 2018-05-18 set aside the permit and refused the application because of barrier effects and collision risk for the white-tailed eagle population (2 kap. 6 § MB). The MÖD ruling cannot be appealed. Not a municipal veto. Chalmers 2023 lists 'Valdemarsvik/Söderköping Häljelöt 1:18 2018' with 23 applied and 23 not granted, none because of the veto. Overlap: the later Vindpark Östergötland (Fifalla, VBK TIO15, withdrawn 2025 after avstyrkan) overlaps this area; site_group valdemarsvik-fifalla."
+
+[overlap]
+site_group = "valdemarsvik-fifalla"
+counted = true
+reason = "Häljelöt and Vindpark Östergötland (vindpark-ostergotland) have overlapping VBK areas. Häljelöt went furthest in permitting (MÖD), so it is the counted representative."
+
+[[sources]]
+url = "https://www.domstol.se/globalassets/filer/domstol/markochmiljooverdomstolen/avgoranden/2018/m-4319-17.pdf"
+title = "Mark- och miljööverdomstolen, dom 2018-05-18, mål M 4319-17 (with Växjö tingsrätt MMD dom M 4094-16 as bilaga A)"
+publisher = "Svea hovrätt, Mark- och miljööverdomstolen"
+accessed = 2026-12-17
+supports = ["rejection", "developer", "capacity.basis", "municipality"]
+quote = "Med ändring av mark- och miljödomstolens dom upphäver Mark- och miljööverdomstolen Länsstyrelsen i Östergötlands läns, miljöprövningsdelegationen, beslut den 24 augusti 2016, dnr 551-10543-15, och avslår ansökan om tillstånd. ... Tillståndet omfattar uppförande och drift av maximalt tio vindkraftverk med en totalhöjd om maximalt 220 meter."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2014 Tillstånd till vindkraftverk på Häljelöt 1:18, Valdemarsvik och Söderköping'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-17
+supports = ["rejection", "capacity.turbine_count", "capacity.basis"]
+quote = "Ink 2013-02-13: Söderköping Vind AB, 23(21)vk/220m. MPD/Östergötland 2014-11-07; 1537-2013: Avslag ... Ink 2015-10-08: Söderköping Vind, 11vk/220m (ursprungligen 24vk) ... MPD/Östergötland 2016-08-24; 10543-2015: Tillstånd 10vk/220m ... MÖD 2018-05-18; M 4319-17: ... MÖD undanröjer pga barriäreffekter på havsörnspopulationen"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO1028 (Söderköping/Valdemarsvik) and TIO83 (Häljelöt)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection.decision_date"]
+quote = "TIO1028: PROJNAMN: Söderköping/Valdemarsvik; Status: Tillståndsansökan avslagen; KOMKOD: Valdemarsvik; ELID: SE3; ORGNAMN: Söderköping Vind AB; ANS_INL: 2013-02-13; ANS_DNR: 551-10543-15; ANS_BESLUT: 2016-08-24; ANS_UTFALL: Bifall; OVERKL_BESL: 2018-05-18; OVERKL_UTF: Avslag. TIO83: PROJNAMN: Häljelöt; KOMKOD: Söderköping; ELID: SE3; ANS_DNR: 551-1537-13; ANS_BESLUT: 2014-11-10; ANS_UTFALL: Avslag"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1028-TIV1 to TIO1028-TIV24"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.turbine_mw", "location.lat", "location.lon"]
+quote = "TIO1028-TIV1, TIV2, TIV15, TIV17-19, TIV21-24: TOTALHOJD: 220; PLAN_EFFEKT_TOT: 4.0. TIV3-13: TOTALHOJD: 190; PLAN_EFFEKT_TOT: 3.0. TIV14, TIV16, TIV20: (empty)"
+
+[review]
+reviewed_by = "agent: 15A-review-R09"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-read VBK TIO1028 (ELID SE3, Söderköping Vind AB, ANS 2013-02-13, dnr 551-10543-15, MPD bifall 2016-08-24, OVERKL 2018-05-18 avslag) and the 24 turbine records: exactly 10 positions are 220 m / 4.0 MW (TIV1, 2, 15, 17-19, 21-24), 11 are 190 m / 3.0 MW, 3 blank - quote correct. Recomputed turbine mean 58.2676, 16.6219: match. TIO83/TIO40/TIO858 share dnr 551-1537-13 (2014 first-instance avslag) and overlap TIO1028, as noted. Extracted the MÖD M 4319-17 PDF text: domslut quote and 'maximalt tio vindkraftverk med en totalhöjd om maximalt 220 meter' verbatim, dom dated 2018-05-18. Darpö entry verified. The author's change from INDEX 30 MW to 40 MW (10 x 4.0, the VBK rating of the 220 m positions, rather than the area-wide 73/24 average) is accepted as better grounded. Overlap: TIO15 (Vindpark Östergötland) intersects; vindpark-ostergotland.toml has counted=false with the same site_group, so exactly one counted (Häljelöt, furthest: MÖD). No changes."

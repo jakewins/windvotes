@@ -1,0 +1,56 @@
+schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 15A lieutenant: out of scope (conservative; LEAD-DECISIONS #5/#6). The only source is a governing-coalition statement reported by Branschaktuellt; no protocol was found, the developer has not stopped and VBK still shows samråd. Reviewer R08 disputed it. NEEDS SIGN-OFF with the other party-majority stops."
+slug = "stormyran"
+name = "Stormyran (Vindr)"
+kind = "onshore"
+developer = "Vindr AB (559240-6564)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO955, Sandviken). Sandviken kommun (Gävleborg) lies wholly in SE3."
+county = "Gävleborg"
+municipality = "Sandviken"
+
+[location]
+lat = 60.632
+lon = 16.675
+precision_km = 2
+basis = "Vindbrukskollen TIO955. Mean of the 7 VBK turbine positions (SWEREF99 TM E 591247-591938, N 6721350-6724162) converts to 60.6317, 16.6747; the project-area envelope midpoint (E 591131-592262, N 6721152-6724287) converts to 60.6303, 16.6760 (EPSG:3006 to WGS84 with tools/compute-production sweref99tm_to_wgs84, by us). Sandviken kommun, near the kommun's Tuna development area."
+
+[capacity]
+turbine_count = 7
+nameplate_mw = 46.2
+turbine_mw = 6.6
+basis = "estimate: 7 turbines x 6.6 MW. Branschaktuellt and VBK (7 positions, Akt_verk 7) give 7 turbines; no source found gives the total height or MW (VBK has no TOTALHOJD for these positions). For a 2025 samråd we assume a tip above 250 m, typical of 2024-2026 Swedish onshore samråd, and use 6.6 MW from the RULES.md >250 m band (6.5-7 MW); with a 220-250 m tip (5.5-6.5 MW) it would be 38-46 MW. Hub height not known."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Sandvikens kommun (veto announced by the governing S/C/L/V parties on Monday 2026-03-30; formal decision document not found)"
+decision_date = 2026-03-30
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "Timeline. Vindr filed the samråd with Länsstyrelsen Gävleborg on 2025-01-30 (VBK, dnr 794-2025; BMP decision 2025-03-13). Branschaktuellt (2026-03-31) reports that Sandvikens kommun puts a veto on two wind projects, Stormyran (Vindr, 7 turbines) and Stormossen (wpd), and gives the kommun's reason for Stormyran: it lies too close to the kommun's Tuna development area. The article refers to 'måndagens veto'; the Monday was 2026-03-30 (our inference from the publication date). It quotes the S, C, L and V parties rather than a formal body, so the date and form of the decision are medium confidence (no Sandviken protocol found; GD/Arbetarbladet articles on it return 403 and need a human browser check). VBK still shows the area as 'Samråd inför tillståndsansökan' (as of the export used). final = false: a samråd-stage veto is not a formal decision and could be revisited. The veto came after Westander's 2021-2025 period, so it is not in their counts."
+
+[[sources]]
+url = "https://branschaktuellt.se/energi/249645-kommunen-stoppar-tva-vindkraftsparkerna/"
+title = "Kommunen stoppar vindkraftsparkerna (2026-03-31)"
+publisher = "Branschaktuellt"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "capacity.turbine_count", "developer"]
+quote = "Sandvikens kommun sätter ned foten och lägger ett veto mot två vindkraftsprojekt. Vindkraftsparkerna Stormyran och Stormossen får nobben. ... Det är Vindr som ligger bakom planerna på en park om sju vindkraftverk på Stormyran. ... Gällande Stormyran ser vi att den ligger för nära kommunens exploateringsområde Tuna. ... Trots måndagens veto"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO955 (Stormyran), with turbine records TIO955-TIV*"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "rejection.stage", "capacity.turbine_count", "developer", "county", "municipality"]
+quote = "PROJNAMN: Stormyran; Status: Samråd inför tillståndsansökan; KOMKOD: Sandviken; ELID: SE3; ORGNAMN: Vindr AB; Akt_verk: 7; SAMR_INL: 2025-01-30; SAMR_DNR: 794-2025; SAMR_BESLUT_BMP: 2025-03-13; 7 positions STATUS Aktuell, KOMKOD Sandviken"
+
+[review]
+reviewed_by = "agent: 15A-review-R08"
+reviewed_on = 2026-12-17
+verdict = "disputed"
+notes = "Checked: VBK TIO955 (gpkg) SE3, Vindr AB 559240-6564, Sandviken, SAMR_INL 2025-01-30, dnr 794-2025, BMP 2025-03-13, Akt_verk 7, 7 Aktuell positions with no height or MW; recomputed the turbine mean (60.6317, 16.6747): matches. Re-fetched Branschaktuellt (dated 2026-03-31 09:55): 'Sandvikens kommun ... lägger ett veto', S, C, L and V want to stop both projects, kommunalråd Peter Kärnström (S) gives the Tuna reason for Stormyran, 'måndagens veto'; it does not name a body or a formal decision, so 2026-03-30 is an inference (fine as a date, medium). The estimate 7 x 6.6 MW assumes a >250 m tip with no source for the height; the band note (38-46 MW at 220-250 m) is right. Why disputed: this is a governing-coalition statement reported in trade press, no KS/KF protocol found, and the developer has not stopped (VBK still 'Samråd'; no Vindr statement found). LEAD-DECISIONS #5 (samråd veto, VBK still Samråd, no evidence of continuation: main table at medium) and #6 (party-majority statements count only with a developer stop or a formal avstyrkan; Röknölen went to Uncertain) point different ways. It is stronger than Röknölen (the kommunalråd speaks for the governing majority and the article frames it as the kommun's veto), but it is the same type of evidence. The lieutenant should decide; keep at medium if #5 governs, Uncertain if #6 governs. No field changes made."

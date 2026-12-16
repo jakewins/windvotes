@@ -1,0 +1,76 @@
+schema_version = 1
+slug = "orserum"
+name = "Örserum / Bunnström 10:1 (E.ON / RWE)"
+kind = "onshore"
+developer = "E.ON Wind Sweden AB (applicant per the Darpö case list); Vindbrukskollen now lists RWE Renewables Sweden AB (556938-6864), which took over E.ON's Swedish onshore wind projects"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO408, Örserum). The site is in Jönköpings kommun, about 15 km south-west of Gränna; every VBK area in Jönköpings kommun has ELID SE3."
+county = "Jönköping"
+municipality = "Jönköping"
+
+[location]
+lat = 58.037
+lon = 14.582
+precision_km = 2
+basis = "Mean of the 21 Vindbrukskollen turbine positions for TIO408 (SWEREF99 TM), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The positions span 58.020-58.059 N, 14.552-14.615 E. The midpoint of the VBK project-area envelope (E 473251-477419, N 6430621-6435530) converts to 58.039, 14.582."
+
+[capacity]
+turbine_count = 22
+nameplate_mw = 84
+turbine_mw = 4.0
+hub_height_m = 140
+basis = "Vindbrukskollen turbine records TIO408-TIV1..TIV21: 21 positions, each planned effect 4.0 MW, total height 200 m, hub height 140 m, rotor 130 m; 21 x 4.0 = 84 MW. The application as filed (Darpö) was for 22 turbines of 200 m, which at 4.0 MW would be 88 MW; we keep the VBK sum of 84 MW. Chalmers 2023 counts 18 turbines applied (all 18 not granted, 13 of them because of the veto), so the layout probably shrank during the process; the decided layout is not known."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Jönköpings kommun (veto; the kommun's own decision and its date were not found), applied by Miljöprövningsdelegationen, Länsstyrelsen Östergötlands län, which refused the application (dnr 551-5359-2012)"
+decision_date = 2014-06-25
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd 2010 (VBK SAMR_INL 2010-11-26). E.ON Wind Sweden applied on 2011-12-28 for 22 turbines of 200 m (Darpö). The MPD Östergötland (which decides Jönköping cases) refused on 2014-06-25: 'Avslag pga kommunalt veto'. Not appealed (Darpö: 'Överklagades inte'; VBK LAGAKRAFT 2014-07-16). VBK also shows ANS_ATER 2012-07-20, which conflicts with the 2014 decision and is probably a data-entry error. Chalmers 2023 lists Örserum (2014) with 18 turbines applied, 18 not granted, of which 13 not granted because of the veto; so the kommun's veto covered most but perhaps not all positions, and the rest may have fallen on other grounds. The whole application was refused either way. Overlap: Mällby (Firma Ramström Vind, VBK TIO610, refused 2023) lies entirely inside the Örserum project area (TIO610 envelope E 474650-476095, N 6432262-6433490); see [overlap]."
+
+[overlap]
+site_group = "jonkoping-orserum"
+counted = false
+reason = "Kept as in INDEX.md (LEAD-DECISIONS #1). Mällby (2023, 4 turbines) lies inside the Örserum area. Both were refused at application stage (a tie on permitting stage), so the smaller nameplate (Mällby, 24 MW) is the counted row and Örserum (84 MW) is not counted."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2014 Tillstånd till vindkraftverk på Bunnström 10:1 mfl (Örserum vindkraftsanläggning), Jönköping'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.appealed", "capacity.turbine_count", "developer"]
+quote = "Ink 2011-12-28: E.ON Wind Sweden, 22vk/200m MPD/Östergötland 2014-06-25; 5359-2012: Avslag pga kommunalt veto. OL 2020-02-06: Överklagades inte."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO408 (Örserum) and TIO610 (Mällby)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "county", "municipality", "developer", "rejection.decision_date", "rejection.final", "overlap"]
+quote = "TIO408: PROJNAMN: Örserum; Status: Tillståndsansökan avslagen; KOMKOD: Jönköping; ELID: SE3; ORGNAMN: RWE Renewables Sweden AB; ANS_INL: 2011-12-28; ANS_DNR: 551-5359-12; ANS_BESLUT: 2014-06-25; ANS_UTFALL: Avslag; LAGAKRAFT: 2014-07-16"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO408-TIV1 to TIO408-TIV21"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "location.lat", "location.lon"]
+quote = "TIO408-TIV1 ... TIO408-TIV21: STATUS: Ej aktuell; TOTALHOJD: 200; NAVHOJD: 140; ROTDIAMETER: 130; PLAN_EFFEKT_TOT: 4.0 (same for all 21)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Bilaga: Veto per kommun)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi (Johnsson, Henryson, Westander, Magnusson), 2023-10-11"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "capacity.basis"]
+quote = "Jönköpings län   Jönköping         Örserum                                      2014            18                        18             13"
+
+[review]
+reviewed_by = "agent: 15A-review-R11"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read VBK TIO408 (ELID SE3, RWE, ANS 2011-12-28, dnr 551-5359-12, avslag 2014-06-25, LAGAKRAFT 2014-07-16; area-envelope centre 58.039, 14.582 in our VBK extract matches), the Darpö entry (verbatim apart from line joins) and the Chalmers 2023 row (18/18/13). Decision 2014-06-25 >= 2014, MPD 'Avslag pga kommunalt veto', not appealed: decided_by municipality / stage application / final correct. Overlap: TIO610 Mällby envelope (E 474650-476095, N 6432262-6433490) lies wholly inside TIO408's (E 473251-477419, N 6430621-6435530) and the turbine means coincide (58.037, 14.582), so same site is confirmed. Both are first-instance MPD refusals not appealed (tie on stage), so the smaller (Mällby 24 MW) is counted and Örserum not: rule applied correctly. Caveats: the kommun's own veto date not found; VBK ANS_ATER 2012-07-20 is inconsistent; Chalmers' 18 vs Darpö's 22 vs VBK's 21 turbines (84 MW from VBK kept). No changes."

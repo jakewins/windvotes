@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "hogaberget"
+name = "Högaberget (SR Energy)"
+kind = "onshore"
+developer = "SR Energy AB (556711-9549)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1238). The site is in Flens kommun, Södermanland, which lies wholly in SE3."
+county = "Södermanland"
+municipality = "Flen"
+
+[location]
+lat = 59.0322
+lon = 16.6441
+precision_km = 2
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO1238 (SWEREF99 TM E 592760-595973, N 6543325-6546156), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The 11 VBK turbine records carry no coordinates."
+
+[capacity]
+turbine_count = 11
+nameplate_mw = 72.6
+turbine_mw = 6.6
+basis = "estimate: 11 turbines x 6.6 MW (RULES.md band 6.5-7 MW for >250 m tip). Turbine count and 270 m total height from the 11 VBK turbine records for TIO1238 (no MW or hub height); Westander also counts 11 turbines for the 2025 Flen veto."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Flens kommun (lack of political support; no formal KS/KF decision found); SR Energy withdrew from the project"
+decision_date = 2025-08-15
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "SR Energy filed samråd for Högaberget on 2025-01-21 (VBK dnr 667-2025; Länsstyrelsen Södermanland BMP decision 2025-03-25) for 11 turbines of up to 270 m. Sveriges Radio reported on 2025-08-15 that SR Energy had pulled out of the planned park in Flens kommun 'då det saknas politiskt stöd', and the local association Högaberget welcomed it. decision_date is the SR publication date; the exact withdrawal date was not found. VBK now shows status 'Inte aktuellt eller återkallad'. Westander's 'Kommunala vetot 2021-2025' lists a 2025 veto in Södermanland / Flen at the 'Före samråd' stage with 11 turbines (Södermanland 2025: 1 (11)), which we match to this project (stage label differs from VBK, which shows a samråd filed). Refusal confidence is medium: no formal kommun vote was found, and the veto rests on the developer's stated reason plus Westander's classification."
+
+[[sources]]
+url = "https://www.sverigesradio.se/artikel/forening-jublar-over-stoppad-vindkraftspark"
+title = "Förening jublar över stoppad vindkraftspark"
+publisher = "Sveriges Radio, 2025-08-15"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds", "developer"]
+quote = "har valt att dra sig ur projektet ... då det saknas politiskt stöd"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025 (Westander/Kaufmann, 2026-02-23), section 8 'Kommunala beslut 2025'"
+publisher = "Westander Klimat och Energi for Green Power Sweden"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "capacity.turbine_count"]
+quote = "Södermanland Flen Före samråd Veto ... Södermanland 1 (11) 0 (0) 1 (11)"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1238 (Högaberget)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection.stage"]
+quote = "TIO1238: PROJNAMN: Högaberget; Status: Inte aktuellt eller återkallad; KOMKOD: Flen; ELID: SE3; ORGNAMN: SR Energy AB; SAMRAD_MYNDIGHETID: Södermanlands Län; SAMR_INL: 2025-01-21; SAMR_DNR: 667-2025; SAMR_BESLUT_BMP: 2025-03-25"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1238-TIV1 to TIO1238-TIV11"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis"]
+quote = "TIO1238-TIV1 ... TIO1238-TIV11: STATUS: Ej aktuell; TOTALHOJD: 270"
+
+[review]
+reviewed_by = "agent: 15A-review-R09"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read VBK TIO1238 (ELID SE3, Flen, SR Energy AB, samråd 2025-01-21 dnr 667-2025, BMP 2025-03-25, status Inte aktuellt) and its 11 turbine records (270 m, no coordinates); envelope midpoint 59.0322, 16.6441: match. Re-fetched Sveriges Radio 2025-08-15: SR Energy 'har valt att dra sig ur projektet' because 'det saknas politiskt stöd' - verbatim; it names no kommun body or politician. Westander 2025 rows (Södermanland Flen Före samråd Veto; Södermanland 1 (11)) verified. Lead decision #6: developer stopped citing lack of political support, so IN at medium is consistent. Caveats: no formal kommun decision, exact withdrawal date unknown (decision_date = SR publication date), Westander stage label 'Före samråd' differs from VBK. No overlap, no duplicate. MW est 11 x 6.6 within >250 m band. No changes."

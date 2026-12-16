@@ -1,0 +1,91 @@
+schema_version = 1
+slug = "skansen-2025"
+name = "Skansen II (Tekniska verken, 2024 application)"
+kind = "onshore"
+developer = "Tekniska verken i Linköping Vind AB (556853-7038)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO221, Avesta). Avesta kommun in southern Dalarna lies wholly in SE3. The application itself says the park would produce electricity 'i elområde 3'."
+county = "Dalarna"
+municipality = "Avesta"
+
+[location]
+lat = 60.270
+lon = 16.571
+precision_km = 2
+basis = "Vindbrukskollen TIO221. Mean of the 18 VBK turbine positions (SWEREF99 TM E 585649-588568, N 6680675-6684020) converts to 60.2697, 16.5713; the project-area envelope midpoint (E 585525-588687, N 6680221-6684415) converts to 60.2687, 16.5745 (EPSG:3006 to WGS84 with tools/compute-production sweref99tm_to_wgs84, by us). About 15 km NE of Avesta town, near By-Bengtsbo."
+
+[capacity]
+turbine_count = 16
+nameplate_mw = 105.6
+turbine_mw = 6.6
+basis = "estimate: 16 turbines x 6.6 MW. The application (2024-05-02) asks for 'högst 16 vindkraftverk med en maximal totalhöjd om 260 meter' and states no MW; it gives an example machine of 260 m total height, 160 m hub and 200 m rotor (an example only, so hub height is left out) and about 400 GWh/yr for 16 turbines. For a >250 m tip the RULES.md band is 6.5-7 MW; we use 6.6 MW (range 104-112 MW). VBK shows 18 positions (all 'Ej aktuell', no height or MW); the application's 16 is used as the applied maximum."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Avesta kommunfullmäktige (avstyrkan under 16 kap. 4 § MB, proposed by kommunstyrelsen 2025-11-10 § 142; KF date not found), then Länsstyrelsen i Dalarnas län, miljöprövningsdelegationen (avslag 2026-02-12, dnr 6251-2024, per VBK)"
+decision_date = 2026-02-12
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Timeline. Second attempt on the Skansen site by the same developer. The first application (26 turbines, VBK TIO823, applied 2020-10-01) was withdrawn on 2021-01-28 after Avesta's veto (Chalmers 2023: 26 of 26 not granted because of the veto); that is `skansen-2021`. New samråd 2023-01-25 (VBK SAMR_INL, dnr 1188-2023); application to the MPD Dalarna dated 2024-05-02, received 2024-05-03 (dnr 6251-2024). The MPD asked the kommun for its 16 kap. 4 § position (received 2025-10-10). Kommunstyrelsen on 2025-11-10 § 142, against an M motion to tillstyrka, proposed that kommunfullmäktige avstyrker. The KF decision itself was not found online (Avesta KF protocols Oct-Dec 2025 not located; needs a human check), but Westander's 2025 list records two application-stage vetoes in Avesta (Skansen II and Garpenberg) and the MPD then refused the application on 2026-02-12 (VBK ANS_UTFALL 'Avslag', LAGAKRAFT 2026-03-05, so not appealed). The MPD decision text was not seen; grounds are coded municipal_veto because the kommun's avstyrkan makes a permit impossible under 16 kap. 4 § MB and no other ground is reported. decision_date is the MPD refusal (the formal end), as INDEX does."
+
+[overlap]
+site_group = "avesta-skansen"
+counted = true
+reason = "As in INDEX.md (LEAD-DECISIONS #1). Same developer and same site as `skansen-2021` (the VBK TIO823 envelope, E 585517-590121 N 6677336-6684188, covers almost all of TIO221). This application got furthest in permitting (a formal MPD refusal, against a withdrawal in 2021), so it is the counted row."
+
+[[sources]]
+url = "https://www.avesta.se/globalassets/for-alla-sidor/kommun-och-demokrati/moten-handlingar-och-protokoll/protokoll/ks/2025/kommunstyrelsen-2025-11-10.pdf"
+title = "Avesta kommun, kommunstyrelsen, sammanträdesprotokoll 2025-11-10, § 142 Ansökan om tillstånd till vindkraftsprojektet Skansen i Avesta kommun - förfrågan om ställningstagande"
+publisher = "Avesta kommun"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "rejection.decision_body", "rejection.notes", "developer"]
+quote = "Kommunstyrelsen föreslår kommunfullmäktige besluta att - Kommunfullmäktige i Avesta avstyrker, enligt 16 kap 4 § miljöbalken, Tekniska verken i Linköping Vind AB:s ansökan om tillstånd för vindkraftpark Skansen i Avesta kommun."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO221 (Skansen), and TIO823 (Skansen, 2020 application)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "rejection.decision_date", "rejection.final", "rejection.appealed", "developer", "county", "municipality", "overlap"]
+quote = "TIO221 PROJNAMN: Skansen; Status: Tillståndsansökan avslagen; KOMKOD: Avesta; ELID: SE3; ORGNAMN: Tekniska verken i Linköping Vind; ANS_INL: 2024-05-03; ANS_DNR: 6251-2024; ANS_BESLUT: 2026-02-12; ANS_UTFALL: Avslag; LAGAKRAFT: 2026-03-05. TIO823 PROJNAMN: Skansen; ANS_INL: 2020-10-01; ANS_ATER: 2021-01-28"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO221-TIV1 to -TIV18"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon"]
+quote = "TIO221-TIV1 ... TIO221-TIV18: STATUS Ej aktuell; KOMKOD Avesta; FABRIKATID Uppgift saknas (X_KOORD 585649-588568, Y_KOORD 6680675-6684020)"
+
+[[sources]]
+url = "https://gamla.tekniskaverken.se/siteassets/tekniska-verken/om-oss/vindkraft/tillstandsansokan-skansen-2024.pdf"
+title = "Ansökan om tillstånd till vindkraftsparken Skansen (Tekniska verken i Linköping Vind AB to MPD Dalarna, 2024-05-02)"
+publisher = "Tekniska verken i Linköping (Hellström Advokatbyrå)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "bidding_zone", "developer"]
+quote = "yrkar att miljöprövningsdelegationen i Dalarnas län lämnar tillstånd ... till uppförande, drift och avveckling av en vindkraftspark, om högst 16 vindkraftverk med en maximal totalhöjd om 260 meter ... Exempel på vindkraftverks dimensioner är en totalhöjd på 260 meter, en navhöjd på 160 meter och en rotordiameter på 200 meter. ... för att kunna bidra till leveranssäkerhet och förnybar elproduktion i elområde 3."
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021-2025 (Westander, 2026-02-23), section 8 'Kommunala beslut 2025'"
+publisher = "Green Power Sweden / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.decided_by"]
+quote = "Dalarna Avesta Ansökan Veto; Dalarna Avesta Ansökan Veto"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot - landbaserad vindkraft (Johnsson/Westander, 2023-10-11), appendix row for Skansen 2021"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["overlap", "rejection.notes"]
+quote = "Dalarna Avesta Skansen 2021 26 26 26"
+
+[review]
+reviewed_by = "agent: 15A-review-R08"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Checked: re-read VBK TIO221 and TIO823 (gpkg): TIO221 SE3, Tekniska verken i Linköping Vind 556853-7038, SAMR_INL 2023-01-25, ANS_INL 2024-05-03, dnr 6251-2024, MPD Dalarna, ANS_BESLUT 2026-02-12 Avslag, LAGAKRAFT 2026-03-05, 18 'Ej aktuell' positions; TIO823 ANS_INL 2020-10-01, ANS_ATER 2021-01-28, 25 positions without coordinates. Recomputed the turbine mean (60.2697, 16.5713) and envelope midpoint: match. Downloaded Avesta KS 2025-11-10: § 142 quote verified (KS chose the avstyrkan option against an M motion to tillstyrka; referral received 2025-10-10). Downloaded the 2024 application: 'högst 16 vindkraftverk', 260 m example with 160 m hub, ~400 GWh (25-30 GWh per turbine) and 'elområde 3' all verified. Westander and Chalmers 2023 quotes confirmed in the local text copies. 16 x 6.6 MW is within the >250 m band. Not a duplicate of any SE4 park. No changes. Caveats: the Avesta KF decision and the MPD decision text were not seen, so the veto-as-cause rests on the KS proposal plus the MPD avslag (strong but indirect). INDEX has 18 turbines / 119 MW; this file uses the application's 16 / 105.6 MW (the lieutenant should update INDEX). Site group checked against skansen-2021.toml (written in another batch): both use site_group 'avesta-skansen'; 2021 has counted = false (withdrawn 2021-01-28, 26 turbines), this file counted = true (MPD avslag). Exactly one counted, furthest in permitting, as in INDEX and LEAD-DECISIONS #1."

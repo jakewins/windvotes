@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "lugnasberget"
+name = "Lugnåsberget (Cloudberry)"
+kind = "onshore"
+developer = "Cloudberry"
+bidding_zone = "SE3"
+bidding_zone_basis = "Mariestads kommun, Västra Götaland, which lies wholly in SE3. The project is not in Vindbrukskollen (no ELID); the zone follows from the location on Lugnåsberget, about 13 km south-west of Mariestad."
+county = "Västra Götaland"
+municipality = "Mariestad"
+
+[location]
+lat = 58.621
+lon = 13.727
+precision_km = 3
+basis = "Wikidata coordinate of the plateau mountain Lugnåsberget (Q130525845): 58.6206, 13.7270. The project's turbine positions or area were not found (not in Vindbrukskollen; no samråd held), so the position of the hill is used with a 3 km radius."
+
+[capacity]
+turbine_count = 9
+nameplate_mw = 54
+turbine_mw = 6.0
+basis = "estimate: 9 turbines x 6.0 MW. The turbine count is from Chalmers 2026 Table A2:1 ('Antal verk 9'). No source seen states height or MW; 6.0 MW is the midpoint of the RULES band for 220-250 m tip (5.5-6.5 MW), typical of 2025 onshore applications. The r2 fragment mentions 250 m from a debate article and 7-9 turbines from Mariestads-Tidningen (403, not verified). Hub height unknown."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Mariestads kommun (body not confirmed; the Mariestads-Tidningen article of 2025-04-07 returns 403 and needs a human browser check)"
+decision_date = 2025-04-01
+stage = "early_dialogue"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "decision_date: only the month is known (Chalmers 2026: 2025-04), so the first of the month is used. Mariestads kommun said no to Cloudberry's Lugnåsberget project in April 2025 (Chalmers 2026 Table A3:1 'Nej'; 9 turbines, new application type). Westander's 2025 list has one Mariestad veto, at the 'Före samråd' stage, which is taken to be this project (stage = early_dialogue); Westander does not name projects, so that link is an inference. Per the r2 fragment, Mariestads-Tidningen (2025-04-07, 403) reports the site is a 'tyst område' in the översiktsplan. The project never reached samråd and is not in Vindbrukskollen. About 7 km south-east of the separate Västra Kinneskogen site (slug vastra-kinneskogen); no overlap."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Faktorer kommunala vindkraftsbeslut, Table A2:1 and Appendix 3 'De 48 besluten' (Table A3:1)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2026"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "capacity.turbine_count", "developer", "name", "municipality"]
+quote = "Mariestad   Cloudberry   Lugnåsberget   2025-04   Nej; Table A2:1: Cloudberry/Lugnåsberget/Mariestad ... Resultat kommunalt beslut Nej ... Antal verk 9 ... Typ av ansökan Ny"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025 (2025 list, p. 22)"
+publisher = "Westander Klimat och Energi (Henrik Westander, Wanja Kaufmann), 2026-02-23"
+accessed = 2026-12-17
+supports = ["rejection.stage", "rejection.grounds", "bidding_zone"]
+quote = "Västra Götaland   Mariestad   Före samråd   Veto"
+
+[[sources]]
+url = "https://www.wikidata.org/wiki/Q130525845"
+title = "Lugnåsberget (Q130525845), platåberg i Västergötland"
+publisher = "Wikidata"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "location.precision_km"]
+quote = "coordinate location (P625): latitude 58.6206165, longitude 13.7270319"
+
+[[sources]]
+url = "https://sv.wikipedia.org/wiki/Lugn%C3%A5sberget"
+title = "Lugnåsberget"
+publisher = "Wikipedia (sv)"
+accessed = 2026-12-17
+supports = ["location.basis", "municipality", "bidding_zone"]
+quote = "Lugnåsberget är ett 155 m högt platåberg i Mariestads kommun ... Berget är beläget 1,3 mil sydväst om Mariestad."
+
+[review]
+reviewed_by = "agent: 15A-review-R05"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Chalmers 2026 Table A2:1/A3:1 rows re-read locally (Cloudberry, Lugnåsberget, Mariestad, 2025-04, Nej, 9 verk, Ny); Westander 2025 list p.22 has exactly one Mariestad entry ('Före samråd', 'Veto'). Wikidata Q130525845 coordinate re-fetched (58.6206165, 13.7270319). The Westander-to-Lugnåsberget link is an inference (Westander names no projects) but a strong one: Chalmers' only Mariestad 'Nej' in 2025 and Westander's only Mariestad 2025 veto. Caveats: decision_date is a month placeholder (2025-04-01); body unknown (Mariestads-Tidningen 2025-04-07, 403); location is the hill, not a layout; MW is a band estimate (250 m tip from an unverified debate article). Not in VBK, so ELID unavailable, but Mariestad is wholly SE3. No changes."

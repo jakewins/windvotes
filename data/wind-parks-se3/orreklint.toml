@@ -1,0 +1,102 @@
+schema_version = 1
+slug = "orreklint"
+name = "Vindpark Orreklint (Fred. Olsen)"
+kind = "onshore"
+developer = "Fred Olsen Renewables AB (556591-2077)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO654, Orreklint), which lies in Åtvidaberg (Östergötland) with some positions in Västervik (Kalmar län). Both kommuner are wholly SE3 per VBK (Västervik is not one of the split Kalmar kommuner)."
+county = "Östergötland"
+municipality = "Åtvidaberg"
+
+[location]
+lat = 58.115
+lon = 16.175
+precision_km = 2
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO654 (SWEREF99 TM E 566012-572473, N 6440404-6443734), converted to WGS84 by us with the sweref99tm_to_wgs84 formula in tools/compute-production. The mean of the 23 VBK turbine positions (17 in Åtvidaberg, 6 in Västervik) converts to 58.114, 16.197. The developer places the site about 12 km north-west of Överum."
+
+[capacity]
+turbine_count = 7
+nameplate_mw = 46
+turbine_mw = 6.6
+basis = "The application was for at most 13 turbines of at most 270 m; in 2025 the developer withdrew 6, leaving 7, and the developer's project facts now give 'Capacity: 46 MW', 'Turbines: 7 turbines' (7 x 6.6 MW = 46.2). The 6.6 MW rating matches the Westander PM for the developer (6.6 MW per turbine; the index fragment cites a 2025 noise report using SG 6.6-170, not re-read: the PDF text could not be extracted). turbine_count and nameplate_mw are the 7 turbines Åtvidaberg KF decided on (SE4 karnebo convention); the application was for at most 13 (10 in Åtvidaberg, 3 in Västervik). The 3 Västervik turbines were refused by Västervik kommun in 2024-12 (Chalmers 2026: 'Nej'; VT 2025-10-07: no turbines on the Västervik side); counting them too would give 10 x 6.6 = 66 MW. With all 13 it would be about 86 MW. VBK shows 23 positions (TOTALHOJD 270, no MW). Hub height unknown."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Åtvidabergs kommunfullmäktige (did not tillstyrka the location of the remaining 7 turbines, meeting of Monday 2025-10-06; kommunstyrelsen had voted for the veto on 2025-08-20); Västerviks kommun had said no to its part in December 2024"
+decision_date = 2025-10-06
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd 2022 (VBK SAMR_INL 2022-10-11). Fred. Olsen applied to the MPD Östergötland on 2023-12-19 (dnr 20638-2023) for at most 13 turbines of at most 270 m, 10 of them in Åtvidaberg (Westander PM) and the rest in Västervik. Chalmers 2026 (Appendix 3) records a Västervik kommun decision 'Nej' on Orreklint in 2024-12. In 2025 the developer withdrew 6 turbines, partly to reduce the landscape impact. Åtvidaberg kommunstyrelsen voted for a municipal veto on Wednesday 2025-08-20 (S and SD; Corren 2025-08-20). Åtvidaberg kommunfullmäktige then decided on Monday 2025-10-06 not to tillstyrka the location of the remaining 7 (Corren 2025-10-06 'under måndagens kommunfullmäktige'; VT 2025-10-07 'i går kväll'), and the company withdrew the whole application (VBK ANS_ATER 2025-11-14). The KF protocol itself was not located (Åtvidaberg's protocol archive is a JS reader; needs a human browser check); the date comes from the two dated news reports. Westander files this under 'Kalmar Åtvidaberg Ansökan Veto' in its 2025 list. Merged from two index fragments (r4 Östergötland, r5 Kalmar), deduplicated on VBK TIO654 (LEAD-DECISIONS #2)."
+
+[[sources]]
+url = "https://fredolsenrenewables.com/all-projects/orreklint/"
+title = "Vindpark Orreklint (project page)"
+publisher = "Fred. Olsen Renewables"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.grounds", "capacity.nameplate_mw", "capacity.turbine_count", "developer"]
+quote = "Ansökan omfattade maximalt 13 vindkraftverk med en totalhöjd om upp till som mest 270 meter ... Under 2025 återkallades dock 6 av vindkraftverken ... beslutade dock att inte tillstyrka lokaliseringen av de kvarvarande 7 vindkraftverken i oktober 2025. Bolaget har därav återkallat ansökan för vindpark Orreklint i sin helhet. [Project facts:] Capacity: 46 MW; Turbines: 7 turbines; Location: Orreklint, Åtvidabergs kommun"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO654 (Orreklint); turbine records TIO654-TIV1..TIV23 in VBK_miljotillstand_vindkraftverk"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.notes"]
+quote = "PROJNAMN: Orreklint; Status: Inte aktuellt eller återkallad; LANSKOD: Östergötlands Län; KOMKOD: Åtvidaberg; ELID: SE3; ORGNAMN: Fred Olsen Renewables AB; SAMR_INL: 2022-10-11; ANS_INL: 2023-12-19; ANS_DNR: 20638-2023; ANS_ATER: 2025-11-14 (23 turbine records, TOTALHOJD 270; 17 Åtvidaberg, 6 Västervik)"
+
+[[sources]]
+url = "https://fredolsenrenewables.com/media/i25jen1b/pm-vindpark-orreklint-westander-klimat-och-energi.pdf"
+title = "PM Vindpark Orreklint (Westander Klimat och Energi for Fred. Olsen Renewables)"
+publisher = "Westander Klimat och Energi / Fred. Olsen Renewables"
+accessed = 2026-12-17
+supports = ["capacity.turbine_mw", "capacity.turbine_count"]
+quote = "Vindparken omfattar 13 verk och vi har, när inget annat framgår, utgått från de tio verk som planeras i Åtvidaberg. ... För Orreklints vindkraftsverk i Åtvidaberg, med en maxhöjd på 270 meter och en produktion på 21,23 GWh per år och verk (6,6 MW, 3 217 fullasttimmar)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Faktorer kommunala vindkraftsbeslut (Johnsson/Westander, 2026), Appendix 3 'De 48 besluten'"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["rejection.notes"]
+quote = "Västervik  Fred Olsen Renewables  Orreklint  2024-12  Nej"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025 (Westander/Kaufmann, 2026-02-23), list of 2025 decisions"
+publisher = "Westander Klimat och Energi / Svensk Vindenergi"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds"]
+quote = "Kalmar  Åtvidaberg  Ansökan  Veto"
+
+[[sources]]
+url = "https://www.corren.se/nyheter/atvidaberg/artikel/beskedet-kommunen-lagger-in-veto-ingen-vindkraft-i-uknadalen/re7k17yj"
+title = "Avgjort: Nej till vindkraft vid Uknadalen – kommunen lägger veto (published 2025-10-06 19:00)"
+publisher = "Östgöta Correspondenten (Corren)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds"]
+quote = "Under måndagens kommunfullmäktige avslog man ansökan om att etablera en vindpark i kommunen. ... Åtvidabergs folkvalda lägger in veto mot etableringen. ... klubbades beslutet om att avslå ansökan om vindparken Orreklint vid Uknadalen igenom i kommunfullmäktige under måndagen."
+
+[[sources]]
+url = "https://www.vt.se/nyheter/uknadalen/artikel/definitivt-besked-i-gar-kvall-ingen-vindkraft-i-uknadalen/lqmx8ger"
+title = "Klart: Nej till vindkraft vid Uknadalen – Åtvidaberg lägger veto (published 2025-10-07)"
+publisher = "Västerviks-Tidningen (VT)"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "capacity.basis"]
+quote = "Under måndagens kommunfullmäktige avslog man ansökan om att etablera en vindpark i kommunen. Sedan tidigare är det klart att det inte blir några verk på Västervikssidan."
+
+[[sources]]
+url = "https://www.corren.se/nyheter/atvidabergs-kommun/artikel/bekraftat-de-satter-stopp-for-vindkraft-vid-uknadalen/lqmw9ppr"
+title = "Bekräftat: De sätter stopp för vindkraftplanerna vid Uknadalen (published 2025-08-20)"
+publisher = "Östgöta Correspondenten (Corren)"
+accessed = 2026-12-17
+supports = ["rejection.notes", "rejection.decision_body"]
+quote = "S och SD stoppar vindkraftplanerna vid Uknadalen. Detta efter att partierna under onsdagens möte i kommunstyrelsen röstade för ett kommunalt veto."
+
+[review]
+reviewed_by = "agent: 15A-review-R10"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-checked: Fred. Olsen project page (fetched; quotes and 'Capacity: 46 MW / Turbines: 7' verbatim; site 'cirka 2 kilometer syd/sydväst om Falerum'), Westander PM (10 of 13 in Åtvidaberg, 6.6 MW), Chalmers 2026 Västervik 2024-12 Nej, Westander 2025 'Kalmar Åtvidaberg' line, VBK TIO654 (ELID SE3; 23 positions, 17 Åtvidaberg + 6 Västervik; our conversion of the positions gives 58.114, 16.197). Västervik is wholly SE3; no SE4 duplicate (the SE4 index lists Orreklint only as a Kalmar SE3 exclusion). One row per LEAD-DECISIONS #2. CHANGED: month-only date 2025-10-01 -> 2025-10-06 (Corren 2025-10-06 'under måndagens kommunfullmäktige', VT 2025-10-07 'i går kväll'); added KS veto vote 2025-08-20; turbine_count 13 -> 7 so count and nameplate describe the same decided turbines (SE4 karnebo convention), applied max kept in basis; added three news sources; date support moved off the developer page (month only). Caveats: KF protocol not seen; upside if Västervik's 2024-12 no on its 3 turbines also counts: 66 MW instead of 46."

@@ -1,0 +1,78 @@
+schema_version = 1
+slug = "rosberget"
+name = "Rosberget Vind (Galileo Empower)"
+kind = "onshore"
+developer = "Rosberget Vind AB, subsidiary of Galileo Empower AB (559289-0460)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1187). The site is about 2 km south-east of Mockfjärd in Gagnefs kommun, Dalarna, outside the SE2 parts of Dalarna."
+county = "Dalarna"
+municipality = "Gagnef"
+
+[location]
+lat = 60.455
+lon = 15.048
+precision_km = 3
+basis = "Mean of the 16 Vindbrukskollen turbine records for TIO1187 that have coordinates (SWEREF99 TM E 500467-503956, N 6698833-6704572), converted to WGS84 by us (6 of the 22 records have 0,0). The project-area envelope midpoint converts to 60.465, 15.038."
+
+[capacity]
+turbine_count = 16
+nameplate_mw = 115
+turbine_mw = 7.2
+basis = "estimate: 115 MW for 16 turbines (about 7.2 MW each). Galileo's project page shows '115 MW' in its header (unlabelled, but per project: the Vrenninge page shows 86 MW in the same place) next to 'Ca 405 GWh el per år', which fits 115 MW at about 3 500 full-load hours; kept as an estimate because the figure is unlabelled. The band method (16 x 6.8 MW = 108.8 MW) gives the lower end of the range 109-115 MW. The application MKB dated 2025-04-30 covers 'som mest 16 vindkraftverk, max 300 meter höga' and about 405 GWh/yr; the earlier samråd layout had 22 turbines (Galileo: reduced 'från 22 till 16'; VBK still lists 22 turbine records, only 16 with coordinates). No source states MW. 6.8 MW is within the 6.5-7 MW band for >250 m total height. INDEX used 22 x 6.8 = 150 MW."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Gagnefs kommun (announced it would not tillstyrka; formal body and paragraph not found - press names KS chair Fredrik Jarl, C)"
+decision_date = 2025-05-01
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "decision_date is the month only (Chalmers/Westander 2026: 'Gagnef ... Rosberget 2025-05 Nej'); the first of the month is used. Falukuriren's article 'Kommunen sätter stopp för vindkraftsprojektet' is dated 2025-05-20 in its URL, but it and the Dala-Demokraten articles returned 403 and need a human browser check. History: samråd filed 2024-07-05 (VBK dnr 9835-2024, BMP 2024-10-11); permit application to Länsstyrelsen Dalarna 2025-04-30 (dnr 4452-2025) for up to 16 turbines of 300 m; the kommun said it would not tillstyrka in May 2025; Galileo withdrew the application on 2025-06-19 (VBK ANS_ATER; Falukuriren's article URL reads 'efter-kommunens-nej-drar-tillbaka-ansokan-om-vindkraft', 403). Gagnefs kommun's energiplan samrådsredogörelse confirms Rosberget was the only project that reached the point where the kommun could formally use its veto. KS protocols of 2025-04-15, 2025-05-27 and 2025-06-24 do not mention Rosberget, so the decision may have been taken another way (e.g. KSAU or a letter); not confirmed. Galileo's project page still shows the project (up to 16 turbines, 'Omarbetning pågår'); a new application would be a re-application on the same site."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Hur 19 olika faktorer samvarierat med kommunala beslut om landbaserad vindkraft (Appendix 3: De 48 besluten)"
+publisher = "Chalmers / Westander Klimat och Energi (Johnsson, Westander), 2026-07-07"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds", "developer", "municipality"]
+quote = "Gagnef            Galileo Empower                     Rosberget                         2025-05    Nej"
+
+[[sources]]
+url = "https://www.gagnef.se/wp-content/uploads/2026/03/Samradsredogorelse-for-Energiplan-2025-2030-vinter-2025.pdf"
+title = "Samrådsredogörelse för inkomna synpunkter på remissversion av Gagnefs energiplan 2025-2030"
+publisher = "Gagnefs kommun"
+accessed = 2026-12-17
+supports = ["rejection.stage", "rejection.decided_by"]
+quote = "Än har enbart processen med vindkraftsetableringen vid Rosberget utanför Mockfjärd kommit så pass långt att kommunen haft den formella möjligheten att lämna sitt veto."
+
+[[sources]]
+url = "https://galileoempower.se/wp-content/uploads/2025/05/Bilaga-B-Miljokonsekvensbeskrivning.pdf"
+title = "Bilaga B Miljökonsekvensbeskrivning, Vindpark Rosberget, 2025-04-30"
+publisher = "Rosberget Vind AB / Galileo Empower"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "developer", "location.basis"]
+quote = "Rosberget Vind AB, dotterbolag till Galileo Empower AB, avser att ansöka om tillstånd ... med som mest 16 vindkraftverk, max 300 meter höga. ... cirka två kilometer sydöst om Mockfjärd"
+
+[[sources]]
+url = "https://galileoempower.se/projekt/rosberget/"
+title = "Rosberget"
+publisher = "Galileo Empower Sverige"
+accessed = 2026-12-17
+supports = ["capacity.basis", "capacity.nameplate_mw", "rejection.notes"]
+quote = "115 MW ... antalet vindkraftverk minskats från 22 till 16 ... Omarbetning pågår ... Upp till 16 vindkraftverk ... Ca 405 GWh el per år ... Kommunen har vetorätt i processen."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1187 (Rosberget Vind)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "rejection.notes"]
+quote = "TIO1187: PROJNAMN: Rosberget Vind; Status: Inte aktuellt eller återkallad; KOMKOD: Gagnef; ELID: SE3; ORGNAMN: Galileo Empower AB; SAMR_INL: 2024-07-05; ANS_INL: 2025-04-30; ANS_DNR: 4452-2025; ANS_ATER: 2025-06-19"
+
+[review]
+reviewed_by = "agent: 15A-review-R07"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Gagnef samrådsredogörelse (energiplan) re-read: 'Än har enbart processen med vindkraftsetableringen vid Rosberget utanför Mockfjärd kommit så pass långt att kommunen haft den formella möjligheten att lämna sitt veto' is verbatim. MKB 2025-04-30 re-read: 'som mest 16 vindkraftverk, max 300 meter', 'dotterbolag till Galileo Empower AB', 'cirka två kilometer sydöst om Mockfjärd', 405 GWh. 16 vs 22: the filed application (2025-04-30, dnr 4452-2025) was for 16; 22 was the samråd layout still in VBK. 16 is correct for the refused application. Chalmers 2026 'Rosberget 2025-05 Nej' confirmed. VBK TIO1187: SE3, ANS_ATER 2025-06-19, midpoint 60.4646, 15.038, which matches. Stage 'application' (kommun no on a filed application, then withdrawal; tonshult convention). CHANGED capacity 108.8 -> 115 MW (turbine_mw 7.2, still an estimate): Galileo's project page header shows '115 MW' next to 'Ca 405 GWh el per år' (unlabelled, but consistent with each other); the quote was updated. Caveats: the formal kommun body and date are unknown (Chalmers month only; the Falukuriren 2025-05-20 article is 403). Galileo says 'Omarbetning pågår', so a future application would be a re-application on the same site (re-start after a completed episode, so the row stays IN)."

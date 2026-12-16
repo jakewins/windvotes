@@ -1,0 +1,109 @@
+schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 15A lieutenant: out of scope (LEAD-DECISIONS #5). After the March 2025 'no' the same process continued: Länsstyrelsen sent out the avgränsningssamråd in May 2025 and the developer still lists the project as in samråd. Reviewer R11 disputed it. It shares a site with the counted gunnilstorp-tranhult anyway."
+slug = "ingarp"
+name = "Vindpark Ingarp (Galileo Empower)"
+kind = "onshore"
+developer = "Galileo Empower (Sverige)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Not in Vindbrukskollen, so there is no project-level ELID. Gnosjö kommun is split between SE3 and SE4. The site (Ingarp, on the Vaggeryd border, between Hestra and Skillingaryd) lies about 0.5 km south of the Gunnilstorp/Tranhult area (VBK TIO1212, ELID SE3), and the neighbouring Vaggeryd and Gislaved areas of that project are also SE3; the only SE4 area in Gnosjö (TIO1289 Törestorp) is about 14 km further south. The SE4 index (data/wind-parks/INDEX.md) excluded Ingarp as SE3-likely. Zone confidence: medium-high."
+county = "Jönköping"
+municipality = "Gnosjö"
+
+[location]
+lat = 57.431
+lon = 13.859
+precision_km = 4
+basis = "Position of the locality Ingarp, Gnosjö kommun, from OpenStreetMap Nominatim (57.4306, 13.8592). No turbine positions or project polygon were found; Galileo says the site is 'mittemellan Hestra och Skillingaryd' and local press places it near Vildmarksbyn in Kylås. Precision is a rough guess."
+
+[capacity]
+turbine_count = 13
+nameplate_mw = 91
+turbine_mw = 7.0
+basis = "estimate: 13 turbines x 7.0 MW. The avgränsningssamråd gave up to 13 turbines with a total height of at most 300 m (skillingaryd.nu); Galileo's project page says about 10-15 turbines. 7.0 MW is the top of the RULES.md band of 6.5-7 MW for >250 m (300 m is the tallest class). Westander's 2025 count implies 15 turbines; 15 x 7.0 = 105 MW would be the upper end."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Gnosjö kommun (kommunledning, in myndighetssamråd with the developer; Chalmers 2026 records it as a kommun 'Nej'), with Vaggeryd kommun also stating it would not tillstyrka"
+decision_date = 2025-03-01
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "decision_date: only the month is known (Chalmers 2026: '2025-03'), so the first of the month is used. Gnosjö and Vaggeryd held myndighetssamråd with Galileo, which wanted 13 turbines of up to 300 m near Ingarp. In a press release reported on 2025-04-04, the kommunstyrelse leaders of both kommuner said they had told the company they would not tillstyrka; Gnosjö, the kommun with the veto, has no majority for wind power. Westander's list of 2025 kommun decisions has 'Jönköping Gnosjö Samråd Veto'. A KD initiative to stop the park was later treated as answered ('besvarat') by Gnosjö KS (skillingaryd.nu 2025-08-28). CAVEAT for the lead (LEAD-DECISIONS #5): the project may have continued after the 'no'. skillingaryd.nu (2025-08-28) says Länsstyrelsen sent out the avgränsningssamråd on 26 May (2025), after the March statement, and Galileo's project page still says the project is 'i samrådsfas'. We found no later application or withdrawal. Overlap (reviewer R11): the park is described as lying very near the Vaggeryd border and Vildmarksbyn in Kylås, whose operator calls herself the nearest neighbour (skillingaryd.nu 2025-08-28); Vildmarksbyn (OSM 57.454, 13.913, Vaggeryd) sits at the east edge of the refused Gunnilstorp/Tranhult project (VBK TIO1212 positions 57.435-57.479 N, 13.812-13.893 E; its Vaggeryd sub-area TIO245 is at 57.446, 13.906). Ingarp village and Gunnilstorp village (OSM 57.440, 13.826) both lie within or at the edge of that area. So Ingarp is treated as the same site as `gunnilstorp-tranhult`: site_group gnosjo-gunnilstorp; see [overlap]."
+
+[overlap]
+site_group = "gnosjo-gunnilstorp"
+counted = false
+reason = "Added by reviewer R11. Ingarp (Galileo, 2025) is on the same site as Gunnilstorp/Tranhult (Kraftö, 2015): both lie between Hestra and Skillingaryd on the Gnosjö-Vaggeryd border next to Vildmarksbyn/Kylås. No Ingarp polygon exists, so same-site rests on the press description, not a VBK overlay (confidence medium-high). Gunnilstorp/Tranhult got further in permitting (application filed to the MPD, withdrawn after the veto) than Ingarp (samråd), so Gunnilstorp/Tranhult is counted and Ingarp is not."
+
+[[sources]]
+url = "https://nominatim.openstreetmap.org/search?q=Vildmarksbyn&format=json&countrycodes=se"
+title = "Nominatim search: Vildmarksbyn"
+publisher = "OpenStreetMap contributors"
+accessed = 2026-12-17
+supports = ["overlap"]
+quote = "Vildmarksbyn, Vaggeryds kommun, Jönköpings län, Sverige; lat 57.4542139; lon 13.9125869"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Faktorer kommunala vindkraftsbeslut, Appendix 3 'De 48 besluten'"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi (Johnsson, Westander), 2026-07-07"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.grounds", "developer"]
+quote = "Gnosjö            Galileo Empower                     Ingarp                            2025-03    Nej"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025 (section 8, Kommunala beslut 2025)"
+publisher = "Green Power Sweden / Westander Klimat och Energi, 2026-02-23"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.stage", "rejection.grounds"]
+quote = "Jönköping                 Gnosjö                   Samråd                Veto"
+
+[[sources]]
+url = "https://skillingaryd.nu/nyheter/vi-vill-bevara-viktiga-naturvarden/"
+title = "Vi vill bevara viktiga naturvärden"
+publisher = "Skillingaryd.nu (press release from the Gnosjö and Vaggeryd kommun leaders), 2025-04-04"
+accessed = 2026-12-17
+supports = ["rejection.decision_body", "rejection.grounds", "capacity.turbine_count", "bidding_zone"]
+quote = "som vill etablera 13 verk med en maximal totalhöjd ... Det finns ingen majoritet för vindkraft i Gnosjö kommun som är den kommun som har vetorätt i avgörandet av byggnation."
+
+[[sources]]
+url = "https://skillingaryd.nu/nyheter/avslag-blev-besvarat-vindkraftsarende/"
+title = "Avslag blev besvarat i vindkraftsärende"
+publisher = "Skillingaryd.nu, 2025-08-28"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "rejection.notes", "overlap"]
+quote = "I avgränsningssamrådet finns det angivit att ansökan kan innehålla 13 verk med en totalhöjd på maximalt 300. Meter ... Den 26 maj skickade Länsstyrelsen ut avgränsningssamrådet till bland andra Vaggeryds kommun ... väldigt nära Vaggeryds kommun och främst Vildmarksbyn i Kylås"
+
+[[sources]]
+url = "https://galileoempower.se/projekt/ingarp/"
+title = "Ingarp"
+publisher = "Galileo Empower Sverige"
+accessed = 2026-12-17
+supports = ["developer", "location.basis", "rejection.notes"]
+quote = "Vi planerar för Vindpark Ingarp i Gnosjö kommun, mittemellan Hestra och Skillingaryd i Småland. ... Projektet befinner sig för närvarande i samrådsfas."
+
+[[sources]]
+url = "https://nominatim.openstreetmap.org/search?q=Ingarp,+Gnosjö&format=json"
+title = "Nominatim search: Ingarp, Gnosjö"
+publisher = "OpenStreetMap contributors"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon"]
+quote = "Ingarp, Gnosjö kommun, Jönköpings län, 335 93, Sverige; lat 57.4306486; lon 13.8592133"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, Gnosjö areas TIO1212 and TIO1289"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone"]
+quote = "TIO1212: PROJNAMN: Gunnilstorp/Tranhult; KOMKOD: Gnosjö; ELID: SE3. TIO1289: PROJNAMN: Törestorp; KOMKOD: Gnosjö; ELID: SE4"
+
+[review]
+reviewed_by = "agent: 15A-review-R11"
+reviewed_on = 2026-12-17
+verdict = "disputed"
+notes = "DISPUTED under LEAD-DECISIONS #5: there is positive evidence the same project continued after the March 2025 'no'. Länsstyrelsen sent out the avgränsningssamråd on 26 May 2025 (skillingaryd.nu 2025-08-28, re-fetched), the Gnosjö MBN chair said in August 2025 that the case had not yet come in, and Galileo's project page (re-fetched 2026-12-17) still says 'Projektet befinner sig för närvarande i samrådsfas' with 10-15 turbines; Ingarp Vind AB (559463-3728) is registered as active. Web searches found no withdrawal, application or later veto. Recommend Uncertain, not main table. Other checks: Chalmers 2026 row 'Gnosjö Galileo Empower Ingarp 2025-03 Nej' and Westander 'Jönköping Gnosjö Samråd Veto' verified in our text extracts; skillingaryd.nu 2025-04-04 quote verified. Zone SE3 (medium-high) is reasonable. Change: added [overlap] site_group gnosjo-gunnilstorp with `gunnilstorp-tranhult` (same site: next to Vildmarksbyn/Kylås on the Vaggeryd border, east edge of the Kraftö area); Gunnilstorp/Tranhult got further (application) so Ingarp counted = false. Added the Vildmarksbyn location to the skillingaryd.nu quote and an OSM source; updated notes. So even if the lead keeps Ingarp in the main table it adds 0 MW to totals. Capacity 91 MW (13 x 7.0, top of band) is an estimate; 6.5 MW would give 84.5 MW."

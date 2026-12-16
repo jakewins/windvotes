@@ -1,0 +1,71 @@
+schema_version = 1
+slug = "larkeskogen"
+name = "Lärkeskogen (Wallenstam)"
+kind = "onshore"
+developer = "Wallenstam Vindkraft Lärkeskogen AB (556731-4710)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Alingsås kommun, Västra Götaland, which lies wholly in SE3; Vindbrukskollen records ELID = SE3 for the project area (TIO491)."
+county = "Västra Götaland"
+municipality = "Alingsås"
+
+[location]
+lat = 57.977
+lon = 12.476
+precision_km = 1
+basis = "Mean of the 12 Vindbrukskollen turbine positions of TIO491 (SWEREF99 TM N 6427682-6430459, E 349690-351442), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production): 57.9765, 12.4756. VBK area centroid 57.9784, 12.4730."
+
+[capacity]
+turbine_count = 12
+nameplate_mw = 18.0
+turbine_mw = 3.0
+hub_height_m = 140
+basis = "6 turbines x 3.0 MW. VBK TIO491 holds 12 positions (the original layout; Chalmers 2023 also counts 12 applied), each 186 m total height, 140 m hub, 115 m rotor, 3.0 MW planned effect. The application was later cut to 6 turbines of 186 m (Darpö: '6vk/186m'), of which the MPD granted 5. We use the 6 of the revised application with the VBK 3.0 MW rating (VBK registered value, as for SE4 `hyllstorp`). With all 12 original positions it would be 36 MW; with the 5 permitted, 15 MW. INDEX used the RULES band instead (6 x 4.2 = 25 MW)."
+is_estimate = false
+
+[rejection]
+decided_by = "court"
+decision_body = "Vänersborgs tingsrätt, mark- och miljödomstolen (mål M 19-16)"
+decision_date = 2016-08-29
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Application to the MPD Västra Götaland in 2011 (VBK ANS_INL 2011-06-08, dnr 551-15584-2011) for 12 turbines, later revised to 6 turbines of 186 m. The MPD granted 5 turbines of 186 m on 2015-12-11. Individuals, associations and environmental NGOs appealed. On 2016-08-29 the MMD Vänersborg refused the application: the area is a suitable breeding area for osprey and other high-risk species. Legally binding (Darpö: 'Laga kraft'; VBK LAGAKRAFT 2016-09-19). Not a municipal veto (Chalmers 2023: 12 applied, 12 not granted, none because of the veto). Darpö's 'Ink 2013-12-13: Eolus Vind' line conflicts with VBK (applicant Wallenstam, application 2011, dnr 15584-2011, which Darpö itself cites); that ink date and developer equal those of Vartofta and look like a copy error in the list. The MMD judgment itself was not found online; facts rest on Darpö, VBK and Chalmers."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), pp. 34-35, entry '2015 Tillstånd till vindkraftverk vid Lärkeskogen, Alingsås'"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.appealed", "rejection.final", "capacity.nameplate_mw", "capacity.basis"]
+quote = "Ink 2013-12-13: Eolus Vind, 6vk/186m. MPD/Västra Götaland 2015-12-11; 15584-2011: Tillstånd 5vk/186m ... MMD/Vänersborg 2016-08-29; M 19-16: Enskilda, föreningar o ENGOs överklagade ... MMD: Området lämpligt häckningsområde för bla fiskgjuse, även andra riskarter, ansökan avslås. SL 2020-02-07: Laga kraft."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO491 (Lärkeskogen vindkraft)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date", "rejection.final"]
+quote = "PROJNAMN: Lärkeskogen vindkraft; Status: Tillståndsansökan avslagen; KOMKOD: Alingsås; ELID: SE3; ORGNAMN: Wallenstam Vindkraft Lärkeskogen AB; ANS_INL: 2011-06-08; ANS_DNR: 551-15584-2011; OVERKL_BESL: 2016-08-29; OVERKL_UTF: Avslag; LAGAKRAFT: 2016-09-19"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO491-TIV1..12"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.turbine_mw", "capacity.nameplate_mw", "capacity.hub_height_m", "location.lat", "location.lon"]
+quote = "TIO491-TIV1..12: TOTALHOJD 186; NAVHOJD 140; ROTDIAMETER 115; PLAN_EFFEKT_TOT 3.0; STATUS: Ej aktuell"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Chalmers 2023 report on municipal veto 2014-2022, appendix table (p. 66): applied / granted / not granted / not granted because of veto"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "capacity.turbine_count"]
+quote = "Västra Götaland   Alingsås   Lärkeskogen   2016   12   12"
+
+[review]
+reviewed_by = "agent: 15A-review-R04"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-checked on 2026-12-17. Darpö entry verbatim, including the \"Ink 2013-12-13: Eolus Vind\" line. I agree with the author that this is a copy error from the Vartofta entry above it (VBK and Darpö's own dnr 15584-2011 point to Wallenstam, 2011). Chalmers 2023 row (12/12, no veto) verbatim. VBK TIO491 re-read: Alingsås, ELID SE3, Wallenstam Vindkraft Lärkeskogen AB 556731-4710, ANS_INL 2011-06-08, ANS_DNR 551-15584-2011, OVERKL_BESL 2016-08-29 Avslag, LAGAKRAFT 2016-09-19; 12 positions 186/140/115, 3.0 MW. My conversion gives 57.9765, 12.4756, as in the file. Only overlap: 2 % with the built Rödene park, which is insignificant. Caveats: (1) the MMD judgment M 19-16 was not found online, so grounds (osprey) rest on Darpö; (2) the nameplate (6 x 3.0 = 18 MW) combines Darpö's revised count with the VBK rating of the original 12-position layout; is_estimate = false is defensible under lead decision (1), but the count-by-rating product is partly inferred. No changes."

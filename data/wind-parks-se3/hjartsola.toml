@@ -1,0 +1,59 @@
+schema_version = 1
+slug = "hjartsola"
+name = "Hjärtsöla, re-application (Billyvind)"
+kind = "onshore"
+developer = "Billyvind AB (556705-6931)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1067, Hjärtsöla), in Nässjö kommun; every VBK area in Nässjö has ELID SE3."
+county = "Jönköping"
+municipality = "Nässjö"
+
+[location]
+lat = 57.542
+lon = 14.644
+precision_km = 1
+basis = "Mean of the 4 Vindbrukskollen turbine positions for TIO1067 (SWEREF99 TM), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production); they span 57.536-57.546 N, 14.634-14.651 E. The VBK envelope midpoint (E 478012-479291, N 6376945-6378283) converts to 57.541, 14.643."
+
+[capacity]
+turbine_count = 4
+nameplate_mw = 16.8
+turbine_mw = 4.2
+basis = "estimate: 4 turbines x 4.2 MW. VBK has 4 turbine records with no height or MW; no source gives the height. 4.2 MW is inside the RULES.md band of 4-4.5 MW for 180-200 m total height; this band is an assumption (a 2022 application may have been taller, which would raise the estimate)."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Appeal instance per VBK (OVERKL_BESL 2024-08-30, 'Avslag'; court and case number not found, presumably Mark- och miljödomstolen vid Växjö tingsrätt), upholding the refusal by Miljöprövningsdelegationen, Länsstyrelsen Östergötlands län (2023-11-08, dnr 7330-2022)"
+decision_date = 2024-08-30
+stage = "appeal"
+grounds = "other"
+appealed = true
+final = true
+notes = "Billyvind re-started the project seven weeks after its first application on the same site was refused (MPD 2021-09-08, slug `hjartsola-2021`): samråd with Länsstyrelsen Jönköping 2021-10-27 (dnr 9934-2021), application to the MPD Östergötland 2022-05-05 (dnr 7330-2022). The MPD refused on 2023-11-08. The appeal (filed 2023-11-29) was refused on 2024-08-30, and VBK gives LAGAKRAFT 2024-08-30. Grounds unknown: neither decision was found online (needs a request to Länsstyrelsen Östergötland or the court), so grounds = 'other' (LEAD-DECISIONS #14). The 15A index found no sign of a municipal veto (Chalmers 2023 lists the first application as not a veto; Chalmers 2026's list of 2024-2025 kommun decisions has no Nässjö entry). decided_by = court follows the SE4 convention for an MPD refusal upheld on appeal (e.g. `kronoback`, `skarvesjo`)."
+
+[overlap]
+site_group = "nassjo-hjartsola"
+counted = true
+reason = "Kept as in INDEX.md. Re-application on the same site as `hjartsola-2021`; this one got further in permitting (refused on appeal), so it is the counted row."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1067 (Hjärtsöla)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "county", "municipality", "developer", "rejection.decided_by", "rejection.decision_date", "rejection.decision_body", "rejection.appealed", "rejection.final", "location.lat", "location.lon"]
+quote = "TIO1067: PROJNAMN: Hjärtsöla; Status: Tillståndsansökan avslagen; KOMKOD: Nässjö; ELID: SE3; ORGNAMN: Billyvind AB; ANS_MYNDIGHETID: Östergötlands Län; ANS_INL: 2022-05-05; ANS_DNR: 7330-2022; ANS_BESLUT: 2023-11-08; ANS_UTFALL: Avslag; OVERKL_INL: 2023-11-29; OVERKL_BESL: 2024-08-30; OVERKL_UTF: Avslag; LAGAKRAFT: 2024-08-30"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1067-TIV1 to TIO1067-TIV4"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIO1067-TIV1 ... TIO1067-TIV4: STATUS: Ej aktuell; TOTALHOJD: (empty); PLAN_EFFEKT_TOT: (empty)"
+
+[review]
+reviewed_by = "agent: 15A-review-R11"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read VBK TIO1067 (ELID SE3, Billyvind, ANS 2022-05-05 dnr 7330-2022, MPD Avslag 2023-11-08, OVERKL Avslag 2024-08-30, LAGAKRAFT 2024-08-30); counted in nassjo-hjartsola as the furthest (appeal): correct. Grounds unknown (no decision text online; web search found nothing) -> other. Caveats: appeal body and case number not found; 4 x 4.2 MW is an assumed band (a 2022 application may have been taller, so the estimate could be low by ~30-50%). No changes."

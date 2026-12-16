@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "hacksvik"
+name = "Håcksvik (Gamesa)"
+kind = "onshore"
+developer = "Gamesa Energy Sweden AB (556814-4181)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for both project areas of the application, TIO561 'Håcksvik del 1' (Svenljunga) and TIO920 'Håcksvik del 2' (Tranemo). The site, about 57.32 N, 13.22 E in southern Västra Götaland, is well north of the Halland/Jönköping border areas where SE3/SE4 is split."
+county = "Västra Götaland"
+municipality = "Svenljunga, Tranemo"
+
+[location]
+lat = 57.317
+lon = 13.219
+precision_km = 2
+basis = "Mean of the 10 Vindbrukskollen turbine positions of TIO561 (8) and TIO920 (2), SWEREF99 TM N 6351930-6355113, E 390950-394463, converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). Area centroids: TIO561 57.314, 13.218; TIO920 57.307, 13.247."
+
+[capacity]
+turbine_count = 7
+nameplate_mw = 29.4
+turbine_mw = 4.2
+basis = "estimate: 7 turbines x 4.2 MW. The Darpö case list gives the application as 7 turbines of 192 m total height ('7vk/192m'); Chalmers 2023 also lists 7 applied, 7 refused. VBK shows 10 positions across the two areas (8 + 2) with no height or MW data; we use the 7 applied for. No MW rating was found in any source, so we use the RULES band for a 180-200 m tip (4-4.5 MW), midpoint 4.2 MW. Range 28-31.5 MW for 7 turbines. Hub height not stated."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Svenljunga and Tranemo kommuner (both avstyrkte); Miljöprövningsdelegationen, Länsstyrelsen Västra Götaland, refused because of the veto (dnr 551-38603-2012)"
+decision_date = 2014-05-06
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd 2012 (VBK SAMR_INL 2012-05-18, BMP 2012-09-13). Gamesa applied to the MPD Västra Götaland in November 2012 (VBK ANS_INL 2012-11-01 for del 1 and 2012-11-29 for del 2; Darpö 'Ink 2012-11-29') for 7 turbines of 192 m. Both host kommuner avstyrkte. The MPD refused on 2014-05-06 'pga kommunalt veto'. Not appealed (Darpö: 'Överklagades inte'; VBK LAGAKRAFT 2014-05-27). The municipal bodies and dates of the two avstyrkan decisions were not found; decision_date is the formal MPD refusal, as for SE4 veto rows. VBK lists two ANS_DNR values (551-386-12 for del 1, 551-38603-2012 for del 2); Darpö gives only 38603-2012, so this is treated as one application. Chalmers 2023 counts all 7 turbines as refused because of the veto."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), p. 31, entry '2014 Tillstånd till vindkraftverk på Håcksvik'"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.appealed", "capacity.turbine_count", "capacity.basis", "developer", "municipality"]
+quote = "Ink 2012-11-29: Gamesa, 7vk/192m. Svenljunga och Tranemo avstyrker. MPD/Västra Götaland 2014-05-06; 38603-2012: Avslag pga kommunalt veto. SL 2020-02-07: Överklagades inte."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO561 (Håcksvik del 1) and TIO920 (Håcksvik del 2)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date", "rejection.final"]
+quote = "TIO561 PROJNAMN: Håcksvik del 1; KOMKOD: Svenljunga; ELID: SE3; ORGNAMN: Gamesa Energy Sweden AB; ANS_BESLUT: 2014-05-06; ANS_UTFALL: Avslag; LAGAKRAFT: 2014-05-27. TIO920 PROJNAMN: Håcksvik del 2; KOMKOD: Tranemo; ELID: SE3; ANS_DNR: 551-38603-2012; ANS_BESLUT: 2014-05-06; ANS_UTFALL: Avslag"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO561-TIV1..8 and TIO920-TIV1..2"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon"]
+quote = "TIO561-TIV1 Y_KOORD 6355045 X_KOORD 390950 ... TIO920-TIV2 Y_KOORD 6352355 X_KOORD 394463; STATUS: Ej aktuell (no TOTALHOJD, NAVHOJD or PLAN_EFFEKT_TOT recorded)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Chalmers 2023 report on municipal veto 2014-2022, appendix table (p. 67): applied / granted / not granted / not granted because of veto"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.decided_by", "capacity.turbine_count"]
+quote = "Västra Götaland   Svenljunga/Tranemo   Håcksvik   2014   7   7   7"
+
+[review]
+reviewed_by = "agent: 15A-review-R04"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-checked on 2026-12-17. Darpö entry (p. 30-31 of the list text) is verbatim: Gamesa 7vk/192m, Svenljunga och Tranemo avstyrker, MPD 2014-05-06 avslag pga kommunalt veto, not appealed. Chalmers 2023 row (7/7/7) verbatim apart from spacing. VBK TIO561/TIO920 re-read from the local export: ELID SE3, Gamesa 556814-4181, ANS_INL 2012-11-01 / 2012-11-29, ANS_DNR 551-386-12 / 551-38603-2012, ANS_BESLUT 2014-05-06 Avslag, LAGAKRAFT 2014-05-27; 10 turbine points without height or MW. I converted the 10 points myself: mean 57.317, 13.219, matching the file. No overlap above 2 % with any other VBK area; not in data/wind-parks/. Capacity 7 x 4.2 MW follows the RULES band for a 192 m tip and is flagged as an estimate. No changes. Caveat: the bodies and dates of the two municipal avstyrkan decisions were not found."

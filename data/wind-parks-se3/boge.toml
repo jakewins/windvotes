@@ -1,0 +1,71 @@
+schema_version = 1
+slug = "boge"
+name = "Vindpark Boge (Othem Yting 1:54 m.fl.)"
+kind = "onshore"
+developer = "Boge Vindbruk AB (556812-8796)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Gotland lies wholly in SE3, and Vindbrukskollen records ELID = SE3 for Vindpark Boge (TIO429, OMRID 0980-V-012)."
+county = "Gotland"
+municipality = "Gotland"
+
+[location]
+lat = 57.700
+lon = 18.730
+precision_km = 2
+basis = "Mean of the 7 Vindbrukskollen turbine positions TIO429-TIV1..TIV7 (SWEREF99 TM N 6399687-6402463, E 720599-723180; mean N 6401385, E 722236), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The project-area envelope midpoint converts to 57.698, 18.724. Near Slite, east Gotland."
+
+[capacity]
+turbine_count = 7
+nameplate_mw = 31.5
+turbine_mw = 4.5
+hub_height_m = 120
+basis = "Vindbrukskollen turbine records TIO429-TIV1..TIV7: each PLAN_EFFEKT_TOT 4.5 MW, TOTALHOJD 184 m, NAVHOJD 120 m, ROTDIAMETER 128 m; 7 x 4.5 = 31.5 MW. Darpö gives the application as '7vk/185m'. The 4.5 MW figure is the VBK registered planned effect, not a decision figure; it fits a 128 m rotor machine (e.g. N131/V126 class) of the period."
+is_estimate = false
+
+[rejection]
+decided_by = "county_board"
+decision_body = "Miljöprövningsdelegationen, Länsstyrelsen i Stockholms län (for Gotland; dnr 23714-2012 and 2766-2015), upheld by Nacka tingsrätt, mark- och miljödomstolen (M 5993-15); Mark- och miljööverdomstolen refused leave to appeal (M 5624-16)"
+decision_date = 2016-06-02
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Application filed 2012-07-24 (7 turbines, 185 m). MPD Stockholm refused on 2014-08-29. Nacka MMD remanded on 2015-01-23 (M 5089-14). MPD refused again on 2015-09-18 (2766-2015). Nacka MMD (M 5993-15) upheld the refusal on 2016-06-02: riksintressen for naturvård and kulturmiljövård and Natura 2000 were not obstacles, but the effect on the white-tailed eagle population (barrier effects and several nests) was. MÖD refused leave to appeal on 2016-08-18 (M 5624-16), so the refusal is final. decided_by = county_board as in INDEX (the MPD refused twice and the court upheld it); decision_date is the MMD judgment, the last ruling on the merits (INDEX year 2016). VBK: ANS_BESLUT 2014-08-29 Avslag, OVERKL_BESL 2016-06-02 Avslag, LAGAKRAFT 2016-06-23 (VBK's laga kraft date is before the MÖD leave decision; we follow Darpö on the MÖD step). Not a municipal veto: Chalmers 2023 lists Boge with 7 turbines not granted and none due to veto. A new, separate Boge project (RE Development, VBK TIO571, 15 x 250 m) has been in samråd since 2025-11-03; it is pending, not refused, and not in this row."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2014 Tillstånd till vindkraftverk på Othem Yting 1:54 mfl (Vindpark Boge), Gotland'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.final", "rejection.appealed", "capacity.turbine_count", "developer", "name"]
+quote = "Ink 2012-07-24: Boge Vindbruk, 7vk/185m MPD/Stockholm 2014-08-29; 23714-2012: Avslag MMD/Nacka 2015-01-23; M 5089-14: Återförvisning MPD/Stockholm 2015-09-18; 2766-2015: Avslag återigen MMD/Nacka 2016-06-02; M 5993-15: ... däremot påverkan på havsörnspopulationen i området, dels barriäreffekter, dels flera häckningar = avslag. Lst 2020-02-06: MÖD 2016-08-18; M 5624-16: ej PT."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO429 (Vindpark Boge)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date"]
+quote = "TIO_ID: TIO429; PROJNAMN: Vindpark Boge; Status: Tillståndsansökan avslagen; KOMKOD: Gotland; ELID: SE3; ORGNAMN: Boge Vindbruk AB; ANS_INL: 2012-07-24; ANS_BESLUT: 2014-08-29; ANS_UTFALL: Avslag; OVERKL_BESL: 2016-06-02; OVERKL_UTF: Avslag; LAGAKRAFT: 2016-06-23"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO429-TIV1..TIV7"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count", "location.lat"]
+quote = "TIO429-TIV1: STATUS Ej aktuell; TOTALHOJD 184; NAVHOJD 120; ROTDIAMETER 128; PLAN_EFFEKT_TOT 4.5 (same values for TIV2-TIV7)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Johnsson & Westander, Kommunala vetot – landbaserad vindkraft (2023), appendix of applications 2014-2022"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "capacity.turbine_count"]
+quote = "Gotland                   Gotland                     Boge                                       2016            7                          7"
+
+[review]
+reviewed_by = "agent: 15A-review-R12"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-read Darpö (MPD Stockholm avslag 2014-08-29; MMD remand 2015-01-23; MPD avslag again 2015-09-18; MMD Nacka 2016-06-02 avslag on white-tailed eagle; MÖD 2016-08-18 no PT), Chalmers 2023 (Boge 2016, 7 not granted, none due to veto) and VBK TIO429 (ELID SE3, ANS_UTFALL Avslag, OVERKL_UTF Avslag, LAGAKRAFT 2016-06-23; 7 x PLAN_EFFEKT 4.5 MW, 184 m, hub 120 m). Own conversion 57.7001, 18.7297 and envelope midpoint 57.6975, 18.7236 (match). Refusal on the merits, final, >= 2014. Separate from the pending 2025 Boge project (TIO571), correctly excluded. No changes."

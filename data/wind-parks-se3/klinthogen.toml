@@ -1,0 +1,78 @@
+schema_version = 1
+slug = "klinthogen"
+name = "Vindkraftpark Klinthögen (Klinthögen Vindkraft AB / Fortum)"
+kind = "onshore"
+developer = "Klinthögen Vindkraft AB (owned by Fortum Sverige AB)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1285, 'Klinthögen'). The developer's samråd document calls the expected output a contribution to 'elområde SE3'. Bengtsfors and Dals-Ed kommuner lie wholly in SE3."
+county = "Västra Götaland"
+municipality = "Bengtsfors (+Dals-Ed)"
+
+[location]
+lat = 59.076
+lon = 12.009
+precision_km = 2
+basis = "Mean of the 17 Vindbrukskollen turbine positions TIO1285-TIV1..TIV17 (example layout; SWEREF99 TM E 326186-331677, N 6550781-6553910), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The project-area envelope midpoint converts to 59.078, 12.011. The area (about 14 km2) straddles the Bengtsfors/Dals-Ed border, hence 2 km precision."
+
+[capacity]
+turbine_count = 17
+nameplate_mw = 115.6
+turbine_mw = 6.8
+basis = "estimate: 17 turbines x 6.8 MW (RULES band for >250 m tip: 6.5-7 MW; range 110.5-119 MW). Count and height from Fortum's samrådsunderlag (up to 17 turbines, max 300 m) and the 17 VBK positions with TOTALHOJD 300. Fortum's samråd document computes production (about 532 GWh/yr) 'beräknat på en effekt om 9,6 MW per vindkraftverk', which would give 17 x 9.6 = 163.2 MW, but says the turbine model would be chosen later in procurement; we keep the RULES band for consistency with other rows and flag 163 MW as the developer-assumption upper case. Hub height unknown, left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Bengtsfors kommun (decision body and exact date not found; Chalmers/Westander record a kommun 'Nej' in 2025-05 at the samråd stage); Dals-Eds kommunstyrelse backed a joint Bengtsfors/Dals-Ed samråd statement that the park lacks support in the plans (2025-04-23 § 60)"
+decision_date = 2025-05-01
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = false
+notes = "decision_date: only the month (2025-05) is known, so the first of the month is used. Samråd opened 2024 (VBK SAMR_INL 2024-06-25, dnr 27530-2024; Fortum's avgränsningssamråd document is dated 2025-02-04). The area is an 'övrigt område' in the joint Dalsland wind plan where wind parks are not allowed. Dals-Ed KS on 2025-04-23 (§ 60) backed the joint statement that the park 'bedöms inte ha stöd i gällande vindbruksplan'. In May 2025 Bengtsfors said no to both Bjällhögen and Klinthögen (Chalmers 2026 Table A3:1; Westander 2021-2025 lists two Bengtsfors samråd-stage vetoes). LEAD-DECISIONS #5: VBK still shows TIO1285 as 'Samråd inför tillståndsansökan' with 17 'Aktuell' positions, and no withdrawal by Fortum and no continuation were found, so the row stays in the main table with refusal confidence medium. final = false because the project is still open in VBK and a samråd-stage veto can be revisited. The Bengtsfors KS/KF protocol was not found; Dalslänningen reports return 403 (needs human browser check)."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Faktorer kommunala vindkraftsbeslut (Johnsson, Westander, 2026-07-07), Appendix 3 'De 48 besluten', Tabell A3:1"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "developer"]
+quote = "Bengtsfors   Fortum   Klinthögen   2025-05   Nej"
+
+[[sources]]
+url = "https://greenpowersweden.se/wp-content/uploads/2026/03/Kommunala-vetot-landbaserat-2021-2025-slutversion-2026-02-23.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025 (Westander, 2026-02-23), list of 2025 decisions"
+publisher = "Green Power Sweden / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.stage", "rejection.grounds", "rejection.decided_by"]
+quote = "Västra Götaland   Bengtsfors   Samråd   Veto / Västra Götaland   Bengtsfors   Samråd   Veto"
+
+[[sources]]
+url = "https://dalsed.se/media/imrf3ajc/protokoll-kommunstyrelsen-2025-04-23.pdf"
+title = "Dals-Eds kommun, kommunstyrelsen, protokoll 2025-04-23, § 60 Samråd om vindkraftspark Klinthögen i Bengtsfors och Dals-Eds kommuner"
+publisher = "Dals-Eds kommun"
+accessed = 2026-12-17
+supports = ["rejection.notes", "rejection.decision_body", "developer", "municipality"]
+quote = "Klinthögen Vindkraft AB, som ägs av Fortum Sverige AB, undersöker möjligheten att etablera en vindkraftpark ... Vindkraftsparken bedöms inte ha stöd i gällande vindbruksplan, Vindkraft Dalsland, samt översiktsplanerna för Bengtsfors och Dals-Eds kommuner. ... Kommunstyrelsen ställer sig bakom upprättat förslag till gemensamt samrådsyttrande."
+
+[[sources]]
+url = "https://www.fortum.com/se/files/samradsunderlag-klinthogen-0"
+title = "Samrådsunderlag, avgränsningssamråd enligt 6 kap. miljöbalken för vindkraftpark Klinthögen (Envigo AB for Fortum, 2025-02-04)"
+publisher = "Fortum / Envigo AB"
+accessed = 2026-12-17
+supports = ["bidding_zone", "capacity.turbine_count", "capacity.basis"]
+quote = "Området bedöms kunna rymma upp till 17 vindkraftverk med en totalhöjd om maximalt 300 meter. Vindkraftparken beräknas kunna producera cirka 532 GWh förnybar el per år under cirka 35 år vilket är ett betydande tillskott till elområde SE3. ... beräknat på en effekt om 9,6 MW per vindkraftverk."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade and _vindkraftverk, record TIO1285 (Klinthögen)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "rejection.final", "capacity.turbine_count"]
+quote = "TIO1285: PROJNAMN Klinthögen; Status Samråd inför tillståndsansökan; KOMKOD Bengtsfors; ELID SE3; ORGNAMN Klinthögen AB; Akt_verk 17; SAMR_INL 2024-06-25; TIO1285-TIV1..TIV17 STATUS Aktuell, TOTALHOJD 300; e.g. TIV1 X_KOORD 329136 Y_KOORD 6553910"
+
+[review]
+reviewed_by = "agent: 15A-review-R03"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Checked: re-downloaded Fortum's samrådsunderlag (Envigo, 2025-02-04): 'upp till 17 vindkraftverk med en totalhöjd om maximalt 300 meter', '532 GWh', 'elområde SE3' and 'beräknat på en effekt om 9,6 MW per vindkraftverk' all verbatim (the quote splices two passages with an ellipsis); company Klinthögen Vindkraft AB 559385-1974 c/o Fortum. Re-downloaded Dals-Ed KS 2025-04-23 § 60: quote verbatim. Chalmers 2026 Appendix 3 'Bengtsfors Fortum Klinthögen 2025-05 Nej' and Westander's two Bengtsfors samråd vetoes confirmed. VBK TIO1285 re-read: Bengtsfors, ELID SE3, 'Klinthögen AB' 559385-1974, status 'Samråd inför tillståndsansökan', Akt_verk 17, SAMR_INL 2024-06-25, BMP 2024-10-17; 17 'Aktuell' positions at 300 m; recomputed mean 59.0763, 12.0085 (matches). Capacity: kept the RULES band (17 x 6.8 = 115.6 MW) as the author and lead asked; the upper case 17 x 9.6 = 163.2 MW is stated in the basis. Note the developer's 532 GWh/yr is about 3 260 full-load hours at 163 MW but about 4 600 h at 115.6 MW, which is implausibly high, so the true nameplate is probably nearer the upper case. Caveats: day of the decision unknown (on or before 2025-05-14 per the Dalslänningen URL in INDEX); no Bengtsfors protocol found; the project is still in samråd in VBK, so final = false and refusal confidence medium (lead #5) are right. Dals-Ed's KS backed a joint statement that the park lacks plan support, but that is a samråd opinion, not a recorded veto by Dals-Ed. No changes."

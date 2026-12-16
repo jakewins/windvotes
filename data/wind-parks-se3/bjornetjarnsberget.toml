@@ -1,0 +1,78 @@
+schema_version = 1
+slug = "bjornetjarnsberget"
+name = "Vindkraftpark Björnetjärnsberget (Cloudberry)"
+kind = "onshore"
+developer = "Cloudberry Wind AB (556795-5074)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO544, OMRID 1730-V-002). The site is in Eda kommun, Värmland (near the Norwegian border), which lies wholly in SE3."
+county = "Värmland"
+municipality = "Eda"
+
+[location]
+lat = 59.7837
+lon = 12.0935
+precision_km = 2
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO544 (SWEREF99 TM E 334833-338877, N 6628831-6632849), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The 17 VBK turbine positions span N 6629986-6632501, E 335610-337885, inside the envelope."
+
+[capacity]
+turbine_count = 17
+nameplate_mw = 115.6
+turbine_mw = 6.8
+basis = "estimate: 17 turbines x 6.8 MW. Miljødirektoratet (Espoo hearing on the application, 2024-11-07): 17 turbines of at most 300 m. VBK has 18 turbine rows: 17 with TOTALHOJD 300 and one with no height, none with a rating. RULES.md band for >250 m is 6.5-7 MW (110.5-119 MW); we use 6.8 MW, as in INDEX. Global Energy Monitor lists 140 MW (about 8.2 MW per turbine), source unclear, not used. Hub height not stated."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Eda kommun (application-stage veto as counted by Westander 2025; the developer withdrew the application before kommunfullmäktige's vote on tillstyrkan/avstyrkan set for 2025-10-15)"
+decision_date = 2025-10-07
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd 2021 (VBK SAMR_INL 2021-09-16, dnr 6906-2021; Espoo notice to Norway 2021-12). The permit application was filed to the MPD Örebro on 2023-12-15 (dnr 8579-2023) for 17 turbines up to 300 m. Eda kommun announced on 2025-10-07 that Länsstyrelsen Värmland had been told the applicant's representative had withdrawn the application, so kommunfullmäktige would no longer decide on tillstyrkan or avstyrkan and the item was dropped from the KF agenda of 2025-10-15. VBK gives ANS_ATER 2025-10-09; we use the kommun's announcement date. Westander's 2025 list of kommun decisions has exactly one Eda item, 'Värmland Eda Ansökan Veto', which we take to be this project. INDEX says kommunstyrelsen had proposed avstyrkan; we could not verify this (the KS papers at eda.se returned 404, and the news item does not mention KS), so the veto link rests on Westander plus the timing of the withdrawal (refusal confidence medium)."
+
+[[sources]]
+url = "https://eda.se/tillståndsansökan-björnetjärnsberget-åte__3333"
+title = "Tillståndsansökan Björnetjärnsberget återtagen (news item, 2025-10-07)"
+publisher = "Eda kommun"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.stage", "rejection.decision_body", "municipality"]
+quote = "Länsstyrelsen i Värmland har meddelat att ombudet för Björnetjärnsberget har återtagit tillståndsansökan för vindkraftparken. ... behöver kommunen (kommunfullmäktige) inte längre fatta något beslut om tillstyrkan eller avstyrkan i ärendet ... ärendet inte kommer finns med på kommunfullmäktiges dagordning den 15 oktober"
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025 (section 8, Kommunala beslut 2025)"
+publisher = "Westander Klimat och Energi / Svensk Vindenergi, 2026-02-23"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds"]
+quote = "Värmland Eda Ansökan Veto"
+
+[[sources]]
+url = "https://www.miljodirektoratet.no/hoeringer/2024/november-2024/espoo---soknad-om-bjornetjarnsberget-vindkraftverk-i-eda-kommune-i-sverige/"
+title = "Espoo - søknad om Björnetjärnsberget vindkraftverk i Eda kommune i Sverige"
+publisher = "Miljødirektoratet (Norway), 2024-11-07"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis"]
+quote = "Anlegget er omsøkt med 17 turbiner med maksimal høyde på 300 m."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO544 (Björnetjärnsberget)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.final"]
+quote = "TIO544: PROJNAMN: Björnetjärnsberget; Status: Inte aktuellt eller återkallad; LANSKOD: Värmlands Län; KOMKOD: Eda; ELID: SE3; ORGNAMN: Cloudberry Wind AB; ANS_INL: 2023-12-15; ANS_DNR: 8579-2023; ANS_ATER: 2025-10-09"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO544-TIV1 to TIO544-TIV17"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count"]
+quote = "TIO544 turbine rows (18): STATUS: Ej aktuell; 17 with TOTALHOJD: 300, 1 with TOTALHOJD empty; PLAN_EFFEKT_TOT: (empty)"
+
+[review]
+reviewed_by = "agent: 15A-review-R06"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read Eda kommun news 2025-10-07 (withdrawal; KF no longer to decide on tillstyrkan/avstyrkan, item dropped from 15 Oct agenda), Westander 2025 ('Värmland Eda Ansökan Veto'), VBK TIO544 (ELID SE3, ANS 2023-12-15, ANS_ATER 2025-10-09). Lieutenant flag 7: no KF decision exists (withdrawn first). A KS majority for proposing avstyrkan to KF is reported by Arvika Nyheter ('Politikerna ser ut att sätta stopp för vindkraftsprojekt'; per search snippet the S, Hela Edas Lista and KD members backed avstyrkan, C for tillstyrkan) but the page returns 403 (needs human browser check) and the meeting date is unclear, so it was not added as a source; vindkraftsupplysningen 2025-10-09 says Cloudberry gave no reason. Veto link = Westander + KS proposal (unverified) + timing: medium. CHANGE: VBK has 18 turbine rows (17 at 300 m + 1 with no height), corrected basis and quote."

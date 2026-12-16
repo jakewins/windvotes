@@ -1,0 +1,78 @@
+schema_version = 1
+slug = "trysslinge"
+name = "Trysslinge Vindkraftpark, Svartå m.fl. (Nordisk Vindkraft)"
+kind = "onshore"
+developer = "Trysslinge Vindkraft (Darpö); SVT names the company as Nordisk vindkraft"
+bidding_zone = "SE3"
+bidding_zone_basis = "The site is in Laxå and Degerfors kommuner, Örebro län, which lies wholly in SE3 (every Örebro län area in Vindbrukskollen has ELID = SE3). The project has no VBK area of its own."
+county = "Örebro"
+municipality = "Laxå / Degerfors"
+
+[location]
+lat = 59.09
+lon = 14.50
+precision_km = 10
+basis = "Estimate from place names; no VBK area or turbine coordinates were found. The Darpö list names the site 'Svartå mfl, Degerfors och Laxå' and the park is named after Trysslinge; SVT says most turbines would stand in Laxå's forests. OpenStreetMap (Nominatim) gives Trysslinge (Laxå kommun) at 59.0663, 14.4882 and Svartå (Degerfors kommun) at 59.1337, 14.5137. We place the centroid between them, weighted towards Laxå, with 10 km precision for a 47-turbine park."
+
+[capacity]
+turbine_count = 47
+nameplate_mw = 155.1
+turbine_mw = 3.3
+basis = "estimate: 47 turbines x 3.3 MW. Darpö gives the application as 47 turbines of 210 m ('47vk/210m'), filed 2013 (SVT: November 2013); SVT and Chalmers 2023 also give 47. No MW is stated. RULES.md gives 3.0-3.6 MW for 2013-2015 applications; we use 3.3 MW (a 210 m tip in 2013 matches e.g. a 126 m rotor on a 147 m hub, a 3.3 MW class machine), as in INDEX. Range 141-169 MW; with the height-based 4-4.5 MW band (180-200 m) it would be 188-212 MW. Hub height not stated."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Laxå and Degerfors kommuner ('kommunerna emot', municipal veto); formal avslag by Miljöprövningsdelegationen, Länsstyrelsen i Örebro län (dnr 6504-2013), 'pga kommunalt veto'"
+decision_date = 2015-02-25
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "The application for 47 turbines of 210 m was filed with Länsstyrelsen Örebro in November 2013 (SVT 2014-01-28; Darpö 'Ink 2013-X'). Both host kommuner opposed it. The MPD Örebro refused it on 2015-02-25 (dnr 6504-2013) because of the municipal veto; Darpö records it as having gained legal force (no appeal noted). Chalmers 2023 lists Degerfors/Laxå Trysslinge 2015 with 47 of 47 turbines not granted because of the veto. The dates of the Laxå and Degerfors KS/KF decisions were not found; decision_date is the MPD refusal. No VBK area exists, so location is approximate."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2015 Tillstånd till vindkraftverk på Svartå mfl, Degerfors och Laxå'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.decision_body", "rejection.grounds", "rejection.final", "capacity.turbine_count", "developer", "municipality"]
+quote = "Ink 2013-X: Trysslinge Vindkraft, 47vk/210m, kommunerna emot. MPD/Örebro 2015-02-25; 6504-2013: Avslag pga kommunalt veto. HW 2020-10-28: Laga kraft."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Bilaga: Veto per kommun)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2023-10-11"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "capacity.turbine_count", "bidding_zone"]
+quote = "Örebro län Degerfors/Laxå Trysslinge 2015 47 47 47"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/orebro/vindkraftsmote-lockade-laxabor"
+title = "Vindkraftsmöte lockade Laxåbor"
+publisher = "SVT Nyheter Örebro, 2014-01-28"
+accessed = 2026-12-17
+supports = ["developer", "capacity.turbine_count", "location.lat", "location.lon", "municipality"]
+quote = "Det är bolaget Nordisk vindkraft som vill bygga 47 vindrakftverk i kommunerna Laxå och Degerfors ... majoriteten av vindsnurrorna är tänka att byggas i Laxås skogar ... Bolaget lämnade in tillståndsansökan till länsstyrelsen i Örebro i november förra året"
+
+[[sources]]
+url = "https://nominatim.openstreetmap.org/search?format=json&countrycodes=se&q=Trysslinge"
+title = "OpenStreetMap Nominatim geocoding: Trysslinge (Laxå) and Svartå (Degerfors)"
+publisher = "OpenStreetMap contributors"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon"]
+quote = "Trysslinge, Skagershult distrikt, Laxå kommun, Örebro län, Sverige: lat 59.0663026, lon 14.4881587; Svartå, Degerfors kommun, Örebro län: lat 59.1336833, lon 14.5136819"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade (Örebro län areas in the host kommuner: Laxåskogen TIO143, Hagåsen TIO1225)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone"]
+quote = "TIO143: PROJNAMN: Laxåskogen; KOMKOD: Laxå; ELID: SE3. TIO1225: PROJNAMN: Hagåsen; KOMKOD: Degerfors; ELID: SE3"
+
+[review]
+reviewed_by = "agent: 15A-review-R06"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read Darpö (verbatim: 47vk/210m, kommunerna emot, MPD 2015-02-25 dnr 6504-2013, avslag pga kommunalt veto, laga kraft) and Chalmers 2023 (Degerfors/Laxå Trysslinge 2015 47 47 47). Location (flag 5): Nominatim re-fetched (Trysslinge 59.0663, 14.4882 confirmed); centroid 59.09, 14.50 between Trysslinge and Svartå is plausible, 10 km precision fair. No VBK area of any project within 15 km has a built or granted park (nearest built: Laxåskogen 21 km, Ramsnäs 25 km), so no later-approved-site problem. Örebro län all SE3. No changes. Caveat: 3.3 MW per turbine is the 2013 era band; the height band (4-4.5 MW) would give 188-212 MW."

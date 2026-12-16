@@ -1,0 +1,87 @@
+schema_version = 1
+slug = "nordbillingen"
+name = "Nord Billingen (Vallebygdens Vind)"
+kind = "onshore"
+developer = "Vallebygdens Vind AB (556800-3171)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Skara kommun, Västra Götaland, which lies wholly in SE3; Vindbrukskollen records ELID = SE3 for the project area (TIO261)."
+county = "Västra Götaland"
+municipality = "Skara"
+
+[location]
+lat = 58.412
+lon = 13.732
+precision_km = 1
+basis = "Mean of the 6 Vindbrukskollen turbine positions of TIO261 that have coordinates (TIV2-7; SWEREF99 TM N 6474721-6475789, E 425258-426512), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production): 58.4122, 13.7319. VBK area centroid 58.4123, 13.7315. The other 6 VBK records (TIV8-13) have no coordinates."
+
+[capacity]
+turbine_count = 6
+nameplate_mw = 15.0
+turbine_mw = 2.5
+hub_height_m = 140
+basis = "6 turbines x 2.5 MW. The final application was for 6 turbines of max 190 m (originally 7 x 150 m), as stated in the MMD judgment; the company's description (MPD decision, bilaga 1 to the judgment) gives about 2.5 MW per turbine and about 50 GWh/year. VBK records the 6 positioned turbines as 190 m total, 140 m hub, 100 m rotor, 2.5 MW. INDEX used the RULES band instead (6 x 4.2 = 25 MW); a 190 m turbine built after 2016 would likely be larger than 2.5 MW."
+is_estimate = false
+
+[rejection]
+decided_by = "court"
+decision_body = "Vänersborgs tingsrätt, mark- och miljödomstolen (mål M 680-15), upholding the refusal by Miljöprövningsdelegationen, Länsstyrelsen Västra Götaland (2015-01-22, dnr 551-5754-2011); Mark- och miljööverdomstolen did not grant leave to appeal"
+decision_date = 2016-06-23
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Samråd 2008 (VBK SAMR_INL 2008-11-19). Application 2011-03-18 for 7 x 150 m, later 6 x 190 m. The Länsstyrelse (as party) avstyrkte because of high natural values and outdoor recreation; Västra Götalands ornitologiska förening pointed to Hornborgasjön and migrating birds. The MPD refused on 2015-01-22 because the company had not adequately investigated the effect on migrating birds. The company appealed; on 2016-06-23 the MMD Vänersborg rejected the appeal, finding the location unsuitable for birdlife (Hornborgasjön's importance, uncertain surveys, protected species). MÖD did not take up the case (BirdLife update 2016-10-17), so the MMD judgment stands. Skara kommun had made an översiktsplan for this project; not a municipal veto (Chalmers 2023: 6 applied, 6 not granted, none because of the veto). decision_date follows the SE4 convention for an MPD refusal upheld by the MMD (decided_by court, date of the MMD judgment). VBK did not record the appeal (LAGAKRAFT 2015-02-12)."
+
+[[sources]]
+url = "https://birdlife.se/wp-content/uploads/2018/12/Mark-och-milj%C3%B6domstolen_Nordbillingen_M-680-15_2016-06-23.pdf"
+title = "Vänersborgs tingsrätt, mark- och miljödomstolen, dom 2016-06-23, mål M 680-15 (Nordbillingen, Skara), with the MPD decision of 2015-01-22 as bilaga 1"
+publisher = "Vänersborgs tingsrätt (hosted by BirdLife Sverige)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.appealed", "capacity.turbine_count", "capacity.nameplate_mw", "capacity.turbine_mw", "developer", "municipality"]
+quote = "Mark- och miljödomstolen avslår överklagandet ... tillstånd skulle beviljas för uppförande och drift av sex vindkraftverk med en totalhöjd på maximalt 190 meter ... Miljöprövningsdelegationen beslutade den 22 januari 2015 att avslå bolagets ansökan. [bilaga 1, OCR:] cirka2,5 MW per verk"
+
+[[sources]]
+url = "https://birdlife.se/fagelskydd/vindkraft/arenden-och-domar/"
+title = "Ärenden och domar (vindkraft): 'Ingen vindkraft på Nordbillingen, 2016-06-23'"
+publisher = "BirdLife Sverige"
+accessed = 2026-12-17
+supports = ["rejection.final", "rejection.appealed"]
+quote = "Uppdatering 2016-10-17: Mark- och miljööverdomstolen tar inte upp målet till prövning, varför mark- och miljödomstolens dom står fast."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), p. 32, entry '2015 Tillstånd till vindkraftverk på Nordbillingen, Skara'"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decision_date", "rejection.grounds", "capacity.turbine_count"]
+quote = "Ink 2011-03-18: Vallebygdens Vind, 6/190m (ursprungl 7/150m), Nordbillingen ... MPD/Västra Götaland 2015-01-22; 5754-2011: Avslag pga dålig utredning av påverkan på sträckande fåglar. ... Överklagandet avslogs därmed."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO261 (Nord Billingen)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality"]
+quote = "PROJNAMN: Nord Billingen; Status: Tillståndsansökan avslagen; KOMKOD: Skara; ELID: SE3; ORGNAMN: Vallebygdens Vind AB; ANS_DNR: 551-5754-2011; ANS_BESLUT: 2015-01-22; ANS_UTFALL: Avslag"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO261-TIV2..7"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_mw", "capacity.hub_height_m", "location.lat", "location.lon"]
+quote = "TIO261-TIV2..7: TOTALHOJD 190; NAVHOJD 140; ROTDIAMETER 100; PLAN_EFFEKT_TOT 2.5; STATUS: Ej aktuell (TIV8-13: no data, coordinates 0)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Chalmers 2023 report on municipal veto 2014-2022, appendix table (p. 67): applied / granted / not granted / not granted because of veto"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "capacity.turbine_count"]
+quote = "Västra Götaland   Skara   Nordbillingen   2016   6   6"
+
+[review]
+reviewed_by = "agent: 15A-review-R04"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-fetched the MMD judgment (BirdLife copy, M 680-15, 2016-06-23). \"Mark- och miljödomstolen avslår överklagandet\", six turbines with a maximum total height of 190 m, and the MPD refusal of 22 January 2015 are all verbatim; bilaga 1 (OCR) gives \"cirka2,5 MW per verk\", as quoted. Darpö entry verbatim (Avslag pga dålig utredning av påverkan på sträckande fåglar; \"Överklagandet avslogs därmed\"). VBK TIO261 re-read: Skara, ELID SE3, Vallebygdens Vind 556800-3171, ANS_DNR 551-5754-2011, ANS_BESLUT 2015-01-22 Avslag; 6 positions with coordinates (190/140/100, 2.5 MW). My conversion gives 58.4122, 13.7319, as in the file. decided_by = court with the MMD date follows the SE4 convention for an upheld MPD refusal. Not a veto, which is right. No changes. Note: INDEX row 33 / line 426 keeps est 25 MW, while this file uses the sourced 15 MW (6 x 2.5 MW from the applicant). Lead decision (1) favours the file; INDEX should be aligned."

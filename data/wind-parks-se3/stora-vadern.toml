@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "stora-vadern"
+name = "Stora Vädern / Bråbo (Fred. Olsen)"
+kind = "onshore"
+developer = "Fred. Olsen Renewables AB (556591-2077)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Oskarshamn kommun is split between SE3 and SE4 (VBK has 3 SE3 and 2 SE4 areas there). Vindbrukskollen records ELID = SE3 for Stora Vädern Vindpark (TIO1148, OMRID 0882-V-016). The site is about 20 km west of Oskarshamn town. No grid connection point was found in any source. The SE4 index (data/wind-parks/INDEX.md) moved this project out of its main table for this reason ('VBK gives ELID = SE3 ... Include only if a grid source puts it in SE4'), so it is not double-counted."
+county = "Kalmar"
+municipality = "Oskarshamn"
+
+[location]
+lat = 57.337
+lon = 16.068
+precision_km = 2
+basis = "Mean of the 10 Vindbrukskollen turbine positions of TIO1148 that have coordinates (4 of the 14 positions have X/Y = 0; SWEREF99 TM N 6354391-6356035, E 562858-565654; mean N 6355353, E 564277), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The project-area envelope midpoint converts to 57.335, 16.072. Fred. Olsen: 'cirka 20 kilometer väster om Oskarshamn centralort'."
+
+[capacity]
+turbine_count = 10
+nameplate_mw = 66.0
+turbine_mw = 6.6
+basis = "Developer's figure: Fred. Olsen's project page gives 'Capacity: 66 MW', 'Turbines: 10 turbines' and an application for 'upp till 10 vindkraftverk med en totalhöjd om upp till som mest 270 meter'. turbine_mw = 66/10. VBK lists 14 positions at TOTALHOJD 270 (the samråd layout) with no rated effect."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Oskarshamns kommun, kommunstyrelsens arbetsutskott (proposed that kommunstyrelsen avstyrka); Fred. Olsen then withdrew the application"
+decision_date = 2024-03-20
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd from 2022-09-27 (VBK, dnr 7942-2022). Fred. Olsen filed the permit application with Länsstyrelsen Kalmar in December 2023 (VBK ANS_INL 2023-12-20, dnr 10437-2023) for up to 10 turbines of max 270 m. The kommunstyrelsens arbetsutskott then decided to propose that kommunstyrelsen avstyrka the application, and Fred. Olsen withdrew it; VBK records the withdrawal date (ANS_ATER) as 2024-03-20 and status 'Inte aktuellt eller återkallad', all positions 'Ej aktuell'. The developer's own page links the withdrawal to the expected veto, so this is a veto-driven withdrawal under the TASK.md rule. Johnsson & Westander (Chalmers 2026, Appendix 3) record Oskarshamn's decision on Stora Vädern as 'Nej' in 2024-03. We did not find the KSAU or KS protocol itself; the developer page says 'under våren', which fits a March 2024 KSAU meeting. The project page still says 'Status: Development', but describes the application as withdrawn and VBK shows no new application. Name: INDEX also calls it Bråbo; we found no source for that name in this check. Westander's 2024 Kalmar veto count (17 turbines) can be read as Kärnebo 7 + Stora Vädern 10 (SE4 index)."
+
+[[sources]]
+url = "https://fredolsenrenewables.com/all-projects/stora-vaedern"
+title = "Stora Vädern (project page)"
+publisher = "Fred. Olsen Renewables"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "capacity.turbine_mw", "rejection", "rejection.decided_by", "rejection.stage", "rejection.grounds", "developer", "municipality", "location.basis"]
+quote = "Capacity: 66 MW Turbines: 10 turbines Location: Stora Vädern, Oskarshamn kommun ... Ansökan omfattar upp till 10 vindkraftverk med en totalhöjd om upp till som mest 270 meter ... Eftersom kommunstyrelsens arbetsutskott under våren beslutade föreslå kommunstyrelsen att avstyrka ansökan har ansökan återkallat."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1148 (Stora Vädern Vindpark)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "rejection.decision_date", "county", "municipality", "developer"]
+quote = "TIO_ID: TIO1148; PROJNAMN: Stora Vädern Vindpark; Status: Inte aktuellt eller återkallad; KOMKOD: Oskarshamn; ELID: SE3; ORGNAMN: Fred Olsen Renewables AB; SAMR_INL: 2022-09-27; ANS_INL: 2023-12-20; ANS_DNR: 10437-2023; ANS_ATER: 2024-03-20"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1148-TIV*"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon"]
+quote = "14 records TIO1148-TIV*, STATUS 'Ej aktuell', TOTALHOJD 270; e.g. TIO1148-TIV1: Y_KOORD 6355045, X_KOORD 563361"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Johnsson & Westander, Faktorer kommunala vindkraftsbeslut (2026), Appendix 3 'De 48 besluten'"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds"]
+quote = "Oskarshamn        Fred Olsen Renewables               Stora Vädern                      2024-03    Nej"
+
+[review]
+reviewed_by = "agent: 15A-review-R12"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-fetched the Fred. Olsen project page (66 MW, 10 turbines, up to 270 m; 'kommunstyrelsens arbetsutskott under våren beslutade föreslå kommunstyrelsen att avstyrka ansökan ... har ansökan återkallat') and Chalmers 2026 (Oskarshamn, Stora Vädern, 2024-03, Nej). VBK TIO1148: ELID SE3, ANS_ATER 2024-03-20; own conversion 57.3370, 16.0678 (matches). Veto-driven withdrawal is sourced by the developer itself, so in scope under the TASK.md withdrawal rule. MW is the developer's figure (10 x 6.6, consistent with the SG 6.6-170 in its noise study per search). Not a duplicate: the SE4 index lists it only as SE3-excluded. Caveats: decision_date is the VBK withdrawal date (the KSAU meeting date was not found; Chalmers gives 2024-03, same month); the 'Bråbo' in the name is only the nearby villages Stora/Lilla Bråbo (named in Fred. Olsen's photomontage material per a web search; not a project name). No changes."

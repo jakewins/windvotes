@@ -1,0 +1,78 @@
+schema_version = 1
+slug = "vastra-kinneskogen"
+name = "Vindpark Västra Kinneskogen (Vasa Vind)"
+kind = "onshore"
+developer = "Vasa Vind AB (556702-6835)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Mariestads kommun (and neighbouring Götene), Västra Götaland, which lie wholly in SE3; Vindbrukskollen records ELID = SE3 for the project area (TIO206)."
+county = "Västra Götaland"
+municipality = "Mariestad"
+
+[location]
+lat = 58.648
+lon = 13.617
+precision_km = 2
+basis = "Mean of the 12 Vindbrukskollen turbine positions of TIO206 that carry coordinates (SWEREF99 TM E 418665-420367, N 6500285-6502630; 2 of the 14 records have zero coordinates), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production): 58.6481, 13.6166. Midpoint of the VBK project-area envelope converts to 58.6423, 13.6134."
+
+[capacity]
+turbine_count = 14
+nameplate_mw = 36
+turbine_mw = 3.0
+basis = "estimate: 12 turbines x 3.0 MW. Originally 14 turbines, reduced to 12 of 180 m at the kommun's demand; the MPD permit (2017-09-27) covered 12 x 180 m, which is what would have been built (Darpö). Vindbrukskollen gives planned effect 3.0 MW (and total height 200 m) for two records, TIO206-TIV10 and -TIV11; the others are blank. 3.0 MW is applied to all 12 (hence is_estimate); it is also inside the RULES band for 2013-2015 applications with tip <= 180 m (3.0-3.6 MW). Using the 180-200 m band (4.2 MW) instead gives 50 MW (the INDEX figure). Hub height unknown."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Mariestads kommunfullmäktige (2018-09-24, decided not to tillstyrka the park as permitted; Götene kommun asked the MMD to quash the MPD permit and 'delar Mariestads kommuns uppfattning'); Vänersborgs tingsrätt, mark- och miljödomstolen (M 4273-17, 2019-09-10) refused the application for lack of municipal tillstyrkan; Mark- och miljööverdomstolen (M 10193-19) upheld"
+decision_date = 2021-02-19
+stage = "appeal"
+grounds = "municipal_veto"
+appealed = true
+final = true
+notes = "Samråd 2011 (VBK SAMR_INL 2011-11-18). Application filed April 2013 (dnr 551-12939-2013) for 14 turbines, reduced to 12 x 180 m after the kommun's demands; Mariestad tillstyrkte on 2014-06-16 on the basis of an agreement with Vasa Vind on at least 900 m to dwellings (35 dB(A)). The MPD granted 12 x 180 m on 2017-09-27 but allowed 40 dB(A). The company, Mariestad and Götene kommuner and many others appealed; Mariestads kommunfullmäktige decided on 2018-09-24 not to tillstyrka 'den av miljöprövningsdelegationen beslutade vindkraftparken'. The MMD Vänersborg (M 4273-17, 2019-09-10) refused the application with reference to the missing tillstyrkan; the MÖD (M 10193-19, 2021-02-19) rejected Vasa Vind's appeal, holding that a tillstyrkan is not binding and the MMD was right. The MÖD ruling cannot be appealed. Chalmers 2023 counts 14 applied, 14 not granted because of the veto. The 2-turbine reduction before the MPD permit is part of this row, not a separate partial refusal."
+
+[[sources]]
+url = "https://www.domstol.se/globalassets/filer/domstol/markochmiljooverdomstolen/avgoranden/2021/m-10193-19-dom-2021-02-19.pdf"
+title = "Mark- och miljööverdomstolen, dom 2021-02-19, mål M 10193-19 (Vindpark Västra Kinneskogen)"
+publisher = "Svea hovrätt, Mark- och miljööverdomstolen"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "rejection.appealed", "rejection.final", "developer"]
+quote = "Mark- och miljööverdomstolen avslår överklagandet. ... beslutade kommunfullmäktige den 24 september 2018 att inte tillstyrka ”den av miljöprövningsdelegationen beslutade vindkraftparken” ... Det var således korrekt av mark- och miljödomstolen att avslå ansökan om tillstånd med hänvisning till att kommunal tillstyrkan saknades."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), p. 37, entry '2017 Tillstånd till vindkraftverk vid Västra Kinneskogen, Mariestad'"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "rejection.notes", "rejection.decision_date"]
+quote = "VasaVind, 12vk/180m, urspr 14 vk men minskades efter krav av kommunen. MPD/Västra Götaland 2017-09-27; 12939-2013: Tillstånd 12vk/180m ... MMD avslår ansökan mht det kommunala vetot. MÖD 2021-02-19; M 10193-19"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO206 (Västra Kinneskogen)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection.decision_date"]
+quote = "PROJNAMN: Västra Kinneskogen; Status: Tillståndsansökan avslagen; KOMKOD: Mariestad; ELID: SE3; ORGNAMN: Vasa Vind AB; ANS_BESLUT: 2017-09-27; ANS_UTFALL: Bifall; OVERKL_BESL: 2021-02-19; OVERKL_UTF: Avslag"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO206-TIV10 to TIO206-TIV23"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_mw", "location.lat", "location.lon", "location.precision_km"]
+quote = "TIO206-TIV10 and TIO206-TIV11: TOTALHOJD 200; PLAN_EFFEKT_TOT 3.0; other records: no height or effect; STATUS: Ej aktuell (14 records)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (appendix project list, p. 63)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2023-10-11"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "capacity.turbine_count"]
+quote = "Västra Götaland   Mariestad   Västra Kinneskogen   2021   14   14   14"
+
+[review]
+reviewed_by = "agent: 15A-review-R05"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "MÖD M 10193-19 (2021-02-19) PDF re-read: all three quoted phrases verbatim; Mariestad KF 2018-09-24 decision not to tillstyrka confirmed; the MMD (M 4273-17) refused because the tillstyrkan was missing. Darpö p.37 and VBK TIO206 (ELID SE3, ANS_UTFALL Bifall 2017-09-27, OVERKL_BESL 2021-02-19 Avslag) checked; no other VBK area overlaps. CHANGE: decision_body wording on Götene corrected to what the court records (Götene asked that the MPD permit be quashed and 'delar Mariestads kommuns uppfattning'). Capacity 12 x 3.0 MW from the two sourced VBK ratings accepted (lead: sourced ratings beat bands). Decisive refusal = final MÖD ruling, 2021-02-19."

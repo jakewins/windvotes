@@ -1,0 +1,62 @@
+schema_version = 1
+slug = "hovero"
+name = "Höverö (Tekniska verken)"
+kind = "onshore"
+developer = "Tekniska verken i Linköping Vind AB (556853-7038)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Falköpings kommun, Västra Götaland, which lies wholly in SE3; Vindbrukskollen records ELID = SE3 for the project area (TIO1208)."
+county = "Västra Götaland"
+municipality = "Falköping"
+
+[location]
+lat = 58.062
+lon = 13.314
+precision_km = 2
+basis = "Mean of the 8 Vindbrukskollen turbine positions of TIO1208 (SWEREF99 TM E 399719-401440, N 6435291-6438513), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production): 58.0615, 13.3137; positions span 58.049-58.077 N, 13.300-13.330 E. Envelope midpoint converts to 58.0638, 13.3151. South of Floby on the border with Herrljunga (Tekniska verken)."
+
+[capacity]
+turbine_count = 8
+nameplate_mw = 24
+turbine_mw = 6.0
+basis = "estimate: 4 turbines x 6.0 MW = 24 MW (INDEX figure; changed in review from 4 x 6.5 = 26). Applied for up to 8 turbines: VBK has 8 positions (5 of 270 m, 3 of 220 m). Falköpings Tidning headlines/snippets seen only via search (403, needs human browser check): in January 2026 the application was described as six, possibly five, turbines and Tekniska verken asked to amend it to lower the heights; a later article ('Vindpark vid Höverö halverad: En kompromiss') reports a halved layout with fewer and lower turbines. The final layout is therefore about 3-4 turbines below 270 m, so the 220-250 m band (5.5-6.5 MW, midpoint 6.0) is used rather than the >250 m band. VBK CALPROD 69.9 GWh/yr is consistent with about 4 large turbines. Range: 3 x 6.0 = 18 to 5 x 6.75 + 3 x 6.0 = 52 MW on the full VBK layout."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Falköpings kommun (found the location unsuitable; no formal KF avstyrkan seen); Tekniska verken then withdrew the application at Länsstyrelsen Västra Götaland (dnr 35968-2025)"
+decision_date = 2026-11-06
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd filed 2024-01-02 (dnr 312-2024, BMP 2024-03-15). Application filed with Länsstyrelsen Västra Götaland in September 2025 (VBK ANS_INL 2025-09-03, dnr 35968-2025) for up to 8 turbines of up to 270 m. During the handling it became clear that Falköpings kommun did not consider the location suitable, and Tekniska verken withdrew the application on 2026-11-06 (developer page; VBK ANS_ATER 2026-11-17). In scope under the withdrawal rule (LEAD-DECISIONS #6) because the developer's own statement links the withdrawal to the kommun's position. The r2 fragment reports that Corren and Falköpings Tidning say there was no longer a political majority for the park (S and SD set to avstyrka); those articles return 403 and need a human browser check, and the Falköping KF kallelse of 2026-01-26 (over 10 MB) with the KS proposal was not read. Refusal confidence medium-high: no formal municipal decision was seen."
+
+[[sources]]
+url = "https://www.tekniskaverken.se/om-oss/vad-vi-gor/vindkraft/hovero"
+title = "Falköpings kommun – Höverö"
+publisher = "Tekniska verken i Linköping AB"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.stage", "rejection.grounds", "rejection.decision_body", "developer", "location.basis"]
+quote = "I september 2025 skickade vi in en ansökan om miljötillstånd till Länsstyrelsen i Västra Götaland för att få bygga vindkraftsparken. Under handläggningstiden har det dock framkommit att Falköpings kommun inte anser att projektets lokalisering är lämplig. Vi har därför, den 6 november 2026, valt att återkalla ansökan."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1208 (Höverö)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection.notes", "capacity.basis"]
+quote = "PROJNAMN: Höverö; Status: Inte aktuellt eller återkallad; KOMKOD: Falköping; ELID: SE3; ORGNAMN: Tekniska verken i Linköping Vind; CALPROD: 69.9; SAMR_INL: 2024-01-02; ANS_INL: 2025-09-03; ANS_DNR: 35968-2025; ANS_ATER: 2026-11-17"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1208-TIV1 to TIO1208-TIV8"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "location.lat", "location.lon", "location.precision_km"]
+quote = "TIO1208-TIV1, -TIV3, -TIV4, -TIV6, -TIV8: TOTALHOJD 270; TIO1208-TIV2, -TIV5, -TIV7: TOTALHOJD 220; STATUS: Ej aktuell"
+
+[review]
+reviewed_by = "agent: 15A-review-R05"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Tekniska verken page re-fetched (application Sept 2025; 'Falköpings kommun inte anser att projektets lokalisering är lämplig'; withdrawn 2026-11-06); VBK TIO1208 re-read (ANS_ATER 2026-11-17, 8 positions: 5 x 270 m, 3 x 220 m; no overlapping VBK areas). IN under LEAD-DECISIONS #6 (developer links the withdrawal to the kommun's position; BT/Corren headlines say no political majority). CHANGE: MW central 4 x 6.5 = 26 -> 4 x 6.0 = 24 (INDEX figure), because the compromise layout was reported as fewer AND lower turbines (Falköpings Tidning Jan 2026: six, possibly five, turbines, height to be lowered; later 'Vindpark vid Höverö halverad: En kompromiss'), so the >250 m band is not justified; range 18-52 MW in basis. 4 vs 8: turbine_count stays 8 (VBK applied layout), MW uses the halved layout (INDEX #7). Caveats: all Falköpings Tidning/BT/Corren articles are 403 (seen only as search snippets); one FT piece dated 2026-09 speaks of a 'nytt försök' with fewer turbines, which precedes the 2026-11-06 final withdrawal, so it is not evidence of continuation after the withdrawal; Kling 'utesluter inte en ny ansökan' (Corren, unread) is not positive evidence under #5. No formal KF avstyrkan was seen."

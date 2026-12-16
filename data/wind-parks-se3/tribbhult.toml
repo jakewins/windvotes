@@ -1,0 +1,62 @@
+schema_version = 1
+slug = "tribbhult"
+name = "Tribbhult (Statkraft)"
+kind = "onshore"
+developer = "Statkraft Södra Vindkraft AB (556785-3873) / Statkraft Vind AB"
+bidding_zone = "SE3"
+bidding_zone_basis = "Västervik kommun lies wholly in SE3 (every Västervik project area in Vindbrukskollen has ELID SE3), and VBK records ELID = SE3 for Tribbhult (TIO235, OMRID 0883-V-013). The SE4 index (data/wind-parks/INDEX.md) lists Tribbhult only among the SE3 exclusions."
+county = "Kalmar"
+municipality = "Västervik"
+
+[location]
+lat = 57.568
+lon = 16.381
+precision_km = 3
+basis = "Mean of the 26 Vindbrukskollen turbine positions of TIO235 that have coordinates (8 of the 34 positions have X/Y = 0; SWEREF99 TM N 6379028-6383396, E 580145-585140; mean N 6381423, E 582583), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The project-area envelope midpoint converts to 57.571, 16.382. The positions span about 5 km, so precision_km = 3."
+
+[capacity]
+turbine_count = 26
+nameplate_mw = 143.0
+turbine_mw = 5.5
+basis = "estimate: 26 turbines x 5.5 MW (RULES.md band 5.5-6.5 MW for 220-250 m tip; low end used because the application dates from 2014). The count is the one in the case the MÖD finally decided: the company's first-hand claim of 'maximalt 26 vindkraftverk' of max 220 m (MÖD M 5427-22, bilaga A). The original 2014 application was for up to 34 turbines of max 220 m, which VBK still shows as 34 positions at TOTALHOJD 220. Before the MÖD refusal the MPD had granted 16 (2020-11-17) and the MMD 22 (16 + 6, 2022-04-20). No source states a MW rating; VBK gives no rated effect. With 6.5 MW the 26 turbines give 169 MW; the 22 that the MMD had allowed give 121 MW at 5.5 MW."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Västerviks kommunfullmäktige (2021-11-22: revoked its 2019 tillstyrkan); applied by Svea hovrätt, Mark- och miljööverdomstolen (M 5427-22), which set aside the MPD permit and refused the application"
+decision_date = 2023-08-11
+stage = "appeal"
+grounds = "municipal_veto"
+appealed = true
+final = true
+notes = "Timeline (MÖD M 5427-22 and its bilaga A, Växjö MMD M 6246-20). Statkraft applied on 2014-12-16 (VBK ANS_INL 2014-12-01) for up to 34 turbines of max 220 m. MPD Kalmar granted 26 on 2017-09-04; the MMD set that aside and remanded on 2018-11-27 for a fixed layout (MÖD no leave 2019-02-06). Västervik KF tillstyrkte (2016-04-25, and again for the whole park 2019-11-25). In the new round (dnr 551-9528-18) MPD granted 16 turbines on 2020-11-17 and refused 10 in the western part. While the appeal was at the MMD, KF on 2021-11-22 revoked its tillstyrkan. The MMD (2022-04-20) nevertheless granted 6 more turbines. On appeal by the kommun, Länsstyrelsen, BirdLife and neighbours, the MÖD on 2023-08-11 held that a kommun may withdraw its tillstyrkan during the process, set aside the MPD permit and refused the whole application; the ruling cannot be appealed. decided_by = municipality because the withdrawn tillstyrkan was the sole reason for the refusal; decision_date is the formal court refusal (same convention as the SE4 file stora-moshult). VBK: status 'Tillståndsansökan avslagen', OVERKL_BESL 2023-08-11, OVERKL_UTF Avslag, LAGAKRAFT 2023-08-11. VBK also records a network concession date 2021-06-17. This MÖD ruling became the precedent later cited by other kommuner (e.g. Vetlanda for Stora Moshult). Westander's 2021 Kalmar veto count very probably includes Tribbhult (26), per the SE3 index fragment r5."
+
+[[sources]]
+url = "https://www.domstol.se/globalassets/filer/domstol/markochmiljooverdomstolen/avgoranden/2023/m-5427-22-dom-2023-08-11.pdf"
+title = "Mark- och miljööverdomstolen, dom 2023-08-11, mål M 5427-22 (with bilaga A: Växjö tingsrätt MMD dom 2022-04-20, M 6246-20)"
+publisher = "Svea hovrätt, Mark- och miljööverdomstolen"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.decision_body", "rejection.grounds", "rejection.final", "capacity.turbine_count", "developer", "municipality"]
+quote = "Med ändring av mark- och miljödomstolens dom upphäver Mark- och miljööverdomstolen Länsstyrelsen i Kalmar läns beslut den 17 november 2020, dnr 551-9528-18, samt avslår ansökan om tillstånd. ... Den 22 november 2021, under målets handläggning i mark- och miljödomstolen, beslutade kommunen att upphäva sitt tidigare beslut om tillstyrkande ... Statkraft Vind AB (bolaget) har ansökt om tillstånd för gruppstation med maximalt 26 vindkraftverk ... Domen får enligt 5 kap. 5 § lagen (2010:921) om mark- och miljödomstolar inte överklagas."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO235 (Tribbhult)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date"]
+quote = "TIO_ID: TIO235; PROJNAMN: Tribbhult; Status: Tillståndsansökan avslagen; KOMKOD: Västervik; ELID: SE3; ORGNAMN: Statkraft Södra Vindkraft AB; ANS_INL: 2014-12-01; ANS_BESLUT: 2020-11-17; ANS_UTFALL: Bifall; OVERKL_BESL: 2023-08-11; OVERKL_UTF: Avslag; LAGAKRAFT: 2023-08-11"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO235-TIV1..TIV34"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "capacity.basis"]
+quote = "34 records TIO235-TIV*, all STATUS 'Ej aktuell', TOTALHOJD 220; e.g. TIO235-TIV10: Y_KOORD 6381993, X_KOORD 583111"
+
+[review]
+reviewed_by = "agent: 15A-review-R12"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-read MÖD M 5427-22 (local text of the PDF): domslut 2 'upphäver ... beslut den 17 november 2020 ... samt avslår ansökan om tillstånd'; KF revoked its tillstyrkan 2021-11-22; MÖD held the revocation decisive ('Eftersom det inte längre föreligger något kommunalt tillstyrkande ... avslås'); not appealable. Timeline (34 x 220 m applied 2014-12-16; MPD 26 in 2017, remand 2018; MPD 16 in 2020; MMD +6 in 2022) matches bilaga A. Note the MÖD dismissed the kommun's own appeal as to the 16 turbines but still set aside the whole permit. VBK TIO235: ELID SE3, LAGAKRAFT 2023-08-11; own conversion of 26 positions 57.5682, 16.3806 (matches). Capacity est 26 x 5.5 MW (220 m, 2014 application) within the RULES band. decided_by municipality with the court date is consistent with the SE4 convention. No changes."

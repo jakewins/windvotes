@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "bjallhogen"
+name = "Bjällhögen vindkraftspark (RES Renewable Norden)"
+kind = "onshore"
+developer = "RES Renewable Norden AB"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO351, 'Bjällhögen'). Bengtsfors kommun in Dalsland lies wholly in SE3."
+county = "Västra Götaland"
+municipality = "Bengtsfors"
+
+[location]
+lat = 58.864
+lon = 12.128
+precision_km = 1.5
+basis = "Mean of the seven Vindbrukskollen turbine positions TIO351-TIV1..TIV7 (SWEREF99 TM E 332970-335354, N 6527422-6529550), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The project-area envelope midpoint converts to 58.866, 12.125. Project area about 639 ha in Bengtsfors kommun, near the Dals-Ed border."
+
+[capacity]
+turbine_count = 7
+nameplate_mw = 47.6
+turbine_mw = 6.8
+basis = "estimate: 7 turbines x 6.8 MW. Count and height from the samråd (7 turbines, max total height 330 m; Dals-Ed KS 2024-12-18 and the seven VBK positions with TOTALHOJD 330). No MW is stated in any source found. RULES band for >250 m tip is 6.5-7 MW; we use 6.8 MW (range 45.5-49 MW). Note that 300-330 m turbines are often specified at 7-10 MW (Fortum's samråd for nearby Klinthögen assumed 9.6 MW at 300 m), so the band may understate this park. Hub height unknown, left out."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Bengtsfors kommun (decision body and exact date not found; Chalmers/Westander record a kommun 'Nej' in 2025-05 at the samråd stage)"
+decision_date = 2025-05-01
+stage = "consultation"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "decision_date: only the month (2025-05) is known, so the first of the month is used. RES Renewable Norden opened samråd in autumn 2024 (VBK SAMR_INL 2024-09-19, dnr 37320-2024) for a gruppstation of 7 turbines up to 330 m. The site is an 'övrigt område' in the joint Dalsland wind plan (Vindbruk Dalsland), where wind parks are not allowed; neighbouring Dals-Ed KS (2024-12-18 § 210) said the area conflicts with the plan and that the company should choose a designated area. In May 2025 Bengtsfors said no to both projects in the kommun, Bjällhögen and Klinthögen; Chalmers 2026 quotes the Bengtsfors kommunalråd: 'Vi står fast vid den nuvarande vindbruksplanen. Det innebär att vi säger nej till de områden där vi i dag har intressenter ...'. Westander's 2021-2025 report lists two Bengtsfors samråd-stage vetoes in 2025. VBK now marks the area 'Inte aktuellt eller återkallad' and all 7 positions 'Ej aktuell', so the project appears stopped; final = true on that basis (no application was filed). The Bengtsfors KS/KF protocol was not found; local reports in Dalslänningen return 403 (needs human browser check)."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Faktorer kommunala vindkraftsbeslut (Johnsson, Westander, 2026-07-07), Appendix 3 'De 48 besluten', Tabell A3:1, and the quotes section"
+publisher = "Chalmers / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "developer"]
+quote = "Bengtsfors   RES Renewable Norden AB   Bjällhögen   2025-05   Nej ... Bengtsfors: ”Vi står fast vid den nuvarande vindbruksplanen. Det innebär att vi säger nej till de områden där vi i dag har intressenter som vill etablera vindkraftsparker"
+
+[[sources]]
+url = "https://greenpowersweden.se/wp-content/uploads/2026/03/Kommunala-vetot-landbaserat-2021-2025-slutversion-2026-02-23.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025 (Westander, 2026-02-23), list of 2025 decisions"
+publisher = "Green Power Sweden / Westander Klimat och Energi"
+accessed = 2026-12-17
+supports = ["rejection.stage", "rejection.grounds", "rejection.decided_by"]
+quote = "Västra Götaland   Bengtsfors   Samråd   Veto / Västra Götaland   Bengtsfors   Samråd   Veto"
+
+[[sources]]
+url = "https://www.dalsed.se/media/yhnbaoxn/protokoll-kommunstyrelsen-2024-12-18.pdf"
+title = "Dals-Eds kommun, kommunstyrelsen, protokoll 2024-12-18, § 210 Samråd om vindkraftspark Bjällhögen i Bengtsfors kommun"
+publisher = "Dals-Eds kommun"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "developer", "rejection.notes"]
+quote = "RES Renewable Norden AB (RES/Bolaget) har för avsikt att ansöka om tillstånd ... Projektområdet omfattar cirka 639 hektar och ligger i Bengtsfors kommun. Inom området föreslås sju vindkraftverk med en maximal totalhöjd om 330 meter. Projektområdet strider mot den Dalslandskommunernas gemensamma vindbruksplan"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade and _vindkraftverk, record TIO351 (Bjällhögen)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "municipality", "county", "rejection.final", "capacity.turbine_count"]
+quote = "TIO351: PROJNAMN Bjällhögen; Status Inte aktuellt eller återkallad; KOMKOD Bengtsfors; ELID SE3; SAMR_INL 2024-09-19; SAMR_DNR 37320-2024; TIO351-TIV1..TIV7 STATUS Ej aktuell, TOTALHOJD 330; e.g. TIV1 X_KOORD 334619 Y_KOORD 6529550"
+
+[review]
+reviewed_by = "agent: 15A-review-R03"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Checked: Chalmers 2026 (local text) Appendix 3 'Bengtsfors RES Renewable Norden AB Bjällhögen 2025-05 Nej' and the Bengtsfors quote ('Vi står fast vid den nuvarande vindbruksplanen ... vindkraftsparker') confirmed; note the quote is attributed to a kommunalråd for the ruling alliance, not to a KS/KF decision. Westander 2021-2025 has two 'Västra Götaland Bengtsfors Samråd Veto' rows, matching Bjällhögen and Klinthögen. Re-downloaded Dals-Ed KS 2024-12-18 § 210: quote verbatim (639 ha, seven turbines, max 330 m, conflicts with the joint Dalsland plan). VBK TIO351 re-read: Bengtsfors, ELID SE3, applicant not registered, SAMR_INL 2024-09-19, SAMR_DNR 37320-2024, 'Inte aktuellt eller återkallad'; seven positions at 330 m; recomputed mean 58.8637, 12.1280 (matches). Caveats: (1) only the month is known; the Dalslänningen URL slug in INDEX is dated 2025-05-14, so the decision was on or before that day; 2025-05-01 is a placeholder. (2) No formal Bengtsfors KS/KF protocol was found, so the decision body is unconfirmed. (3) Capacity 7 x 6.8 MW is the RULES band for >250 m; 330 m turbines are likely larger (7-10 MW), so 47.6 MW is probably low. No changes."

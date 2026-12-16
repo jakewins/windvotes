@@ -1,0 +1,75 @@
+schema_version = 1
+slug = "vindpark-ostergotland"
+name = "Vindpark Östergötland (Fifalla)"
+kind = "onshore"
+developer = "Vindpark Östergötland AB (559247-7102)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO15, Vindpark Östergötland). The site is about 3 km north of Valdemarsvik, Östergötland, which lies wholly in SE3."
+county = "Östergötland"
+municipality = "Valdemarsvik"
+
+[location]
+lat = 58.250
+lon = 16.609
+precision_km = 1
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO15 (SWEREF99 TM E 592425-596458, N 6455772-6459344), converted to WGS84 by us with the sweref99tm_to_wgs84 formula in tools/compute-production. The mean of the 16 VBK turbine positions converts to 58.249, 16.606."
+
+[capacity]
+turbine_count = 14
+nameplate_mw = 92.4
+turbine_mw = 6.6
+basis = "estimate: 14 turbines x 6.6 MW. The application (dnr 11455-2024) is for at most 14 turbines of at most 270 m total height (application main document; KS § 108 2025-08-18). VBK has 16 positions (TOTALHOJD 270). No MW is stated; the application expects about 350 GWh/yr, 'drygt 25 GWh per år och verk', which fits turbines of about 6-7 MW. 6.6 MW is inside the RULES.md 6.5-7 MW band for >250 m (range 91-98 MW). Hub height unknown."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Valdemarsviks kommunstyrelse (§ 108, KS-KcS.2024.26, 2025-08-18: proposed that kommunfullmäktige avstyrka); the developer withdrew before the KF meeting of 2025-09-08"
+decision_date = 2025-08-18
+stage = "withdrawn"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd 2023 (VBK SAMR_INL 2023-09-01, BMP decision 2023-12-07). Vindpark Östergötland AB applied to the MPD Östergötland on 2024-06-27 (dnr 11455-2024) for 14 turbines of at most 270 m on Fifalla, Ållebråta, Ödgersbo and neighbouring properties, about 3 km north of Valdemarsvik, in an area the ÖP and the riksintresse for vindbruk point out. On 2025-06-16 KS tasked the administration to prepare a veto, since all ruling parties had said they wanted to use it. On 2025-08-18 KS (§ 108) proposed that KF avstyrka continued review under 16 kap. 4 § MB, judging there was a KF majority for avstyrkan; S and C reserved. The KF item was on the 2025-09-08 agenda, but the company withdrew the application on 2025-09-03 (VBK ANS_ATER). So this is a withdrawal in the face of a stated municipal no (stage = withdrawn); decision_date is the KS proposal, the last municipal step before the withdrawal (same treatment as SE4 karnebo). Westander's 2025 list has 'Östergötland Valdemarsvik Ansökan Veto'. The KF outcome article in NT is paywalled (not tried). Site group valdemarsvik-fifalla: the VBK area overlaps the Häljelöt area (TIO1028, slug haljelot), refused by the MÖD in 2018. Our polygon test puts 65% of TIO15 inside TIO1028, 11 of the 16 Fifalla positions lie inside TIO1028, and 12 of Häljelöt's 24 positions (the 190 m ones) lie inside TIO15, the nearest pair 16 m apart. The 10 220-m positions of the permit the MÖD quashed are at least 2.4 km from any Fifalla position."
+
+[overlap]
+site_group = "valdemarsvik-fifalla"
+counted = false
+reason = "The VBK area (TIO15) overlaps the Häljelöt area (TIO1028); Häljelöt went furthest in permitting (MÖD 2018-05-18), so haljelot is the counted row."
+
+[[sources]]
+url = "https://www.valdemarsvik.se/wp-content/uploads/2025/08/kallelse.pdf"
+title = "Valdemarsviks kommunfullmäktige, kallelse 2025-09-08, item 18 with kommunstyrelsen protokoll 2025-08-18 § 108 (KS-KcS.2024.26) Avstyrkan om fortsatt prövning av ansökan från Vindpark Östergötland AB"
+publisher = "Valdemarsviks kommun"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "capacity.turbine_count", "municipality"]
+quote = "KS § 108 ... Kommunfullmäktige beslutar att avstyrka fortsatt prövning av ansökan från Vindpark Östergötland AB utifrån bestämmelserna om kommunens ställningstagande enligt 16 kap 4 § i miljöbalken. ... totalhöjden per vindkraftverk maximalt ska uppgå till 270 meter vardera. Ansökan omfattar 14 vindkraftverk. ... Bedömningen är att det finns en majoritet i kommunfullmäktige att avstyrka ansökan."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO15 (Vindpark Östergötland)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.stage", "rejection.notes"]
+quote = "PROJNAMN: Vindpark Östergötland; Status: Inte aktuellt eller återkallad; KOMKOD: Valdemarsvik; ELID: SE3; ORGNAMN: Vindpark Östergötland AB; SAMR_INL: 2023-09-01; ANS_INL: 2024-06-27; ANS_DNR: 11455-2024; ANS_ATER: 2025-09-03"
+
+[[sources]]
+url = "https://www.valdemarsvik.se/wp-content/uploads/2024/11/ansokan-huvudinlaga-11455-2024-1-1.pdf"
+title = "Ansökan om tillstånd enligt miljöbalken, gruppstation för vindkraftverk i Valdemarsviks kommun (huvudinlaga, dnr 11455-2024)"
+publisher = "Vindpark Östergötland AB (published by Valdemarsviks kommun)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.basis", "location"]
+quote = "maximalt 14 vindkraftverk inom projektområdet cirka 3 kilometer (km) norr om Valdemarsviks ... Vindkraftverken får ha en totalhöjd om högst 270 meter över marknivån. ... cirka 350 GWh/år räknat på en produktion om drygt 25 GWh per år och verk."
+
+[[sources]]
+url = "https://mb.cision.com/Public/155/4317738/84b17ae511624e72.pdf"
+title = "Kommunala vetot landbaserad vindkraft 2021–2025 (Westander/Kaufmann, 2026-02-23), list of 2025 decisions"
+publisher = "Westander Klimat och Energi / Svensk Vindenergi"
+accessed = 2026-12-17
+supports = ["rejection.grounds"]
+quote = "Östergötland  Valdemarsvik  Ansökan  Veto"
+
+[review]
+reviewed_by = "agent: 15A-review-R10"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-checked: Valdemarsvik KF kallelse 2025-09-08 (downloaded; KS § 108 2025-08-18, KS-KcS.2024.26: 'Kommunfullmäktige beslutar att avstyrka fortsatt prövning ...', '270 meter', '14 vindkraftverk', majority statement all verbatim; S and C reserved, V joined S). VBK TIO15 (ELID SE3; ANS_ATER 2025-09-03; 16 positions at 270 m); our conversion of the 16 positions gives 58.249, 16.606 (matches). Westander 2025 'Valdemarsvik Ansökan Veto' verbatim. LEAD-DECISIONS #6 satisfied: a municipal body (KS) formally proposed avstyrkan before the withdrawal. Overlap check (the caller asked whether this is really the Häljelöt site): yes at the application-area level. 65% of TIO15 lies inside TIO1028; 12 of Häljelöt's 24 VBK positions (190 m) fall inside TIO15, the closest 16 m from a Fifalla position. But the 10 x 220 m layout the MÖD finally refused is 2.4+ km from the Fifalla positions, so the two are partly the same site: Häljelöt's original 2013 layout covered Fifalla, but its final 2016 permit did not. Grouping kept (Häljelöt counted as furthest, MÖD); if the lead reads 'same site' as the decided layout, this row would count on its own (+92 MW est). CHANGED: added the position/overlap numbers to notes. Caveats: KF never voted (withdrawn 5 days before); MW is an estimate (6-7 MW fits the 25 GWh/turbine yield)."

@@ -1,0 +1,54 @@
+schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 15A lieutenant: out of scope (conservative). The refusal rests only on a VBK record that looks like a placeholder (Saturday decision date, LAGAKRAFT = decision day, no case number, no developer); it is absent from the Darpö list and Chalmers. Reviewer R04 disputed it."
+slug = "vindasen"
+name = "Vindåsen"
+kind = "onshore"
+bidding_zone = "SE3"
+bidding_zone_basis = "Svenljunga kommun, Västra Götaland, which lies wholly in SE3; Vindbrukskollen records ELID = SE3 for the project area (TIO1000)."
+county = "Västra Götaland"
+municipality = "Svenljunga"
+
+[location]
+lat = 57.395
+lon = 13.124
+precision_km = 3
+basis = "Mean of the 10 Vindbrukskollen turbine positions of TIO1000 (SWEREF99 TM N 6360556-6365775, E 385483-388910), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production): 57.3948, 13.1238. VBK area centroid 57.3975, 13.1234. The area is large (about 18.6 km2), hence 3 km."
+
+[capacity]
+turbine_count = 10
+nameplate_mw = 33.0
+turbine_mw = 3.3
+basis = "estimate: 10 turbines x 3.3 MW. Turbine count is the number of VBK positions for TIO1000 (no height or MW recorded; the applied count is not confirmed by any other source). Application filed 2013-12-23, total height unknown, so the RULES band for 2013-2015 applications (3.0-3.6 MW) is used, midpoint 3.3 MW. Range 30-36 MW."
+is_estimate = true
+
+[rejection]
+decided_by = "county_board"
+decision_body = "Miljöprövningsdelegationen, Länsstyrelsen Västra Götaland (per Vindbrukskollen; decision text not found)"
+decision_date = 2015-05-16
+stage = "application"
+grounds = "other"
+final = true
+notes = "Evidence is Vindbrukskollen only: samråd 2012-07-18, application 2013-12-23, MPD decision 2015-05-16 'Avslag', status 'Tillståndsansökan avslagen', all 10 positions 'Ej aktuell'; developer not registered in VBK ('Projektör ej registrerad', ORGNR 999999-9999). The project is not in the Darpö case list (which does cover MPD Västra Götaland decisions of 2014-2018) or in Chalmers 2023, and web searches (2026-12-17) found no decision, protocol or news about it. Doubts: 2015-05-16 is a Saturday and VBK's LAGAKRAFT equals the decision date, so the date may be a placeholder; the outcome could have been an avvisning or avskrivning rather than a refusal on the merits. The 15A index author saw a search hit for a Svenljunga samhällsbyggnadsnämnd document that 'avstyrker Vindåsen' (docplayer.se, which did not resolve), so this may have been a municipal veto, but that is not confirmed; grounds therefore 'other'. appealed left out (unknown). Refusal confidence: medium-low. Needs a check of the Länsstyrelsen diarium or Svenljunga kommun archives (human request)."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1000 (Vindåsen)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "rejection", "rejection.decided_by", "rejection.decision_date", "rejection.final"]
+quote = "PROJNAMN: Vindåsen; Status: Tillståndsansökan avslagen; KOMKOD: Svenljunga; ELID: SE3; ORGNAMN: Projektör ej registrerad; SAMR_INL: 2012-07-18; ANS_INL: 2013-12-23; ANS_BESLUT: 2015-05-16; ANS_UTFALL: Avslag; LAGAKRAFT: 2015-05-16"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1000-TIV1..10"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIO1000-TIV1 Y_KOORD 6360556 X_KOORD 388910 ... TIO1000-TIV10 Y_KOORD 6365775 X_KOORD 387571; STATUS: Ej aktuell (no TOTALHOJD, NAVHOJD or PLAN_EFFEKT_TOT recorded)"
+
+[review]
+reviewed_by = "agent: 15A-review-R04"
+reviewed_on = 2026-12-17
+verdict = "disputed"
+notes = "Re-checked on 2026-12-17. VBK TIO1000 re-read: status Tillståndsansökan avslagen, ELID SE3, ORGNAMN \"Projektör ej registrerad\", ORGNR 999999-9999, SAMR_INL 2012-07-18, ANS_INL 2013-12-23, ANS_BESLUT 2015-05-16 Avslag, LAGAKRAFT 2015-05-16 (the same day as the decision), no ANS_DNR. 10 points without height or MW; my conversion gives 57.3948, 13.1238, as in the file. No overlap with other VBK areas. Searches on 2026-12-17 for a refusal source beyond VBK (Vindåsen + Svenljunga / avstyrker / länsstyrelsen 2015) found nothing. Vindåsen is also missing from Darpö, which lists the MPD Västra Götaland decisions of 2014-2016 in detail, including avskrivningar (e.g. Forshälla-Hede), and from Chalmers 2023. A Saturday decision date with lagakraft on the same day, no dnr and no registered developer all suggest a placeholder record. The outcome may have been an avvisning, avskrivning or withdrawal rather than a refusal on the merits. Under lead flag (3) the verdict is disputed: the refusal rests only on one VBK record with signs of a placeholder. Recommend Uncertain (not counted) unless a Länsstyrelsen diarium or Svenljunga kommun document confirms a refusal. No changes to the data fields."

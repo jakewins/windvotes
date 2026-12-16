@@ -1,0 +1,59 @@
+schema_version = 1
+slug = "mallby"
+name = "Mällby (Firma Ramström Vind)"
+kind = "onshore"
+developer = "Firma Ramström Vind AB (556688-2683)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO610, Mällby), in Jönköpings kommun; every VBK area in Jönköpings kommun has ELID SE3."
+county = "Jönköping"
+municipality = "Jönköping"
+
+[location]
+lat = 58.037
+lon = 14.582
+precision_km = 1
+basis = "Mean of the 4 Vindbrukskollen turbine positions for TIO610 (SWEREF99 TM), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production); positions span 58.034-58.041 N, 14.574-14.590 E. The VBK envelope midpoint (E 474650-476095, N 6432262-6433490) converts to 58.037, 14.583."
+
+[capacity]
+turbine_count = 4
+nameplate_mw = 24
+turbine_mw = 6.0
+basis = "Vindbrukskollen turbine records TIO610-TIV1..TIV4: planned effect 6.0 MW each, total height 220 m; 4 x 6.0 = 24 MW. VBK gives no hub height or rotor."
+is_estimate = false
+
+[rejection]
+decided_by = "county_board"
+decision_body = "Miljöprövningsdelegationen, Länsstyrelsen Östergötlands län (dnr 21177-2021)"
+decision_date = 2023-04-26
+stage = "application"
+grounds = "other"
+appealed = false
+final = true
+notes = "Samråd with Länsstyrelsen Jönköping 2021 (VBK SAMR_INL 2021-02-10, dnr 997-2021, BMP decision 2021-08-25). Application to the MPD Östergötland 2021-11-25 (dnr 21177-2021) for 4 turbines of 220 m. The MPD refused on 2023-04-26 (VBK ANS_UTFALL 'Avslag'); VBK shows no appeal and LAGAKRAFT 2023-05-23, so appealed = false and the refusal is final. The reason for the refusal is unknown: the MPD decision was not found online (needs a request to Länsstyrelsen Östergötland), so grounds = 'other' (LEAD-DECISIONS #14). It may have been a municipal veto by Jönköpings kommun: the 15A index notes that a veto here would make Westander's 2021-2025 Jönköping veto count reconcile exactly, but that is only a hypothesis, and Mällby is not named in Chalmers 2023 (cases to 2022) or Chalmers 2026 (kommun decisions 2024-2025). The area lies entirely inside the Örserum area (TIO408, refused 2014); see [overlap]."
+
+[overlap]
+site_group = "jonkoping-orserum"
+counted = true
+reason = "Kept as in INDEX.md (LEAD-DECISIONS #1). Mällby lies inside the Örserum project area; it came nine years later from another developer. Both were refused at application stage (a tie), so the smaller nameplate (Mällby, 24 MW vs Örserum 84 MW) is counted."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO610 (Mällby)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "county", "municipality", "developer", "rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.appealed", "rejection.final", "location.lat", "location.lon"]
+quote = "TIO610: PROJNAMN: Mällby; Status: Tillståndsansökan avslagen; KOMKOD: Jönköping; ELID: SE3; ORGNAMN: Firma Ramström Vind AB; ANS_MYNDIGHETID: Östergötlands Län; ANS_INL: 2021-11-25; ANS_DNR: 21177-2021; ANS_BESLUT: 2023-04-26; ANS_UTFALL: Avslag; LAGAKRAFT: 2023-05-23"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO610-TIV1 to TIO610-TIV4"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "capacity.nameplate_mw", "capacity.turbine_mw", "location.lat", "location.lon"]
+quote = "TIO610-TIV1 ... TIO610-TIV4: STATUS: Ej aktuell; TOTALHOJD: 220; NAVHOJD: (empty); PLAN_EFFEKT_TOT: 6.0 (same for all 4)"
+
+[review]
+reviewed_by = "agent: 15A-review-R11"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read VBK TIO610 (ELID SE3, Firma Ramström Vind AB, ANS 2021-11-25 dnr 21177-2021 to MPD Östergötland, Avslag 2023-04-26, no appeal, LAGAKRAFT 2023-05-23) and its 4 turbine records (220 m, 6.0 MW): 24 MW sourced, is_estimate false right. Envelope inside Örserum TIO408 (checked coordinates), same site; tie at MPD application stage, smaller nameplate counted: correct. A web search (Mällby / Ramström / avslag 2023) found nothing on the grounds, so grounds = other stays; the MPD decision must be requested from Länsstyrelsen Östergötland. Caveat: if Mällby was refused on grounds that do not count (it is a real MPD avslag, so it counts either way) the group still has one counted row; if the lead prefers 'more realistic' the rule still says smallest on a tie. No changes."

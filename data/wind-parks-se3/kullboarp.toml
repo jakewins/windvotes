@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "kullboarp"
+name = "Kullboarp / Ökna-Kopparp (Green Extreme)"
+kind = "onshore"
+developer = "Greenextreme AB (556722-4596)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO1029, Kullboarp). Vetlanda kommun is split between SE3 and SE4 (VBK areas 7 SE3 / 9 SE4 per the 15A r5 fragment); the project-level VBK field decides. No grid-connection statement was found."
+county = "Jönköping"
+municipality = "Vetlanda"
+
+[location]
+lat = 57.496
+lon = 15.333
+precision_km = 3
+basis = "Mean of the 11 Vindbrukskollen turbine positions for TIO1029 (SWEREF99 TM), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production); they span 57.479-57.512 N, 15.281-15.370 E. The VBK envelope midpoint (E 516757-522730, N 6370129-6374743) converts to 57.495, 15.329. Darpö says the site is in Vetlanda and Eksjö; VBK files it under Vetlanda."
+
+[capacity]
+turbine_count = 10
+nameplate_mw = 42
+turbine_mw = 4.2
+basis = "estimate: 10 turbines x 4.2 MW. Darpö: application 2014-03-18 for 10 turbines of 200 m (Chalmers 2023 also has 10). VBK has 11 positions with no height or MW. 4.2 MW is inside the RULES.md band of 4-4.5 MW for 180-200 m total height. A revised application for 7 turbines was not considered by the MPD."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Vetlanda kommun (avstyrkte), applied by Miljöprövningsdelegationen, Länsstyrelsen Östergötlands län, which refused the application (dnr 551-2636-2014)"
+decision_date = 2015-09-23
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd 2012 (VBK SAMR_INL 2012-03-02). Green Extreme applied on 2014-03-18 for 10 turbines of 200 m at Ökna-Kopparp 1:1 mfl (Kullboarp). The kommun avstyrkte. The MPD Östergötland refused on 2015-09-23 'pga kommunalt veto' and did not take a position on a revised application for 7 turbines. Not appealed (Darpö 'Överklagades inte'; VBK LAGAKRAFT 2015-10-15). Chalmers 2023 lists 'Vetlanda/Eksjö Ökna-Kopparp/Kullboarp' (2015) with 10 applied and all 10 not granted because of the veto. The kommun decision itself (date, body) was not found; Darpö names only 'Kommunen'."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2015 Tillstånd till vindkraftverk på Ökna-Kopparp 1.1 mfl (Kullboarp), Vetland och Eksjö'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.decision_body", "rejection.grounds", "rejection.appealed", "capacity.turbine_count"]
+quote = "Ink 2014-03-18: Green Extreme, 10vk/200m. Kommunen avstyrker. MPD/Östergötland 2015-09-23; 2636-14: Avslag pga kommunalt veto, tar inte ställning till reviderad ansökan om 7vk. OL 2020-02-06: Överklagades inte."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO1029 (Kullboarp)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "county", "municipality", "developer", "rejection.decision_date", "rejection.final", "location.lat", "location.lon"]
+quote = "TIO1029: PROJNAMN: Kullboarp; Status: Tillståndsansökan avslagen; KOMKOD: Vetlanda; ELID: SE3; ORGNAMN: Greenextreme AB; ANS_INL: 2014-03-18; ANS_DNR: 551-2636-2014; ANS_BESLUT: 2015-09-23; ANS_UTFALL: Avslag; LAGAKRAFT: 2015-10-15"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1029-TIV1 to TIO1029-TIV11"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon"]
+quote = "TIO1029-TIV1 ... TIO1029-TIV11: STATUS: Ej aktuell; TOTALHOJD: (empty); PLAN_EFFEKT_TOT: (empty)"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Bilaga: Veto per kommun)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi (Johnsson, Henryson, Westander, Magnusson), 2023-10-11"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "capacity.turbine_count"]
+quote = "Jönköpings län   Vetlanda/Eksjö    Ökna-Kopparp/Kullboarp                       2015           10                         10             10"
+
+[review]
+reviewed_by = "agent: 15A-review-R11"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-read Darpö entry (verbatim apart from line joins: 'Kommunen avstyrker', MPD 2015-09-23 'Avslag pga kommunalt veto, tar inte ställning till reviderad ansökan om 7vk', not appealed), VBK TIO1029 (ELID SE3 in split Vetlanda, Greenextreme, LAGAKRAFT 2015-10-15) and Chalmers 2023 (10/10/10 veto). Envelope centre 57.495, 15.329 matches our VBK extract. 10 x 4.2 MW for 200 m tip is in band. Using 10 (applied) rather than the 7-turbine revision follows the decision text. No changes."

@@ -1,0 +1,62 @@
+schema_version = 1
+slug = "vikbolandet"
+name = "Vikboland Vind (Wind4shore)"
+kind = "onshore"
+developer = "Wind4shore AB (556929-5776)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO420, Vikboland Vind). The site is on Vikbolandet in Norrköpings kommun, Östergötland, which lies wholly in SE3."
+county = "Östergötland"
+municipality = "Norrköping"
+
+[location]
+lat = 58.567
+lon = 16.699
+precision_km = 3
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO420 (SWEREF99 TM E 592012-605666, N 6486786-6499234), converted to WGS84 by us with the sweref99tm_to_wgs84 formula in tools/compute-production. The area is large (about 14 x 12 km envelope, 16.6 km2 of polygons), so precision is about 3 km. Two of the 14 VBK turbine records have no coordinates."
+
+[capacity]
+turbine_count = 12
+nameplate_mw = 50.4
+turbine_mw = 4.2
+basis = "estimate: 12 turbines x 4.2 MW. The application (filed 2017-04-05) was for 12 turbines of 200 m total height (Darpö case list: '12vk/200m'). VBK has 14 turbine positions with no height, rotor or MW recorded. No source states MW. 4.2 MW is inside the RULES.md band of 4-4.5 MW for 180-200 m tip height (range 48-54 MW). Hub height unknown."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Växjö tingsrätt, mark- och miljödomstolen (mål M 4937-18), upholding the refusal by Miljöprövningsdelegationen, Länsstyrelsen Östergötland (dnr 3835-2017, 2018-09-27); Mark- och miljööverdomstolen did not grant leave to appeal (2020-09-30)"
+decision_date = 2020-02-24
+stage = "appeal"
+grounds = "aviation"
+appealed = true
+final = true
+notes = "Samråd from 2016 (VBK SAMR_INL 2016-03-21). Wind4shore applied to the MPD Östergötland on 2017-04-05 (dnr 3835-2017) for 12 turbines of 200 m in a circle layout. Försvaret, Luftfartsverket, Trafikverket and the kommun raised no objection; Naturvårdsverket, BirdLife and Östergötlands Ornitologiska Förening pointed to the white-tailed eagle. The MPD refused on 2018-09-27: insufficient investigation of cultural environment, birds and Natura 2000, referring to the MÖD Häljelöt ruling (M 4319-17), so the site was not shown to meet 2 kap. 6 § MB. The company appealed; Växjö MMD refused on 2020-02-24 (M 4937-18) on flight safety (Skavsta and Norrköping airports) and birds (the white-tailed eagle population on Vikbolandet). The MÖD did not grant leave to appeal on 2020-09-30; VBK LAGAKRAFT 2020-10-01. grounds = aviation is the MMD's first-named reason; birds (nature) were a second ground. Not a municipal veto (Chalmers 2023 lists 'Vikbolandet 2020 12 / 12' with no veto turbines). No re-application on the site found in VBK."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2018 Tillstånd till vindkraftverk på Vikbolandet, Norrköping'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "capacity.turbine_count", "developer"]
+quote = "Ink 2017-04-05: Wind4shore, 12vk/200m i cirkel. ... MPD/Östergötland 2018-09-27; 3835-17: ... MMD/Växjö 2020-02-24; M 4937-18: Bolaget klagade, men MMD avslog mht till flygsäkerheten (Skavsta o Norrköping) o fåglar (havsörnspopulationen på Vikbolandet. BV 2021-05-11: Överklagades, MÖD ej PT 2020-09-30"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO420 (Vikboland Vind)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.decision_date", "rejection.notes"]
+quote = "PROJNAMN: Vikboland Vind; Status: Tillståndsansökan avslagen; KOMKOD: Norrköping; ELID: SE3; ORGNAMN: Wind4shore AB; ANS_INL: 2017-04-05; ANS_BESLUT: 2018-09-27; ANS_UTFALL: Avslag; OVERKL_BESL: 2020-02-24; OVERKL_UTF: Avslag; LAGAKRAFT: 2020-10-01"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson/Westander, 2023), Bilaga: Veto per kommun"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "capacity.turbine_count"]
+quote = "Östergötland  Norrköping  Vikbolandet  2020  12    12 (columns: år slutligt beslut, antal verk i ursprunglig ansökan, godkända, ej fått tillstånd, ej fått tillstånd pga veto; veto column empty)"
+
+[review]
+reviewed_by = "agent: 15A-review-R10"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-checked: Darpö case-list entry (local text copy of the Naturvårdsverket PDF) quote verbatim with ellipses: application 2017-04-05 12vk/200m, MPD avslag 2018-09-27 (3835-17), MMD Växjö avslag 2020-02-24 (M 4937-18) on flight safety (Skavsta, Norrköping) and white-tailed eagle, MÖD no leave 2020-09-30. VBK TIO420 fields match (ELID SE3; LAGAKRAFT 2020-10-01); our conversion of the 12 VBK positions with coordinates gives 58.572, 16.713, inside the stated 3 km of the envelope midpoint. Chalmers 2023 row verbatim (12 not granted, none for veto). Decisive refusal = MMD 2020-02-24 (>= 2014), decided_by court, stage appeal, final true: right. grounds = aviation is the MMD's first-named reason; birds also. Not a duplicate: no VBK polygon overlap with any other area; Mörkulleberget is 8 km north across Bråviken. Capacity estimate 12 x 4.2 MW inside the 4-4.5 MW band for 200 m tip. No changes."

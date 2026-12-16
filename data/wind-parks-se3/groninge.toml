@@ -1,0 +1,75 @@
+schema_version = 1
+slug = "groninge"
+name = "Gröninge (E.ON / RWE)"
+kind = "onshore"
+developer = "E.ON (per SVT); Vindbrukskollen now lists RWE Renewables Sweden AB (556938-6864), presumably because E.ON's renewables business passed to RWE in 2019-2020 (our inference, not sourced)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO600). The site is in Kinda kommun, Östergötland, south-east of Horn; Östergötland lies wholly in SE3."
+county = "Östergötland"
+municipality = "Kinda"
+
+[location]
+lat = 57.8566
+lon = 15.9292
+precision_km = 4
+basis = "Mean of the 32 Vindbrukskollen turbine positions TIO600-TIV1..TIV32 (SWEREF99 TM), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production); positions span 57.827-57.903 N, 15.867-15.960 E. The VBK project-area envelope midpoint converts to 57.8663, 15.9142. The 18 turbines of the decided application are a subset of these positions (which ones is unknown), hence the wide precision."
+
+[capacity]
+turbine_count = 18
+nameplate_mw = 72
+turbine_mw = 4.0
+basis = "estimate: 18 turbines x 4.0 MW. The count of 18 is from the Chalmers 2023 appendix (18 applied, 18 not granted because of the veto) and SVT ('18 snurror'). VBK holds 32 positions for the area, all 225 m total height with planned effect 4.0 MW each (128 MW); we apply that VBK rating to the 18 applied turbines. 4.0 MW is below the RULES.md 220-250 m band (5.5-6.5 MW) but is the registered value for this 2012 application. Hub height unknown."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Kinda kommun (municipal veto, i.e. no tillstyrkan under 16 kap. 4 § miljöbalken); the date and body (KS or KF) of the kommun decision were not found. The developer withdrew the application at Länsstyrelsen Östergötland (dnr 551-12549-12)"
+decision_date = 2014-09-29
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd from 2011 (VBK SAMR_INL 2011-11-03, dnr 551-8303-11); permit application filed 2012-12-21 (dnr 551-12549-12). Chalmers 2023 lists 'Kinda Gröninge 2014' with 18 turbines applied and all 18 not granted because of the municipal veto. VBK records the application as withdrawn on 2014-09-29 (ANS_ATER); we use that as decision_date because the kommun decision itself (in 2014 per Chalmers) was not found, so the true veto date may be somewhat earlier in 2014. SVT (2025-10-05) says the wind question in Kinda has been live 'ända sedan EoN ville anlägga en vindpark med 18 snurror runt år 2013' and that Kinda has used its veto against two earlier wind parks before Hycklinge 2025. Overlap: the later Fred. Olsen Hycklinge applications (2019/2021, VBK TIO249, and 2024/2025, VBK TIO28) lie inside the Gröninge envelope; all three share site_group kinda-horn and only hycklinge-2019 is counted."
+
+[overlap]
+site_group = "kinda-horn"
+counted = false
+reason = "Gröninge (2014), Hycklinge 1st application (2021) and Hycklinge re-application (2025) are on the same site and all were vetoed at application stage. Tie rule (LEAD-DECISIONS #1): the smallest nameplate, hycklinge-2019 (est 44 MW), is counted; Gröninge (est 72 MW) is not."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (bilaga: veto per kommun)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2023-10-11"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "rejection.decision_date", "capacity.turbine_count"]
+quote = "Östergötland Kinda Gröninge 2014 18 18 18"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/ost/ingen-vindkraft-i-hycklinge-kinda-kommun-anvander-sitt-veto"
+title = "Ingen vindkraft i Hycklinge – Kinda kommun använder sitt veto"
+publisher = "SVT Nyheter Öst, 2025-10-05"
+accessed = 2026-12-17
+supports = ["developer", "capacity.turbine_count", "rejection.notes"]
+quote = "Kinda kommun har tidigare använt sitt veto mot två andra vindparker. ... Frågan har varit på tapeten ända sedan EoN ville anlägga en vindpark med 18 snurror runt år 2013."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO600 (Gröninge)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection.decision_date", "rejection.stage"]
+quote = "TIO600: PROJNAMN: Gröninge; Status: Inte aktuellt eller återkallad; KOMKOD: Kinda; ELID: SE3; ORGNAMN: RWE Renewables Sweden AB; SAMR_INL: 2011-11-03; ANS_INL: 2012-12-21; ANS_DNR: 551-12549-12; ANS_ATER: 2014-09-29"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO600-TIV1 to TIO600-TIV32"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_mw", "capacity.basis", "location.lat", "location.lon"]
+quote = "TIO600-TIV1 ... TIO600-TIV32: STATUS: Ej aktuell; TOTALHOJD: 225; PLAN_EFFEKT_TOT: 4.0"
+
+[review]
+reviewed_by = "agent: 15A-review-R09"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read VBK TIO600 (ELID SE3, Kinda, RWE Renewables Sweden AB, samråd 2011-11-03, ANS 2012-12-21 dnr 551-12549-12, ANS_ATER 2014-09-29) and 32 turbine records (225 m, 4.0 MW); recomputed turbine mean 57.8566, 15.9292: match. Chalmers 2023 row 'Kinda Gröninge 2014 18 18 18' verified; SVT 2025-10-05 quotes re-fetched, verbatim. VBK overlap check: only TIO249 (Hycklinge 2019) and TIO28 (Vindpark Hycklinge 2024) intersect, matching site_group kinda-horn; hycklinge-2019 counted=true and hycklinge-2024 counted=false in their TOMLs, so exactly one counted. Caveats: date and body of the Kinda veto not found (web search gave nothing), decision_date is the VBK withdrawal date; E.ON->RWE developer chain is inferred. No changes."

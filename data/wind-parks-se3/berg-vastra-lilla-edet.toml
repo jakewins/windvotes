@@ -1,0 +1,63 @@
+schema_version = 1
+slug = "berg-vastra-lilla-edet"
+name = "Berg Västra (Fr Ramström Vind), bygglov for 3 turbines"
+kind = "onshore"
+developer = "Fr Ramström Vind AB (556688-2683)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO94, 'Berg Västra'). Lilla Edet kommun lies wholly in SE3."
+county = "Västra Götaland"
+municipality = "Lilla Edet"
+
+[location]
+lat = 58.130
+lon = 12.025
+precision_km = 3
+basis = "Mean of the three Vindbrukskollen turbine positions TIO94-TIV1..TIV3 (SWEREF99 TM E 324781-324931, N 6446387-6447483), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The site is about 5-6 km west of Lilla Edet town, on the heights west of the Göta älv valley. Caveat (reviewer R03): the MMD judgment refers to the three turbines 'i Sannersby' and gives the coordinates of the quashed turbine on Västerlanda 4:21 as RT90 E 1 278 970, N 6 447 782, which converts to about 58.099, 12.056. That is about 2.8-3.4 km south-south-east of the TIO94 positions and within about 100 m of TIO963-TIV8 (Ramström's 'Holmen' samråd layout of 2010). So the court case may be the southern Holmen/Sannersby layout rather than TIO94, hence 3 km precision."
+
+[capacity]
+turbine_count = 3
+nameplate_mw = 6.0
+turbine_mw = 2.0
+hub_height_m = 98
+basis = "Vindbrukskollen turbine records TIO94-TIV1..TIV3: planned effect 2.0 MW each, total height 139 m, hub height 98 m, rotor diameter 82 m (3 x 2.0 = 6 MW). The court rulings concern 'tre vindkraftverk' and state no MW. The project had been cut from five to three turbines before the bygglov application (MMD judgment)."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Miljö- och byggnämnden i Lilla Edets kommun (refused bygglov under PBL, 2012-01-27); Länsstyrelsen Västra Götaland reversed it on 2014-04-15, and on the nämnd's appeal Vänersborgs tingsrätt MMD (P 2142-14, 2015-01-29) and Mark- och miljööverdomstolen (P 1433-15, 2015-04-15) reinstated the refusal"
+decision_date = 2015-04-15
+stage = "appeal"
+grounds = "other"
+appealed = true
+final = true
+notes = "This is a PBL bygglov case for three turbines below the MB permit threshold, not a 16 kap. 4 § MB veto, so grounds = 'other' (the kommun's översiktsplan of 2012 gives priority to local friluftsliv and recreation over the riksintresse for wind power; in the court proceedings the nämnd also cited the planned Svenska kraftnät 400 kV line Skogssäter-Stenkullen (samråd February 2014) and strandskydd for the southern turbine). Chain: the nämnd refused bygglov on 2012-01-27 (VBK ANS_BESLUT, Avslag; dnr 4538-2012); Ramström appealed (VBK OVERKL_INL 2012-02-13); Länsstyrelsen granted on appeal on 2014-04-15 (dnr 403-7269-2014); on the nämnd's appeal the MMD on 2015-01-29 set aside Länsstyrelsen's decision for two turbines (reinstating the refusal) and quashed both decisions for the third turbine (on Västerlanda 4:21) because its position had never been properly applied for; MÖD upheld this on 2015-04-15 and its ruling cannot be appealed. decision_date is the MÖD ruling (final refusal of two of three turbines). VBK records an appeal outcome 'Avslag' on 2019-02-26 (LAGAKRAFT 2019-03-25), probably the end of the third turbine's case; that decision was not found. The identification of TIO94 with the court case rests on the same developer, kommun, three turbines and the VBK 2012-01-27 refusal; property names are redacted in the MÖD ruling. Reviewer R03 found evidence against it: the one turbine position given in the MMD judgment lies about 3 km south of all three TIO94 positions (see location.basis), the company told the court that the project had been cut from five to three turbines and that it held a byggsamråd on 2012-02-06 for another project 'strax norr om detta projekt' (TIO94 is north of the court position), and Länsstyrelsen's appeal case number is from 2014 (403-7269-2014) while VBK records TIO94's appeal as filed 2012-02-13. So TIO94 (refused 2012-01-27, appeal outcome 'Avslag' 2019-02-26) and the court case (MÖD 2015-04-15) may be two separate Ramström bygglov projects, both ending in a refusal decided after 2014. This row counts one of them; if a human check confirms two projects, a second row of about 3 turbines may be needed. The VBK capacity (3 x 2.0 MW) is for TIO94 and may not describe the court case's turbines. decided_by = municipality because the kommun's nämnd refused and the courts reinstated its refusal (INDEX: 'municipality→court (bygglov)'). The original 2012 refusal predates 2014, but it was overturned in 2014 and the decisive refusal is the 2015 court ruling."
+
+[[sources]]
+url = "https://www.domstol.se/globalassets/filer/domstol/markochmiljooverdomstolen/avgoranden/2015/p-1433-15.pdf"
+title = "Mark- och miljööverdomstolen, dom 2015-04-15, mål P 1433-15 (with Vänersborgs tingsrätt MMD dom 2015-01-29, P 2142-14, as bilaga)"
+publisher = "Svea hovrätt, Mark- och miljööverdomstolen"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "rejection.final", "developer", "municipality", "capacity.turbine_count"]
+quote = "SAKEN Bygglov för uppförande av tre vindkraftverk på fastigheten X m.fl. i Lilla Edets kommun ... Mark- och miljööverdomstolen avslår överklagandet. ... Den i översiktsplanen angivna markanvändningen på den aktuella platsen utgör därför utgångspunkten"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO94 (Berg Västra)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "municipality", "county", "rejection.notes"]
+quote = "TIO_ID: TIO94; PROJNAMN: Berg Västra; Status: Tillståndsansökan avslagen; KOMKOD: Lilla Edet; ELID: SE3; ORGNAMN: Firma Ramström Vind AB; ANS_DNR: 4538-2012; ANS_BESLUT: 2012-01-27; ANS_UTFALL: Avslag; OVERKL_INL: 2012-02-13; OVERKL_BESL: 2019-02-26; OVERKL_UTF: Avslag; LAGAKRAFT: 2019-03-25"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO94-TIV1 to -TIV3"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIO94-TIV1..TIV3: STATUS Ej aktuell; TOTALHOJD 139; NAVHOJD 98; ROTDIAMETER 82; PLAN_EFFEKT_TOT 2.0 (each); e.g. TIV1 X_KOORD 324931 Y_KOORD 6447483"
+
+[review]
+reviewed_by = "agent: 15A-review-R03"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Checked: re-downloaded MÖD P 1433-15 (with MMD P 2142-14 as bilaga). The SAKEN line, 'Mark- och miljööverdomstolen avslår överklagandet' and the 'utgör därför utgångspunkten' passage are verbatim. MMD domslut confirmed: it quashes (undanröjer) both decisions for the turbine on V and sets aside (upphäver) Länsstyrelsen's 2014-04-15 grant (403-7269-2014) for the two turbines on X and Y, so the nämnd's refusal stands for two turbines. The ÖP was adopted 2012-06-13 (laga kraft July 2012); the 2011 vindbruksplan was a ÖP supplement. VBK TIO94 re-read from the local dbf: all quoted fields match (ANS_BESLUT 2012-01-27 Avslag, OVERKL_INL 2012-02-13, OVERKL_BES 2019-02-26 Avslag, LAGAKRAFT 2019-03-25; 3 x 139 m / 98 m / 82 m / 2.0 MW). Recomputed turbine mean: 58.1295, 12.0252 (matches). Changes: (1) the site is WEST of the Göta älv (Lilla Edet town is at about 12.12 E), not east; fixed. (2) Converted the RT90 coordinate in the MMD judgment (E 1 278 970, N 6 447 782) to about 58.099, 12.056: about 3 km SSE of TIO94 and next to TIO963-TIV8 (Ramström 'Holmen', samråd 2010), so the TIO94 = court-case identification is doubtful; added this to location.basis and notes and widened precision_km to 3. (3) Clarified that the 400 kV line and strandskydd were arguments in the court proceedings. Decision date: 2015-04-15 (MÖD) is right for the court case; if the row is instead re-anchored to TIO94 alone, the decisive date would be VBK's 2019-02-26 (decision not found). Either way it is after 2014-01-01 and in scope. Grounds 'other' (ÖP/friluftsliv, PBL bygglov) and decided_by municipality (nämnd refusal reinstated by the courts) are reasonable. Remaining: needs a human check of the Lilla Edet nämnd/Länsstyrelsen files to settle whether TIO94 and the Sannersby case are one project or two."

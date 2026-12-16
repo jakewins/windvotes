@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "oxhagen"
+name = "Oxhagen (Oxhagens Vind)"
+kind = "onshore"
+developer = "Oxhagens Vind"
+bidding_zone = "SE3"
+bidding_zone_basis = "Gullspångs kommun, Västra Götaland, lies wholly in SE3 (all Vindbrukskollen areas in Gullspång have ELID = SE3, e.g. TIO1218 Bråtaparken). No VBK area for Oxhagen itself was found, so the zone rests on the kommun."
+county = "Västra Götaland"
+municipality = "Gullspång"
+
+[location]
+lat = 58.967
+lon = 14.183
+precision_km = 20
+basis = "Exact site unknown: no Vindbrukskollen area and no other source with a location was found ('Oxhagen' is not a geocoded place name in Gullspång in OpenStreetMap). We use the OpenStreetMap/Nominatim point for Gullspångs kommun (relation 935470; bbox 58.79-59.06 N), with a 20 km radius covering the land part of the kommun."
+
+[capacity]
+turbine_count = 2
+nameplate_mw = 8.4
+turbine_mw = 4.2
+basis = "estimate: 2 turbines x 4.2 MW. Darpö gives the application as 2 turbines of 190 m ('2vk/190m'); Chalmers 2023 also lists 2 applied, 2 refused because of the veto. No MW rating found; RULES band for a 180-200 m tip (4-4.5 MW), midpoint 4.2 MW. Range 8-9 MW. Hub height not stated."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Gullspångs kommun (avstyrkan; body and date not found); Miljöprövningsdelegationen, Länsstyrelsen Västra Götaland, refused because of the veto (dnr 551-16144-2014)"
+decision_date = 2015-03-23
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Application filed 2014-04-29 by Oxhagens Vind for 2 turbines of 190 m. The kommun avstyrkte, and the MPD Västra Götaland refused on 2015-03-23 'pga kommunalt veto'. Not appealed (Darpö: 'Överklagades inte'). The Darpö heading reads 'Tillstånd till vindkraftverk vid Oxhagen', which is the case type (permit application), not the outcome. No VBK record, company registration number or local news was found, so the location is kommun-level only."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), p. 33, entry '2015 Tillstånd till vindkraftverk vid Oxhagen, Gullspång'"
+publisher = "Naturvårdsverket (Jan Darpö)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.appealed", "capacity.turbine_count", "capacity.basis", "developer", "municipality"]
+quote = "Ink 2014-04-29: Oxhagens Vind, 2vk/190m, kommunen avstyrker. MPD/Västra Götaland 2015-03-23; 16144-2014: Avslag pga kommunalt veto. SL 2020-02-07: Överklagades inte."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Chalmers 2023 report on municipal veto 2014-2022, appendix table (p. 66): applied / granted / not granted / not granted because of veto"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.decided_by", "capacity.turbine_count"]
+quote = "Västra Götaland   Gullspång   Oxhagen   2015   2   2   2"
+
+[[sources]]
+url = "https://nominatim.openstreetmap.org/search?q=Gullsp%C3%A5ngs+kommun&countrycodes=se&format=json&limit=3"
+title = "OpenStreetMap Nominatim search result for 'Gullspångs kommun' (relation 935470)"
+publisher = "OpenStreetMap contributors (Nominatim)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "location.precision_km"]
+quote = "Gullspångs kommun, Västra Götalands län, Sverige 58.9666670 14.1833330 ['58.7868500', '59.0593266', '13.5888085', '14.4214424']"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, Gullspång areas (e.g. TIO1218 Bråtaparken, TIO927, TIO301)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone"]
+quote = "TIO1218 PROJNAMN: Bråtaparken; KOMKOD: Gullspång; ELID: SE3"
+
+[review]
+reviewed_by = "agent: 15A-review-R04"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-checked on 2026-12-17. Darpö entry verbatim (2vk/190m, kommunen avstyrker, MPD 2015-03-23 avslag pga kommunalt veto, not appealed). Chalmers 2023 row (2/2/2) verbatim apart from spacing. No VBK area exists for Oxhagen. The zone rests on Gullspångs kommun, which lies wholly inside SE3 (all VBK areas in Gullspång have ELID SE3), so the zone is safe. The location is the kommun point with precision 20 km, which the file states openly, and the lead accepts this (flag 4). Capacity 2 x 4.2 MW uses the RULES band for a 190 m tip and is flagged as an estimate. No changes. Caveat: the exact site is unknown."

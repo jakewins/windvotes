@@ -1,0 +1,86 @@
+schema_version = 1
+slug = "ommaberget"
+name = "Vindpark Ommaberget (Zephyr)"
+kind = "onshore"
+developer = "Zephyr Renewable AB (559369-0414) / Zephyr Energi AB"
+bidding_zone = "SE3"
+bidding_zone_basis = "Tranemo kommun, Västra Götaland, which lies wholly in SE3; Vindbrukskollen records ELID = SE3 for the project area (TIO1265)."
+county = "Västra Götaland"
+municipality = "Tranemo"
+
+[location]
+lat = 57.649
+lon = 13.565
+precision_km = 1
+basis = "Mean of the 7 Vindbrukskollen turbine positions of TIO1265 (SWEREF99 TM E 413759-414868, N 6389527-6391398), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production): 57.6489, 13.5645; positions span 57.640-57.657 N, 13.555-13.574 E. About 4 km north of Dalstorp (Zephyr, Energipark Tranemo page)."
+
+[capacity]
+turbine_count = 4
+nameplate_mw = 24
+turbine_mw = 6.0
+basis = "estimate: 4 turbines x 6.0 MW. Chalmers 2026 gives 4 turbines for the decision; VBK has 7 positions (samråd layout), all of 250 m total height. 6.0 MW is the midpoint of the RULES band for 220-250 m tip (5.5-6.5 MW) and matches Zephyr's own 24 MW for its 4 x 250 m Våssberg project of the same period. The successor Energipark Tranemo (4 x max 250 m) is stated at 32 MW wind, so the figure could be higher. Hub height unknown."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Tranemo kommunfullmäktige, 2024-06-27 § 90 (KS/2024:218; Länsstyrelsen dnr 551-13694-2024): beslutar att avstyrka tillstånd"
+decision_date = 2024-06-27
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd filed 2022-09-29 (dnr 41430-2022) for 7 turbines; application filed 2024-04-03 (dnr 551-13694-2024) for 4 turbines of max 250 m, rotor 160-200 m. Tranemo kommunfullmäktige avstyrkte on 2024-06-27 (§ 90), citing the 2023 revision of the vindbruksplan that removed the area and the visual impact on Komosse (Chalmers 2026: Nej, 2024-06; every party listed as nej). Zephyr withdrew the permit application in July 2024 because the project did not get the kommun's tillstyrkan, so no MPD decision followed; the KF avstyrkan is the decisive refusal. RESTART NOTE: Zephyr restarted the site as 'Energipark Tranemo' (VBK TIO357, samråd filed 2025-11-07, BMP 2026-01-23, 4 turbines of max 250 m + 10 ha solar, 32 MW wind, planned start 2032); the TIO357 envelope covers 99 % of TIO1265. Under the lieutenant's convention a restart after a finished veto episode is a re-application, so this vetoed project stays in scope and counted; if Energipark Tranemo is refused later, it joins this row's site_group."
+
+[[sources]]
+url = "https://tranemo.se/download/18.69828806198e6006eb382869/1756735526935/2024-06-27.pdf"
+title = "Sammanträdesprotokoll Kommunfullmäktige 2024-06-27, § 90 Remiss för kommunens tillstyrkande av anläggning för vindkraft (551-13694-2024, KS/2024:218)"
+publisher = "Tranemo kommun"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "rejection.stage", "capacity.turbine_count", "capacity.basis"]
+quote = "Kommunfullmäktiges beslut • Beslutar att avstyrka tillstånd och svara enligt remissvar. ... tillstyrker att tillstånd ges för etablering av fyra vindkraftverk på Ommaberget, norr om Dalstorp. ... Då planerades det för 7 stycken verk. I ansökan har det ändrats och tillstånd sökes för 4 stycken verk. Höjden på verken i ansökan ska vara högst 250 meter med en rotordiameter på 160-200 meter. ... Tranemo kommun avstyrker därmed ansökan."
+
+[[sources]]
+url = "https://zephyrenergi.se/energipark-tranemo-en-ny-satsning-for-framtidens-energi/"
+title = "Energipark Tranemo – en ny satsning för framtidens energi (2025-11-17)"
+publisher = "Zephyr Energi AB"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.grounds", "rejection.stage", "developer", "name"]
+quote = "Det tidigare projektet Ommaberget, som fokuserade enbart på vindkraft, fick inte kommunens tillstyrkan och ansökan om miljötillstånd drogs tillbaka sommaren 2024."
+
+[[sources]]
+url = "https://zephyrenergi.se/projekt/ommaberget/"
+title = "Energipark Tranemo (project page, section 'Ommaberget till Energipark Tranemo')"
+publisher = "Zephyr Energi AB"
+accessed = 2026-12-17
+supports = ["rejection.notes", "location.basis", "capacity.basis"]
+quote = "I juli 2024 valde vi att dra tillbaka ansökan om miljötillstånd eftersom projektet inte fick kommunens tillstyrkan. ... Vindkraftverk: 4 Totalhöjd: Max 250 meter Installerad effekt (vind): 32 MW ... Zephyr vill att Länsstyrelsen ska få slutföra sin prövning"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/553097/file/553097_Fulltext.pdf"
+title = "Faktorer kommunala vindkraftsbeslut, Table A2:1 and Appendix 3 'De 48 besluten' (Table A3:1)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2026"
+accessed = 2026-12-17
+supports = ["rejection.decision_date", "rejection.decided_by", "capacity.turbine_count"]
+quote = "Tranemo   Zephyr   Ommaberget   2024-06   Nej; Table A2:1: Zephyr/Ommaberget/Tranemo ... Resultat kommunalt beslut Nej ... Antal verk 4"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, records TIO1265 (Ommaberget) and TIO357 (Energipark Tranemo)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "county", "municipality", "developer", "location.lat", "rejection.notes"]
+quote = "TIO1265: PROJNAMN: Ommaberget; Status: Inte aktuellt eller återkallad; KOMKOD: Tranemo; ELID: SE3; ORGNAMN: Zephyr Renewable AB; SAMR_INL: 2022-09-29; ANS_INL: 2024-04-03; ANS_DNR: 13694-2024. TIO357: PROJNAMN: Energipark Tranemo; Status: Samråd inför tillståndsansökan; Akt_verk: 4; SAMR_INL: 2025-11-07"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO1265-TIV1 to TIO1265-TIV7"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon", "location.precision_km", "capacity.basis"]
+quote = "TIV_ID: TIO1265-TIV1 ... TIO1265-TIV7; PROJNAMN: Ommaberget; STATUS: Ej aktuell; TOTALHOJD: 250"
+
+[review]
+reviewed_by = "agent: 15A-review-R05"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Found and read the decisive decision: Tranemo kommunfullmäktige 2024-06-27 § 90 (KS/2024:218, Lst dnr 551-13694-2024) 'Beslutar att avstyrka tillstånd': 4 turbines max 250 m, rotor 160-200 m (samråd layout 7). CHANGES: decision_date 2024-06-01 (month placeholder) -> 2024-06-27; decision_body set to the KF decision; KF protocol added as source; notes rewritten. Per the lieutenant's convention, the Energipark Tranemo samråd (TIO357, 2025-11; envelope covers 99 % of TIO1265) is a re-application after a finished veto episode, so this row stays in scope and counted; the restart is noted and the old 'might belong in Uncertain' caveat is removed. Zephyr pages re-fetched; quotes verbatim. Capacity 4 x 6.0 = 24 MW kept (Zephyr gives 32 MW for the 4 x 250 m successor; noted as upper end)."

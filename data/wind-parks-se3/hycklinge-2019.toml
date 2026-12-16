@@ -1,0 +1,83 @@
+schema_version = 1
+slug = "hycklinge-2019"
+name = "Flytthem/Hycklinge, 1st application (Fred. Olsen)"
+kind = "onshore"
+developer = "Fred Olsen Renewables AB (556591-2077)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO249, Hycklinge). The site is south-east of Horn in Kinda kommun, Östergötland, which lies wholly in SE3."
+county = "Östergötland"
+municipality = "Kinda"
+
+[location]
+lat = 57.836
+lon = 15.936
+precision_km = 1
+basis = "Midpoint of the Vindbrukskollen project-area envelope for TIO249 (SWEREF99 TM E 554030-557170, N 6409788-6411694), converted to WGS84 by us with the sweref99tm_to_wgs84 formula in tools/compute-production. The mean of the 8 VBK turbine positions converts to 57.837, 15.937."
+
+[capacity]
+turbine_count = 8
+nameplate_mw = 44.0
+turbine_mw = 5.5
+basis = "estimate: 8 turbines x 5.5 MW. The count of 8 is from the Chalmers 2023 appendix (8 applied) and matches the 8 VBK turbine records for TIO249. No source found gives the total height or MW of this 2019 application (VBK has no height, rotor or MW for these records). 5.5 MW is the bottom of the RULES.md 5.5-6.5 MW band for 220-250 m, assumed for an application filed in December 2019; with 4-4.5 MW (180-200 m) it would be 32-36 MW, with 6.5 MW 52 MW. Hub height unknown."
+is_estimate = true
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Kinda kommunfullmäktige (said no to the park, i.e. no tillstyrkan under 16 kap. 4 § MB, at its meeting on Monday 2020-06-15, 15 votes to 7); the developer withdrew the application on 2021-04-07"
+decision_date = 2020-06-15
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Samråd from 2018 (VBK SAMR_INL 2018-03-20). Fred. Olsen applied on 2019-12-17 (dnr 17052-2019) for 8 turbines between Horn and Hycklinge, about 5 km south-east of Horn. Kinda kommunfullmäktige said no on Monday 2020-06-15 (Corren 2020-06-16: 'Kindas fullmäktigeledamöter under måndagen valde att säga nej'; the ruling coalition with SD and Landsbygdspartiet, 15 seats, against M, KD and V, 7 seats). The date is inferred from Corren's 'under måndagen' in an article published Tuesday 2020-06-16; the KF protocol itself was not found (kinda.se protocol archive needs a human browser check). SVT (2020-10-20) gives the reason: the kommun's wind plan was several years old and it first wanted to renew it. Fred. Olsen withdrew the application on 2021-04-07 (VBK ANS_ATER); Chalmers 2023 records it as finally decided in 2021 with all 8 turbines not permitted because of the veto. Corren calls the site 'vindkraftparken i Gröninge', the same name as the 2012-2014 E.ON project. Site group kinda-horn: Gröninge (E.ON/RWE, 18 turbines, vetoed 2014) and the Fred. Olsen re-application Vindpark Hycklinge (22 x 270 m, vetoed 2025-10-13, slug hycklinge-2024) cover the same site; the TIO249 area lies wholly inside both the Gröninge (TIO600) and the Vindpark Hycklinge (TIO28) areas, and its 8 positions are within 150 m of positions of both."
+
+[overlap]
+site_group = "kinda-horn"
+counted = true
+reason = "Gröninge 2014, Hycklinge 2019/2020 and Hycklinge 2024/2025 were all vetoed at application stage (a tie on stage); under the overlap rule the smallest nameplate is counted, which is this application (est 44 MW vs 72 MW Gröninge and 160.6 MW Hycklinge 2024). Counting hycklinge-2024 instead would add about 117 MW."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (Johnsson/Westander, 2023), Bilaga: Veto per kommun"
+publisher = "Chalmers tekniska högskola"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.grounds", "capacity.turbine_count", "name"]
+quote = "Östergötland  Kinda  Flytthem/Hycklinge  2021  8    8  8 (columns: år slutligt beslut, antal verk i ursprunglig ansökan, godkända, ej fått tillstånd, ej fått tillstånd pga veto)"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO249 (Hycklinge); turbine records TIO249-TIV1..TIV8 in VBK_miljotillstand_vindkraftverk"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "developer", "county", "municipality", "rejection.notes", "capacity.turbine_count"]
+quote = "PROJNAMN: Hycklinge; Status: Inte aktuellt eller återkallad; KOMKOD: Kinda; ELID: SE3; ORGNAMN: Fred Olsen Renewables AB; SAMR_INL: 2018-03-20; ANS_INL: 2019-12-17; ANS_DNR: 17052-2019; ANS_ATER: 2021-04-07 (8 turbine records, STATUS 'Ej aktuell')"
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/ost/har-vill-de-bygga-sveriges-hogsta-vindkraftverk-270-meter-hoga"
+title = "Här vill de bygga Sveriges högsta vindkraftverk – 270 meter höga"
+publisher = "SVT Nyheter Öst"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds"]
+quote = "Kinda kommun har ännu inte bestämt om det blir någon vindpark sydost om Horn, men de har använt sitt veto mot två tidigare projekteringar."
+
+[[sources]]
+url = "https://corren.se/nyheter/horn/artikel/vindkraften-stoppas-hoppades-pa-en-annan-utgang/wjvpv17j"
+title = "Vindkraften stoppas - \"Hoppades på en annan utgång\" (published 2020-06-16)"
+publisher = "Östgöta Correspondenten (Corren)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_body", "rejection.decision_date", "rejection.grounds", "developer"]
+quote = "Kinda kommun stoppar Fred Olsen Renewables vindkraftsplaner mellan Hycklinge och Horn. ... Beslutet är fattat. Kinda kommun använder sin vetorätt och stoppar vindkraftsplanerna mellan Horn och Hycklinge. ... Det var med en relativt stor marginal som Kindas fullmäktigeledamöter under måndagen valde att säga nej till den tänkta vindkraftparken i Gröninge."
+
+[[sources]]
+url = "https://www.svt.se/nyheter/lokalt/ost/fa-mojliga-platser-for-vindkraft-i-ostergotland"
+title = "Få möjliga platser för vindkraft i Östergötland (published 2020-10-20)"
+publisher = "SVT Nyheter Öst"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.notes", "capacity.turbine_count"]
+quote = "I ett område i Hycklinge i Kinda kommun fanns intressenter för att bygga åtta vindkraftverk, men där använde kommunen sin vetorätt och sade nej i somras. Orsaken var att kommunen hade en flera år gammal vindkraftsplan och först ville förnya den."
+
+[review]
+reviewed_by = "agent: 15A-review-R10"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-checked: VBK TIO249 fields (ELID SE3, ANS_INL 2019-12-17, ANS_ATER 2021-04-07, 8 positions, no height/MW) from the local VBK export; Chalmers 2023 row (8/8/8 veto) and SVT 2025-02-10 quote verbatim. Location: our conversion of the 8 VBK positions gives 57.837, 15.937 (matches). Overlap: polygon test puts 100% of TIO249 inside TIO600 (Gröninge) and inside TIO28 (Vindpark Hycklinge); TIO28 is 99% inside TIO600. Same site confirmed; Corren 2020 even calls Fred. Olsen's plan 'vindkraftparken i Gröninge'. CHANGED: found the actual veto: Kinda KF said no on Monday 2020-06-15 (Corren 2020-06-16; SVT 2020-10-20 'använde kommunen sin vetorätt och sade nej i somras'), so decision_date 2021-04-07 (VBK withdrawal) -> 2020-06-15 and decision_body now names KF and the vote; added both sources; notes rewritten. With a formal KF veto at application stage all three kinda-horn members are tied on stage, and this row (est 44 MW, any band 32-52 MW) is the smallest, so counted = true stays right. Caveats: the day is inferred from 'under måndagen' (KF protocol not found online; kinda.se archive is JS-only, needs human browser check); MW is an estimate with no height source (if 4-4.5 MW, 32-36 MW)."

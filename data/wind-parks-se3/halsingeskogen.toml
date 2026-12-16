@@ -1,0 +1,54 @@
+schema_version = 1
+slug = "halsingeskogen"
+name = "Hälsingeskogen, Svabensverk (Stora Enso, then OX2)"
+kind = "onshore"
+developer = "Stora Enso (Bergvik Skog) as applicant; project sold to OX2 in April 2021"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO773, Ovanåker). Ovanåker kommun is split between SE2 and SE3, so the VBK ELID of the area is the only basis; no stated grid connection point was found. Zone confidence medium."
+county = "Gävleborg"
+municipality = "Ovanåker"
+
+[location]
+lat = 61.044
+lon = 15.897
+precision_km = 3
+basis = "Vindbrukskollen TIO773. Mean of the 40 VBK turbine positions (SWEREF99 TM E 546300-551143, N 6765586-6769848) converts to 61.0436, 15.8967; the project-area envelope midpoint (E 546113-551524, N 6765285-6770231) converts to 61.0422, 15.9038 (EPSG:3006 to WGS84 with tools/compute-production sweref99tm_to_wgs84, by us). Near Svabensverk, Alfta finnskog, in the south-west of Ovanåker kommun."
+
+[capacity]
+turbine_count = 37
+nameplate_mw = 170
+turbine_mw = 4.6
+basis = "Developer stated: OX2's acquisition release (2021-04-23) says 37 turbines with a total possible capacity of 170 MW (about 4.6 MW each); 37 is also the number the MPD permitted in June 2020 (per press reports). VBK holds 40 positions with no height or MW. The original 2013 application was larger (press reports mention up to 83 turbines of 220 m; not verified). Hub height not known."
+is_estimate = false
+
+[rejection]
+decided_by = "court"
+decision_body = "Mark- och miljödomstolen (VBK: OVERKL_BESL 2022-07-05, OVERKL_UTF 'Avslag'; court and case number not found), after the miljöprövningsdelegationen granted the permit on 2020-06-18 (dnr 7900-2013; VBK gives no authority for the application, ANS_MYNDIGHETID 'Information saknas')"
+decision_date = 2022-07-05
+stage = "appeal"
+grounds = "other"
+appealed = true
+final = true
+notes = "Timeline. Application filed 2013-07-15 (VBK ANS_INL, dnr 7900-2013). Länsstyrelsen Gävleborg's environment unit advised against the project because of an active golden eagle territory (press report, not read). A Hela Hälsingland search snippet says a majority in Ovanåker kommunfullmäktige was positive (not read; since the MPD granted a permit, the kommun must have tillstyrkt, so this is not a municipal veto, and Chalmers' veto statistics do not list it). The MPD granted the permit on 2020-06-18 (VBK 'Bifall'; press: 37 turbines). The permit was appealed (VBK OVERKL_INL 2020-07-10) and the court refused it on 2022-07-05 (VBK OVERKL_UTF 'Avslag'). Search snippets of Söderhamns-Kuriren/Ljusnan say the mark- och miljödomstolen found the planned park not suitable in the area and that the ruling was appealed further, and later that there would be no wind power at Svabensverk (MÖD apparently refused leave to appeal); these articles return 403 to automated fetches and need a human browser check: https://www.soderhamnskuriren.se/halsingland/domen-om-vindkraft-i-svabensverk-overklagas-det-var-vantat/ and https://www.ljusnan.se/naringsliv/efter-ar-av-protester-nu-blir-det-nej-till-vindkraft-vid-svabensverk/. VBK LAGAKRAFT 2023-03-23 fits a MÖD denial of leave to appeal in early 2023. grounds = 'other' (unsuitable location under the general rules of consideration; the specific reason, likely golden eagle/nature, was not verified). The application predates 2014, but the decisive refusal (2022) is in scope. VBK lists the applicant as 'Projektör ej registrerad'."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO773 (Hälsingeskogen), with turbine records TIO773-TIV*"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "rejection", "rejection.decided_by", "rejection.decision_date", "rejection.appealed", "rejection.final", "county", "municipality"]
+quote = "PROJNAMN: Hälsingeskogen; Status: Tillståndsansökan avslagen; KOMKOD: Ovanåker; ELID: SE3; ORGNAMN: Projektör ej registrerad; ANS_INL: 2013-07-15; ANS_DNR: 7900-2013; ANS_BESLUT: 2020-06-18; ANS_UTFALL: Bifall; OVERKL_INL: 2020-07-10; OVERKL_BESL: 2022-07-05; OVERKL_UTF: Avslag; LAGAKRAFT: 2023-03-23; 40 turbine positions, STATUS Ej aktuell"
+
+[[sources]]
+url = "https://www.ox2.com/newsroom/press-releases-news/2021/ox2-acquires-a-170-mw-wind-power-project-in-sweden-from-stora-enso"
+title = "OX2 acquires a 170 MW wind power project in Sweden from Stora Enso (2021-04-23)"
+publisher = "OX2"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_count", "capacity.turbine_mw", "developer", "municipality"]
+quote = "Hälsingeskogen wind power project ... in the municipality of Ovanåker, Gävleborg County, Sweden ... The wind farm will include 37 wind turbines with a total possible capacity of 170 MW"
+
+[review]
+reviewed_by = "agent: 15A-review-R08"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Checked: VBK TIO773 (gpkg): SE3, Ovanåker, 'Projektör ej registrerad', ANS_INL 2013-07-15, dnr 7900-2013, ANS_BESLUT 2020-06-18 Bifall, OVERKL_INL 2020-07-10, OVERKL_BESL 2022-07-05 Avslag, LAGAKRAFT 2023-03-23, status 'Tillståndsansökan avslagen', 40 positions; ANS_MYNDIGHETID is 'Information saknas'. Recomputed the turbine mean (61.0436, 15.8967): matches. Changed: decision_body no longer names Länsstyrelsen Dalarna as the MPD, since no source gives the authority. Zone, checked against neighbouring VBK areas by latitude: in Ovanåker, Oxalis (61.115, 15.79) is SE3 and Rasslaberget (61.153, 15.84), Annefors (61.17), Ostrya (61.23) and the rest further north are SE2; Bollnäs areas at 61.04-61.06 further east (Lillås, 16.2) are SE2, as is all of Bollnäs. Hälsingeskogen at 61.04, 15.90 lies south of the Ovanåker SE2/SE3 split as VBK draws it, and VBK gives it ELID SE3, so SE3 is consistent; zone confidence medium stays (no grid connection source). OX2 release (2021-04-23) re-fetched: 37 turbines, 170 MW, Ovanåker, verified. Two searches found no court ruling or news text (local press 403); the court refusal rests only on VBK OVERKL_UTF 'Avslag' plus the status 'Tillståndsansökan avslagen', which together mean the permit was quashed on appeal. In scope as a court refusal (decided 2022 >= 2014; the pre-2014 application date does not matter). Caveats: the court, case number and reasons are unread; grounds 'other' is a placeholder; the 37 'per press reports' permit count is unverified (OX2's 37 is the sourced figure)."

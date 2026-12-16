@@ -1,0 +1,70 @@
+schema_version = 1
+slug = "skonero"
+name = "Kärnhult/Skönero (TeraVind / Vindvision Norr)"
+kind = "onshore"
+developer = "TeraVind (per the Darpö list); Vindvision Norr AB (556719-9699) per Vindbrukskollen"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO842). The site is in Valdemarsviks kommun, Östergötland, which lies wholly in SE3."
+county = "Östergötland"
+municipality = "Valdemarsvik"
+
+[location]
+lat = 58.1819
+lon = 16.4928
+precision_km = 3
+basis = "Mean of the 7 Vindbrukskollen turbine positions TIO842-TIV1..TIV7 (SWEREF99 TM), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production); positions span 58.172-58.190 N, 16.455-16.531 E. The VBK project-area envelope midpoint converts to 58.1811, 16.4969. Which 4 of the 7 positions the MPD permitted is not known."
+
+[capacity]
+turbine_count = 7
+nameplate_mw = 16.8
+turbine_mw = 4.2
+basis = "estimate: 4 turbines x 4.2 MW. The application was for 7 turbines of 205 m; the MPD permitted 4 (dropping 3 for birds), so 4 is our estimate of what would have been built. 4.2 MW is inside the RULES.md 180-200 m band (4-4.5 MW), used for the 205 m tip of a 2014 application. VBK gives no MW, height or hub height."
+is_estimate = true
+
+[rejection]
+decided_by = "court"
+decision_body = "Mark- och miljödomstolen vid Växjö tingsrätt (mål M 4183-16)"
+decision_date = 2017-12-15
+stage = "appeal"
+grounds = "nature"
+appealed = true
+final = true
+notes = "Application filed 2014-06-11 (dnr 6427-2014) for 7 turbines of 205 m at Kärnhult 1:25 m.fl. (Skönero). The Länsstyrelse wanted turbines 5, 6 and 7 refused for birds. The MPD Östergötland granted 4 turbines of 205 m on 2016-08-26, with bat curtailment. SOF (BirdLife), private parties, the company and Valdemarsviks kommun appealed; the MMD at Växjö tingsrätt refused the whole application on 2017-12-15 out of consideration for bird life. Per the Darpö list it was not appealed further / no leave to appeal ('Överklagades inte/ej PT'); VBK LAGAKRAFT 2018-01-01. Not a municipal veto. Chalmers 2023 lists 'Valdemarsvik Kärnhult/Skönero 2017' with 7 applied and 7 not granted, none because of the veto. The court ruling itself was not read (domstol.se PDF not located); the decision rests on the Darpö list and VBK."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2016 Tillstånd till vindkraftverk på Kärnhult 1:25 mfl, Valdemarsvik'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-17
+supports = ["rejection", "developer", "capacity.turbine_count", "capacity.basis"]
+quote = "Ink 2014-06-11: TeraVind i Skönero, 7vk/205m. ... MPD/Östergötland 2016-08-26; 6427-2014: Tillstånd 4vk/205m ... MMD/Växjö 2017-12-15; M 4183-16: SOF, enskilda, bolaget o Valdemarsviks kommun klagade. MMD avslår ansökan i dess helhet av hänsyn till fågellivet. OL 2020-02-06: Överklagades inte/ej PT."
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (bilaga: veto per kommun)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2023-10-11"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "rejection.grounds"]
+quote = "Östergötland Valdemarsvik Kärnhult/Skönero 2017 7 7"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO842 (Skönero)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection.decided_by", "rejection.decision_date"]
+quote = "TIO842: PROJNAMN: Skönero; Status: Tillståndsansökan avslagen; KOMKOD: Valdemarsvik; ELID: SE3; ORGNAMN: Vindvision Norr AB; ANS_INL: 2014-06-11; ANS_DNR: 6427-2014; ANS_BESLUT: 2016-08-26; ANS_UTFALL: Bifall; OVERKL_INL: 2016-09-15; OVERKL_BESL: 2017-12-15; OVERKL_UTF: Avslag; LAGAKRAFT: 2018-01-01"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO842-TIV1 to TIO842-TIV7"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIO842-TIV1 ... TIO842-TIV7: STATUS: Ej aktuell; TOTALHOJD, NAVHOJD, PLAN_EFFEKT_TOT: (empty)"
+
+[review]
+reviewed_by = "agent: 15A-review-R09"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read VBK TIO842 (ELID SE3, Valdemarsvik, Vindvision Norr AB, ANS 2014-06-11 dnr 6427-2014, MPD bifall 2016-08-26, OVERKL 2016-09-15/2017-12-15 avslag, LAGAKRAFT 2018-01-01) and 7 turbine positions; recomputed turbine mean 58.1819, 16.4928: match. Darpö entry re-read and quote verified (TeraVind 7vk/205m; MPD 4vk; MMD/Växjö 2017-12-15 M 4183-16 'avslår ansökan i dess helhet av hänsyn till fågellivet'; 'Överklagades inte/ej PT'); Chalmers 2023 row verified (7 applied, 7 not granted, 0 due to veto). Searched for the MMD ruling M 4183-16 (domstol.se, web): not found online, so the court ruling itself remains unread; the refusal rests on Darpö (Naturvårdsverket) plus VBK, which agree. No overlapping VBK area (Häljelöt/Fifalla areas lie >2 km east); no duplicate. MW est 4 x 4.2 (MPD-granted layout, 205 m) reasonable. No changes."

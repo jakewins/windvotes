@@ -1,0 +1,79 @@
+schema_version = 1
+lead_decision = "2026-12-17 15A lieutenant: nameplate set to the NET estimate, 24 MW (= 33.6 MW gross x 118/163 GWh net/gross energy ratio from the application), because the 19 existing turbines it would have replaced keep running and are already in actual SE3 wind. Gross 33.6 MW stays in capacity.basis."
+slug = "nasudden-ost"
+name = "Näsudden Öst repowering (Vattenfall)"
+kind = "onshore"
+developer = "Vattenfall Vindkraft Sverige AB (556581-4273)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Gotland lies wholly in SE3, and Vindbrukskollen records ELID = SE3 for Näsudden Öst Vindkraftpark (TIO525, OMRID 0980-V-076). The site is on Näsudden, south-west Gotland, where 19 turbines already feed the Gotland grid."
+county = "Gotland"
+municipality = "Gotland"
+
+[location]
+lat = 57.071
+lon = 18.227
+precision_km = 1
+basis = "Mean of the 8 Vindbrukskollen turbine positions TIO525-TIV1..TIV8 (SWEREF99 TM N 6329226-6330541, E 694859-696486; mean N 6329851, E 695618), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production). The MPD decision gives the point 'SWEREF-koordinater N: 6329749, E: 695563', which is within 0.2 km."
+
+[capacity]
+turbine_count = 8
+nameplate_mw = 24.0
+turbine_mw = 4.2
+basis = "estimate: 8 turbines x 4.2 MW (RULES.md band 4-4.5 MW for 180-200 m tip). The application asked first for at most 8 turbines of max 200 m (second-hand 6), and says comparable turbines 'har idag en effekt på cirka 4–5 MW'; hub height and rotor were not fixed. This is GROSS capacity: the 8 turbines would have replaced 19 existing turbines on the same site (non-time-limited permits, owned by Lärbro AB, Näsvind AB and Sjölunda vindpark AB), which keep running. The application gives about 45 GWh/yr for the existing 19 (nollalternativet) and an 'årligt tillskott på cirka 163 GWh' for the new park; it also says production would 'närapå fyrdubblas' (163/45 = 3.6), so the 163 GWh is the new park's gross output, not the net addition. The refused NET gain is therefore about 163 - 45 = 118 GWh/yr, about 72 % of the gross (the existing turbines that would have been removed are about 28 % of it). The existing 19 turbines are at most 135 m tip (MPD decision: 'dagens verk på maximalt 135 meter totalhöjd'); their MW was not found, so no net MW is given. Scaling the gross MW by the energy ratio would give about 0.72 x 33.6 = 24 MW net (an estimate, not a sourced figure). At 4.5 MW gross nameplate would be 36 MW."
+is_estimate = true
+
+[rejection]
+decided_by = "county_board"
+decision_body = "Miljöprövningsdelegationen, Länsstyrelsen i Stockholms län (for Gotland; dnr 7736-2022)"
+decision_date = 2024-10-18
+stage = "application"
+grounds = "defence"
+appealed = true
+final = true
+notes = "Samråd 2014-2021 (VBK SAMR_INL 2019-10-30). Application received 2022-02-10 (dnr 7736-2022): generation shift of the last 19 old turbines on eastern Näsudden to 8 new ones of max 200 m (alternatively 6). Regionfullmäktige in Region Gotland tillstyrkte the generation shift on 2022-09-19 (§ 137, per the MPD decision), its miljö- och byggnämnd also tillstyrkte, and Länsstyrelsen Gotland tillstyrkte with conditions, so this is not a municipal veto. The MPD Stockholm refused the whole application on 2024-10-18 because the park risked påtaglig skada on the riksintresse for totalförsvarets militära del (3 kap. 9 § MB), after a Försvarsmakten objection whose details are classified. A county-board refusal on defence grounds is in scope (LEAD-DECISIONS #3). Appeal and finality: VBK records OVERKL_INL 2024-11-22 (and an OVERKL_BESL 2024-11-11, which predates it and has no outcome) and LAGAKRAFT 2025-02-24, with status 'Tillståndsansökan avslagen' and all positions 'Ej aktuell'. We read the LAGAKRAFT date as the refusal having become final (e.g. the appeal withdrawn or dismissed), so final = true; INDEX.md marked this row 'final: no (appeal pending)'. No court ruling or news report was found (web searches 2026-12-17), and Vattenfall's project page https://projekt.vattenfall.se/vindkraft/landbaserad/nasudden/ returns 403 to automated fetches: needs human browser check to confirm what happened to the appeal. Länsstyrelsen Gotland's report 2026:16 confirms that Försvarsmakten 'i tidigare miljöprövningar' judged a generationsskifte at Näsudden incompatible with totalförsvarets militära intressen, and that only about 10 MW of generationsskifte in all of Gotland is judged possible without harming defence capability. The MPD appeal deadline was 2024-11-22 (the decision text), which is the VBK OVERKL_INL date. REPOWERING ISSUE (for the lieutenant): nameplate_mw is GROSS. The 19 existing turbines keep running (non-time-limited permits), so what the refusal actually blocked is the net gain, about 72 % of the gross by energy (118 of 163 GWh/yr); see capacity.basis. Whether to count gross (33.6 MW), a net estimate (~24 MW), or flag the row is a lead decision. Westander's single Gotland tillstyrkan 2021-2025 (8 turbines) is very probably this project."
+
+[[sources]]
+url = "https://projekt.vattenfall.se/siteassets/vindkraft/landbaserad/nasudden/beslut-nasudden-ost-vattenfall.pdf"
+title = "Länsstyrelsen Stockholm, Miljöprövningsdelegationen, beslut 2024-10-18, dnr 7736-2022: Tillstånd enligt miljöbalken till uppförande och drift av vindkraftpark Näsudden Öst, Gotlands kommun"
+publisher = "Länsstyrelsen i Stockholms län (published by Vattenfall)"
+accessed = 2026-12-17
+supports = ["rejection", "rejection.decided_by", "rejection.decision_date", "rejection.grounds", "rejection.decision_body", "capacity.turbine_count", "developer", "location.basis"]
+quote = "Miljöprövningsdelegationen inom Länsstyrelsen i Stockholms län avslår Vattenfall Vindkraft Sverige AB:s (bolaget) ... ansökan ... Det innebär ett generationsbyte av 19 befintliga vindkraftverk som planeras bytas mot 8 nya, större och effektivare verk. ... då verksamheten riskerar påtaglig skada på riksintresse för totalförsvarets militära del, att tillstånd inte kan ges. Ansökan ska därmed i sin helhet avslås."
+
+[[sources]]
+url = "https://group.vattenfall.com/se/siteassets/sverige/var-verksamhet/vindprojekt/nasudden/20220209-ansokan-nasudden-ost.pdf"
+title = "Ansökan om tillstånd enligt miljöbalken, Näsudden Öst vindkraftpark (2022-02-09)"
+publisher = "Vattenfall Vindkraft Sverige AB"
+accessed = 2026-12-17
+supports = ["capacity.basis", "capacity.turbine_mw", "capacity.turbine_count"]
+quote = "Kommersiella vindkraftverk som byggs i liknande projekt i jämförelse med Näsudden Öst vindkraftpark har idag en effekt på cirka 4–5 MW ... en elproduktion om cirka 45 GWh. ... Planerad vindkraftpark skulle medföra ett årligt tillskott på cirka 163 GWh förnybar el ... Den utformning som nu valts med åtta vindkraftverk innebär att antalet vindkraftverk minskar med mer än hälften och att området som är aktuellt för vindkraft har minskat samtidigt som elproduktionen närapå fyrdubblas."
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO525 (Näsudden Öst Vindkraftpark)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "location.lat", "location.lon", "county", "municipality", "rejection.decision_date", "rejection.appealed", "rejection.final"]
+quote = "TIO_ID: TIO525; PROJNAMN: Näsudden Öst Vindkraftpark; Status: Tillståndsansökan avslagen; KOMKOD: Gotland; ELID: SE3; ORGNAMN: Vattenfall Vindkraft AB; ANS_INL: 2022-02-10; ANS_BESLUT: 2024-10-18; ANS_UTFALL: Avslag; OVERKL_INL: 2024-11-22; OVERKL_BESL: 2024-11-11; LAGAKRAFT: 2025-02-24"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO525-TIV1..TIV8"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["location.lat", "location.lon"]
+quote = "8 records TIO525-TIV*, all STATUS 'Ej aktuell'; e.g. TIO525-TIV1: Y_KOORD 6330541, X_KOORD 696048"
+
+[[sources]]
+url = "https://www.lansstyrelsen.se/download/18.661e9d8b1a2358b29ee62ccf/1796818169541/Samexistens%20mellan%20vindkraft%20och%20totalf%C3%B6rsvarets%20milit%C3%A4ra%20del%20i%20Gotlands%20l%C3%A4n.pdf"
+title = "Samexistens mellan vindkraft och totalförsvarets militära del i Gotlands län (rapport 2026:16)"
+publisher = "Länsstyrelsen i Gotlands län"
+accessed = 2026-12-17
+supports = ["rejection.grounds", "rejection.notes"]
+quote = "Försvarsmakten har också i tidigare miljöprövningar bedömt att ett generationsskifte av befintliga vindkraftverk på Näsudden inte är förenligt med totalförsvarets militära intressen. ... Totalt bedöms enbart cirka 10 MW kunna tillkomma genom generationsskifte på Gotland utan att påverka försvarsförmågan."
+
+[review]
+reviewed_by = "agent: 15A-review-R12"
+reviewed_on = 2026-12-17
+verdict = "ok_with_caveats"
+notes = "Re-read the MPD Stockholm decision 2024-10-18 (dnr 7736-2022, local text; quote verbatim; SWEREF point N 6329749 E 695563 matches own conversion of the 8 VBK positions 57.0709, 18.2270 within 0.2 km), the 2022 application (pdftotext) and VBK TIO525. Refusal on defence grounds (3 kap. 9 § MB riksintresse totalförsvaret) by the county board is IN per LEAD-DECISIONS #3. FINAL: the decision gives the appeal deadline 2024-11-22 = VBK OVERKL_INL; VBK LAGAKRAFT 2025-02-24 and status 'Tillståndsansökan avslagen' support final = true (appeal presumably withdrawn or dismissed); no court ruling found, so the inference stays flagged. Supporting source added: Länsstyrelsen Gotland report 2026:16 (Försvarsmakten judged a Näsudden generationsskifte incompatible; only ~10 MW of repowering possible on all of Gotland). Changed: added Regionfullmäktige tillstyrkan 2022-09-19 § 137 (from the decision) to notes; corrected the repowering arithmetic in capacity.basis: 163 GWh is the new park's GROSS output (application: production 'närapå fyrdubblas', 163/45 = 3.6), so the refused NET gain is ~118 GWh/yr = ~72 % of gross (not ~30 %; the removed turbines are ~28 %), net MW ~24 by energy scaling (estimate); extended the application quote; added an explicit REPOWERING ISSUE statement to notes for the lieutenant. Gross est 8 x 4.2 MW for 200 m tip is in the RULES band."

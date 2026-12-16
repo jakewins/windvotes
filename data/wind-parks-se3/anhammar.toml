@@ -1,0 +1,71 @@
+schema_version = 1
+slug = "anhammar"
+name = "Ånhammar (Eolus)"
+kind = "onshore"
+developer = "Eolus Vind AB (556389-3956)"
+bidding_zone = "SE3"
+bidding_zone_basis = "Vindbrukskollen records ELID = SE3 for the project area (TIO819). The site straddles Gnesta and Flen kommuner in Södermanland, which lies wholly in SE3."
+county = "Södermanland"
+municipality = "Gnesta / Flen"
+
+[location]
+lat = 59.1526
+lon = 16.9071
+precision_km = 3
+basis = "Mean of the 18 Vindbrukskollen turbine positions TIO819-TIV1..TIV18 (SWEREF99 TM), converted to WGS84 by us with sweref99tm_to_wgs84 (tools/compute-production); positions span 59.120-59.177 N, 16.860-16.948 E. The VBK project-area envelope midpoint converts to 59.1530, 16.9062."
+
+[capacity]
+turbine_count = 18
+nameplate_mw = 41.4
+turbine_mw = 2.3
+hub_height_m = 140
+basis = "Vindbrukskollen turbine records TIO819-TIV1..TIV18: planned effect 2.3 MW each (model SWT-2,3-113 on TIV2), total height 197 m, hub height 140 m, rotor 113 m; 18 x 2.3 = 41.4 MW. The Darpö list confirms 18 turbines of up to 200 m. Note: a 2.3 MW rating is low for a 197 m turbine; if a larger machine had been chosen at build time (RULES.md band 4-4.5 MW for 180-200 m), the park would have been about 72-81 MW. We keep the registered 2.3 MW."
+is_estimate = false
+
+[rejection]
+decided_by = "municipality"
+decision_body = "Gnesta and Flen kommuner avstyrkte (municipal veto); formal avslag by Miljöprövningsdelegationen, Länsstyrelsen i Uppsala län (dnr 551-1650-2014)"
+decision_date = 2017-03-10
+stage = "application"
+grounds = "municipal_veto"
+appealed = false
+final = true
+notes = "Eolus held samråd in 2012 (VBK SAMR_INL 2012-03-12, dnr 551-2404-2012) and filed the permit application on 2014-03-14 (dnr 551-1650-14) for 18 turbines of up to 200 m. Both host kommuner, Gnesta and Flen, avstyrkte. The miljöprövningsdelegation in Uppsala län (which handles Södermanland) refused the application on 2017-03-10 'pga kommunalt veto'. The refusal was not appealed and gained legal force on 2017-03-31 (VBK LAGAKRAFT). The dates of the Gnesta and Flen KF/KS decisions were not found; the decision_date is the MPD refusal, as in INDEX. Chalmers 2023 lists the project (Gnesta/Flen, 2017) with all 18 turbines not granted because of the veto."
+
+[[sources]]
+url = "https://www.naturvardsverket.se/contentassets/3cfac512e28b4aa8b1e75c33781db056/arendelista-vindkraft.pdf"
+title = "Ärendelista vindkraft (Darpö case list), entry '2017 Tillstånd till vindkraftverk på Ånhammar 1:1 mfl, Gnesta och Flen'"
+publisher = "Naturvårdsverket"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.decision_date", "rejection.decision_body", "rejection.grounds", "rejection.appealed", "capacity.turbine_count", "developer"]
+quote = "Ink 2014-03-14: Eolus Vind, 18vk/200m, båda kommunerna avstyrker / MPD/Uppsala 2017-03-10; 1650-2014: Avslag pga kommunalt veto. / BF 2020-02-06: Överklagades inte…"
+
+[[sources]]
+url = "https://research.chalmers.se/publication/537949/file/537949_Fulltext.pdf"
+title = "Kommunala vetot – landbaserad vindkraft (bilaga: veto per kommun)"
+publisher = "Chalmers tekniska högskola / Westander Klimat och Energi, 2023-10-11"
+accessed = 2026-12-17
+supports = ["rejection.decided_by", "rejection.grounds", "capacity.turbine_count"]
+quote = "Södermanland Gnesta/Flen Ånhammar 2017 18 18 18"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_projektomrade.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_projektomrade, record TIO819 (Ånhammar)"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["bidding_zone", "developer", "county", "municipality", "location.lat", "location.lon", "rejection.decision_date", "rejection.final"]
+quote = "TIO819: PROJNAMN: Ånhammar; Status: Tillståndsansökan avslagen; KOMKOD: Gnesta; ELID: SE3; ORGNAMN: Eolus Vind AB; ANS_INL: 2014-03-14; ANS_DNR: 551-1650-14; ANS_BESLUT: 2017-03-10; ANS_UTFALL: Avslag; LAGAKRAFT: 2017-03-31"
+
+[[sources]]
+url = "https://ext-dokument.lansstyrelsen.se/gemensamt/geodata/ShapeExport/ext_foms_val.VBK_miljotillstand_vindkraftverk.zip"
+title = "Vindbrukskollen export: VBK_miljotillstand_vindkraftverk, records TIO819-TIV1 to TIO819-TIV18"
+publisher = "Länsstyrelserna (Vindbrukskollen)"
+accessed = 2026-12-17
+supports = ["capacity.nameplate_mw", "capacity.turbine_mw", "capacity.hub_height_m", "capacity.turbine_count", "location.lat", "location.lon"]
+quote = "TIO819-TIV1 ... TIO819-TIV18: STATUS: Ej aktuell; TOTALHOJD: 197; NAVHOJD: 140; ROTDIAMETER: 113; PLAN_EFFEKT_TOT: 2.3 (TIV2: MODELL: SWT-2,3-113)"
+
+[review]
+reviewed_by = "agent: 15A-review-R09"
+reviewed_on = 2026-12-17
+verdict = "ok"
+notes = "Re-read VBK TIO819 (ELID SE3, Eolus, ANS 2014-03-14 dnr 551-1650-14, avslag 2017-03-10, LAGAKRAFT 2017-03-31) and all 18 turbine records (197/140/113 m, 2.3 MW, SWT-2,3-113 on TIV2); recomputed turbine mean 59.1526, 16.9071: match. Darpö entry verified ('båda kommunerna avstyrker', 'MPD/Uppsala 2017-03-10; 1650-2014: Avslag pga kommunalt veto', 'Överklagades inte'); Chalmers 2023 row 'Gnesta/Flen Ånhammar 2017 18 18 18' verified. Municipal veto at application stage, decision date >= 2014, final. 41.4 MW is the registered VBK value (consistent with SWT-2.3-113 at 140 m hub). No overlapping VBK area; no duplicate. No changes."
