@@ -42,11 +42,22 @@ if (!/data-kt="sim#pct\/\{P\}"/.test(cap) || !/median/i.test(cap)) fail("daily t
 // headline numbers in the hero (the prerendered slider state, 50 %): one model, prices
 const hero = html.slice(html.indexOf('<header class="hero"'), html.indexOf("</header>"));
 const firstKey = (s) => (s.match(/data-k="([^"]+)"/) || [])[1];
-const result = (hero.match(/<p class="result">([\s\S]*?)<\/p>/) || [])[1] || "";
-if (firstKey(result) !== "sim#daily_max/mean_p50/50") fail(`hero sentence leads with ${firstKey(result)}, not the mean daily max at 50 %`);
-if (!result.includes('data-k="sim#daily_max/mean_actual_se4"')) fail("hero sentence lacks the actual mean daily max");
-const big = (hero.match(/<p class="big-number">([\s\S]*?)<\/p>/) || [])[1] || "";
-if (firstKey(big) !== "sim#daily_max/mean_p50/50") fail(`big number is ${firstKey(big)}, not the mean daily max at 50 %`);
+// editorial pass 2026-12-16: the model villa's November bill is the headline, prerendered at
+// 50 % with the actual bill struck through and the saving
+const billHero = (hero.match(/<p id="reactive"[^>]*>([\s\S]*?)<\/p>/) || [])[1] || "";
+if (!/class="bill-hero"/.test(hero)) fail("hero lacks the bill headline");
+if (!/<s>[\s\S]*data-k="household#electricity_cost_kr\/0"[\s\S]*<\/s>/.test(billHero)) fail("bill headline does not strike through the actual bill");
+for (const k of ["household#electricity_cost_kr/50", "household#saving_kr/50"]) {
+  if (!billHero.includes(`data-k="${k}"`)) fail(`bill headline lacks ${k}`);
+}
+if (firstKey(billHero) !== "household#electricity_cost_kr/0") fail(`bill headline leads with ${firstKey(billHero)}`);
+const label = (hero.match(/<label id="slider-label"[^>]*>([\s\S]*?)<\/label>/) || [])[1] || "";
+if (!label.includes('data-k="sim#pct/50"')) fail("slider label lacks the live pct");
+const nojs = (hero.match(/<p class="no-js-only">([\s\S]*?)<\/p>/) || [])[1] || "";
+if (!nojs.includes('data-k="sim#pct/50"')) fail("no-JS line does not say which pct the bill shows");
+const detail = (hero.match(/<p class="bill-detail">([\s\S]*?)<\/p>/) || [])[1] || "";
+if (!/luft\/vattenvärmepump/.test(detail) || !/utan elnät och energiskatt/.test(detail) || !detail.includes('href="#method"')) fail("bill detail lacks the house, the exclusions or the method link");
+if (!/html\.js \.no-js-only \{ display: none; \}/.test(css)) fail("no-JS line is shown with JS");
 const hc = sim.hero_central;
 const assume = (hero.match(/<p class="assume">([\s\S]*?)<\/p>/) || [])[1] || "";
 if (!assume.includes(`data-k="sim#variants/${hc.variant}/cases/${hc.case}/share_qh_total_beyond_observed/50"`)) fail("assumption line lacks the total-wind extrapolation share");
@@ -66,19 +77,6 @@ for (const g of sim.by_refuser.order) {
 if (/by_refuser\/[^"]*\/cautious"/.test(vems)) fail("Vems nej? still shows the cautious figure");
 if (!/Försvarsmakten/.test(vems) || !/kommunala vetot/.test(vems)) fail("Vems nej? must name Försvarsmakten and the kommunala vetot");
 if (!/value="50"/.test(hero)) fail("slider is not prerendered at 50 %");
-// review 7e M1/M2: the slider sentence uses the >= threshold count, the mean drop and the
-// median (not the mean) of the draws' mean price
-const reactive = (hero.match(/<p id="reactive"[^>]*>([\s\S]*?)<\/p>/) || [])[1] || "";
-for (const k of ["sim#daily_max/lower_by_eur_mwh", "sim#daily_max/mean_drop/50", "sim#daily_max/n_days_lower/50",
-  `sim#variants/${hc.variant}/cases/${hc.case}/rules/${hc.beta}/mean_price_se4_median/50`]) {
-  if (!reactive.includes(`data-k="${k}"`)) fail(`slider sentence lacks ${k}`);
-}
-// step 12: the bill line under the slider, prerendered at 50 % with the actual bill
-const billLine = (hero.match(/<p class="bill">([\s\S]*?)<\/p>/) || [])[1] || "";
-for (const k of ["household#electricity_cost_kr/0", "household#electricity_cost_kr/50", "household#saving_kr/50"]) {
-  if (!billLine.includes(`data-k="${k}"`)) fail(`bill line lacks ${k}`);
-}
-if (!billLine.includes('href="#method"')) fail("bill line does not link to the method");
 if (/rules\/[^/]+\/mean_price_se4\//.test(html)) fail("the page shows a mean-over-draws price (use the median)");
 if (!vems.includes('href="#method"') || !vems.includes(`data-k="sim#variants/${hc.variant}/cases/${hc.case}/share_qh_total_beyond_observed/100"`)) fail("Vems nej? lacks the 2 GW extrapolation caveat (review-11 M2)");
 if (!/Aurora inte med/.test(vems)) fail("Vems nej? must say Aurora is left out, like the slider");

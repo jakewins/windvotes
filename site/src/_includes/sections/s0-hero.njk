@@ -4,24 +4,18 @@
   {#- Step 7e (user decision 2026-12-14): the page is about prices and shows one model, the
       "optimistic" one (sim.hero_central: central production, without Aurora, beta 0.011 since
       step 14, 0.016 in steps 11-13, uncapped), at p50 across the draws. #}
-  <p class="result">{{ "hero_lead" | t | safe }}</p>
-  <p class="result-3">{{ "hero_who" | t | safe }}</p>
-
   <section class="slider-block" aria-labelledby="slider-label">
+    {#- Editorial pass 2026-12-16 (user): the model villa's November bill is the headline;
+        same model and statistic as the chart (data/household). #}
+    <p id="reactive" class="bill-hero" aria-live="polite">{{ "hero_bill" | t | safe }}</p>
     <div class="js-only">
-      <label id="slider-label" for="pct">{{ str.slider_label }}</label>
+      <label id="slider-label" for="pct">{{ "slider_label" | t | safe }}</label>
       <input id="pct" type="range" min="0" max="100" step="1" value="{{ state0.P }}"
              aria-valuetext="">
       <div class="ticks" aria-hidden="true">{% for p in [0, 25, 50, 75, 100] %}<span>{% num "sim#pct/" + p, "pctpt" %}</span>{% endfor %}</div>
     </div>
-    <div class="big">
-      <p class="big-number">{{ "[[sim#daily_max/mean_p50/{P}|int]]" | tx | safe }} <span class="unit">€/MWh</span></p>
-      <p class="big-caption">{{ "big_caption" | t | safe }}</p>
-    </div>
-    <p id="reactive" class="reactive" aria-live="polite">{{ "reactive" | t | safe }}</p>
-    {#- Step 12 (user decision 2026-12-14): the November electricity cost of a model heat-pump
-        villa (data/household), same model and statistic as the slider. #}
-    <p class="bill">{{ "hero_bill" | t | safe }}</p>
+    <p class="no-js-only">{{ "bill_nojs" | t | safe }}</p>
+    <p class="bill-detail">{{ "bill_detail" | t | safe }}</p>
     <p class="assume">{{ "hero_assume" | t | safe }}</p>
 
     <figure class="fig">

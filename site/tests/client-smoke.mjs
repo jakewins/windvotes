@@ -37,7 +37,8 @@ for (let P = 0; P <= 100; P++) {
 }
 if (!tpls.length) errors.push("no reactive (data-kt) elements on the page");
 if (!tpls.some(([t]) => t.startsWith("sim#daily_max/p50/{P}/"))) errors.push("the daily table does not follow the slider");
-if (!tpls.some(([t]) => t === "sim#daily_max/mean_p50/{P}")) errors.push("the big number does not follow the slider");
-if (!tpls.some(([t]) => t === "household#electricity_cost_kr/{P}")) errors.push("the bill line does not follow the slider");
+if (!tpls.some(([t]) => t === "household#electricity_cost_kr/{P}")) errors.push("the bill headline does not follow the slider");
+if (!tpls.some(([t]) => t === "household#saving_kr/{P}")) errors.push("the bill saving does not follow the slider");
+if (!tpls.some(([t]) => t === "sim#pct/{P}")) errors.push("the slider label does not show the pct");
 if (errors.length) { console.error("client-smoke:\n  " + errors.slice(0, 20).join("\n  ")); process.exit(1); }
 console.log(`client-smoke: ok (${tpls.length} reactive keys, ${n} resolutions/renders)`);

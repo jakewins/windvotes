@@ -1477,3 +1477,24 @@ Step 14 (22619db) and its review fixes (5b8d280) are accepted. The page model is
 5 680 → 5 140 kr. The page now says outright that the estimate rests on the two physical
 constraints and that its range is approximate. Open: proofreading of the "Varför 0,011"
 paragraph; an m-out-of-n bootstrap if a stricter interval is ever wanted.
+
+## 2026-12-16 — lead: editorial pass 1 (hero)
+
+User edits to the hero:
+- **Removed:** the hero sentence (mean daily max 277 vs 301), the "Vems nej?" teaser, the
+  big daily-max number with its caption, and the slider sentence (drop, days lower, mean
+  price).
+- **New order:**
+  1. Bill headline: "Novemberräkningen: ~~actual~~ **model** (diff mindre)".
+  2. Slider labelled "Om så här många vindparker inte stoppats:", with a live
+     "50 % (25 av 50)" readout.
+  3. Detail line: "Modellerat pris för en villa med luft/vattenvärmepump. …".
+- **Unchanged:** the 2 GW caveat and the chart stay below.
+- **Lead choices:**
+  - "kr", not "SEK", following the page convention, and the guardrail bans SEK.
+  - "så här", not "såhär".
+  - Screen readers get hidden labels ("i verkligheten", "med fler vindparker"), because
+    strikethrough isn't announced.
+  - A no-JS-only line says which pct the prerendered bill shows.
+- **Tests:** no-js and client-smoke now check the new structure. check-numbers ok (514
+  spans).
