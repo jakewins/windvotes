@@ -1721,3 +1721,14 @@ blocks `git remote add`. Removing it needs the user. Until then, pushes go by UR
 - **Y axis (user):** the daily chart's y axis is fixed at 0–12 kr/kWh in steps of 2. It
   falls back to the old nice-max only if the data ever exceed 12; today's peak is ~10,6
   incl. moms.
+
+## 2026-12-16 — lead: step 15 (alternative structural model) dispatched overnight
+
+The user wants a second, structural model to test the linear β. Context: the peak days
+(4 Dec, 9–10 Nov) showed SE4 boxed in under the flow-based domain, where the linear β
+probably understates the effect. Teams 15A (SE3 parks), 15B (supply curves) and 15C
+(market-clearing model) start in parallel, each led by a lieutenant agent that coordinates
+authors and adversarial reviewers. 15D (assembly and comparison) starts when A–C are in.
+Spec is in TASK.md step 15. Interfaces (paths, columns) are fixed in the lieutenant briefs
+so the teams can work independently. Any major decision that needs the user's sign-off
+goes into this journal under "NEEDS SIGN-OFF".

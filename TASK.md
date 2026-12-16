@@ -245,3 +245,42 @@ User decision 2026-12-16 (review-13a H1). Add the constrained spec as a reproduc
 `data/market/beta_history.csv` (via history_beta.py). Sim β set {0.005, 0.011, 0.016,
 0.022}, page model central 0.011. Re-run the household bill, the export and the site copy
 (method text: why 0.011, what 0.016 was), and update the tests. Then an adversarial review.
+
+### 15. Alternative structural model ("micro-Euphemia") for SE3 + SE4 — research track
+User request 2026-12-16 (overnight). Build a second, independent counterfactual model that
+clears SE3 and SE4 from supply curves under the Nordic flow-based domain, and compare it
+with the regression (β) model. **It does not change the page or `data/sim/`.**
+
+- **15A. SE3 park dataset** (lieutenant + authors + adversarial reviewers). Steps 2–4 for SE3:
+  - `data/wind-parks-se3/INDEX.md` and one TOML per park (same schema, `bidding_zone = "SE3"`,
+    same in-scope definition and overlap rule, reviewed).
+  - Weather in `data/weather/<slug>.pqt` (slugs unique across zones).
+  - Counterfactual production in `data/vetoed-production-se3.pqt` (`ts_utc, slug,
+    production_mw`), with the same power-curve and loss method as SE4.
+
+  Starting point: research/13b-se3-refused-capacity.md and data/se3-refused-rough.csv.
+  Market inputs for SE3 must also be complete for the study period: prices, SE3 production
+  by type, consumption, and flows on the SE3 borders.
+- **15B. Supply curves (ask ladders) for SE3 and SE4** (lieutenant + researchers +
+  reviewers). Output in `data/supply-curves/`: per QH and zone, a price-quantity supply
+  curve, plus inflexible demand = observed consumption. Use public aggregated curves if any
+  exist (Nord Pool / SDAC / EPEX). Otherwise build defensible merit-order curves from
+  production by type, availability (UMM/REMIT, nuclear) and costs.
+  - **Validation:** with the observed net position, the curve must reproduce the observed
+    price. Report the error distribution.
+- **15C. Market-clearing model** `tools/micro-euphemia/` (lieutenant + builders + hard
+  flow-based review iterations):
+  - **Free zones:** SE3 and SE4 clear on their supply curves and demand.
+  - **Neighbours:** fixed prices and positions, with explicit handling of spare
+    export/import room.
+  - **Network:** the JAO Nordic flow-based domain (PTDFs and RAMs per MTU, `data/raw/jao/`)
+    constrains the net positions.
+  - **Validation:** with zero added wind it must reproduce the actual SE3/SE4 prices and
+    flows. Report the error distribution.
+- **15D. Assembly** (after A–C): add SE3 and SE4 parks together, by one % built across the
+  combined set, with nested random build orders. For each QH, shift the supply curves and
+  clear. Write `data/sim-mm/` comparable to `data/sim/`, and a comparison report against the
+  β model.
+
+Conventions as above: units in names, READMEs, adversarial review, commit only your own
+paths, JOURNAL via `cat >>`. Don't touch `site/` or `data/sim/`.
