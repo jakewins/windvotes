@@ -1421,3 +1421,16 @@ who chose to decide after 13c, together with the SE3 question. The page is uncha
   - If the user wants a two-area slider, it needs an SE3 price model, not MW.
 - **Unchanged.** The page, the sim, β and the site are unchanged. Write-up:
   research/review-13c-se3-effect.md.
+
+## 2026-12-16 — user decisions after step 13
+
+- **SE3 track closed.** Step 13 (13a/b/c, all reviewed) stays as research. Refused SE3
+  wind (~25 GW) would lower SE3 prices a lot but SE4 only ~2–3 % more (review-13c
+  `lower_cons`), because the congested SE3→SE4 link that makes SE4 expensive also blocks
+  it. There will be no SE3 inventory and no two-area slider. The page's existing sentence
+  (holding SE3 fixed is conservative) stays.
+- **Page β → 0.011** (review-13a H1): SE3-controlled, with physical constraints
+  β_SE4 ≥ β_DK2 ≥ 0 and β_SE3 ≤ 0; 0.0105 [0.0049, 0.0204]. The sweep becomes
+  {0.005, 0.011, 0.022}, and 0.016 stays as a named sensitivity ("SE3 pooled with the rest
+  of Sweden"). Step 14 re-runs the sim, the household bill and the site, then goes to an
+  adversarial review.

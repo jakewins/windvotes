@@ -166,8 +166,11 @@ notes = "..."
    and QH, add the parks' production to SE4 and apply the **partial-decoupling
    rule** (decided 2026-12-13 after research/review-5-market.md):
    `spread_new = max(0, spread - beta * added_mw)`, `price_se4_new = price_se3 + spread_new`,
-   with `beta` (EUR/MWh per MW) ∈ {0.010, 0.016, 0.022}, central 0.016 (user
-   decision 2026-12-14, step 11; was {0.020, 0.0285, 0.040}). The central value is
+   with `beta` (EUR/MWh per MW) ∈ {0.005, 0.011, 0.022}, central 0.011 (user
+   decision 2026-12-16 after review-13a H1; step 14), plus 0.016 as a named sensitivity
+   (was central 0.016 on 2026-12-14, step 11; before that {0.020, 0.0285, 0.040}).
+   0.011 is the SE3-controlled estimate with physical constraints (β_SE4 ≥ β_DK2 ≥ 0,
+   β_SE3 ≤ 0), 0.0105 [0.0049, 0.0204]. The paragraph below describes the step-11 0.016. The central value is
    spec (c) (baseline + DK1/DK2 wind) on eSett actual SE4 wind, on QHs whose spread
    24 h earlier was > €30, pooled Q4 2021–2026 with year FE
    (`data/market/beta_history.csv`). The low 0.010 is data-backed: the within-day
@@ -236,3 +239,9 @@ Cheap check before any SE3 park inventory (user decision 2026-12-16).
 - **Decision rule:** if the effect on SE4 (the page's area) and on SE3 is small (about 1–2 %),
   stop and add at most one caveat sentence. If it is large, propose a full SE3 inventory and a
   two-area slider to the user.
+
+### 14. Page β 0.011 → re-run sim, household bill, site
+User decision 2026-12-16 (review-13a H1). Add the constrained spec as a reproducible row in
+`data/market/beta_history.csv` (via history_beta.py). Sim β set {0.005, 0.011, 0.016,
+0.022}, page model central 0.011. Re-run the household bill, the export and the site copy
+(method text: why 0.011, what 0.016 was), and update the tests. Then an adversarial review.
