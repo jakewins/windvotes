@@ -221,3 +221,18 @@ Turn the price change into a November electricity bill for a typical SE4 detache
   uncapped); the bill is computed per draw and the median across draws is shown, per %.
 - **Site:** one line under the slider, "Novemberräkningen … X kr → Y kr", updating with
   the slider; method text for the house model. Numbers via tokens, tests pass.
+
+### 13. SE3 scoping: does refused SE3 wind matter? → `research/13-se3-scoping.md`
+Cheap check before any SE3 park inventory (user decision 2026-12-16).
+- **13a. β for SE3–SE2:** estimate the SE3–SE2 spread response per MW of SE3 wind, using eSett
+  actual SE3 wind as its own regressor (alongside SE4, rest-of-SE, DK1/DK2, DE wind, loads,
+  hour FE, year FE, pooled Q4 2021–2026, high-spread conditioning analogous to step 6, day-block
+  bootstrap). Re-estimate β_SE3 for SE4 wind with SE3 wind controlled (fixes review-10 H1).
+  Sanity: SE3 wind should move the SE3 price at least as much per MW as SE4 wind does.
+- **13b. Rough size:** a sourced rough total of refused SE3 wind (MW, onshore/offshore), from
+  veto reports (Westander / Svensk Vindenergi), Vindbrukskollen and government decisions. No
+  TOMLs. Apply the 13a β with a simple production proxy to get the order of magnitude for SE3
+  and SE4 prices at 50 % / 100 % built.
+- **Decision rule:** if the effect on SE4 (the page's area) and on SE3 is small (about 1–2 %),
+  stop and add at most one caveat sentence. If it is large, propose a full SE3 inventory and a
+  two-area slider to the user.

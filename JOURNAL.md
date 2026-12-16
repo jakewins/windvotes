@@ -1239,3 +1239,14 @@ Still open:
 - **Human browser checks:** eon.se grid prices, and a post-2016 confirmation that
   Energimyndigheten still classes air-to-water as elvärme (v).
 - **Proofreading:** `hero_bill` and `method`.
+
+## 2026-12-16 — lead: step 13 (SE3 scoping) dispatched
+
+The user asked whether adding SE3's refused parks to the slider would move prices notably
+more. We have not shown that. Step 10 only tested SE4 wind lowering SE3, and that β_SE3 is
+not trusted (review-10 H1). Agreed plan:
+1. A cheap β estimate for the SE3–SE2 spread on eSett SE3 wind.
+2. A rough, sourced total of refused SE3 capacity.
+3. An order-of-magnitude effect.
+Only if that is large do we build an inventory and a two-area slider. Spec is in TASK.md
+step 13. Author, then adversarial review.
