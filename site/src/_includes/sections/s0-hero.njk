@@ -16,7 +16,6 @@
     </div>
     <p class="no-js-only">{{ "bill_nojs" | t | safe }}</p>
     <p class="bill-detail">{{ "bill_detail" | t | safe }}</p>
-    <p class="assume">{{ "hero_assume" | t | safe }}</p>
 
     <figure class="fig">
       {% daily %}
@@ -26,7 +25,7 @@
           <li><span class="sw sw-actual"></span>{{ str.legend_actual }}</li>
           <li><span class="sw sw-se3"></span>{{ str.legend_se3 }}</li>
         </ul>
-        <p class="note">{{ str.daily_se3_note }}</p>
+        <p class="note">{{ "daily_se3_note" | t | safe }}</p>
         <details class="daily-data">
           <summary>{{ str.daily_table_summary }}</summary>
           <div class="table-wrap" id="daily-table">{% dailytable %}</div>

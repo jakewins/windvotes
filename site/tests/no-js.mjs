@@ -43,25 +43,24 @@ if (!/data-kt="sim#pct\/\{P\}"/.test(cap) || !/median/i.test(cap)) fail("daily t
 const hero = html.slice(html.indexOf('<header class="hero"'), html.indexOf("</header>"));
 const firstKey = (s) => (s.match(/data-k="([^"]+)"/) || [])[1];
 // editorial pass 2026-12-16: the model villa's November bill is the headline, prerendered at
-// 50 % with the actual bill struck through and the saving
+// 50 % with the actual bill struck through (the saving is in the detail line below)
 const billHero = (hero.match(/<p id="reactive"[^>]*>([\s\S]*?)<\/p>/) || [])[1] || "";
 if (!/class="bill-hero"/.test(hero)) fail("hero lacks the bill headline");
 if (!/<s>[\s\S]*data-k="household#electricity_cost_kr\/0"[\s\S]*<\/s>/.test(billHero)) fail("bill headline does not strike through the actual bill");
-for (const k of ["household#electricity_cost_kr/50", "household#saving_kr/50"]) {
-  if (!billHero.includes(`data-k="${k}"`)) fail(`bill headline lacks ${k}`);
-}
+if (!billHero.includes('data-k="household#electricity_cost_kr/50"')) fail("bill headline lacks the modelled bill");
 if (firstKey(billHero) !== "household#electricity_cost_kr/0") fail(`bill headline leads with ${firstKey(billHero)}`);
 const label = (hero.match(/<label id="slider-label"[^>]*>([\s\S]*?)<\/label>/) || [])[1] || "";
 if (!label.includes('data-k="sim#pct/50"')) fail("slider label lacks the live pct");
 const nojs = (hero.match(/<p class="no-js-only">([\s\S]*?)<\/p>/) || [])[1] || "";
 if (!nojs.includes('data-k="sim#pct/50"')) fail("no-JS line does not say which pct the bill shows");
 const detail = (hero.match(/<p class="bill-detail">([\s\S]*?)<\/p>/) || [])[1] || "";
+if (!detail.includes('data-k="household#saving_kr/50"')) fail("bill detail lacks the saving");
 if (!/luft\/vattenvärmepump/.test(detail) || !/utan elnät och energiskatt/.test(detail) || !detail.includes('href="#method"')) fail("bill detail lacks the house, the exclusions or the method link");
 if (!/html\.js \.no-js-only \{ display: none; \}/.test(css)) fail("no-JS line is shown with JS");
 const hc = sim.hero_central;
-const assume = (hero.match(/<p class="assume">([\s\S]*?)<\/p>/) || [])[1] || "";
-if (!assume.includes(`data-k="sim#variants/${hc.variant}/cases/${hc.case}/share_qh_total_beyond_observed/50"`)) fail("assumption line lacks the total-wind extrapolation share");
-if (!assume.includes('href="#method"')) fail("assumption line does not link to the method");
+// editorial pass 2026-12-16: the 2 GW assumption is one sentence at the end of the chart note
+const note = (hero.match(/<p class="note">([\s\S]*?)<\/p>/) || [])[1] || "";
+if (!note.includes('data-k="sim#observed_se4_wind_max_mw"') || !/förutsätter/.test(note)) fail("chart note lacks the 2 GW assumption");
 if (hero.includes("/share_qh_beyond_observed/")) fail("hero uses the added-alone extrapolation share (review 6 M1)");
 for (const k of [...hero.matchAll(/data-k="sim#variants\/([^/]+)\/cases\/([^/]+)\/(?:rules\/([^/]+)\/)?/g)]) {
   if (k[1] !== hc.variant || k[2] !== hc.case || (k[3] && k[3] !== hc.beta)) fail(`hero shows another model: ${k[0]}`);

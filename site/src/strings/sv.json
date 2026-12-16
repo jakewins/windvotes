@@ -4,7 +4,6 @@
     "description",
     "h1",
     "lede",
-    "hero_assume",
     "daily_title",
     "daily_desc",
     "daily_bar",
@@ -37,8 +36,7 @@
   "h1": "Hade elen i SE4 varit billigare om de stoppade vindkraftsparkerna hade byggts?",
   "lede": "Elen i SE4, södra Sverige, var oftast dyrare än i SE3. Samtidigt har kommuner, domstolar och regeringen stoppat vindkraft som skulle ha anslutits i SE4. Vad hade hänt med priset om fler av parkerna hade byggts?",
   "slider_label": "Om så här många vindparker inte stoppats: <strong>[[sim#pct/{P}|pctpt]]</strong> ([[sim#variants/{V}/n_parks_at_pct/{P}|int]] av [[sim#variants/{V}/n_parks|int]])",
-  "hero_bill": "Novemberräkningen: <s><span class=\"vh\">i verkligheten </span>[[household#electricity_cost_kr/0|int]] kr</s> <strong><span class=\"vh\">, med fler vindparker </span>[[household#electricity_cost_kr/{P}|int]] kr</strong> <span class=\"bill-diff\">([[household#saving_kr/{P}|int]] kr mindre)</span>",
-  "hero_assume": "Beräkningen förutsätter att effekten av mer vind på priset fortsätter även när SE4 har mer än cirka [[sim#observed_se4_wind_max_mw|gw1]] GW vind. Mer än så har SE4 nästan aldrig haft (som mest [[wind-spread#history_max_se4_wind_mw|gw2]] GW under höstarna [[wind-spread#source/first_year|year]]–[[wind-spread#source/last_year|year]]), så där är effekten knappt mätt. Med så här många parker hade SE4 haft mer vind än så under [[sim#variants/{V}/cases/{C}/share_qh_total_beyond_observed/{P}|pct0]] av kvartarna. <a href=\"#method\">Så räknade vi ↓</a>",
+  "hero_bill": "Novemberräkningen: <s><span class=\"vh\">i verkligheten </span>[[household#electricity_cost_kr/0|int]] kr</s> <strong><span class=\"vh\">, med fler vindparker </span>[[household#electricity_cost_kr/{P}|int]] kr</strong>",
   "daily_title": "Dygnets högsta elpris i SE4, per dag",
   "daily_y": "€/MWh",
   "daily_desc": "Om {pct} av parkerna hade byggts: dygnets högsta pris i SE4 i snitt {mean} €/MWh i stället för {actual} €/MWh, {thr} €/MWh eller mer lägre under {n} av {days} dagar.",
@@ -54,7 +52,7 @@
   "legend_bars": "om parkerna hade byggts (medianen av de slumpade urvalen)",
   "legend_actual": "i verkligheten",
   "legend_se3": "SE3, dygnets högsta pris",
-  "daily_se3_note": "I modellen kan SE4 som bäst få samma pris som SE3, så staplarna hamnar sällan under den blå linjen.",
+  "daily_se3_note": "I modellen kan SE4 som bäst få samma pris som SE3, så staplarna hamnar sällan under den blå linjen. Beräkningen förutsätter att effekten av mer vind på priset fortsätter även när SE4 har mer än cirka [[sim#observed_se4_wind_max_mw|gw1]] GW vind.",
   "source_sim": "Källa: egen simulering, [[sim#k_draws|int]] slumpade urval av parker per läge, på Nord Pool day-ahead-priser [[sim#period/first_day_local|date_dm]]–[[sim#period/last_day_local|date]].",
   "download": "Ladda ner",
   "how_link": "Så räknade vi ↓",
@@ -144,5 +142,5 @@
   "footer_repo": "Källkod och data",
   "footer_licence": "Licens: TODO (bestäms före publicering).",
   "bill_nojs": "Om [[sim#pct/{P}|pctpt]] av de stoppade vindparkerna hade byggts ([[sim#variants/{V}/n_parks_at_pct/{P}|int]] av [[sim#variants/{V}/n_parks|int]]).",
-  "bill_detail": "Modellerat pris för en villa med luft/vattenvärmepump. Det är elpriset och elhandlarens påslag med moms, utan elnät och energiskatt, för den som har kvartspris. <a href=\"#method\">Så räknade vi ↓</a>"
+  "bill_detail": "Modellerat pris för en villa med luft/vattenvärmepump blir [[household#saving_kr/{P}|int]] kr lägre. Det är elpriset och elhandlarens påslag med moms, utan elnät och energiskatt, för den som har kvartspris. <a href=\"#method\">Så räknade vi ↓</a>"
 }

@@ -1513,3 +1513,14 @@ User edits to the hero:
   disclosure chevron. It points right when closed and turns down when open, is
   link-coloured with an underline on hover, and has no animation under reduced motion. The
   native marker was hidden by `display: flex`.
+
+## 2026-12-16 — lead: editorial pass 3
+
+- **Saving moved:** "(x kr mindre)" moved from the hero into the detail line: "Modellerat
+  pris för en villa med luft/vattenvärmepump blir x kr lägre. …" I used "lägre", not
+  "mindre", because the subject is a price.
+- **2 GW caveat paragraph removed:** its first sentence now ends the note under the daily
+  chart. The share of quarter-hours beyond the observed range is no longer in the hero.
+  Review-6 M1 and review-11 asked for that in the hero, but the user's editorial decision
+  overrides. The method text and "Vems nej?" still carry it. The no-js test now requires
+  the assumption sentence in the chart note.
