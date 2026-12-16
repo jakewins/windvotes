@@ -1,0 +1,612 @@
+{
+ "sylen": {
+  "kind": "offshore-eez",
+  "note": "zone low (leans SE2); refusal high: Bothnian Sea, 'i höjd med elområde 2' (MKB); export corridors to the SE2 coast; only Svk's Tierp/Mehedeby point (taken by Fyrskeppet) is SE3; refused on defence 2026-07-16",
+  "name": "Sylen (Svea Vind Offshore)"
+ },
+ "gavle-ost": {
+  "kind": "offshore-eez",
+  "note": "zone low (leans SE2); refusal high: no stated connection point (Mehedeby SE3 vs Fallviken/Söderhamn SE2); may partly overlap granted Fyrskeppet; defence 2026-07-16",
+  "name": "Gävle Öst Havsvindpark (Gävle EW / Ørsted)"
+ },
+ "langgrund": {
+  "kind": "offshore-territorial",
+  "note": "zone high; refusal high: government 2024-03-21 (KN2023/04467) declined to override the vetoes of 4 of 5 kommuner (Skärgården: 'Det kommunala vetot avgjorde'), so decided_by = municipality; decision text not online; MW est possibly low (3.0–3.7 GW, see NEEDS SIGN-OFF)",
+  "name": "Långgrund (Svea Vind Offshore)"
+ },
+ "mareld": {
+  "kind": "offshore-eez",
+  "note": "zone high; refusal high: Länsstyrelsen: production 'i elområde 3'; defence 2026-07-16; floating",
+  "name": "Mareld (Mareld Green Energy / Freja Offshore)"
+ },
+ "dyning": {
+  "kind": "offshore-eez",
+  "note": "zone high; refusal high: Sörmland/Östergötland coast, Svk zone 6 (Oxelösund); defence 2024-11-04; turbine count unknown",
+  "name": "Dyning (Freja Offshore)"
+ },
+ "skidbladner": {
+  "kind": "offshore-eez",
+  "note": "zone high; refusal high: Svk 'Stockholm Södra' cluster; defence; overlap with Erik Segersäll confirmed (EMODnet polygons share ~530 km²); not counted (tie, larger)",
+  "name": "Skidbladner (Eolus)"
+ },
+ "baltic-offshore-delta-north": {
+  "kind": "offshore-eez",
+  "note": "zone high; refusal high: Svk zone 7 (Stockholm); defence; relaunched by Zephyr 2026 on same area (future row would share site)",
+  "name": "Baltic Offshore Delta North (Statkraft)"
+ },
+ "najaderna": {
+  "kind": "offshore-eez+territorial",
+  "note": "zone high; refusal high: landfall Östhammar/Älvkarleby/Gävle, Svk point Tierp; defence; partly overlaps Olof Skötkonung",
+  "name": "Najaderna (Eolus)"
+ },
+ "erik-segersall": {
+  "kind": "offshore-eez",
+  "note": "zone high; refusal high: same Svk cluster as Skidbladner; defence; MW only secondary (1.5 GW 'first phase'); counted as the smaller nameplate of gotska-sandon-north (overlap confirmed, EMODnet)",
+  "name": "Erik Segersäll (Deep Wind Offshore)"
+ },
+ "olof-skotkonung": {
+  "kind": "offshore-eez",
+  "note": "zone medium-high; refusal high: developer: 'bidding zone SE3'; Svk point Tierp/Mehedeby; defence; counted over Najaderna (tie, smaller)",
+  "name": "Olof Skötkonung (Deep Wind Offshore)"
+ },
+ "pleione": {
+  "kind": "offshore-eez",
+  "note": "zone medium-high; refusal high: 'anslutas till Gotland eller Sveriges fastland' (both SE3 options); defence",
+  "name": "Energipark Pleione (OX2/Ingka)"
+ },
+ "vastvind": {
+  "kind": "offshore-eez+territorial",
+  "note": "zone high; refusal high: grid Tjörn/Hisingen; defence; no overlap with Poseidon after Poseidon Syd dropped; Öckerö also vetoed its 14",
+  "name": "Västvind (West Wind Offshore / Eolus)"
+ },
+ "simpevarp-havsvindpark": {
+  "kind": "offshore-territorial",
+  "note": "zone high; refusal medium: grid Ekhyddan/Misterhult (SE3); no KF decision found; developer 'inväntar bättre kommunala förutsättningar' (lead #11)",
+  "name": "Simpevarp havsvindpark (Cloudberry)"
+ },
+ "vanerhavet": {
+  "kind": "lake",
+  "note": "zone high; refusal medium: Vänern; pre-samråd stance; developer paused citing the kommun (lead #11)",
+  "name": "Vindpark Vänerhavet (Cloudberry)"
+ },
+ "hakefjord": {
+  "kind": "offshore-territorial",
+  "note": "zone high; refusal high: MMD M 1130-13 avslag 2014-12-17, MÖD no PT 2015-04-15; riksintressen; kommuner were for it",
+  "name": "Hakefjord (Göteborg Energi)"
+ },
+ "marviken": {
+  "kind": "offshore-territorial",
+  "note": "zone high; refusal high: MMD M 2728-15 avslag on the merits (nature, friluftsliv, defence), laga kraft",
+  "name": "Vindpark Marviken (Kolmårdsvind)"
+ },
+ "ljungskile-norra": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag pga veto 2014-03-03; Chalmers 5/5 veto; VBK TIO258",
+  "name": "Vindpark Ljungskile Norra (Rabbalshede Kraft)"
+ },
+ "ljungskile-hoven": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag pga veto 2014-03-03; VBK TIO84",
+  "name": "Vindpark Ljungskile Hoven (Rabbalshede Kraft)"
+ },
+ "stenshult-uddevalla": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag pga veto 2014-03-03; VBK TIO1356 (TIO922 = earlier samråd layout)",
+  "name": "Vindpark Stenshult (Rabbalshede Kraft)"
+ },
+ "naverstad-sogard": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: change application on unbuilt 2011 permit (lead #7); MPD avslag, 'kommunens veto'; VBK TIO1223/TIO225",
+  "name": "Sögårdsfjället change application 12×180 m (Rabbalshede)"
+ },
+ "hacksvik": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag pga veto 2014-05-06; VBK TIO561/920",
+  "name": "Håcksvik (Gamesa)"
+ },
+ "gullered-hogshult": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag pga veto 2014-09-18; VBK TIO808 (+TIO635 samråd 2010); same site as Ekesbo (out of scope), counted member",
+  "name": "Gullered/Högshult (Green Extreme)"
+ },
+ "brataparken": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: VBK only: MPD Bifall 2013-06-14, appeal Avslag 2014-02-03; reason not found; VBK TIO1218",
+  "name": "Bråtaparken (CRC Vindkraft)"
+ },
+ "forshalla-hede": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: veto on 12, cut to 5, then withdrawn; MPD avskrivning 2015-03-23 'pga kommunalt veto'; VBK TIO919",
+  "name": "Vindpark Forshälla (Rabbalshede Kraft)"
+ },
+ "vavra-berg": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: VBK TIO1200 avslag 2015-01-23; refuser and grounds unknown; not in Darpö/Chalmers",
+  "name": "Vindpark Vävra Berg (Rabbalshede Kraft)"
+ },
+ "burasen": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD granted 2015-03-20, MMD M 1494-15 refused (storlom, tjäder, nattskärra); VBK TIO192; counted (tie, smaller)",
+  "name": "Buråsen (Rabbalshede Kraft)"
+ },
+ "oxhagen": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag pga veto 2015-03-23; no VBK area",
+  "name": "Oxhagen (Oxhagens Vind)"
+ },
+ "vindasen": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: VBK TIO1000 MPD Avslag 2015-05-16; likely veto (nämnd 'avstyrker'), could be avvisning; not in Darpö/Chalmers",
+  "name": "Vindåsen"
+ },
+ "holmevattnet": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD granted 2015, MÖD M 1413-16 refused (tjäder, smålom); new hybrid park in samråd 2025 on site; VBK TIO1058/1276",
+  "name": "Vindpark Holmevattnet (Rabbalshede Kraft)"
+ },
+ "vartofta": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD granted 1, MMD M 2752-15 refused (Vartoftasjön birds); Chalmers/Darpö mislabel it 'Varberg'; VBK TIO879",
+  "name": "Vartofta Gård (Eolus)"
+ },
+ "larkeskogen": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD granted 5, MMD M 19-16 refused (osprey); VBK TIO491",
+  "name": "Lärkeskogen (Wallenstam/Eolus)"
+ },
+ "nordbillingen": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag 2015 (migrating birds), MMD M 680-15 upheld; VBK TIO261",
+  "name": "Nord Billingen (Vallebygdens Vind)"
+ },
+ "bustorp": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag 2011 (Såtenäs), government rejected appeal 2016-10-13 (defence); VBK TIO121",
+  "name": "Bustorp (Eolus)"
+ },
+ "fyrskog": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD granted 6, MMD M 4678-16 refused (tjäder, osprey, bats); VBK TIO272",
+  "name": "Vindkraftpark Fyrskog (Gothia Vind)"
+ },
+ "stigared": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag pga veto 2018-12-19; shares VBK area TIO1099 with Boarp (kept separate: two filings); Gästared 2026 (Contellus) is a re-application on this site and is counted instead (tie, smaller)",
+  "name": "Stigared (Vattenfall)"
+ },
+ "berg-vastra-lilla-edet": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: PBL bygglov refused 2012; MÖD P 1433-15 (2015) avslår; VBK TIO94 appeal avslag 2019-02-26; chain not fully reconstructed",
+  "name": "Berg Västra (Fr Ramström Vind)"
+ },
+ "boarp-ulricehamn": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: VBK TIO1099 MPD Avslag 2019-01-11 + Chalmers 25/25 veto; not the Vaggeryd Boarp",
+  "name": "Boarp vindkraftpark (Vattenfall)"
+ },
+ "ed-sv": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD Bifall 2020-03-06 (so kommun tillstyrkte), MMD M 1625-20 avslag 2021-04-19 (tjäder); NOT a veto; VBK TIO204",
+  "name": "Ed SV / Buråsen re-application (Rabbalshede Kraft)"
+ },
+ "skottfjallet": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: KF veto 2021-09-28 annulled by Förvaltningsrätten 2021-12 (Bohusläningen: 'Det beslut som tagits är olagligt'); no new decision and no permit found; not in VBK (only the 2012 permit TIO655, inte aktuellt); Chalmers 8/8 veto (2021). Reviewer: refusal weak, lead may move to Uncertain",
+  "name": "Skottfjället new application (Arise)"
+ },
+ "vastra-kinneskogen": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD granted 12 (2017); kommuner withdrew tillstyrkan; MMD refused, MÖD M 10193-19 upheld 2021-02-19; VBK TIO206",
+  "name": "Västra Kinneskogen (Vasa Vind)"
+ },
+ "fagremo-2022": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium-high: VBK TIO347 MPD Bifall 2020, appeal Avslag 2022-08-11; tjäder per MT snippet; distinct from granted Fägremo (TIO144)",
+  "name": "Fägremo 240 m (Rabbalshede Kraft)"
+ },
+ "vassberg": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: VBK TIO1284 MPD Avslag 2024-06-11, status Överklagad: final: no (lead #4); kommun tillstyrkte; grounds unknown. **final: no (appeal pending)**",
+  "name": "Våssberg (Zephyr)"
+ },
+ "ommaberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Chalmers 2026 Nej 2024-06; application withdrawn summer 2024; successor Energipark Tranemo (TIO357) in samråd; VBK TIO1265",
+  "name": "Ommaberget (Zephyr)"
+ },
+ "bjallhogen": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Chalmers 2026 Nej 2025-05 + Westander 2025; VBK TIO351 inte aktuellt",
+  "name": "Bjällhögen (RES)"
+ },
+ "klinthogen": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: Chalmers 2026 Nej + Dals-Ed KS 2025-04-23; VBK TIO1285 still Samråd, no continuation found (lead #5)",
+  "name": "Klinthögen (Fortum)"
+ },
+ "lugnasberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Chalmers 2026 Nej 2025-04 + Westander 2025 'Före samråd Veto'; not in VBK",
+  "name": "Lugnåsberget (Cloudberry)"
+ },
+ "gastared": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: KF avstyrkte 2026-05-21; VBK TIO1298 MPD Avslag 2026-06-29; inside the Stigared area (re-application), counted over Stigared (tie, smaller)",
+  "name": "Vindpark Ulricehamn / Gästared (Contellus)"
+ },
+ "hovero": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium-high: developer withdrew 2026-11-06 citing the kommun's view; VBK TIO1208 ANS_ATER 2026-11-17",
+  "name": "Höverö (Tekniska verken)"
+ },
+ "mohultet": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag pga veto 2014-06-12; VBK TIO1160; same site as Botilsäter (TIO340 inside TIO1160), not counted (tie, larger)",
+  "name": "Mohultet (Eolus)"
+ },
+ "botilsater": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag pga veto 2014-06-12; VBK TIO340; inside the Mohultet area, counted (tie, smaller)",
+  "name": "Botilsäter (Eurowind)"
+ },
+ "gravlingkullarna": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Chalmers 18/18 veto; withdrawn 2015-11-26 the day S announced its no; VBK TIO1260",
+  "name": "Grävlingkullarna (Stena/SR Energy)"
+ },
+ "kungbergen": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium-high: Chalmers 18/18 veto only; withdrawn 2016-03-03; VBK TIO1023",
+  "name": "Kungbergen (Eolus)"
+ },
+ "stomne": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Chalmers 15/15 veto; withdrawn 2020-06-11; VBK TIO236",
+  "name": "Stömne (Stena/SR Energy)"
+ },
+ "borgvik": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Chalmers 2026 'Grums ... Borgvik 2025-06 Nej'; Fortum withdrew 2025-06; not in VBK",
+  "name": "Borgvik (Fortum)"
+ },
+ "bjornetjarnsberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium-high: KS proposed avstyrkan; application withdrawn 2025-10-07 before KF; Westander 2025 Eda veto; VBK TIO544",
+  "name": "Björnetjärnsberget (Cloudberry)"
+ },
+ "eriksbratberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: KS avstyrkte 2026-02-18, withdrawn 2026-02-24; new samråd 'Erikbråtberget 2' (TIO1403) 2026-11 on same site = re-application, not a refusal",
+  "name": "Eriksbråtberget (LandInfra)"
+ },
+ "trysslinge": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag pga veto 2015-02-25; no VBK area",
+  "name": "Trysslinge / Svartå (Nordisk Vindkraft)"
+ },
+ "nyckelhult": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag pga veto 2015-10-21 (re-decision after MMD M 19-15)",
+  "name": "Nyckelhult, Skogaholm 5:1 (Gamesa)"
+ },
+ "odensvi-hallsberg": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag 2023-03-01 (bats), MMD avslag autumn 2024; kommun positive; VBK TIO320",
+  "name": "Odensvi (SR Energy)"
+ },
+ "hagasen": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium-high: KF no 2025-10-27 (secondary sources); VBK TIO1225 still Samråd; Westander 2025 lists under Värmland",
+  "name": "Hagåsen near Gryten (Eolus)"
+ },
+ "algfallet": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: referendum 62 % no 2025-11-09; no formal KF decision found; Westander 2025 'Nora Samråd Veto' (11); VBK TIO844 Samråd",
+  "name": "Älgfallet (Cloudberry/Sveaskog)"
+ },
+ "tretjarnsberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: kommun document: OX2 stopped samråd because the majority would say no; KS avstyrkan proposed 2022-03-21; VBK TIO22",
+  "name": "Tretjärnsberget (OX2)"
+ },
+ "vrenninge": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: Chalmers 2026 only (Sala Nej 2025-06); VBK TIO901 Samråd",
+  "name": "Vrenninge (Galileo Empower)"
+ },
+ "kranshallarna": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: developer withdrew after parties said they would say no (SVT, 2026; the article does not name the project or developer, only a park 'between Skultuna and Surahammar'); no formal vote; VBK TIO453 has no withdrawal date",
+  "name": "Kranshällarna energipark, Skultuna (Rabbalshede)"
+ },
+ "rossberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD granted 9 (2011), MÖD M 2504-13 refused 2014-04-03 (golden eagle); kommun tillstyrkte; VBK TIO159",
+  "name": "Rossberget m.fl. (Dala Vind)"
+ },
+ "sundborn": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: government (Löfven II) 2019-10-03, world-heritage riksintresse; HFD 6702-19 upheld 2020; VBK TIO1335",
+  "name": "Sundborn Windpark"
+ },
+ "skansen-2021": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Chalmers 26/26 veto; applied 2020-10, withdrawn 2021-01-28 before decision; VBK TIO823",
+  "name": "Skansen 1st application (Tekniska verken)"
+ },
+ "uvberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: Chalmers 2026 only; not in VBK; size (10 turbines, 45 MW est) rests on an opposition website",
+  "name": "Uvberget (Zephyr)"
+ },
+ "siksberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: KF 2024-06-24 refused tillstyrkan; MPD avslag 2025-06-17; Siksberget 2 (TIO1072) samråd 2025-09 = re-application; VBK TIO1178",
+  "name": "Siksberget (SR Energy)"
+ },
+ "rosberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: applied 2025-04-30, Chalmers 2026 Nej, withdrawn 2025-06-19; Galileo reworking to 16 (re-application if filed); VBK TIO1187",
+  "name": "Rosberget Vind (Galileo Empower)"
+ },
+ "hissberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: Westander 2025 lists Gagnef 3 × \"Samråd Veto\" (+1 Ansökan = Rosberget) and Leksand 2 × \"Samråd Veto\"; the three Gagnef samråd projects in VBK are Hissberget, Långsberget and Lejmyran (identification inferred); Gagnef said no to all large-scale wind 2025-10-09; Gagnef samrådsredogörelse 2026-03: \"De övriga projekten kom aldrig så långt med en formell ansökan\". VBK still Samråd, no continuation found (lead #5). **Added by reviewer** (from Uncertain); VBK TIO622",
+  "name": "Hissberget (Vasa Vind)"
+ },
+ "langsberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: Westander 2025 lists Gagnef 3 × \"Samråd Veto\" (+1 Ansökan = Rosberget) and Leksand 2 × \"Samråd Veto\"; the three Gagnef samråd projects in VBK are Hissberget, Långsberget and Lejmyran (identification inferred); Gagnef said no to all large-scale wind 2025-10-09; Gagnef samrådsredogörelse 2026-03: \"De övriga projekten kom aldrig så långt med en formell ansökan\". VBK still Samråd, no continuation found (lead #5). **Added by reviewer** (from Uncertain); VBK TIO1105",
+  "name": "Långsberget (Vasa Vind)"
+ },
+ "lejmyran": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: Westander 2025 lists Gagnef 3 × \"Samråd Veto\" (+1 Ansökan = Rosberget) and Leksand 2 × \"Samråd Veto\"; the three Gagnef samråd projects in VBK are Hissberget, Långsberget and Lejmyran (identification inferred); Gagnef said no to all large-scale wind 2025-10-09; Gagnef samrådsredogörelse 2026-03: \"De övriga projekten kom aldrig så långt med en formell ansökan\". VBK still Samråd, no continuation found (lead #5). **Added by reviewer** (from Uncertain); VBK TIO969",
+  "name": "Lejmyran (Galileo Empower)"
+ },
+ "garpenberg": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Avesta KF rejected 2025-09/10; developer withdrew; VBK TIO131",
+  "name": "Garpenberg (Fornybar by Eolus Hydro REIN)"
+ },
+ "skansen-2025": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: KS 2025-11-10 proposed avstyrkan; MPD avslag 2026-02-12; VBK TIO221; counted (further in permitting than 2021)",
+  "name": "Skansen II (Tekniska verken)"
+ },
+ "trollugnsberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Smedjebacken KS 2025-12-09 would not tillstyrka (referring to KF § 41/2024); MPD avslag 2026-01-08, appeal avslag 2026-06-01 (VBK TIO1031, laga kraft 2026-06-01); = Westander 2025 'Smedjebacken Ansökan Veto'. Reviewer: refuser and MW corrected",
+  "name": "Trollugnsberget (OX2)"
+ },
+ "styggtjarnsberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: Chalmers 2026 Norberg Nej 2025-06; S Smedjebacken no; VBK TIO862 Samråd",
+  "name": "Styggtjärnsberget (Eolus/Hydro REIN)"
+ },
+ "halsingeskogen": {
+  "kind": "onshore",
+  "note": "zone medium; refusal high: Ovanåker split, VBK ELID SE3, no grid source; MPD bifall 2020-06-18, appeal avslag 2022-07-05; VBK LAGAKRAFT 2023-03-23 (a further appeal probably ended then); VBK TIO773",
+  "name": "Hälsingeskogen, Svabensverk (Stora Enso, then OX2)"
+ },
+ "rummelberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: Hofors veto covers its 7 of 11; VBK TIO1007 still Samråd",
+  "name": "Rummelberget (Vasa Vind)"
+ },
+ "galmsjomyran": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: MPD avslag 2025-06-05 on Försvarsmakten objection; final: no (with government since 2025-11); Sandviken KF Ja; VBK TIO791. **final: no (pending with government)**",
+  "name": "Galmsjömyran (OX2 / NAS Projects)"
+ },
+ "stormossen-sandviken": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Hofors KF veto 2024-06-25 (its 16); Sandviken veto ~2026-03-30 (date medium); withdrawn 2026-06-29; VBK TIO108",
+  "name": "Stormossen (wpd)"
+ },
+ "stormyran": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: trade press only; KF date unconfirmed; VBK TIO955 Samråd",
+  "name": "Stormyran (Vindr)"
+ },
+ "flottskar": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: VBK TIO797 avslag 2020-12-18 and 2021-06-08; grounds unknown",
+  "name": "Flottskär (Vindströmmen)"
+ },
+ "vasterlisa": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: ruling coalition announced veto 2024-03-01 (kommun press release; a pledge, no formal decision); fits Westander Stockholm 1/8 and Chalmers 2026 'Nej'; VBK TIO353 still Samråd under Aneo",
+  "name": "Västerlisa / Länna (VKS → Aneo)"
+ },
+ "anhammar": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag pga veto 2017-03-10; VBK TIO819",
+  "name": "Ånhammar (Eolus)"
+ },
+ "stora-uvberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: majority stop 2024-03-01, withdrawn 2024-03-13; VBK TIO734",
+  "name": "Stora Uvberget, Näshulta (RES)"
+ },
+ "hogaberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: developer withdrew 2025-08 citing no political support; Westander 2025 Flen veto (11); VBK TIO1238",
+  "name": "Högaberget (SR Energy)"
+ },
+ "groninge": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Chalmers 18/18 veto; VBK TIO600 withdrawn 2014-09-29",
+  "name": "Gröninge (E.ON/RWE)"
+ },
+ "skonero": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD granted 4, MMD M 4183-16 refused 2017-12-15 (birds); VBK TIO842",
+  "name": "Kärnhult/Skönero (TeraVind)"
+ },
+ "haljelot": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MÖD M 4319-17 2018-05-18 quashed permit (white-tailed eagle); VBK TIO1028 (+TIO83/40/858)",
+  "name": "Häljelöt / Söderköping–Valdemarsvik (Söderköping Vind)"
+ },
+ "vikbolandet": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MMD 2020-02-24 (aviation, eagles), MÖD no PT 2020-09-30; VBK TIO420",
+  "name": "Vikboland Vind (Wind4shore)"
+ },
+ "hycklinge-2019": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Chalmers 8/8 veto; VBK TIO249 withdrawn 2021-04-07; counted (tie, smallest of kinda-horn)",
+  "name": "Flytthem/Hycklinge 1st application (Fred. Olsen)"
+ },
+ "hogsjon": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: Holmen withdrew 2022-05-05 after KF majority announced veto; Chalmers 14/14 veto; VBK TIO27",
+  "name": "Högsjön (Holmen)"
+ },
+ "morkulleberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: VBK TIO106 avslag 2021-11-02 and 2022-04-26; Chalmers: not veto; grounds unknown",
+  "name": "Östkinds häradsallmänning / Morkulleberget (Ramström)"
+ },
+ "klintaberget": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: KF veto intent 2022-11-28, avstyrkan 2023-04-24; MPD avslag 2023-06-19; VBK TIO902",
+  "name": "Klintaberget (Holmen)"
+ },
+ "mortsjo": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: Chalmers 2026 Appendix 3 only (Finspång Nej 2024-04); the 2023 samråd layout is 12 × 270 m (INDEX had 26 from the Westander residual); Finspång TÖP vind 2025 has no suitable areas; VBK TIO897 inte aktuellt",
+  "name": "Mörtsjö (SR Energy)"
+ },
+ "hycklinge-2024": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: KF did not tillstyrka 2025-10; withdrawn 2025-11-17; VBK TIO28",
+  "name": "Vindpark Hycklinge re-application (Fred. Olsen)"
+ },
+ "vindpark-ostergotland": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: KS 2025-08-18 proposed avstyrkan; withdrawn 2025-09-03; overlaps Häljelöt area; VBK TIO15",
+  "name": "Vindpark Östergötland (Fifalla)"
+ },
+ "orreklint": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Västervik Nej 2024-12 (Chalmers 2026); Åtvidaberg KF no 2025-10 on remaining 7; withdrawn 2025-11-14; VBK TIO654 (merged r4+r5)",
+  "name": "Vindpark Orreklint (Fred. Olsen)"
+ },
+ "orserum": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag pga veto 2014-06-25; VBK TIO408; Mällby lies inside the area",
+  "name": "Örserum / Bunnström (E.ON/RWE)"
+ },
+ "gunnilstorp-tranhult": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Chalmers 23/23 veto; VBK TIO1212 withdrawn 2015-08-17 (+TIO895, TIO245); all ELID SE3; same site as Ingarp (out of scope), counted (further in permitting)",
+  "name": "Gunnilstorp/Tranhult (Kraftö)"
+ },
+ "kullboarp": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag pga veto 2015-09-23; VBK TIO1029 ELID SE3 (Vetlanda split)",
+  "name": "Kullboarp / Ökna-Kopparp (Green Extreme)"
+ },
+ "palsbo-sandsebo": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag 2015-03-31 (birds), MMD M 1797-15 2016-02-29; VBK TIO541 ELID SE3 (Gislaved split)",
+  "name": "Palsbo / Sandsebo 2:13 (E.ON/RWE)"
+ },
+ "amjolkesbo-2017": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MMD M 1192-17 2017-12-18 read kommun as not tillstyrka; Chalmers 3 veto; VBK TIO243",
+  "name": "Åmjölkesbo 4:2 1st application (Billyvind)"
+ },
+ "bordsjo": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: VBK TIO581 MPD Bifall 2019, appeal Avslag 2021-02-10 (birds per MÖD M 610-21 mention); Chalmers 14 not veto",
+  "name": "Bordsjö vindbrukspark (BayWa)"
+ },
+ "hjartsola-2021": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: VBK TIO596 MPD Avslag 2021-09-08; grounds unknown (Chalmers: not veto)",
+  "name": "Hjärtsöla 1st application (Billyvind)"
+ },
+ "margreteholm-ryfors": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Chalmers 9/9 veto (2022); new application on the unbuilt 2013 Ryfors site (TIO620)",
+  "name": "Margreteholm / Ryfors vindbrukspark"
+ },
+ "mallby": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: VBK TIO610 MPD Avslag 2023-04-26; reason unknown (possibly veto); counted over Örserum (tie, smaller)",
+  "name": "Mällby (Fr. Ramström Vind)"
+ },
+ "hjartsola": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: VBK TIO1067 MPD Avslag 2023-11-08, appeal Avslag 2024-08-30; grounds unknown; counted (further)",
+  "name": "Hjärtsöla re-application (Billyvind)"
+ },
+ "amjolkesbo": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Vetlanda Nej 2024-12; MPD avslag 2025-04-28; appeal avslag 2025-06-17; VBK TIO889; counted (tie, smaller)",
+  "name": "Åmjölkesbo re-application (Billyvind)"
+ },
+ "ingarp": {
+  "kind": "onshore",
+  "note": "zone medium; refusal high: not in VBK; Gnosjö split, neighbours SE3; SE4 index excluded it as SE3-likely",
+  "name": "Vindpark Ingarp (Galileo Empower)"
+ },
+ "kungshult": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: Westander 2025 'Tranås Ansökan Veto'; MPD avslag 2026-02-11; VBK TIO472",
+  "name": "Kungshult (Tekniska verken)"
+ },
+ "avro": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag 2014 (birds), not appealed; VBK TIO1309 ELID SE3 (Oskarshamn split)",
+  "name": "Ävrö 1:16 (E.ON)"
+ },
+ "tribbhult": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: KF withdrew tillstyrkan 2021-11-22; MÖD M 5427-22 refused all 2023-08-11; VBK TIO235",
+  "name": "Tribbhult (Statkraft)"
+ },
+ "stora-vadern": {
+  "kind": "onshore",
+  "note": "zone medium-high; refusal high: VBK TIO1148 ELID SE3 (Oskarshamn split; SE4 index left it out as SE3); withdrawn 2024-03-20 after KSAU proposed avstyrkan",
+  "name": "Stora Vädern / Bråbo (Fred. Olsen)"
+ },
+ "vastra-tjust": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: Chalmers 2026 only; not in Westander 2025 list; VBK TIO518 Samråd",
+  "name": "Västra Tjust (Vattenfall)"
+ },
+ "boge": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD avslag 2015, MMD Nacka 2016-06-02 (white-tailed eagle), MÖD no PT; VBK TIO429",
+  "name": "Vindpark Boge (Boge Vindbruk)"
+ },
+ "forsviden-norra": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD granted 5, MMD M 528-15 refused 2016-06-23 (eagle); VBK TIO191; separate site from Forsviden Södra (reviewer: VBK polygons do not overlap)",
+  "name": "Forsviden Norra / Vindpark Forsvidar (wpd)"
+ },
+ "forsviden-sodra": {
+  "kind": "onshore",
+  "note": "zone high; refusal high: MPD granted 11, MMD M 4376-18 refused 2020-03-31, MÖD no PT; VBK TIO934; separate site from Forsviden Norra (VBK polygons do not overlap; reviewer set counted = yes); Forsviden 2024 (TIO1301) lies inside this area",
+  "name": "Forsviden Södra (Forsviden Vind)"
+ },
+ "nasudden-ost": {
+  "kind": "onshore",
+  "note": "zone high; refusal medium: MPD avslag 2024-10-18 on defence (lead #3); VBK TIO525 LAGAKRAFT 2025-02-24 (final); repowering of 19 existing turbines: MW is the NET estimate 24 (gross 33.6)",
+  "name": "Näsudden Öst repowering (Vattenfall)"
+ },
+ "ekesbo": {
+  "kind": "onshore",
+  "name": "Ekesbo",
+  "note": "zone high; refusal high: MPD avslag pga kommunalt veto 2014-05-28 (Darpö); VBK TIO1114; 63 % of the area inside Strängsered (TIO383, granted 2026-01-20, under appeal); wholly inside Gullered (same site_group)"
+ },
+ "galleraberget": {
+  "kind": "onshore",
+  "name": "Galleråberget",
+  "note": "zone high; refusal medium: a KS majority (all seven parties that replied) said no in samråd (SR 2026-01-19, SVT 2026-01-23); no formal decision found; Försvarsmakten also objected; SVT 2026-08-16: plans stopped after the FM objection; Zephyr status \"pausat\"; matches Westander H1 2026 Uppsala 1 / 30; VBK TIO718"
+ }
+}
