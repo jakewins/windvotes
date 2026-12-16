@@ -1709,3 +1709,15 @@ blocks `git remote add`. Removing it needs the user. Until then, pushes go by UR
   - Shorten the bill calibration chain.
   - The label "Mycket vind.".
   - Proofread `method_repo_pre`, `method`, `thr_note` and `caveats`.
+
+## 2026-12-16 — lead: editorial pass 6 accepted; slider default 100 %; y axis 0–12
+
+- **Pass 6 accepted** (bcd8587, Opus editor). The method section is 23 % shorter, and all
+  five load-bearing caveats are kept in shorter form. The editor's recommendations it did
+  not apply (drop the threshold table, the sample-filter sentence, the simpler-estimate
+  sentence, and so on) go to the user.
+- **Slider default (user):** the slider now starts at 100 % (`initialState`), and no-js
+  checks the prerender against P0 = 100. Hero at 100 %: 5 680 → 4 840 kr (840 kr lower).
+- **Y axis (user):** the daily chart's y axis is fixed at 0–12 kr/kWh in steps of 2. It
+  falls back to the old nice-max only if the data ever exceed 12; today's peak is ~10,6
+  incl. moms.

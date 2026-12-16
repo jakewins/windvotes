@@ -18,10 +18,11 @@ export function loadData() {
 }
 
 // Step 7e (user decision 2026-12-14): the page shows one model, sim.hero_central (the
-// "optimistic" setup); only the slider (P) changes. The prerendered state is 50 %.
+// "optimistic" setup); only the slider (P) changes. The prerendered state is 100 % (user,
+// editorial pass 2026-12-16; was 50 %).
 export function initialState(sim) {
   const m = sim.hero_central;
-  return { V: m.variant, C: m.case, B: m.beta, P: 50 };
+  return { V: m.variant, C: m.case, B: m.beta, P: 100 };
 }
 
 export function dailyLabels(str) {

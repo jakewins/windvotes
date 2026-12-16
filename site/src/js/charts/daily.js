@@ -13,6 +13,9 @@ const H = 260;
 const M = { top: 22, right: 8, bottom: 30, left: 42 };
 const STEPS = [0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10]; // kr/kWh
 
+const AXIS_MAX_KR = 12;
+const AXIS_STEP_KR = 2;
+
 function niceMax(v) {
   const step = STEPS.find((s) => v / s <= 5) || 10;
   return { max: Math.ceil(v / step - 1e-9) * step, step };
@@ -42,7 +45,10 @@ export function dailyChart(sim, opts) {
   const h = H - M.top - M.bottom;
   const D = dm.days.length;
   // the axis in kr/kWh; `max` is the same top in EUR/MWh for the scale
-  const { max: maxKr, step } = niceMax((dm.max_actual_se4 * pf) / 1000);
+  // fixed 0–12 kr/kWh axis in steps of 2 (user, editorial pass 2026-12-16); it grows only if
+  // the data ever go above it, so no bar is cut off
+  const topKr = (dm.max_actual_se4 * pf) / 1000;
+  const { max: maxKr, step } = topKr <= AXIS_MAX_KR ? { max: AXIS_MAX_KR, step: AXIS_STEP_KR } : niceMax(topKr);
   const max = (maxKr * 1000) / pf;
   const bw = w / D;
   const gap = bw >= 5 ? 1 : 0.5;

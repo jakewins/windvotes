@@ -30,9 +30,12 @@ const svg = (html.match(/<svg class="chart daily-chart"[\s\S]*?<\/svg>/) || [""]
 if ((svg.match(/<rect class="bar"/g) || []).length !== dm.n_days) fail(`daily chart does not have ${dm.n_days} bars`);
 if ((svg.match(/<rect class="bar"[^>]*><title>[^<]+<\/title><\/rect>/g) || []).length !== dm.n_days) fail("daily chart bars lack their labels");
 if (!/<path class="actual" d="M[\d.]+/.test(svg)) fail("daily chart has no actual-price line");
-// the prerendered chart is the 50 % state of the shared chart code, byte for byte
-const want = dailyChart(sim, { pct: 50, width: 360, lang: "sv", labels: dailyLabels(str), priceFactor: priceFactorOf({ display }) });
-if (svg !== want) fail("prerendered daily chart differs from dailyChart(sim, pct 50)");
+// the slider is prerendered at 100 % (user, editorial pass 2026-12-16); everything below uses P0
+const P0 = 100;
+if (!new RegExp(`id="pct"[^>]*value="${P0}"`).test(html.replace(/\s+/g, " "))) fail(`slider is not prerendered at ${P0} %`);
+// the prerendered chart is the P0 state of the shared chart code, byte for byte
+const want = dailyChart(sim, { pct: P0, width: 360, lang: "sv", labels: dailyLabels(str), priceFactor: priceFactorOf({ display }) });
+if (svg !== want) fail(`prerendered daily chart differs from dailyChart(sim, pct ${P0})`);
 // editorial pass 4: the chart, its labels and the table are in kr/kWh
 if (/€|EUR/.test(svg) || !/<text class="axis-title"[^>]*>kr\/kWh<\/text>/.test(svg)) fail("daily chart axis is not kr/kWh");
 if ((svg.match(/<title>[^<]*kr\/kWh[^<]*<\/title>/g) || []).length !== dm.n_days) fail("daily chart bar labels are not in kr/kWh");
@@ -50,22 +53,22 @@ if ((table.match(/<th scope="col" class="num">[^<]*\(kr\/kWh\)<\/th>/g) || []).l
 const cap = (table.match(/<caption>([\s\S]*?)<\/caption>/) || [])[1] || "";
 if (!/data-kt="sim#pct\/\{P\}"/.test(cap) || !/median/i.test(cap)) fail("daily table caption lacks the live pct or the statistic");
 
-// headline numbers in the hero (the prerendered slider state, 50 %): one model, prices
+// headline numbers in the hero (the prerendered slider state, P0): one model, prices
 const hero = html.slice(html.indexOf('<header class="hero"'), html.indexOf("</header>"));
 const firstKey = (s) => (s.match(/data-k="([^"]+)"/) || [])[1];
 // editorial pass 2026-12-16: the model villa's November bill is the headline, prerendered at
-// 50 % with the actual bill struck through (the saving is in the detail line below)
+// P0 with the actual bill struck through (the saving is in the detail line below)
 const billHero = (hero.match(/<p id="reactive"[^>]*>([\s\S]*?)<\/p>/) || [])[1] || "";
 if (!/class="bill-hero"/.test(hero)) fail("hero lacks the bill headline");
 if (!/<s>[\s\S]*data-k="household#electricity_cost_kr\/0"[\s\S]*<\/s>/.test(billHero)) fail("bill headline does not strike through the actual bill");
-if (!billHero.includes('data-k="household#electricity_cost_kr/50"')) fail("bill headline lacks the modelled bill");
+if (!billHero.includes(`data-k="household#electricity_cost_kr/${P0}"`)) fail("bill headline lacks the modelled bill");
 if (firstKey(billHero) !== "household#electricity_cost_kr/0") fail(`bill headline leads with ${firstKey(billHero)}`);
 const label = (hero.match(/<label id="slider-label"[^>]*>([\s\S]*?)<\/label>/) || [])[1] || "";
-if (!label.includes('data-k="sim#pct/50"')) fail("slider label lacks the live pct");
+if (!label.includes(`data-k="sim#pct/${P0}"`)) fail("slider label lacks the live pct");
 const nojs = (hero.match(/<p class="no-js-only">([\s\S]*?)<\/p>/) || [])[1] || "";
-if (!nojs.includes('data-k="sim#pct/50"')) fail("no-JS line does not say which pct the bill shows");
+if (!nojs.includes(`data-k="sim#pct/${P0}"`)) fail("no-JS line does not say which pct the bill shows");
 const detail = (hero.match(/<p class="bill-detail">([\s\S]*?)<\/p>/) || [])[1] || "";
-if (!detail.includes('data-k="household#saving_kr/50"')) fail("bill detail lacks the saving");
+if (!detail.includes(`data-k="household#saving_kr/${P0}"`)) fail("bill detail lacks the saving");
 if (!/^Modellerad novemberräkning <span data-k="household#year" data-fmt="year">/.test(detail)) fail("bill detail does not open with the November bill and its year");
 if (!/luft\/vattenvärmepump/.test(detail) || !/utan elnät och energiskatt/.test(detail) || !detail.includes('href="#method"')) fail("bill detail lacks the house, the exclusions or the method link");
 if (!/html\.js \.no-js-only \{ display: none; \}/.test(css)) fail("no-JS line is shown with JS");
@@ -108,7 +111,6 @@ if (!method.includes('data-k="sim#method_compare/capped_mean_price_se4_all"') ||
 if (!/<table class="refusers" aria-labelledby="vems-h"/.test(vems)) fail("Vems nej? table has no accessible name");
 if (!/<svg class="chart daily-chart" role="img" aria-labelledby="daily-d"/.test(svg)) fail("daily chart image is not named by its description alone");
 if (!method.includes('data-k="household#eur_sek"') || !/snitt för november/.test(method)) fail("method lacks the November bill's own rate");
-if (!/value="50"/.test(hero)) fail("slider is not prerendered at 50 %");
 if (/rules\/[^/]+\/mean_price_se4\//.test(html)) fail("the page shows a mean-over-draws price (use the median)");
 
 // parks table: all rows present in the HTML (hidden only by JS-dependent CSS)
