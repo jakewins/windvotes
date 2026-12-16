@@ -1,11 +1,13 @@
-# data/vetoed-production-se3.pqt: counterfactual output of the refused SE3 parks (DRAFT)
+# data/vetoed-production-se3.pqt: counterfactual output of the refused SE3 parks
 
 Step 15A in TASK.md. This is the SE3 counterpart of `data/vetoed-production.pqt`. Made by
 `tools/compute-production/compute_production.py`:
 `uv run --package compute-production compute-production --zone SE3` (add `--no-fetch` to
 use the raw caches only, or `--validate-only` to run only the fleet validation).
-Status: **DRAFT. The tools are ready, but the park TOMLs (`data/wind-parks-se3/`) and their
-weather do not exist yet.** Only the fleet validation has been run (2026-12-16).
+Status: **built 2026-12-17 from the 122 reviewed TOMLs in `data/wind-parks-se3/`** (weather
+from `fetch-weather --zone SE3`; `compute-production --zone SE3 --no-fetch`). Not
+provisional: there is no INDEX fallback. The fleet validation below was first run on
+2026-12-16 and is unchanged in this build.
 
 ## Method
 
@@ -37,6 +39,10 @@ What differs for SE3:
   taken from `LEVEL_CAL`. The code computes the factor from the SE3 validation on every run
   and prints it; it is not hard-coded. It is currently **1.073 × the NREL prior**, so
   `cf_se3_fitted_level` = central CF × 1.073 / 0.854 ≈ × 1.26.
+  The code applies the same factor to offshore rows. The SE3 fleet it is fitted on is all
+  onshore (plus Vindpark Vänern), so for offshore it is not evidence, just the same scaling:
+  it implies (1 − 0.155) × 1.073 ≈ 0.91, about the DK2-fitted "high" level, and the offshore
+  `cf_se3_fitted_level` (0.573 counted) is close to `cf_case_high` (0.570).
 
 ## Validation: the SE4-calibrated model on the built SE3 fleet (out of sample)
 
@@ -104,14 +110,93 @@ The full grid, including the `se4_cal` rows (level = `LEVEL_CAL`), is in
   If the gap applies to new parks too, the SE3 central counterfactual is **about 20 % too
   low**. The "SE3-fit" sensitivity (`cf_se3_fitted_level`) shows the size of that effect.
 
-## Results
+## Results (central, 2026-12-17 build)
 
-TBD after run (needs `data/wind-parks-se3/*.toml` and `fetch-weather --zone SE3`).
+**Files.** `vetoed-production-se3.pqt`: 890 600 rows = 122 parks × 7 300 QH,
+2026-09-30T22:00Z to 2026-12-15T22:45Z (the same QH as the SE4 files).
 
-| group | parks | nameplate | CF | Oct | Nov | Dec | cf_case low / central / high | CF SE3-fit |
-|---|---|---|---|---|---|---|---|---|
-| onshore, counted | TBD | TBD | TBD | | | | | |
-| offshore, counted | TBD | TBD | TBD | | | | | |
+**In-scope and overlap handling.**
+- The pqt holds **every** TOML, including the 14 with `in_scope = false` and the 12 overlap
+  members that are not counted.
+- To use only the counted parks, filter on the parks CSV column `counted`. It equals
+  `overlap.counted` (default true) **and** `in_scope` (default true), so
+  `in_scope = false` parks always have `counted = false`.
+- The 14 `in_scope = false` parks: sylen, gavle-ost, galleraberget, vastra-tjust, mortsjo,
+  vindasen, algfallet, skottfjallet, uvberget, stormyran, styggtjarnsberget, ingarp, hogsjon,
+  ekesbo.
+
+**By kind and counted.** All CFs are MW-weighted over the period. The cf_case columns are the
+sim's production cases (onshore × 0.92 / 1.0 / 1.15; offshore × 1.0 / 1.171 / 1.25).
+"CF" (and "central CF" below) is the parquet as written, i.e. the model's central chain with
+`LEVEL_CAL`. For offshore this is the sim's *low* case; the sim's central offshore case is
+`cf_case_central` (× 1.171, 0.534 for the counted offshore parks), as for SE4.
+
+| group | parks | nameplate | CF | Oct | Nov | Dec 1–15 | per-QH α | wind-scaled | uncalibrated | offshore NREL loss | **SE3-fit** | case low / central / high |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| onshore, counted | 84 | 4 946 MW | **0.328** | 0.348 | 0.283 | 0.373 | 0.376 | 0.384 | 0.444 | 0.328 | **0.412** | 0.301 / 0.328 / 0.377 |
+| offshore, counted | 12 | 15 977 MW | **0.456** | 0.463 | 0.412 | 0.530 | 0.444 | 0.469 | 0.520 | 0.534 | **0.573** | 0.456 / 0.534 / 0.570 |
+| onshore, not counted | 22 | 1 740 MW | 0.341 | 0.352 | 0.300 | 0.398 | 0.386 | 0.395 | 0.455 | 0.341 | 0.428 | 0.313 / 0.341 / 0.392 |
+| offshore, not counted | 4 | 17 435 MW | 0.513 | 0.512 | 0.477 | 0.584 | 0.500 | 0.537 | 0.579 | 0.600 | 0.644 | 0.513 / 0.600 / 0.641 |
+
+- The offshore parks that are not counted are Sylen (8 675 MW) and Gävle Öst (4 860 MW), both
+  `in_scope = false`, plus Skidbladner (2 200 MW) and Najaderna (1 700 MW), which are overlap
+  members.
+- Counted onshore parks range from CF 0.27 to 0.43. Counted offshore parks range from 0.36 to
+  0.50.
+- Hub heights come from the TOML where given, else 160 m onshore and 150 m offshore. Of the 96
+  counted parks, 62 are at 160 m and 13 at 150 m (the 12 counted offshore parks, all at the
+  default, and the onshore Palsbo / Sandsebo, 150 m from its TOML).
+
+**Largest counted parks.** All are offshore. Each line gives nameplate and central CF.
+- Långgrund 2 505 MW, 0.459.
+- Dyning 2 500 MW, 0.465.
+- Mareld 2 500 MW, 0.438.
+- Baltic Offshore Delta North 2 100 MW, 0.471.
+- Erik Segersäll 1 500 MW, 0.472.
+- Olof Skötkonung 1 400 MW, 0.498.
+- Pleione 1 050 MW, 0.475.
+- Västvind 1 000 MW, 0.421.
+- Simpevarp 800 MW, 0.412.
+- Vänerhavet (lake Vänern, modelled as offshore) 500 MW, 0.383.
+
+The largest onshore parks are Trollugnsberget 220 MW (0.322), Kranshällarna 190 MW (0.346),
+then Borgvik, Hälsingeskogen and Tretjärnsberget at 170 MW each.
+
+**Total output of the refused fleet, per QH (central).** The percentiles p0 to max are in MW.
+
+| set | nameplate | mean | p0 | p10 | p25 | p50 | p75 | p90 | max |
+|---|---|---|---|---|---|---|---|---|---|
+| counted (96 parks) | 20.9 GW | 8.91 GW (CF 0.426) | 350 | 3 360 | 6 024 | 9 192 | 12 318 | 13 790 | 14 647 |
+| counted, onshore only (84) | 4.95 GW | 1.62 GW (CF 0.328) | 32 | 481 | 938 | 1 564 | 2 285 | 2 859 | 3 339 |
+| all rows (122, incl. not counted) | 40.1 GW | 18.4 GW (CF 0.460) | 1 157 | 7 412 | 13 474 | 19 429 | 24 926 | 26 819 | 28 274 |
+
+The counted fleet exceeds 5 GW in 82 % of QH and 10 GW in 43 %. Offshore is 76 % of the
+counted nameplate.
+
+**CF sanity check against actual SE3 wind (same 7 300 QH).**
+- Actual: eSett SE3 `prod_wind_mw` from `data/market/se3_prodcons.pqt`. All 7 300 QH have
+  `prod_guard = ok`. The mean is 1 674 MW, which gives **CF 0.354** at 4 721 MW installed.
+- Model: the counted refused onshore parks have **CF 0.328** central.
+- The correlation between the two QH series is **r = 0.963**. Recomputed here on 2026-12-17.
+- So the modelled modern onshore parks come out ~7 % *below* the existing SE3 fleet's actual
+  CF. That fits the validation finding that the SE4 calibration underpredicts SE3 (−22 % on
+  the built fleet). The SE3-fit sensitivity gives 0.412.
+- (The fleet validation above uses the older `se_zones_q4_2026.pqt` download, 6 916 QH, CF
+  0.360. The newer `se3_prodcons.pqt` has the re-published days 2026-12-12 to 12-15.)
+
+**Comparison with SE4.** Parquet CFs over the same 7 300 QH:
+- Onshore: SE4 counted 0.308, SE3 counted 0.328.
+- Offshore: SE4 counted 0.441, SE3 counted 0.456.
+- The SE4 values are from `data/vetoed-production-parks.csv`, the current SE4 build.
+- Actual eSett wind CF over the same 7 300 QH: SE3 0.354 (`se3_prodcons.pqt`, 4 721 MW), SE4
+  0.275 (`se4_prodcons_esett.pqt`, 2 687 MW). SE3 was the windier zone.
+- **The model/actual ratio differs between the zones.** The counted refused onshore parks
+  come out 12 % *above* the existing fleet's actual CF in SE4 (0.308 / 0.275 = 1.12, r 0.959)
+  but 7 % *below* it in SE3 (0.328 / 0.354 = 0.93, r 0.963). Modern 160 m-hub, low specific
+  power parks should beat the older fleet in both zones. If SE3 had SE4's ratio, the SE3
+  counted onshore CF would be about 0.354 × 1.12 ≈ 0.40, close to the SE3-fit 0.412. This is
+  the same gap as in the fleet validation, seen on the counterfactual parks themselves
+  (reviewer's recomputation, 2026-12-17).
 
 ## Caveats
 
