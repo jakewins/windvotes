@@ -98,7 +98,18 @@ table.refusers td.num { font-variant-numeric: tabular-nums; }
 tr.total th, tr.total td { border-top: 2px solid var(--line); font-weight: 600; }
 .source { font-size: 0.85rem; color: var(--fg-muted); }
 
-details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 0.4rem; }
+/* Collapsed sections: a chevron that points right when closed and down when open (the native
+   marker disappears with display: flex, so we draw our own and hide it everywhere). */
+details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 0.5rem; list-style: none; color: var(--link); }
+details summary::-webkit-details-marker { display: none; }
+details summary::before {
+  content: ""; flex: none; width: 0.5em; height: 0.5em; margin: 0 0.15em;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg); transition: transform 0.15s ease;
+}
+details[open] > summary::before { transform: rotate(45deg); }
+details summary:hover h2, details summary:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+@media (prefers-reduced-motion: reduce) { details summary::before { transition: none; } }
 details > summary h2 { display: inline; margin: 0; }
 section > details > summary { margin-top: 2rem; }
 details .hint { color: var(--fg-muted); font-size: 0.95rem; }

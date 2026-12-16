@@ -132,7 +132,8 @@ if (Object.keys(ws.fe_variants || {}).length !== 2) fail("wind-spread lacks the 
 // variants (0.0105-0.0120): it must lie within the range of the year/week/day-FE estimates
 const feAll = [ws.beta.central, ...Object.values(ws.fe_variants || {}).map((f) => f.central)];
 if (!(Number(hm.beta) >= Math.min(...feAll) - 0.0005 && Number(hm.beta) <= Math.max(...feAll) + 0.0005)) fail(`page beta ${hm.beta} is outside the year/week/day-FE range ${Math.min(...feAll)}-${Math.max(...feAll)}`);
-// step 14 review: the copy says the CI runs "från ungefär hälften till nästan det dubbla" of the page beta
+// step 14 review: the CI runs from about half to nearly double the page beta (the method text
+// calls it "en grov uppskattning"; the objections section that quoted the ratio is gone)
 { const lo = ws.beta.ci95[0] / Number(hm.beta), hi = ws.beta.ci95[1] / Number(hm.beta);
   if (!(lo >= 0.35 && lo <= 0.6 && hi >= 1.7 && hi < 2.0)) fail(`CI/page beta ${lo.toFixed(2)}-${hi.toFixed(2)} does not match "ungefär hälften till nästan det dubbla"`); }
 if (ws.beta.ci_approximate !== true) fail("the constrained beta's CI must be flagged approximate (the copy says ungefärlig)");

@@ -1498,3 +1498,18 @@ User edits to the hero:
   - A no-JS-only line says which pct the prerendered bill shows.
 - **Tests:** no-js and client-smoke now check the new structure. check-numbers ok (514
   spans).
+
+## 2026-12-16 — lead: editorial pass 2
+
+- **Sections removed (user):**
+  - "Dyrare än SE3" (s1-expensive)
+  - "Egen el drar mot SE3" (s2-effect)
+  - "Invändningar" (s5-objections)
+
+  Their strings are gone too (s1*, s2*, s5_h, objections, source_market, source_beta).
+  Nothing linked to their anchors. The β honesty wording ("grov uppskattning") stays in
+  the method text.
+- **Collapsible sections** ("Så räknade vi", "Visa siffrorna per dag") now show a
+  disclosure chevron. It points right when closed and turns down when open, is
+  link-coloured with an underline on hover, and has no animation under reduced motion. The
+  native marker was hidden by `display: flex`.
