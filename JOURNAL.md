@@ -1732,3 +1732,50 @@ authors and adversarial reviewers. 15D (assembly and comparison) starts when A�
 Spec is in TASK.md step 15. Interfaces (paths, columns) are fixed in the lieutenant briefs
 so the teams can work independently. Any major decision that needs the user's sign-off
 goes into this journal under "NEEDS SIGN-OFF".
+
+## 2026-12-17 — 15B: SE3/SE4 supply curves (ask ladders) for micro-Euphemia
+
+- **Real curves:**
+  - None usable. EPEX sells per-zone SE3/SE4 cross-NEMO aggregated curves over sFTP (paid).
+  - Nord Pool's free curves are for the whole Swedish cluster (SE1–SE4), today and tomorrow
+    only. History and redistribution are paid ("from €5500/year").
+- **Method:** revealed-supply curves anchored at each QH's observed point.
+  - Price-taking at −2 EUR/MWh: wind, solar, other, nuclear (eSett, CC0), plus the
+    DA-vs-metered gap.
+  - Flexible hydro and thermal: monotone piecewise-linear shapes (NNLS, day + hour FE), scaled
+    to 2SLS slopes. Instruments are wind outside the zone.
+  - Bounds: ±7-day demonstrated range net of REMIT UMM outages, plus an assumed turndown block.
+    Karlshamn B2 is out of the DA market from 2026-11-16 (strategic reserve).
+  - Optional demand response from 2SLS.
+- **Files:** `data/supply-curves/` (curves.pqt, demand.pqt, demand_steps.pqt, observed.pqt, the
+  slope ×0.5 / ×2 variants, diagnostics), `tools/supply-curves/`, research/15b-supply-curves.md,
+  research/review-15b-supply-curves.md.
+- **Validation:**
+  - In-sample: exact by construction.
+  - Supply slope vs own-zone-wind IV: SE3 5.2 vs 5.45 [3.9, 7.3]; SE4 1.4 vs 1.27 [0.56, 2.04].
+  - Out-of-sample curve transfer: poor as a price forecaster at fixed NP. The slope is supported
+    to about ×2.
+- **β:** at fixed NP the curves give −0.11 (SE3) and −0.49 (SE4) EUR/MWh per MW, 10–50× β 0.011.
+  The gap is mostly the network: 72–82 % of extra own wind leaves through NP.
+- **Peaks (SE4 595–746, coupled to DK2/DE):** at fixed NP, 84–584 MW (depending on variant) would
+  bring SE4 to the SE3 price. Whether NP was really fixed is for 15C. The data suggest it was
+  not fully fixed.
+- **For 15C:**
+  - Clear `S(p) = demand_mw + NP` (the brief) or `S(p) = demand_inflexible_mw + D_flex(p) + NP`
+    (with DR).
+  - Run the ×0.5 and ×2 files.
+  - Report how often a zone clears at or below 0, since those prices rest on P_FLOOR and the
+    assumed turndown.
+- **Not committed:** `uv.lock`, which mixes 15C's and 15B's workspace additions (lead to commit),
+  and `inputs/fuel_prices_daily.csv` (EEX/THE terms not checked).
+
+NEEDS SIGN-OFF:
+1. **Demand response as central.** SE3 −4.0 MW per EUR/MWh [−8.7, +0.2], SE4 −0.67
+   [−1.6, +0.1]. Not significant at 5 %, but it fits the own-wind price response better, and
+   with temperature controls it is larger. The brief said price-taking demand. 15B recommends DR
+   as central, with no-DR as a sensitivity.
+2. **Assumed turndown block and P_FLOOR −2.** These set prices in large fixed-NP surpluses.
+3. **Optional purchase of EPEX SE3/SE4 aggregated curves for Q4 2026.** They are the only direct
+   test of these curves. Price and licence are unknown; ask marketdata.sales@epexspot.com.
+4. **Licence of derived fuel and UMM inputs.** `costs.csv` cites EEX and THE averages, and
+   `umm_*` are Nord Pool UMM extracts. Both are committed in `data/supply-curves/inputs/`.
