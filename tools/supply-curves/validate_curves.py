@@ -41,8 +41,8 @@ def predict(x, idx_t, idx_s, rvs, bounds, grid, dr, oracle_r=False):
     cum = np.repeat((floor[idx_t] + rr)[:, None], grid.size, axis=1)
     for k in FLEX:
         q = x[f"{k}_mw"].to_numpy()
-        lo, hi = bounds[k]
-        cum += flex_cum(rvs[k], grid, q[idx_s], p[idx_s], lo[idx_t], hi[idx_t])
+        lo, hi, lo2 = bounds[k]
+        cum += flex_cum(rvs[k], grid, q[idx_s], p[idx_s], lo[idx_t], hi[idx_t], lo2[idx_t])
     # demand response: flexible demand at t is taken at the anchor's price (p_t is the answer)
     cum += dr.e * np.clip(grid, 0.0, dr.p_max)[None, :]
     tgt = target[idx_t] - dr.accepted(p[idx_s]) + dr.e * dr.p_max

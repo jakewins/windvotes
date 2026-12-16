@@ -1,0 +1,43 @@
+file,dr,zone,local_time,removed_mw,share_qh_to_floor,price,price_se3,mw_to_se3_fixed_np
+curves.pqt,true,SE3,ALL,250,0.069,,,
+curves.pqt,true,SE3,ALL,500,0.117,,,
+curves.pqt,true,SE4,2026-11-09 17:15,,,680.390,434.070,288.869
+curves.pqt,true,SE4,2026-11-10 08:30,,,594.930,384.030,294.022
+curves.pqt,true,SE4,2026-12-04 16:45,,,745.800,407.500,380.310
+curves.pqt,true,SE4,ALL,250,0.383,,,
+curves.pqt,true,SE4,ALL,500,0.803,,,
+curves.pqt,false,SE3,ALL,250,0.094,,,
+curves.pqt,false,SE3,ALL,500,0.222,,,
+curves.pqt,false,SE4,2026-11-09 17:15,,,680.390,434.070,197.223
+curves.pqt,false,SE4,2026-11-10 08:30,,,594.930,384.030,168.863
+curves.pqt,false,SE4,2026-12-04 16:45,,,745.800,407.500,270.870
+curves.pqt,false,SE4,ALL,250,0.689,,,
+curves.pqt,false,SE4,ALL,500,0.983,,,
+curves_slope_x0.5.pqt,true,SE3,ALL,250,0.091,,,
+curves_slope_x0.5.pqt,true,SE3,ALL,500,0.154,,,
+curves_slope_x0.5.pqt,true,SE4,2026-11-09 17:15,,,680.390,434.070,190.257
+curves_slope_x0.5.pqt,true,SE4,2026-11-10 08:30,,,594.930,384.030,209.590
+curves_slope_x0.5.pqt,true,SE4,2026-12-04 16:45,,,745.800,407.500,244.875
+curves_slope_x0.5.pqt,true,SE4,ALL,250,0.524,,,
+curves_slope_x0.5.pqt,true,SE4,ALL,500,0.970,,,
+curves_slope_x0.5.pqt,false,SE3,ALL,250,0.180,,,
+curves_slope_x0.5.pqt,false,SE3,ALL,500,0.598,,,
+curves_slope_x0.5.pqt,false,SE4,2026-11-09 17:15,,,680.390,434.070,98.612
+curves_slope_x0.5.pqt,false,SE4,2026-11-10 08:30,,,594.930,384.030,84.432
+curves_slope_x0.5.pqt,false,SE4,2026-12-04 16:45,,,745.800,407.500,135.435
+curves_slope_x0.5.pqt,false,SE4,ALL,250,0.980,,,
+curves_slope_x0.5.pqt,false,SE4,ALL,500,1.000,,,
+curves_slope_x2.pqt,true,SE3,ALL,250,0.053,,,
+curves_slope_x2.pqt,true,SE3,ALL,500,0.083,,,
+curves_slope_x2.pqt,true,SE4,2026-11-09 17:15,,,680.390,434.070,486.092
+curves_slope_x2.pqt,true,SE4,2026-11-10 08:30,,,594.930,384.030,462.885
+curves_slope_x2.pqt,true,SE4,2026-12-04 16:45,,,745.800,407.500,584.279
+curves_slope_x2.pqt,true,SE4,ALL,250,0.336,,,
+curves_slope_x2.pqt,true,SE4,ALL,500,0.609,,,
+curves_slope_x2.pqt,false,SE3,ALL,250,0.062,,,
+curves_slope_x2.pqt,false,SE3,ALL,500,0.164,,,
+curves_slope_x2.pqt,false,SE4,2026-11-09 17:15,,,680.390,434.070,394.447
+curves_slope_x2.pqt,false,SE4,2026-11-10 08:30,,,594.930,384.030,337.727
+curves_slope_x2.pqt,false,SE4,2026-12-04 16:45,,,745.800,407.500,474.839
+curves_slope_x2.pqt,false,SE4,ALL,250,0.543,,,
+curves_slope_x2.pqt,false,SE4,ALL,500,0.864,,,

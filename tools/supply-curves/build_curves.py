@@ -18,6 +18,16 @@ OUT = ROOT / "data/supply-curves"
 SLOPE_VARIANTS = (0.5, 2.0)
 
 
+def dr_steps(dr: DemandResponse) -> list[tuple[float, float]]:
+    """Buy bids, descending price: 1 EUR/MWh steps; the bid at price c covers (c-1, c]."""
+    n = int(np.ceil(dr.p_max))
+    return [(float(c), dr.e * (min(dr.p_max, c) - (c - 1))) for c in range(n, 0, -1)]
+
+
+def dr_steps_accepted(dr: DemandResponse, p: float) -> float:
+    return float(sum(q for c, q in dr_steps(dr) if c >= p - 1e-9))
+
+
 REF_ZONE = {"SE4": "se3", "SE3": "se2"}  # upstream neighbour whose price is the "decoupling" target
 
 
@@ -34,8 +44,8 @@ def zone_curves(x: pl.DataFrame, zone: str, rvs: dict, dr: DemandResponse
     r = x["r_mw"].to_numpy()
     flex = {}
     for k in FLEX:
-        lo, hi = flex_bounds(x, k)
-        flex[k] = (x[f"{k}_mw"].to_numpy(), lo, hi)
+        lo, hi, lo2 = flex_bounds(x, k)
+        flex[k] = (x[f"{k}_mw"].to_numpy(), lo, hi, lo2)
     ts = x["ts_utc"].to_list()
     rows_ts, rows_step, rows_p, rows_q, rows_t = [], [], [], [], []
     target = x["demand_mw"].to_numpy() + x["net_position_mw"].to_numpy()
@@ -53,9 +63,9 @@ def zone_curves(x: pl.DataFrame, zone: str, rvs: dict, dr: DemandResponse
         for name, v in floor.items():
             comps.append((name, np.full(g.size, max(v[i], 0.0))))
         for k in FLEX:
-            q, lo, hi = flex[k]
+            q, lo, hi, lo2 = flex[k]
             comps.append((k, flex_cum(rvs[k], g, q[i:i + 1], p_obs[i:i + 1],
-                                      lo[i:i + 1], hi[i:i + 1])[0]))
+                                      lo[i:i + 1], hi[i:i + 1], lo2[i:i + 1])[0]))
         if r[i] > 0:
             comps.append(("da_adjustment", np.full(g.size, r[i])))
         names = [c[0] for c in comps]
@@ -110,7 +120,7 @@ def zone_curves(x: pl.DataFrame, zone: str, rvs: dict, dr: DemandResponse
         diag["supply_max_mw"][i] = tot[-1]
         diag["supply_at_floor_mw"][i] = tot[0]
         diag["ref_price_eur_mwh"][i] = ref[i]
-        kk, jj = np.nonzero(inc > 1e-3)  # drop dust steps (< 1 kW)
+        kk, jj = np.nonzero(inc > 0.0)  # keep every positive step (review L1)
         order = np.lexsort((kk, jj))
         kk, jj = kk[order], jj[order]
         rows_ts.extend([ts[i]] * len(kk))
@@ -178,19 +188,19 @@ def main() -> None:
         pl.concat(cs).sort("zone", "ts_utc", "step").write_parquet(
             OUT / f"curves_slope_x{m:g}.pqt")
     pl.DataFrame(est_rows).write_csv(OUT / "estimates.csv")
+    # inflexible demand = observed minus the DR bids accepted at the observed price, computed
+    # from the bid steps themselves (bids priced >= p_obs are accepted), review L2
     d = d.with_columns(demand_inflexible_mw=pl.struct("zone", "price_eur_mwh", "demand_mw").map_batches(
         lambda st: pl.Series([
-            r["demand_mw"] - float(drs[r["zone"]].accepted(r["price_eur_mwh"]))
+            r["demand_mw"] - dr_steps_accepted(drs[r["zone"]], r["price_eur_mwh"])
             for r in st.to_list()]), return_dtype=pl.Float64))
     d.select("ts_utc", "zone", "demand_mw", "demand_inflexible_mw", "cons_outlier").write_parquet(
         OUT / "demand.pqt")
     # price-responsive demand bids (same every QH): 1 EUR/MWh steps from p_max down to 0
     steps = []
     for zone, dr in drs.items():
-        n = int(np.ceil(dr.p_max))
-        for j in range(n):
-            steps.append({"zone": zone, "step": j, "price_eur_mwh": float(n - j),
-                          "quantity_mw": dr.e * (min(dr.p_max, n - j) - (n - j - 1))})
+        for j, (pp, qq) in enumerate(dr_steps(dr)):
+            steps.append({"zone": zone, "step": j, "price_eur_mwh": pp, "quantity_mw": qq})
     pl.DataFrame(steps).write_parquet(OUT / "demand_steps.pqt")
     d.select("ts_utc", "zone", "price_eur_mwh", "net_position_mw", "np_source",
              (pl.col("r_mw")).alias("da_adjustment_mw")).write_parquet(OUT / "observed.pqt")

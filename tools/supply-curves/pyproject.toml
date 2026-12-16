@@ -17,6 +17,7 @@ fetch-umm = "fetch_umm:main"
 build-curves = "build_curves:main"
 validate-curves = "validate_curves:main"
 analyze-curves = "analyze_curves:main"
+analyze-variants = "analyze_curves:main_robust"
 
 [build-system]
 requires = ["hatchling"]

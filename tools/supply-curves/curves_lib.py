@@ -11,9 +11,10 @@ Model (per zone z in {SE3, SE4}, per QH t, price p in EUR/MWh):
 g_k is a monotone piecewise-linear "revealed supply" function of price, estimated from the
 observed (price, output) of tech k in the zone with day and hour-of-day fixed effects (NNLS on
 a ramp basis with knots at price quantiles). lam_k rescales it so that its mean slope equals
-the 2SLS slope (instruments: wind outside the zone and German load), which corrects the
-attenuation of OLS. lo/hi are the rolling 15-day min / max of the observed output (the
-demonstrated range). r_t = D_t + NP_t - metered production makes S_t(p_t) = D_t + NP_t exactly
+the 2SLS slope (instruments: wind outside the zone; see instruments()), which corrects the
+attenuation of OLS. lo/hi are the rolling +-7-day min / max of the observed output (the
+demonstrated range, hi net of REMIT outages); below lo a turndown block down to the +-30-day
+minimum is offered between P_FLOOR and TURNDOWN_P. r_t = D_t + NP_t - metered production makes S_t(p_t) = D_t + NP_t exactly
 (the DA market cleared on forecasts; the gap is mostly wind and load forecast error, so it is
 treated as price-taking).
 """
@@ -30,7 +31,12 @@ from scipy.optimize import nnls
 ROOT = Path(__file__).resolve().parents[2]
 ZONES = ("SE3", "SE4")
 FLEX = ("hydro", "thermal")
-P_FLOOR = -5.0  # EUR/MWh, offer price of price-taking supply (documented in README)
+P_FLOOR = -2.0  # EUR/MWh, offer price of price-taking supply (observed SE3/SE4 minimum -1.97)
+# Turndown below the recent (+-7 d) minimum: flexible output can fall further, to the +-30 d
+# minimum, only at prices between P_FLOOR and TURNDOWN_P (CHP turbine bypass / heat-only
+# operation, hydro down to its minimum flow). An ASSUMPTION (review H1), see README.
+TURNDOWN_P = 20.0
+TURNDOWN_HALF_WINDOW_QH = 30 * 96
 KNOT_Q = (0.01, 0.05, 0.15, 0.30, 0.50, 0.70, 0.85, 0.95, 0.99)
 SMOOTH = 0.1  # first-difference penalty on segment slopes (relative weight, see estimate())
 BOUND_HALF_WINDOW_QH = 7 * 96  # rolling min/max window: +-7 days
@@ -41,7 +47,7 @@ REGIME_BREAKS = {("SE4", "thermal"): datetime(2026, 11, 15, 23, 0, tzinfo=UTC)}
 
 
 def price_grid(extra_max: float = 1000.0) -> np.ndarray:
-    g = np.concatenate([[P_FLOOR], np.arange(0, 300, 5.0), np.arange(300, 800, 10.0),
+    g = np.concatenate([[P_FLOOR], np.arange(0, 400, 2.0), np.arange(400, 800, 5.0),
                         np.arange(800, extra_max + 1, 50.0)])
     return np.unique(g)
 
@@ -63,17 +69,27 @@ def load_zone_qh() -> pl.DataFrame:
         .otherwise(pl.col("es_consumption_mw"))).drop("_med")
     # 32 QH on 2026-11-06 without JAO net positions: SE4 from Nord Pool total net import,
     # SE3 from metered production - consumption
+    # (Nord Pool DA flows: SE4 from tools/fetch-market, SE3 from team 15A's se3_flows.pqt)
     fl = pl.read_parquet(ROOT / "data/market/se4_flows.pqt").select(
         "ts_utc", (-pl.col("net_import_total_mw")).alias("_np_se4_nordpool"))
     d = d.join(fl, on="ts_utc", how="left")
+    f3 = ROOT / "data/market/se3_flows.pqt"
+    if f3.exists():
+        d = d.join(pl.read_parquet(f3).select(
+            "ts_utc", pl.col("net_export_total_mw").alias("_np_se3_nordpool")), on="ts_utc",
+            how="left")
+    else:
+        d = d.with_columns(_np_se3_nordpool=pl.lit(None, pl.Float64))
+    np_np = pl.when(pl.col("zone") == "SE4").then(pl.col("_np_se4_nordpool")).otherwise(
+        pl.col("_np_se3_nordpool"))
     d = d.with_columns(
         np_source=pl.when(pl.col("net_position_mw").is_not_null()).then(pl.lit("jao_netpos"))
-        .when(pl.col("zone") == "SE4").then(pl.lit("nordpool_flows"))
+        .when(np_np.is_not_null()).then(pl.lit("nordpool_flows"))
         .otherwise(pl.lit("metered_prod_minus_cons")),
         net_position_mw=pl.coalesce(
-            "net_position_mw",
-            pl.when(pl.col("zone") == "SE4").then(pl.col("_np_se4_nordpool")),
-            pl.col("es_prod_total_mw") - pl.col("demand_mw"))).drop("_np_se4_nordpool")
+            "net_position_mw", np_np,
+            pl.col("es_prod_total_mw") - pl.col("demand_mw"))).drop(
+        "_np_se4_nordpool", "_np_se3_nordpool")
     d = d.with_columns(
         pt_wind_mw=pl.col("es_wind_mw") + pl.col("es_windOffshore_mw").fill_null(0.0),
         pt_solar_mw=pl.col("es_solar_mw"),
@@ -104,8 +120,11 @@ def load_zone_qh() -> pl.DataFrame:
 def instruments(x: pl.DataFrame | None, zone: str) -> list[str]:
     """Wind outside the zone. German load is NOT used: it co-moves with Nordic heating demand
     and fails the exclusion test (it gives a positive 'demand slope'; see research note)."""
-    z = ["z_se12_wind", "z_dk_wind", "z_de_wind"]
-    return z + (["z_se3_wind"] if zone == "SE4" else [])
+    if zone == "SE4":
+        # SE1+SE2 wind is dropped for SE4: weak (first-stage R2 0.005) and rejected by the
+        # over-identification test (review M2)
+        return ["z_dk_wind", "z_de_wind", "z_se3_wind"]
+    return ["z_se12_wind", "z_dk_wind", "z_de_wind"]
 
 
 # --------------------------------------------------------------------------- estimation
@@ -129,6 +148,18 @@ def demean2(X: np.ndarray, g1: np.ndarray, g2: np.ndarray, it: int = 40) -> np.n
             np.add.at(s, inv, X)
             X -= (s / (c[:, None] if X.ndim > 1 else c))[inv]
     return X
+
+
+def cluster_f(Z: np.ndarray, y: np.ndarray, coef: np.ndarray, cluster: np.ndarray) -> float:
+    """Cluster-robust Wald F of the first stage (H0: all instrument coefficients 0)."""
+    e = y - Z @ coef
+    _, inv = np.unique(cluster, return_inverse=True)
+    S = np.zeros((inv.max() + 1, Z.shape[1]))
+    np.add.at(S, inv, Z * e[:, None])
+    A = np.linalg.inv(Z.T @ Z)
+    G = S.shape[0]
+    V = A @ (S.T @ S) @ A * G / (G - 1)
+    return float(coef @ np.linalg.solve(V, coef) / Z.shape[1])
 
 
 @dataclass
@@ -178,10 +209,9 @@ def estimate(x: pl.DataFrame, zone: str, tech: str, n_boot: int = 200,
     Z = demean2(x.select(zc).to_numpy(), day, hod)
     coef = np.linalg.lstsq(Z, pd_, rcond=None)[0]
     phat = Z @ coef
-    # first-stage F (homoskedastic, for orientation only)
+    # first-stage F, cluster-robust by day (Wald / k), review M1
     k = Z.shape[1]
-    rss1 = ((pd_ - phat) ** 2).sum()
-    f = ((phat ** 2).sum() / k) / (rss1 / (len(p) - k))
+    f = cluster_f(Z, pd_, coef, day)
     ols = float(pd_ @ qd / (pd_ @ pd_))
     iv = float(phat @ qd / (phat @ pd_))
     # day-block bootstrap of the IV slope
@@ -229,13 +259,18 @@ def rolling_bounds(x: pl.DataFrame, col: str, mask_out: np.ndarray | None = None
 # --------------------------------------------------------------------------- curves
 
 def flex_cum(rv: Revealed, grid: np.ndarray, q_anchor: np.ndarray, p_anchor: np.ndarray,
-             lo: np.ndarray, hi: np.ndarray) -> np.ndarray:
-    """Cumulative offered MW of one flexible tech at each grid price, per QH: (T, G)."""
+             lo: np.ndarray, hi: np.ndarray, lo2: np.ndarray | None = None) -> np.ndarray:
+    """Cumulative offered MW of one flexible tech at each grid price, per QH: (T, G).
+    Lower bound: lo at prices >= TURNDOWN_P, falling linearly to lo2 (<= lo) at P_FLOOR."""
     lo = np.minimum(lo, q_anchor)
     hi = np.maximum(hi, q_anchor)
+    lo2 = lo if lo2 is None else np.minimum(lo2, lo)
+    w = np.clip((grid - P_FLOOR) / (TURNDOWN_P - P_FLOOR), 0.0, 1.0)[None, :]
+    lower = lo2[:, None] + (lo - lo2)[:, None] * w
     gg = rv.g(grid)[None, :]
     ga = rv.g(p_anchor)[:, None]
-    return np.clip(q_anchor[:, None] + gg - ga, lo[:, None], hi[:, None])
+    x = q_anchor[:, None] + gg - ga
+    return np.minimum(np.maximum(x, lower), hi[:, None])
 
 
 def invert(grid: np.ndarray, cum: np.ndarray, target: np.ndarray) -> np.ndarray:
@@ -292,9 +327,10 @@ def add_umm(d: pl.DataFrame) -> pl.DataFrame:
 
 
 def flex_bounds(x: pl.DataFrame, tech: str, mask_out: np.ndarray | None = None
-                ) -> tuple[np.ndarray, np.ndarray]:
-    """lo = rolling min of output; hi = rolling max of (output + UMM outage) - current outage
-    (demonstrated capacity, net of what UMMs say is out now)."""
+                ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """lo = rolling +-7 d min of output; lo2 = rolling +-30 d min (turndown floor);
+    hi = rolling +-7 d max of (output + UMM outage) - current outage (demonstrated capacity,
+    net of what UMMs say is out now). Windows don't cross REGIME_BREAKS."""
     out = x[f"umm_out_{tech}_mw"].to_numpy()
     seg = None
     zone = x["zone"][0]
@@ -305,7 +341,8 @@ def flex_bounds(x: pl.DataFrame, tech: str, mask_out: np.ndarray | None = None
     x2 = x.with_columns((pl.col(f"{tech}_mw") + pl.col(f"umm_out_{tech}_mw")).alias("_avail"))
     _, hi = rolling_bounds(x2, "_avail", mask_out, segment=seg)
     hi = hi - out
-    return lo, np.maximum(hi, lo)
+    lo2, _ = rolling_bounds(x, f"{tech}_mw", mask_out, half=TURNDOWN_HALF_WINDOW_QH, segment=seg)
+    return lo, np.maximum(hi, lo), np.minimum(lo2, lo)
 
 
 def iv_slope(x: pl.DataFrame, zone: str, col: str, n_boot: int = 500, seed: int = 0

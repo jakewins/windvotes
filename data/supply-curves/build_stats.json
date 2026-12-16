@@ -5,9 +5,9 @@
   "insample_step_max_abs_err": 0.0,
   "insample_step_n_err_gt_0.01": 0,
   "n_observed_point_on_vertical_segment": 61,
-  "insample_with_dr_max_abs_err": 8.412825991399586e-12,
+  "insample_with_dr_max_abs_err": 9.833911462919787e-12,
   "n_negative_r_beyond_floor": 0,
-  "rows": 856413
+  "rows": 2201541
  },
  {
   "zone": "SE4",
@@ -15,8 +15,8 @@
   "insample_step_max_abs_err": 0.0,
   "insample_step_n_err_gt_0.01": 0,
   "n_observed_point_on_vertical_segment": 66,
-  "insample_with_dr_max_abs_err": 2.8421709430404007e-12,
+  "insample_with_dr_max_abs_err": 4.845901457883883e-12,
   "n_negative_r_beyond_floor": 0,
-  "rows": 1167882
+  "rows": 2898174
  }
 ]

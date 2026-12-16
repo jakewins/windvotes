@@ -3,41 +3,54 @@
 Team 15B, 2026-12-16/17. Data, interface and how to re-run: `data/supply-curves/README.md`.
 Adversarial review: `research/review-15b-supply-curves.md`.
 
-## Summary
+## Summary (revised after review, 2026-12-17)
 
-- **No usable real curves.** Per-zone SE3/SE4 aggregated curves are sold only by EPEX (sFTP,
-  paid). Nord Pool's free curves are for the whole Swedish cluster and only for today and
-  tomorrow; their history and redistribution are paid. So the curves are built from public data.
+- **No usable real curves.**
+  - Per-zone SE3/SE4 aggregated curves are sold only by EPEX (sFTP, paid).
+  - Nord Pool's free curves cover the whole Swedish cluster and only today and tomorrow. Their
+    history and redistribution are paid.
+  - The curves are therefore built from public data.
 - **Method: revealed supply, anchored at the observed point.**
   - Price-taking: wind, solar, nuclear and small "other" at metered output, plus a
-    DA-vs-metered adjustment.
-  - Flexible: hydro and thermal follow supply functions estimated from how their metered output
-    moved with the DA price, with day and hour fixed effects. The level is set by 2SLS with
-    outside-zone wind as instruments.
-  - Bounds: demonstrated capacity net of REMIT outages, with Karlshamn B2 removed from
-    2026-11-16 (strategic reserve).
+    DA-vs-metered adjustment, all at −2 EUR/MWh.
+  - Flexible hydro and thermal follow supply functions estimated from how their metered
+    output moved with the DA price (day and hour FE). Their level is set by 2SLS with
+    outside-zone wind as instruments. The cluster-robust first-stage F is 12 (SE3) and 20 (SE4).
+  - Bounds: demonstrated capacity net of REMIT outages. Karlshamn B2 is removed from 2026-11-16
+    (strategic reserve). An assumed turndown block sits below the recent minimum.
   - Optional price-responsive demand, also estimated by 2SLS.
-- **The curves reproduce every observed price exactly** with the observed net position. That is
-  by construction.
-- **The slopes are tested against own-zone wind.** The curve's mean local supply slope (SE3 5.2,
-  SE4 1.25 MW per EUR/MWh) matches the slope implied by how flexible output and price respond
-  to own-zone wind (SE3 5.45 [3.9, 7.3], SE4 1.27 [0.56, 2.04]).
-  - Combined with the observed net-position response (72–82 % of extra wind leaves through
-    NP), the curve with demand response reproduces the observed own-wind price response in SE3
-    (−0.024 vs −0.024 EUR/MWh per MW). In SE4 it lies between the day-FE and week-FE estimates
-    (−0.079 vs −0.048 / −0.103).
-- **Compared with β = 0.011:** at fixed NP the curves say one MW of extra local supply lowers the
-  price by 0.11 (SE3) or 0.53 (SE4) EUR/MWh, 10–50× β.
-  - This does not contradict β. β is a reduced-form spread response that already includes the
-    network absorbing most of the MW.
-  - The curves are the local ingredient for a model (15C) that makes NP endogenous.
-- **Peaks.** At the three peak QHs SE4 was coupled to DK2/DE at 595–746 EUR/MWh. Local thermal
-  was near its demonstrated maximum. At fixed NP, 250 MW less residual demand gives 400–480
-  EUR/MWh and 500 MW gives 250–310 EUR/MWh, below SE3. So if the FB domain really boxed SE4 in,
-  a few hundred MW of local wind would have broken the peak; the linear β would need ~30 GW.
-- **Out-of-sample:** the price-transfer test shows a single-zone curve at fixed NP is a poor price
-  forecaster: one MW of quantity error is 0.1–0.5 EUR/MWh of price error. Slope ×0.5 and ×2
-  variants are shipped for sensitivity.
+- **Reproduction:** the curves reproduce every observed price exactly with the observed net
+  position, by construction.
+- **Slopes:** the 2SLS supply slope (SE3 5.2, SE4 1.4 MW per EUR/MWh) agrees with the slope
+  implied by the response to own-zone wind (5.45 [3.9, 7.3] and 1.27 [0.56, 2.04]), which is an
+  independent instrument.
+  - With the observed net-position response (72–82 % of extra wind leaves through NP), the
+    curve with demand response gives an own-wind price response consistent with the data to
+    about a factor of 2.
+  - SE3 matches with day FE and is 2.6× too small with week FE. SE4 lies between the day-FE and
+    week-FE values.
+- **β = 0.011:** at fixed NP the curves give −0.11 (SE3) and −0.49 (SE4) EUR/MWh per MW, 10–50×
+  β. This is not a contradiction.
+  - β is a reduced-form spread response that already includes the network.
+  - The network and the DA adjustment explain about ×6.7 of the SE4 gap. The remaining ×1.65 is
+    the curve's misfit (review M5).
+- **Peaks:**
+  - At the three peak QHs SE4 was coupled to DK2/DE at 595–746 EUR/MWh, and local thermal was
+    near its demonstrated maximum.
+  - At fixed NP, about 80–600 MW of extra local supply would bring SE4 to the SE3 price,
+    depending on slope variant and DR. The top of the curve is extrapolated (97 QHs above 500).
+  - The data do not say NP was fixed: SE4 = DK2 = DE at 12-04 16:45, and dNP/dW is still
+    0.63–0.81 at high prices.
+  - That is for 15C. The earlier lines ("a few hundred MW would have broken the peak", "β would
+    need ~30 GW") are withdrawn.
+- **Below the observed point:** SE4 has only about 140 MW of local flexibility (median) before
+  wind curtails. At fixed NP, removing 500 MW sends SE4 to ≤ 0 in 80 % of QHs. This is what a
+  fixed-NP SE4 would do, but the price there rests on P_FLOOR and an assumed turndown block.
+- **Out of sample:** a single-zone curve at fixed NP is a poor price forecaster. The slope is
+  supported to about ×2. Slope ×0.5 and ×2 variants are shipped.
+
+Numbers in sections 2–6 below are from the first build (commit 06d5ccb). Where the revision
+changed them, the current values are in `data/supply-curves/README.md` and §7.
 
 ## 1. Public curves (researcher report, sources in data/supply-curves/README.md)
 
@@ -132,7 +145,20 @@ shifts the price SE3/SE4 face but not their units' costs.
 **Shape.** A monotone piecewise-linear function with knots at price quantiles, fitted by NNLS,
 with a light smoothness penalty. Without the penalty the shape is jagged: one 2.5 EUR segment of
 SE3 hydro got 26–162 MW per EUR/MWh, which is overfitting. λ then rescales the shape so its mean
-local slope equals the 2SLS slope. The resulting segment slopes (MW per EUR/MWh) are:
+local slope equals the 2SLS slope.
+
+Smoothing sensitivity: the mean slope is fixed by λ; the shape is not. Supply slope (MW per
+EUR/MWh) at prices > 400 / < 50 EUR/MWh, by SMOOTH value:
+
+| SMOOTH | SE3 > 400 | SE3 < 50 | SE4 > 400 | SE4 < 50 |
+|---|---|---|---|---|
+| 0 | 0.69 | 13.1 | 0.62 | 0.00 |
+| 0.03 | 1.05 | 6.5 | 0.66 | 0.03 |
+| **0.1 (used)** | 1.30 | 6.6 | 0.73 | 0.34 |
+| 0.3 | 1.93 | 6.6 | 0.85 | 0.70 |
+| 1.0 | 3.13 | 6.2 | 1.02 | 0.93 |
+
+The SE4 peak slope moves by −15 % / +40 % across the range. The resulting segment slopes (MW per EUR/MWh) are:
 - SE3 hydro: 4.4 at low prices, falling to 0.8 above 290.
 - SE3 thermal: 3.0 falling to 0.45.
 - SE4 thermal: 0.37 below 42, 1.2–1.5 between 120 and 250, 0.6–0.8 above 300.
@@ -270,9 +296,8 @@ of residual demand, with DR.)
   observations (97 QHs above 500 EUR/MWh in the period), and the top segment's slope is
   extrapolated from the 95–99 % price band.
 - Step 5 found the FB domain binding on SE4 internal lines (FL6 Hemsjö) and the sinks shut. If
-  15C confirms that SE4's NP is boxed in at these QHs, the curve's slope decides the answer, and
-  the result is far larger than the linear β (0.011 per MW would need ~30 GW to close a 338
-  EUR/MWh spread).
+  15C confirms that SE4's NP is boxed in at these QHs, the curve's slope decides the answer.
+  [Revised: the "~30 GW" comparison and the fixed-NP conclusion are withdrawn; see §7.]
 
 ## 6. Weak points (for the reviewer and for 15C)
 
@@ -300,3 +325,37 @@ of residual demand, with DR.)
    2026-10-12.
 8. **Out-of-sample price prediction** is poor at fixed NP (§4). The slope is supported to about
    ×2, not better.
+
+## 7. Revision after the adversarial review (2026-12-17)
+
+The review is research/review-15b-supply-curves.md. The changes are:
+
+| finding | change |
+|---|---|
+| H1: SE4 cliff to −5 | P_FLOOR −5 → **−2**, the observed minimum. Added a **turndown block**: below the ±7-day minimum, flexible output can fall to the ±30-day minimum, offered between P_FLOOR and 20 EUR/MWh. This is an assumption. Floor-hit shares are now reported (`variants.csv`). |
+| H2: peak claims | Restated as a range across variants: 84–584 MW to reach the SE3 price at fixed NP. The ~30 GW and "a few hundred MW" lines are withdrawn. The fixed-NP premise is questioned explicitly. |
+| M1: iid first-stage F | Cluster-robust (by day) Wald F is reported: 12.4 (SE3), 20.3 (SE4). |
+| M2: over-identification rejected in SE4 | SE1+SE2 wind dropped from the SE4 instruments. SE4 thermal 2SLS goes 1.09 → 1.22, hydro 0.17 → 0.16. |
+| M3: DR biased toward 0 without temperature controls | Documented: the reviewer's temperature-controlled DR is −4.96 / −1.03. The shipped −4.0 / −0.67 are conservative. Temperature controls are not added in the pipeline, since that needs a new weather fetch. |
+| M4–M6: wording | "Matched / bracketed" → "consistent to ~×2". The β-gap decomposition is corrected. The validation's preference for flattening is stated. |
+| L1: dust steps | All positive steps are kept. |
+| L2: DR inflexible demand | Computed from the bid steps themselves, so it is exact with a step solver. |
+| L3: grid | 2 EUR steps to 400, 5 EUR steps to 800. |
+| L4: 32 SE3 QHs without JAO NP | Filled from 15A's `se3_flows.pqt` (Nord Pool DA). |
+| L6: stale text | Fixed. |
+| L7–L9 | Documented. `fuel_prices_daily.csv` is not committed. |
+
+Current key numbers (all in `data/supply-curves/README.md`):
+- **Supply slopes (2SLS, MW per EUR/MWh):** SE3 hydro 3.90, SE3 thermal 1.55, SE4 hydro 0.16,
+  SE4 thermal 1.22.
+- **Demand response:** SE3 −4.01 [−8.66, 0.22], SE4 −0.67 [−1.60, 0.12].
+- **Structural own-wind dp/dW, with DR:** SE3 −0.024 (observed −0.024), SE4 −0.073 (observed
+  −0.048 with day FE, −0.103 with week FE).
+- **Fixed-NP response per MW:** SE3 −0.11, SE4 −0.49.
+- **MW to the upstream price at fixed NP, median** (SE4 QHs with SE4 − SE3 > 10, SE3 QHs with
+  SE3 − SE2 > 10): SE4 139 with DR / 87 supply only; SE3 976 / 582.
+- **Peak QHs, fixed NP, −250 / −500 MW:**
+  - SE4: 496 / 332 (12-04), 460 / 303 (11-09), 414 / 269 (11-10) EUR/MWh.
+  - SE3: 343 / 296 (12-04).
+- **Floor hits at fixed NP (≤ 0 EUR/MWh), removing 250 / 500 MW:** SE4 38 % / 80 %, SE3 7 % / 12 %
+  (central, with DR).

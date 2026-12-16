@@ -130,3 +130,73 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# --------------------------------------------------------------------------- robustness (review H1/H2)
+
+def _cum_at(c: pl.DataFrame, p: float) -> float:
+    return float(c.filter(pl.col("price_eur_mwh") <= p + 1e-9)["quantity_mw"].sum())
+
+
+def variant_table() -> pl.DataFrame:
+    """Per curve file (central, slope x0.5, x2) and DR on/off, using the published step files:
+    (a) share of QH where removing 250 / 500 MW of residual demand at fixed NP takes the price to
+    the floor (<= 0 EUR/MWh); (b) at the peak QHs, the MW of extra price-taking supply (fixed NP)
+    that bring SE4 down to the SE3 price."""
+    obs = pl.read_parquet(OUT / "observed.pqt")
+    dem = pl.read_parquet(OUT / "demand.pqt")
+    dst = pl.read_parquet(OUT / "demand_steps.pqt")
+    pr = pl.read_parquet(ROOT / "data/market/prices.pqt").select("ts_utc", "price_se3_eur_mwh")
+    loc = pl.col("ts_utc").dt.convert_time_zone("Europe/Stockholm").dt.strftime("%Y-%m-%d %H:%M")
+    rows = []
+    for fname in ("curves.pqt", "curves_slope_x0.5.pqt", "curves_slope_x2.pqt"):
+        c = pl.read_parquet(OUT / fname)
+        for dr in (True, False):
+            # cumulative supply at price levels, per (ts, zone), vectorised on a coarse grid
+            grid = np.array([0.0, *np.arange(2, 400, 2.0), *np.arange(400, 1001, 5.0)])
+            for zone in ZONES:
+                cz = c.filter(pl.col("zone") == zone).sort("ts_utc", "price_eur_mwh")
+                o = obs.filter(pl.col("zone") == zone).join(
+                    dem.filter(pl.col("zone") == zone), on=["ts_utc", "zone"]).sort("ts_utc")
+                d = dst.filter(pl.col("zone") == zone)
+                dp, dq = d["price_eur_mwh"].to_numpy(), d["quantity_mw"].to_numpy()
+                ts = o["ts_utc"].to_list()
+                g = cz.group_by("ts_utc", maintain_order=True).agg("price_eur_mwh", "quantity_mw")
+                gp = dict(zip(g["ts_utc"].to_list(), zip(g["price_eur_mwh"].to_list(),
+                                                          g["quantity_mw"].to_list())))
+                pobs = o["price_eur_mwh"].to_numpy()
+                base = (o["demand_inflexible_mw"] if dr else o["demand_mw"]).to_numpy() + \
+                    o["net_position_mw"].to_numpy()
+                p3 = o.join(pr, on="ts_utc", how="left")["price_se3_eur_mwh"].to_numpy()
+                lt = o.with_columns(l=loc)["l"].to_list()
+                hit = {250: 0, 500: 0}
+                for i, t in enumerate(ts):
+                    pp, qq = map(np.asarray, gp[t])
+                    S = np.array([qq[pp <= x + 1e-9].sum() for x in grid])
+                    Dflex = np.array([dq[dp >= x - 1e-9].sum() for x in grid]) if dr else 0.0
+                    net = S - Dflex
+                    for dqm in hit:
+                        # price after removing dqm MW: lowest grid price with net >= base - dqm
+                        j = np.searchsorted(net, base[i] - dqm - 1e-6)
+                        if j == 0 or grid[min(j, grid.size - 1)] <= 0.0:
+                            hit[dqm] += 1
+                    if zone == "SE4" and lt[i] in PEAKS:
+                        sp3 = np.interp(p3[i], grid, net)
+                        rows.append({"file": fname, "dr": dr, "zone": zone, "local_time": lt[i],
+                                     "price": pobs[i], "price_se3": p3[i],
+                                     "mw_to_se3_fixed_np": max(0.0, base[i] - sp3)})
+                for dqm, n in hit.items():
+                    rows.append({"file": fname, "dr": dr, "zone": zone, "local_time": "ALL",
+                                 "removed_mw": dqm, "share_qh_to_floor": n / len(ts)})
+    return pl.DataFrame(rows, infer_schema_length=None)
+
+
+def main_robust() -> None:
+    t = variant_table()
+    t.write_csv(OUT / "variants.csv", float_precision=3)
+    with pl.Config(tbl_rows=100, tbl_width_chars=200):
+        print(t)
+
+
+if __name__ == "__main__" and False:
+    main_robust()
