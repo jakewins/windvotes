@@ -2065,3 +2065,40 @@ NEEDS SIGN-OFF (15D):
 4. **Incomplete sensitivity band:** run run_rest.sh when the machine is free.
 5. **Inherited sign-offs:** 15A SE3 production level, Sylen/Gävle Öst, 15B demand response, 15C
    KS/SP free and elasticities.
+
+## 2026-12-17 — 15E: the page shows the micro-Euphemia model
+
+- **What changed:** the user asked for the page to show the new model's numbers only, with no side-by-side view and no notes about the old model. Every number on the page now comes from data/sim-mm `central_combined`, read through the new page extract `data/sim-mm-site/site.json` (`tools/sim-mm-site`). The β model (data/sim, wind-spread.json) is no longer read or written by the export. Its data stay in the repo.
+- **Slider:** the % of all 146 parks in the model, built across SE3 and SE4 (50 SE4 parks without Aurora, 96 SE3 parks), in steps of 5. Per-pct blocks in site/data are keyed by pct.
+- **Chart:** the bars are the SE4 daily max p50. The SE3 line and the SE3 table column are now the SE3 daily max p50 at the same pct, so they move with the slider.
+- **Parks table:** 183 rows across both zones, with a zone column and a model status (146 "ja"; Aurora, Sylen and Gävle Öst "osäkert elområde"; out-of-scope rows and same-site rows labelled).
+- **Vems nej:** one micro-Euphemia run per refuser group, covering both zones (30 740 points, -j 8). Δ mean SE4 per group:
+  - municipality: 91 parks, 10.2 GW, −56.4 €/MWh
+  - courts/county: 40 parks, 1.6 GW, −6.2 €/MWh
+  - government: 15 parks, 20.7 GW, −136.8 €/MWh
+  - all: −154.3 €/MWh, equal to the slider at 100 %
+  - The group effects are not additive: they sum to −199.
+- **Method text:** short Swedish descriptions of the market model (supply curves for SE3 and SE4, the published Nordic flow-based limits, neighbours responding around their actual prices), the draws, the cautious SE3 production, and one extrapolation/floor caveat. The β paragraphs are gone.
+- **Threshold table:** now uses both prices from the model.
+- **Page numbers:**
+
+  | built | bill (kr) | mean SE4 daily max (€/MWh) |
+  |---|---|---|
+  | 0 % | 5 680 | 301.0 |
+  | 25 % | 4 360 | 241.6 |
+  | 50 % | 3 580 | 193.3 |
+  | 75 % | 2 850 | — |
+  | 100 % | 2 420 | 126.1 |
+
+- **Review** (adversarial, no High): every page number traced to the mm data, pct 0 equals the actual, the JS path matches the no-JS path byte for byte at 100 %, and no β remnants remain. Fixed:
+  - M1: only SE3 and SE4 have supply curves.
+  - M2: the SE3 production caveat; Sylen and Gävle Öst are named in the method.
+  - M3: the banner is now driven by pending model sign-offs (`MODEL_PROVISIONAL`), and a "NEEDS SIGN-OFF" lead_decision makes a park provisional.
+  - Lows: threshold table rounding, draw wording, manifest provenance, and new tests that tie page data to data/sim-mm-site.
+
+NEEDS SIGN-OFF (15E):
+1. The "Preliminära siffror" banner is on: `sim.provisional = True` until the 15A–15D sign-offs are given. Separately, gastared and stigared (SE3) are review-disputed and have no `lead_decision`; the substance was applied in 15A, but the key was never written.
+2. The page shows the parks of both zones (147 refused projects, 146 in the model). Aurora, Sylen and Gävle Öst are excluded as uncertain-zone parks (Sylen/Gävle Öst are a 15A decision still pending).
+3. The copy has new text that needs proofreading (method "Marknaden"/"Mycket vind", s3_model, Vems intro, chart note).
+4. On some days, SE4 daily max bars rise slightly with pct, by up to 0.7 €/MWh above the actual (SE3 wind under flow-based coupling, plus median noise). The test now allows rises of up to 2 €/MWh per day; the mean over days must not rise.
+5. data/sim-mm/README.md still says "research track only; does not change the page". It was not edited because a run was in progress.
