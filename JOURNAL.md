@@ -2116,3 +2116,25 @@ NEEDS SIGN-OFF (15E):
 - **SE3 parks alone:** SE4 falls 20 / 44 / 66 EUR/MWh at 25 / 50 / 100 %, with no pairing and no
   ordering. This confirms the §3 SE3 add-on. SE4 rises > 1 € in 3.3–3.8 % of QH-draws (max +77)
   without SE4 wind to offset it. Most of the SE3-only drop at ≥ 50 % is outside the validated range.
+
+## 2026-12-17 — User sign-offs (walk-through of NEEDS SIGN-OFF)
+
+- **15B-1 / 15C-4 demand response: APPROVED** as central (price-responsive demand; fixed demand is the sensitivity).
+- **15B-2 P_FLOOR −2 and turndown block: APPROVED.**
+- **15C-2 neighbour elasticities: APPROVED** central on the page; TODO page: one method sentence stating the ×0.25–×4 band.
+- **15C-1 Konti-Skan/SwePol free per QH: APPROVED** ("the more honest option"); fixed is the sensitivity.
+- **15C-3 external-link rules (gap > 2 € closes, ±7-day realised caps, outage rule): APPROVED as is** (no rated-capacity check requested).
+- **15C-5 exclude the 32 QH of 2026-11-06: APPROVED.**
+- **15A-1 SE3 production level: keep SE4 calibration (cautious): APPROVED.**
+- **15A-2 Sylen and Gävle Öst: stay OUT.**
+- **15A-3 party-majority stops: rule A (strict).** Count only if a municipal body (KF/KS/nämnd) formally decided no, or the developer publicly attributed the stop to the municipality's no; a party group's position alone does not count. TODO: apply to all SE3 (and check SE4) TOMLs with review, then re-run sim-mm + page.
+- **15A-4 Långgrund: keep 2 505 MW (cautious).**
+- **15A-5 Näsudden Öst net 24 MW: APPROVED.**
+- **15A-6 named parks only, no unnamed remainder: APPROVED.**
+- **15E-1 Gästared/Stigared: APPROVED** one site, counted once as Gästared. TODO: write lead_decision into both TOMLs.
+- **15D-3 draws: re-run central with K = 200 overnight** (after the rule-A park clean-up); then re-export the page.
+- **15E-1 banner: keep "Preliminära siffror"** until rule-A clean-up, K = 200 re-run and proofreading are done; remove it in that change.
+- **15E-4 daily-max rise tolerance (2 €/MWh per day, mean must not rise): ACCEPTED** (known flow-based coupling effect); re-check size after K = 200.
+- **15B-3 EPEX curves: NOT buying**; use the estimated curves.
+- **15B-4 licences: user accepts the risk** (non-commercial, journalistic use) for the UMM extracts, the EEX/THE averages and the raw daily fuel_prices_daily.csv. Committing and pushing the raw CSV is left to the user (my attempt was blocked by the permission classifier).
+- Superseded: 15D-1 (gap) and 15D-2 (SE3 slider) by the user's switch of the page to the mm model; 15D-4 done.
