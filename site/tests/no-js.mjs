@@ -78,9 +78,10 @@ if (!/luft\/vattenvärmepump/.test(detail) || !/utan elnät och energiskatt/.tes
 if (!/html\.js \.no-js-only \{ display: none; \}/.test(css)) fail("no-JS line is shown with JS");
 // editorial pass 4: a visible h3 right above the chart, labelling the figure
 if (!/<h3 id="daily-h" class="fig-heading">Dygnets högsta elpris i SE4, dag för dag<\/h3>\s*<figure class="fig" aria-labelledby="daily-h">/.test(hero)) fail("the daily chart lacks its heading");
-// the chart note carries the caveat that high shares are less likely (user, 2026-12-17)
 const note = (hero.match(/<p class="note">([\s\S]*?)<\/p>/) || [])[1] || "";
-if (!/mindre sannolika än de lägre/.test(note)) fail("chart note lacks the high-share caveat");
+// the high-share caveat lives in the method section, next to the grid paragraph (user, 2026-12-17)
+if (!/Färre ansökningar\.<\/strong>[^<]*mindre sannolika än de lägre/.test(html)) fail("method lacks the high-share caveat");
+if (!/Elnätet\.<\/strong>/.test(html)) fail("method lacks the grid paragraph");
 if (!/spotpriser i kr\/kWh, med moms/.test(note)) fail("chart note does not say the prices are spot prices in kr/kWh incl. VAT");
 if (!/kr\/kWh med moms/.test(table)) fail("daily table caption does not say kr/kWh med moms");
 if (/name="(beta|case|uz)"/.test(html)) fail("the assumptions panel is still on the page");
