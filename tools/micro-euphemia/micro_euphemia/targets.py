@@ -1,22 +1,4 @@
-"""Empirical response targets for calibrating / validating the neighbour treatment.
-
-Per MW of own-zone wind (eSett metered SE4 / SE3 wind, onshore + offshore), Q4 2026 QHs with
-JAO net positions; OLS with day + hour-of-day fixed effects, controls: the other zone's wind,
-DK1+DK2 wind (data/market/dk.pqt), DE wind and DE load (data/market-history/q4_2026.pqt),
-SE3 and SE4 consumption (eSett).  95 % CI by day-block bootstrap (200 draws).
-
-Outcomes: prices (SE3, SE4, spread, SE3-SE2, DK2, DE), NP_SE4, NP_SE3 (JAO, + = export) and the
-flow split from JAO hubs: SWL SE3->SE4 (= -hub_SE3_SWL), Oresund SE4->DK2 (= -(NP_DK2 +
-NP_DK2_KO + NP_DK2_SB), DK2's AC import, DK2 has no other AC border), Kontek export (-NP_DK2_KO),
-Baltic Cable export (-NP_SE4_BC), NordBalt export (-NP_SE4_NB).
-
-Samples: all, octnov (calibration), dec (hold-out), and lag24_spread_gt30 (spread 24 h earlier
-> 30 EUR/MWh, as the step-14 beta).  Writes data/micro-euphemia/targets_regression.csv.
-Also (--iv): 2SLS with the forecast-based SE4 wind proxy as instrument (see iv_fit), written to
-data/micro-euphemia/targets_regression_iv.csv.
-
-Usage: uv run --package micro-euphemia python -m micro_euphemia.targets [--iv]
-"""
+"""Empirical wind-response regressions (day+hour FE, day-block bootstrap); see research/15c-micro-euphemia.md."""
 
 from __future__ import annotations
 
@@ -78,7 +60,6 @@ def _fit(d: pl.DataFrame, y: str, x: str, ctrl: list[str], n_boot=200, seed=0):
 
     def ols(idx):
         Xi, Yi = X0[idx], Y[idx]
-        # within-transform: demean by day, then add hour dummies
         dd = inv[idx]
         H = np.column_stack([(hrs[idx] == h).astype(float) for h in range(1, 24)])
         Z = np.column_stack([Xi, H])
@@ -95,16 +76,12 @@ def _fit(d: pl.DataFrame, y: str, x: str, ctrl: list[str], n_boot=200, seed=0):
     for _ in range(n_boot):
         pick = rng.integers(0, len(ud), len(ud))
         idx = np.concatenate([groups[i] for i in pick])
-        # relabel days so duplicates stay separate groups
         bs.append(ols(idx))
     return est, float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))
 
 
 def iv_fit(d: pl.DataFrame, ys, n_boot=200, seed=0) -> dict:
-    """2SLS: metered SE4 wind instrumented by the forecast-based SE4 wind proxy
-    (data/market-history/q4_2026.pqt `se4_wind_proxy_cf`, Open-Meteo historical forecasts through
-    a power curve; review-5 B).  DA net positions clear on forecasts, so OLS on metered wind is
-    attenuated by the forecast error (errors in variables).  Same FE and controls as OLS."""
+    """2SLS: metered SE4 wind instrumented by se4_wind_proxy_cf (Open-Meteo forecasts)."""
     days = d["day"].to_numpy()
     _, inv = np.unique(days, return_inverse=True)
     hrs = d["hr"].to_numpy()

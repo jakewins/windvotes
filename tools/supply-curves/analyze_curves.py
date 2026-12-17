@@ -1,16 +1,4 @@
-"""Slope checks and peak-day analysis for the 15B supply curves.
-
-Writes data/supply-curves/slope_checks.csv and data/supply-curves/peak_qh.csv, prints tables.
-
-Slope checks (per zone, day+hour FE and week+hour FE):
-- own-zone wind decomposition: regress price, net position, flexible output, demand and the
-  DA adjustment on observed own-zone wind. Implied flexible-supply slope = d(flex)/dW / dp/dW
-  (an IV slope with own wind as the instrument), compared with the curve's mean local slope.
-- reduced-form price response to own wind, dp/dW, and what the curve implies for it given the
-  observed net-position response: dp/dW_implied = -(1 - dNP/dW - dD/dW... ) / slope (see README).
-- comparison with the step-14 beta (0.011 EUR/MWh per MW on the SE4-SE3 spread).
-Run: uv run --package supply-curves analyze-curves
-"""
+"""Slope checks, peak-QH analysis and variant robustness for the 15B supply curves (research/15b-supply-curves.md)."""
 from __future__ import annotations
 
 import numpy as np
@@ -47,13 +35,10 @@ def wind_decomposition(d: pl.DataFrame, dg: pl.DataFrame) -> pl.DataFrame:
                 bp.append(W[s] @ ys["price_eur_mwh"][s] / (W[s] @ W[s]))
                 bs.append((W[s] @ ys["flex_mw"][s]) / (W[s] @ ys["price_eur_mwh"][s]))
             slope_iv_own = coef["flex_mw"] / coef["price_eur_mwh"]
-            curve_slope = float(x["slope_mw_per_eur"].mean())          # incl. demand response
+            curve_slope = float(x["slope_mw_per_eur"].mean())
             curve_slope_s = float(x["slope_supply_only_mw_per_eur"].mean())
-            # structural price response implied by the curve, given the OBSERVED response of the
-            # net position (and of the DA-vs-metered gap and nuclear) to own wind:
             # (s + e) dp = dNP - (1 + dr) - dnuc
             num = coef["net_position_mw"] - 1 - coef["r_mw"] - coef["nuclear_mw"]
-            # identity check: wind + flex + nuclear + r - D = NP  => dflex = dNP + dD - 1 - dnuc - dr
             d_flex_identity = (coef["net_position_mw"] + coef["demand_mw"] - 1
                                - coef["nuclear_mw"] - coef["r_mw"])
             rows.append({
@@ -118,7 +103,6 @@ def main() -> None:
     with pl.Config(tbl_rows=50, tbl_cols=40, tbl_width_chars=250, fmt_str_lengths=30):
         print(w.transpose(include_header=True, column_names=[f"{a}/{b}" for a, b in zip(w["zone"], w["fe"])]))
         print(pk.transpose(include_header=True, column_names=[f"{a} {b}" for a, b in zip(pk["zone"], pk["local_time"])]))
-        # distribution of the curve-implied fixed-NP price drop by price band
         x = dg.with_columns(band=pl.col("price_eur_mwh").cut([50, 100, 200, 300, 500]))
         print(x.group_by("zone", "band").agg(
             pl.len(), pl.col("slope_mw_per_eur").median().alias("slope_med"),
@@ -132,17 +116,7 @@ if __name__ == "__main__":
     main()
 
 
-# --------------------------------------------------------------------------- robustness (review H1/H2)
-
-def _cum_at(c: pl.DataFrame, p: float) -> float:
-    return float(c.filter(pl.col("price_eur_mwh") <= p + 1e-9)["quantity_mw"].sum())
-
-
 def variant_table() -> pl.DataFrame:
-    """Per curve file (central, slope x0.5, x2) and DR on/off, using the published step files:
-    (a) share of QH where removing 250 / 500 MW of residual demand at fixed NP takes the price to
-    the floor (<= 0 EUR/MWh); (b) at the peak QHs, the MW of extra price-taking supply (fixed NP)
-    that bring SE4 down to the SE3 price."""
     obs = pl.read_parquet(OUT / "observed.pqt")
     dem = pl.read_parquet(OUT / "demand.pqt")
     dst = pl.read_parquet(OUT / "demand_steps.pqt")
@@ -152,7 +126,6 @@ def variant_table() -> pl.DataFrame:
     for fname in ("curves.pqt", "curves_slope_x0.5.pqt", "curves_slope_x2.pqt"):
         c = pl.read_parquet(OUT / fname)
         for dr in (True, False):
-            # cumulative supply at price levels, per (ts, zone), vectorised on a coarse grid
             grid = np.array([0.0, *np.arange(2, 400, 2.0), *np.arange(400, 1001, 5.0)])
             for zone in ZONES:
                 cz = c.filter(pl.col("zone") == zone).sort("ts_utc", "price_eur_mwh")
@@ -176,7 +149,6 @@ def variant_table() -> pl.DataFrame:
                     Dflex = np.array([dq[dp >= x - 1e-9].sum() for x in grid]) if dr else 0.0
                     net = S - Dflex
                     for dqm in hit:
-                        # price after removing dqm MW: lowest grid price with net >= base - dqm
                         j = np.searchsorted(net, base[i] - dqm - 1e-6)
                         if j == 0 or grid[min(j, grid.size - 1)] <= 0.0:
                             hit[dqm] += 1
@@ -196,7 +168,3 @@ def main_robust() -> None:
     t.write_csv(OUT / "variants.csv", float_precision=3)
     with pl.Config(tbl_rows=100, tbl_width_chars=200):
         print(t)
-
-
-if __name__ == "__main__" and False:
-    main_robust()

@@ -1,41 +1,4 @@
-"""Per-QH duals of the FB domain: hub prices consistent with the published domain and close
-to the observed prices / Euphemia's published shadow prices.
-
-Why: the clearing LP holds every non-free zone at a fixed value.  Those values must be duals of
-the published domain at NP0, otherwise the LP arbitrages the inconsistencies and leaves the
-observed point even with zero added wind.
-
-KKT of the welfare LP (max W s.t. sum_{h in area A} NP_h = 0 for A in {Nordic, DK1},
-PTDF NP <= RAM):
-    P_h = pi_{area(h)} - sum_k mu_k PTDF[k, h],    mu_k >= 0,  mu_k = 0 unless row k binds.
-(Verified on Euphemia's published shadow prices to 0.009 EUR/MWh, research/15c-fb-conventions.md
-§1.)  Internal HVDC pair a->b with loss l (f_ab >= 0 delivers (1-l) f_ab at b):
-    -P_a + (1-l) P_b <= 0,  with equality if f_ab > 0       (and the same for b->a).
-These are soft: the pair is an ATC line in Euphemia with ramping limits that are not in the
-FB file, so observed prices can violate them; a remaining violation is read as an unseen flow
-limit and the clearing LP blocks the profitable direction (model.py, "HVDC gate").
-
-Dual source
-  * "published" (primary, when data/raw/jao/shadowprice_<CET day>.json.gz exists, via
-    shadowprices.load_shadow_prices, joined on mrId): Euphemia's mu_k are the stage-2 target
-    with a heavy weight (w_pub per EUR/MWh of |mu_k - mu_pub_k|); pi_N, pi_DK1 are fitted.
-    Result: the published duals, up to the small changes that make SE3 and SE4 exact
-    (price rounding, 0.01 EUR/MWh).
-  * "fit" (fallback, and cross-check): mu fitted on rows binding at NP0 (margin <= tau).
-One LP in two stages:
-  stage 1: minimise |P_SE3 - p_SE3| + |P_SE4 - p_SE4|   ("hard if feasible")
-  stage 2: stage-1 cost <= optimum + 1e-4; minimise
-             w_pub * sum_k |mu_k - mu_pub_k|          (published source only)
-           + w_hvdc * internal-HVDC KKT violations   (fit mode only; 0 with published mu,
-             else they pull pi_DK1 off the observed DK1 price: -61 EUR/MWh at 2026-11-09 16:15)
-           + w_nordic * sum_{other Nordic zones with a price} |P_z - p_z|
-           + external terms + w_mu_reg * sum mu
-External hub h (far price p_x, loss l_h): import (NP0_h > thr) is consistent with
-P_h >= p_x/(1-l), export with P_h <= (1-l) p_x (an outside constraint - Core AHC, Baltic NTC,
-or the ATC-line capacity itself, which Euphemia prices on the ATC line and not in mu - explains
-the gap).  The "inconsistent" side is penalised with w_ext_incons, the consistent side with
-w_ext_cons; zero flow: only outside [(1-l)p_x, p_x/(1-l)], with w_ext_cons.
-"""
+"""FB-domain duals (hub prices) per QH consistent with NP0; see research/15c-micro-euphemia.md and 15c-fb-conventions.md."""
 
 from __future__ import annotations
 
@@ -51,14 +14,13 @@ from .fbdata import (AREA_OF, EXTERNAL, EXTERNAL_LOSS, FREE_ZONES, HUB_IDX, HUBS
 
 @dataclass
 class DualFitParams:
-    source: str = "auto"          # "auto" (published if available) | "published" | "fit"
+    source: str = "auto"          # "auto" | "published" | "fit"
     tau_mw: float = 1.0
     flow_thr_mw: float = 1.0
     w_pub: float = 100.0
     w_nordic: float = 1.0
-    w_hvdc: float = 10.0          # fit mode
-    w_hvdc_pub: float = 0.0       # published mode: observed prices pin pi; pair-KKT gaps are
-                                  # ATC-line rents / ramping (handled by the HVDC gate)
+    w_hvdc: float = 10.0
+    w_hvdc_pub: float = 0.0
     w_ext_incons: float = 1.0
     w_ext_cons: float = 0.01
     w_mu_reg: float = 1e-6
@@ -69,22 +31,21 @@ class DualFitParams:
 
 @dataclass
 class DualFit:
-    P: np.ndarray              # (31,) hub prices, HUBS order
-    pi: dict                   # area -> balance dual
-    mu: np.ndarray             # (K,)
-    binding: np.ndarray        # (K,) bool, rows allowed a mu (margin <= tau or mu_pub > 0)
-    resid: dict                # zone/hub -> P - observed (EUR/MWh)
-    hvdc_kkt_viol: dict        # pair name -> max KKT violation (EUR/MWh)
-    stage1: float              # min |SE3|+|SE4| residual
+    P: np.ndarray
+    pi: dict
+    mu: np.ndarray
+    binding: np.ndarray
+    resid: dict                # P - observed
+    hvdc_kkt_viol: dict
+    stage1: float
     stage2: float
     status: str
-    source: str                # "published" | "fit"
+    source: str
     mu_pub: np.ndarray | None = None
-    mu_pub_dev: float = float("nan")    # max |mu - mu_pub|
+    mu_pub_dev: float = float("nan")
 
 
 def published_mu(qh: QH) -> np.ndarray | None:
-    """Euphemia's mu per row of qh (0 for rows without a published value), or None."""
     try:
         from .shadowprices import load_shadow_prices
     except ImportError:
@@ -97,8 +58,6 @@ def published_mu(qh: QH) -> np.ndarray | None:
 
 
 class _Terms:
-    """Collects  expr(y) - target = s+ - s-  with weights (w+, w-) and a stage."""
-
     def __init__(self):
         self.rows, self.tgt, self.wp, self.wm, self.stage = [], [], [], [], []
 

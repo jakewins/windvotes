@@ -2225,3 +2225,15 @@ Lead pass after the user sign-offs above (builder + SE4 checker + adversarial re
   After the re-run: update the "146 / 96 SE3 / K = 50" figures in data/sim-mm/README.md (Inputs,
   Runs), data/sim-mm-site/README.md, research/15d-comparison.md if regenerated, and remove the
   "Preliminära siffror" banner only together with proofreading (user decision above).
+
+## 2026-12-17 Lean model code
+
+- Comments and docstrings in tools/micro-euphemia, sim-mm, sim-mm-site and supply-curves cut to sourcing
+  notes and sign/unit clarifiers; module docstrings one line / research pointer (8 477 -> 6 590 lines).
+- Dead code removed (no references anywhere in the repo): prices.zone_sfx, fbdata.measured_loss_factors,
+  shadowprices.match_fb, analyze_curves._cum_at and its `if __name__ == "__main__" and False` block.
+- Proof: docstring-stripped AST identical to HEAD apart from those removals and a batch.py import merge;
+  86/86 tests; 2 000-point batch + resp_scale 0.25 / 4 and hourly_blocks=fixed batches bit-identical;
+  supply-curves build/validate/analyze outputs (14 files) byte-identical.
+- Open: research/15c-micro-euphemia.md section E parameter table is stale (hvdc_gate_tol 5e-4,
+  hourly_blocks "fixed"); now that code comments point there, update it or mark it superseded.

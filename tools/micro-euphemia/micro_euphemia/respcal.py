@@ -1,24 +1,4 @@
-"""Calibrate the "responsive" neighbour elasticities e_g (MW per EUR/MWh) by simulated method
-of moments (review-1 M4).
-
-Model moments, per QH, are symmetric secants over +-300 MW of added wind (15b-dr curves):
-  m_np4  = dNP_SE4/da_SE4           m_p4 = dSE4/da_SE4        m_p3 = dSE3/da_SE4
-  m_p3o  = dSE3/da_SE3 (own wind)   (spread = m_p4 - m_p3 and the flow split: validation only)
-Target sets (EUR/MWh per MW; data/market/beta_history.csv sign: beta = -coefficient):
-  A  step 13a/14 controlled rows, pooled_2021_2026 / lag24_spread_gt30:
-       c13:se4_wind se3 -0.0124 [-0.030, 0.006], se4 -0.0157 [-0.037, 0.005];
-       c13:se3_wind se3 -0.0194 [-0.028, -0.012]; NP_SE4 +0.72 (15B: 0.63-0.81).
-       Price moments over the lag24_spread_gt30 QHs of the sample.
-  B  review-5 B2 (DE-wind controlled, 63 days): NP +0.70 [0.57, 0.89], SE4 -0.064 [-0.093,
-       -0.047], SE3 -0.035 [-0.057, -0.022]; SE3 own wind -0.024 [-0.030, -0.017] (15B).
-       All sampled QHs.
-Loss = sum(((m - t) / half-CI)^2).  Parameters are e_small, then e_dk >= e_small and
-e_cont >= e_dk (ordering imposed), and e_hydro, all on a log scale; Nelder-Mead.
-Calibration sample: random Oct-Nov QHs; hold-out: random December QHs.
-
-Usage: uv run --package micro-euphemia python -m micro_euphemia.respcal [--n 200] [--set A|B]
-Writes data/micro-euphemia/validation_resp_calibration_<set>.json and the per-QH moments.
-"""
+"""Calibrate the "responsive" neighbour elasticities by simulated method of moments (research/15c-micro-euphemia.md)."""
 
 from __future__ import annotations
 
@@ -39,37 +19,30 @@ from .nrcal import lag24_spread
 
 OUT = ROOT / "data/micro-euphemia"
 DA = 300.0
+# moments: secants over +-DA MW per MW added; values are (target, half-CI) coefficients
+# (EUR/MWh per MW); beta_history.csv beta = -coefficient
 TARGETS = {
+    # beta_history.csv pooled_2021_2026 / lag24_spread_gt30, c13 controls; NP from 15B (0.63-0.81)
     "A": {"m_np4": (0.72, 0.09), "m_p4": (-0.0157, 0.021), "m_p3": (-0.0124, 0.018),
           "m_p3o": (-0.0194, 0.008), "filter": "lag24"},
+    # review-5 B2, DE-wind controlled, 63 days; SE3 own wind from 15B
     "B": {"m_np4": (0.70, 0.16), "m_p4": (-0.064, 0.023), "m_p3": (-0.035, 0.0175),
           "m_p3o": (-0.024, 0.0065), "filter": "all"},
-    # C (round 1, proposed central): 2SLS with the forecast-based SE4 wind proxy as instrument,
-    # Oct-Nov 2026, day + hour FE, controls incl. DE wind (targets.py --iv;
-    # targets_regression_iv.csv).  DA positions clear on forecasts, so OLS on metered wind is
-    # attenuated: NP_SE4 OLS 0.69 -> IV 0.86.  SE3 own wind: c13:se3_wind lag24 (no IV).
+    # 2SLS, forecast SE4 wind instrument, Oct-Nov 2026 (targets_regression_iv.csv); SE3 own as A
     "C": {"m_np4": (0.861, 0.145), "m_p4": (-0.0546, 0.033), "m_p3": (-0.0341, 0.034),
           "m_p3o": (-0.0194, 0.008), "filter": "all"},
-    # D (round 1, central): the controlled price moments of A (c13, lag24) with the IV
-    # (attenuation-corrected) NP_SE4 moment of C; used with --prior.  B2 and IV price moments
-    # are weather-confounded (IV gives DE -0.028 EUR/MWh per MW of SE4 wind, not causal).
+    # A's price moments with C's IV NP moment
     "D": {"m_np4": (0.861, 0.145), "m_p4": (-0.0157, 0.021), "m_p3": (-0.0124, 0.018),
           "m_p3o": (-0.0194, 0.008), "filter": "lag24"},
-    # F (round 2, central): the FLOW SPLIT identifies e_dk vs e_cont (review-2 M1/M3), which the
-    # price moments cannot.  Oct-Nov OLS (targets.py; day + hour FE, DE wind controlled):
-    # Kontek export +0.285 [-0.013, 0.453], Oresund SE4->DK2 +0.174 [-0.003, 0.292], Baltic
-    # Cable export +0.026 [-0.043, 0.105] per MW of SE4 wind.  Only e_dk, e_cont are free
-    # (--free dk,cont); hydro and small stay at their assumed values.  Prices and NP: checks.
+    # Oct-Nov OLS flow responses per MW SE4 wind (targets.py; day + hour FE, DE wind controlled)
     "F": {"m_flow_kontek": (0.285, 0.233), "m_flow_oresund": (0.174, 0.148),
           "m_flow_bc": (0.026, 0.074), "filter": "all"},
-    # FIV: the same with the IV flow responses (forecast-proxy instrument), Oct-Nov
+    # F with IV flow responses
     "FIV": {"m_flow_kontek": (0.477, 0.366), "m_flow_oresund": (0.248, 0.319),
             "m_flow_bc": (0.040, 0.116), "filter": "all"},
 }
-# weak log-normal prior on the elasticities (MW per EUR/MWh), used with --prior: order-of-
-# magnitude depths, sd = ln(4) (a factor 4 either way costs 1 loss unit):
-#   cont 500 (DE-LU ~58 GW: ~1-3 EUR/MWh per GW of residual load), dk 50, small 20 (LT/EE
-#   ~1-1.5 GW), hydro 300 (Nordic reservoir hydro re-schedules readily)
+# log-normal prior (MW per EUR/MWh), sd ln 4: cont ~ DE-LU 58 GW at 1-3 EUR/MWh per GW;
+# small ~ LT/EE 1-1.5 GW; hydro: Nordic reservoir hydro
 PRIOR = {"cont": 500.0, "dk": 50.0, "small": 20.0, "hydro": 300.0}
 PRIOR_SD = math.log(4.0)
 
@@ -176,7 +149,7 @@ def main():
     ap.add_argument("--maxfev", type=int, default=60)
     ap.add_argument("--prior", action="store_true")
     ap.add_argument("--free", default="hydro,dk,cont,small",
-                    help="groups to calibrate; the others stay at --base (round 2: dk,cont)")
+                    help="groups to calibrate; others stay at --base")
     ap.add_argument("--base", default="hydro=174.92,dk=40.77,cont=478.92,small=13.96")
     a = ap.parse_args()
     tset = a.set
@@ -201,7 +174,7 @@ def main():
         mom = agg(ev.moments(e), flt)
         L = loss(mom, tset) + (prior_loss({g: e[g] for g in free} | {g: PRIOR[g] for g in PRIOR if g not in free}) if a.prior else 0.0)
         if "dk" in free and "cont" in free and e["cont"] < e["dk"]:
-            L += 10.0 * math.log(e["dk"] / e["cont"]) ** 2     # ordering e_cont >= e_dk
+            L += 10.0 * math.log(e["dk"] / e["cont"]) ** 2
         hist.append({"x": list(map(float, x)), "e": e, "loss": L, **mom})
         print(f"{len(hist):3d} L={L:7.3f} e={ {k: round(v, 2) for k, v in e.items()} } "
               f"np4={mom['m_np4_all']:.3f} p4={mom['m_p4']:.4f} p3={mom['m_p3']:.4f} "
@@ -221,7 +194,6 @@ def main():
     best = min(hist, key=lambda h: h["loss"])
     ev.close()
     e = best["e"]
-    # in-sample per-QH moments and hold-out (December)
     tag = tset + ("p" if a.prior else "") + ("" if len(free) == 4 else "_" + "-".join(free))
     out = {"set": tset, "prior": bool(a.prior), "e_cal": e, "loss": best["loss"],
            "prior_loss": prior_loss(e), "free": free, "in_sample": best, "history": hist}

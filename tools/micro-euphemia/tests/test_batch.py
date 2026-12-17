@@ -1,7 +1,4 @@
-"""Batch engine (micro_euphemia.batch) vs direct clear_qh.
-
-Run: UV_CACHE_DIR=$TMPDIR/uv-cache uv run --package micro-euphemia --with pytest \
-        pytest tools/micro-euphemia/tests/test_batch.py -q"""
+"""Batch engine (micro_euphemia.batch) vs direct clear_qh."""
 
 from datetime import datetime
 
@@ -15,12 +12,11 @@ from micro_euphemia.fbdata import UTC
 from micro_euphemia.model import ModelParams
 
 QHS = [datetime(2026, 12, 4, 15, 45, tzinfo=UTC), datetime(2026, 11, 9, 16, 15, tzinfo=UTC)]
-PRICE_TOL = 1e-3      # EUR/MWh (C carries ~1e-10 relative solver noise; / delta = 1 MW)
+PRICE_TOL = 1e-3      # EUR/MWh: ~1e-10 relative solver noise in C, / delta = 1 MW
 OBJ_TOL = 1e-6        # EUR/h
 
 
 def _points(seed, n=60):
-    """Nested build-order points (monotone in pct) plus uniform ones, incl. 0 and duplicates."""
     rng = np.random.default_rng(seed)
     cap3, cap4 = rng.dirichlet(np.ones(30)) * 6000, rng.dirichlet(np.ones(20)) * 4000
     a3, a4 = [0.0], [0.0]
@@ -57,16 +53,13 @@ def test_batch_matches_clear_qh(ts, spec):
         dev = max([abs(d[f"net_position_{z}"] - r[f"net_position_{z}_mw"][i]) for z in ("se3", "se4")]
                   + [abs(d["hub_np"][h] - r[f"np_{h.lower()}_mw"][i]) for h in HUBS_OF_INTEREST])
         if dev > 1e-3:
-            # only allowed as an alternative optimum (dual degeneracy): same optimal cost
             s = p.model.solve({"SE3": a3[i], "SE4": a4[i]})
             C, _ = QHEngine(p).evaluate(np.array([[a3[i], a4[i]]]))
             assert abs(s.obj - C[0, 0]) < OBJ_TOL
-    # duplicates get identical results
     assert r["price_se4_eur_mwh"][-1] == r["price_se4_eur_mwh"][-2]
 
 
 def test_region_cost_equals_lp_optimum():
-    """Inside every cached region the affine cost equals the LP optimum (spot check)."""
     ts = QHS[0]
     p = prepare(ts)
     eng = QHEngine(p)
@@ -77,7 +70,6 @@ def test_region_cost_equals_lp_optimum():
     for k in range(0, 150, 10):
         s = p.model.solve({"SE3": A[k, 0], "SE4": A[k, 1]})
         assert abs(s.obj - C[k, 0]) < OBJ_TOL * max(1.0, abs(s.obj))
-    # reusing the engine for a second batch resolves from the cache only
     n = eng.stats.n_solves
     eng.evaluate(A[:20])
     assert eng.stats.n_solves == n
@@ -115,9 +107,6 @@ def test_cli_roundtrip(tmp_path, workers):
 
 
 def _curtailable(p):
-    """Emulate curtailable added wind on a custom LP: a column w_z in [0, max(a_z, 0)] at
-    -2 EUR/MWh in BAL[z]; the balance RHS no longer depends on a.  Exercises the column-bound
-    parametrisation and the clamp (a < 0) independently of model.py's own version."""
     from dataclasses import replace
 
     from scipy.sparse import coo_matrix
@@ -153,7 +142,7 @@ def test_column_bound_parametrisation():
     eng = QHEngine(p2)
     a3, a4 = _points(3, n=40)
     A = np.column_stack([a3, a4])
-    A = np.vstack([[[0.0, 500.0], [0.0, 0.0]], A])   # a - delta < 0: clamped piece (w = 0)
+    A = np.vstack([[[0.0, 500.0], [0.0, 0.0]], A])
     C, X = eng.evaluate(A)
     assert eng.stats.n_regions > 0 and eng.stats.n_self == 0
     d = p2.model.prm.delta_mw

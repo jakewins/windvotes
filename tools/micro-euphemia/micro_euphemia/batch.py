@@ -1,32 +1,4 @@
-"""Batch engine: clear one QH at many (added_SE3, added_SE4) points, exactly, by caching optimal
-bases (parametric RHS / critical regions).  See research/15c-micro-euphemia.md, "Batch engine".
-
-Why it is exact.  Per QH the LP is fixed except for the RHS of the two balance rows,
-RHS_z = bal_base_z - a_z.  In HiGHS' form  min c x,  A x = r,  lo <= (x, r) <= hi  an optimal
-basis B stays dual feasible for every a (costs do not change), so it is optimal wherever it is
-primal feasible.  There the basic values are affine in a,
-    z_B(a) = z_B(a*) - B^-1 [e_bal3 e_bal4] (a - a*)          (M = [A, -I], B = M[:, basic])
-the nonbasic values are constant (the nonbasic balance-row variables move with the RHS), and
-the optimal cost is affine, C(a) = C(a*) + c_B . dz_B/da.  The region where B is primal
-feasible is a polygon {a : G a <= h}.  So per QH:
-
-  * collect all lookup points: each query a and the four price points a +- delta e_z of the
-    +-delta midpoint rule (QHModel.prices);
-  * pick an unresolved point, solve it with HiGHS (warm), read the basis, build the region
-    (dense 130x130 numpy solve), and assign every unresolved point that lies in it;
-  * repeat until all points are resolved.
-
-Prices then come from C at the four price points (same formula as QHModel.prices), net
-positions and hub flows from the affine primal map at a.  Everything the region gives is the
-LP optimum at that point up to the feasibility tolerance FEAS_TOL (default 1e-7 MW).
-
-Fallback (direct QHModel solve, identical to clear_qh): a query whose solution circulates on a
-lossy HVDC pair (QHModel's circulation guard changes bounds, so the plain LP is not what
-clear_qh solves there), or any point whose region could not be built.
-
-The engine is generic over the LP matrices (LPMatrices: A, bounds, costs, bal_rows/bal_base,
-delta_cols, pair_cols/f0, col_names): extra columns or rows in model.build_lp need no change.
-"""
+"""Exact batch clearing of one QH at many points by caching optimal bases; see research/15c-micro-euphemia.md, "Batch engine"."""
 
 from __future__ import annotations
 
@@ -39,14 +11,13 @@ import highspy
 import numpy as np
 
 from .api import HUBS_OF_INTEREST, prepare
-from .fbdata import FREE_ZONES, HUB_IDX
+from .fbdata import ABSORBERS, FREE_ZONES, HUB_IDX
 from .model import ModelParams, bidir_links
-from .fbdata import ABSORBERS
 
-FEAS_TOL = 1e-7          # MW: primal feasibility tolerance of a cached region
-COEF_TOL = 1e-12         # |dz/da| below this is treated as 0
-FLOOR_TOL = 0.5          # EUR/MWh: "near floor" = price <= lowest supply-step price + this
-SPILL_TOL = 1.0          # MW: spill / loss-of-load flag threshold
+FEAS_TOL = 1e-7          # MW
+COEF_TOL = 1e-12
+FLOOR_TOL = 0.5          # EUR/MWh above the lowest supply step
+SPILL_TOL = 1.0          # MW
 
 OUT_FLOAT = (["price_se3_eur_mwh", "price_se4_eur_mwh",
               "price_left_se3_eur_mwh", "price_right_se3_eur_mwh",
@@ -54,11 +25,7 @@ OUT_FLOAT = (["price_se3_eur_mwh", "price_se4_eur_mwh",
               "net_position_se3_mw", "net_position_se4_mw"]
              + [f"np_{h.lower()}_mw" for h in HUBS_OF_INTEREST]
              + ["spill_se3_mw", "spill_se4_mw", "lol_se3_mw", "lol_se4_mw",
-                # round 2 (review-2 L2): curtailed added wind, far-zone / Nordic-neighbour
-                # absorption (MW, + = absorbs more than at NP0), max |FB row dual|
                 "curtailed_mw_se3", "curtailed_mw_se4",
-                # round 3 (review-3 L1): existing 15B price-taking supply (<= the added-wind
-                # bid) backed down + added wind curtailed
                 "displaced_floor_supply_mw_se3", "displaced_floor_supply_mw_se4"]
              + [f"far_absorbed_{z}_mw" for z in ("de_lu", "nl", "lt", "pl", "ee")]
              + ["nordic_absorbed_total_mw", "max_fb_dual"])
@@ -71,16 +38,16 @@ DUAL_FLAG = 1e4
 @dataclass
 class Region:
     key: bytes
-    G: np.ndarray          # (k, 2): region = {a : G a <= h + FEAS_TOL}
+    G: np.ndarray          # region = {a : G a <= h + FEAS_TOL}
     h: np.ndarray
     C0: float              # C(a) = C0 + g . a
     g: np.ndarray
-    X0: np.ndarray         # output columns x_O(a) = X0 + DX a
+    X0: np.ndarray         # x_O(a) = X0 + DX a
     DX: np.ndarray
-    a_star: np.ndarray = None   # point whose solve produced the basis
-    G_all: np.ndarray = None    # all halfplanes (G, h are those not redundant on the box)
+    a_star: np.ndarray = None
+    G_all: np.ndarray = None
     h_all: np.ndarray = None
-    maxdual: float = float("nan")   # max |FB row dual|: constant on the region (same basis)
+    maxdual: float = float("nan")
 
 
 @dataclass
@@ -90,7 +57,7 @@ class EngineStats:
     n_regions: int = 0
     n_solves: int = 0
     n_direct: int = 0
-    n_self: int = 0        # points resolved by their own solve (not inside the built region)
+    n_self: int = 0
     t_prepare: float = 0.0
     t_solve: float = 0.0
     t_region: float = 0.0
@@ -113,12 +80,7 @@ def _morton_order(P: np.ndarray, cell: float = 16.0) -> np.ndarray:
 
 
 def param_bounds(lp, zones) -> list[tuple[int, int, float, float]]:
-    """How added_mw enters the LP: [(z index into (cols, rows), zone k, d_lo, d_hi)].
-
-    Uses LPMatrices.param_bounds if model.py provides it: entries (kind "col"|"row", index,
-    zone, d_lo, d_hi) meaning lo(a) = lo(0) + d_lo a_zone, hi(a) = hi(0) + d_hi a_zone, with
-    lo(0)/hi(0) the LPMatrices bounds.  Otherwise the v1 convention: only the balance-row RHS,
-    bal_base - a  ->  ("row", bal_rows[z], z, -1, -1)."""
+    """[(index into (cols, rows), zone k, d_lo, d_hi)]: lo(a) = lo(0) + d_lo a_k, hi likewise."""
     n = lp.A.shape[1]
     zk = {z: k for k, z in enumerate(zones)}
     spec = getattr(lp, "param_bounds", None)
@@ -131,7 +93,6 @@ def param_bounds(lp, zones) -> list[tuple[int, int, float, float]]:
 
 
 class QHEngine:
-    """Region cache for one prepared QH."""
 
     def __init__(self, prepared, feas_tol: float = FEAS_TOL):
         self.p = prepared
@@ -143,9 +104,7 @@ class QHEngine:
         self.m, self.n = A.shape
         self.Ad = A.toarray()
         self.Asp = A.tocsr()
-        self.zones = list(FREE_ZONES)                   # ("SE3", "SE4")
-        # bounds of all variables z = (x, r) are affine in a:
-        #   lo(a) = lo0 + Llo a,  hi(a) = hi0 + Lhi a   (lo0/hi0 = LP bounds at a = 0)
+        self.zones = list(FREE_ZONES)
         self.lo0 = np.concatenate([lp.col_lo, lp.row_lo]).astype(float)
         self.hi0 = np.concatenate([lp.col_hi, lp.row_hi]).astype(float)
         self.Llo = np.zeros((self.n + self.m, 2))
@@ -156,13 +115,11 @@ class QHEngine:
         self.par = np.flatnonzero((self.Llo != 0).any(axis=1) | (self.Lhi != 0).any(axis=1))
         self.colpar = self.par[self.par < self.n]
         self.cost = np.concatenate([lp.c, np.zeros(self.m)])
-        # output columns
         names = lp.col_names
         self.spill = [names.index(f"spill[{z}]") for z in self.zones]
         self.lol = [names.index(f"lol[{z}]") for z in self.zones]
         self.hub_cols = [int(lp.delta_cols[HUB_IDX[h]]) for h in HUBS_OF_INTEREST]
         self.zone_cols = [int(lp.delta_cols[HUB_IDX[z]]) for z in self.zones]
-        # circulation check covers internal pairs and (responsive) external arcs
         self.pairs = bidir_links(lp)
         pair_c = [c for _, cols, _ in self.pairs for c in cols]
         self.curt = [lp.curt_cols[z] for z in self.zones if z in getattr(lp, "curt_cols", {})]
@@ -191,9 +148,7 @@ class QHEngine:
         self.box = None
         self.stats = EngineStats()
 
-    # ------------------------------------------------------------------ LP access
     def _restore_bounds(self):
-        """Undo QHModel circulation fixes (they apply to the direct path only)."""
         mdl = self.model
         for j, (lo, hi) in mdl._saved_bounds.items():
             mdl.h.changeColBounds(j, lo, hi)
@@ -210,7 +165,6 @@ class QHEngine:
         return s
 
     def _resid(self, D, bv, isc, R) -> float:
-        """max |M_B D - R| with M = [A, -I] (scaled): checks dz_B/da."""
         Dx = np.zeros((self.n, 2))
         Dx[bv[isc]] = D[isc]
         res = self.Asp @ Dx - R
@@ -218,8 +172,7 @@ class QHEngine:
         return float(np.abs(res).max() / max(1.0, np.abs(D).max(), np.abs(R).max()))
 
     def _basis_solve(self, bv, isc, R):
-        """B^-1 R from HiGHS' own factorisation of the optimal basis (no BLAS).  HiGHS'
-        logical for row i is -(row activity), so B^-1 = S B_highs^-1, S = -1 on logicals."""
+        # HiGHS' logical for row i is -(row activity): flip sign on logicals
         try:
             cols = []
             for k in range(R.shape[1]):
@@ -241,14 +194,10 @@ class QHEngine:
         bv = np.asarray(bv)
         if len(bv) != self.m:
             return None
-        idx = np.where(bv >= 0, bv, self.n + (-1 - bv))          # index into z = (x, r)
+        idx = np.where(bv >= 0, bv, self.n + (-1 - bv))
         isb = np.zeros(self.n + self.m, bool)
         isb[idx] = True
-        # basis = basic set + which bound each nonbasic sits at (same basic set with a
-        # nonbasic at the other bound is a different vertex and region)
         zfull = np.concatenate([sol.x, sol.row_act])
-        # piece of the (piecewise-affine) bound map at a*: a parametric column's upper bound
-        # is clamped to its lower one where it would fall below it (QHModel._set_added)
         lo0, Llo = self.lo0, self.Llo
         cl = self.colpar[(self.hi0[self.colpar] + self.Lhi[self.colpar] @ a)
                          < (self.lo0[self.colpar] + self.Llo[self.colpar] @ a)]
@@ -259,7 +208,6 @@ class QHEngine:
         hi_a = hi0 + Lhi @ a
         at_hi = np.abs(zfull - hi_a) <= 1e-9 * np.maximum(1.0, np.abs(hi_a))
         at_hi[isb] = False
-        # nonbasic variables on a moving bound move with a: dz_N/da = Lhi or Llo
         Dfull = np.zeros((self.n + self.m, 2))
         lo_a = lo0 + Llo @ a
         dual = None
@@ -268,9 +216,7 @@ class QHEngine:
                 continue
             on_lo = abs(zfull[j] - lo_a[j]) <= 1e-9 * max(1.0, abs(lo_a[j]))
             if at_hi[j] and on_lo:
-                # fixed at a* (lo = hi): its reduced cost may have either sign, and the basis
-                # stays dual feasible where the bounds open only if it sits on the bound its
-                # sign allows (min: d < 0 -> upper, d > 0 -> lower)
+                # lo = hi at a*: reduced cost sign picks the bound (min: d < 0 -> upper)
                 if dual is None:
                     so = self.model.h.getSolution()
                     dual = np.concatenate([np.asarray(so.col_dual), np.asarray(so.row_dual)])
@@ -281,8 +227,7 @@ class QHEngine:
             elif on_lo:
                 Dfull[j] = Llo[j]
         key = (np.sort(idx).astype(np.int32).tobytes() + np.packbits(at_hi).tobytes()
-               + np.asarray(cl, np.int32).tobytes())                 # + clamp piece
-        # M_B dz_B = -M_N dz_N,  M = [A, -I]
+               + np.asarray(cl, np.int32).tobytes())
         dN = Dfull[: self.n]
         R = -(self.Asp @ dN)
         R += Dfull[self.n:]
@@ -294,26 +239,22 @@ class QHEngine:
             B[:, isc] = self.Ad[:, bv[isc]]
             B[-1 - bv[~isc], np.flatnonzero(~isc)] = -1.0
             try:
-                D = np.linalg.solve(B, R)                        # dz_B / da
+                D = np.linalg.solve(B, R)
             except np.linalg.LinAlgError:
                 return None
             if self._resid(D, bv, isc, R) > 1e-8:
                 return None
         D[np.abs(D) < COEF_TOL] = 0.0
         zB = zfull[idx]
-        v0 = zB - D @ a                                          # z_B(a) = v0 + D a
+        v0 = zB - D @ a
         G, hh = [], []
         for bnd0, LB, sign in ((lo0[idx], Llo[idx], -1.0), (hi0[idx], Lhi[idx], 1.0)):
             fin = np.isfinite(bnd0)
-            # sign=+1: v0 + D a <= hi0 + L a  ->  (D - L) a <= hi0 - v0
-            # sign=-1: v0 + D a >= lo0 + L a  ->  (L - D) a <= v0 - lo0
             coef = sign * (D - LB)
             rhs = sign * (bnd0 - v0)
             nz = fin & (np.abs(coef).max(axis=1) > 0)
             G.append(coef[nz])
             hh.append(rhs[nz])
-        # every parametric variable needs lo(a) <= hi(a) (e.g. a column bounded by [0, a_z])
-        # (rows: lo(a) <= hi(a); columns: stay in this piece of the clamp)
         cons = (self.Llo - self.Lhi)[self.par]
         rhs = (self.hi0 - self.lo0)[self.par]
         clp = np.isin(self.par, cl)
@@ -325,7 +266,6 @@ class QHEngine:
         hh = np.concatenate(hh)
         G_all, h_all = G, hh
         G, hh = self._filter(G, hh, box)
-        # cost and outputs
         Dfull[idx] = D
         g = self.cost @ Dfull
         C0 = float(sol.obj - g @ a)
@@ -340,7 +280,6 @@ class QHEngine:
         return float(np.abs(np.asarray(sol.row_dual)[self.fb_rows]).max())
 
     def _filter(self, G, hh, box):
-        """Drop halfplanes that hold on the whole box (the lookup points' bounding box)."""
         lo_b, hi_b = box
         corners_max = np.maximum(G[:, 0] * lo_b[0], G[:, 0] * hi_b[0]) + \
             np.maximum(G[:, 1] * lo_b[1], G[:, 1] * hi_b[1])
@@ -352,21 +291,17 @@ class QHEngine:
             return np.ones(len(P), bool)
         return np.all(P @ reg.G.T <= reg.h + self.feas_tol, axis=1)
 
-    # ------------------------------------------------------------------ main
     def evaluate(self, A: np.ndarray):
-        """A: (N, 2) unique added (SE3, SE4) points.  Returns (C, X, ok) at A and C at the
-        four price points: C_pts (N, 5) [a, a-d e3, a+d e3, a-d e4, a+d e4], X (N, |O|)."""
+        """C_pts (N, 5) at [a, a-d e3, a+d e3, a-d e4, a+d e4] and outputs X (N, |O|)."""
         d = self.model.prm.delta_mw
         N = len(A)
         offs = np.array([[0, 0], [-d, 0], [d, 0], [0, -d], [0, d]], float)
         P = (A[:, None, :] + offs[None, :, :]).reshape(-1, 2)
-        # dedupe lookups (neighbouring grid points share price points)
         Pu, inv = np.unique(P, axis=0, return_inverse=True)
         inv = inv.reshape(-1)
         nU = len(Pu)
         box = (Pu.min(axis=0) - 1.0, Pu.max(axis=0) + 1.0)
         if self.box is None or (box[0] < self.box[0]).any() or (box[1] > self.box[1]).any():
-            # a later batch outside the box the cached regions were filtered on: re-filter
             if self.box is not None:
                 box = (np.minimum(box[0], self.box[0]), np.maximum(box[1], self.box[1]))
             for reg in self.regions:
@@ -375,11 +310,10 @@ class QHEngine:
         box = self.box
         reg_of = np.full(nU, -1, dtype=np.int64)
         Cv = np.full(nU, np.nan)
-        Xv = {}                                      # self-resolved points: outputs
-        MDv = {}                                     # self-resolved points: max |FB dual|
+        Xv = {}
+        MDv = {}
         self.stats.n_points += N
         self.stats.n_lookups += nU
-        # first, existing regions (engine reused for several batches of the same QH)
         t = time.perf_counter()
         for ri, reg in enumerate(self.regions):
             un = np.flatnonzero(reg_of < 0)
@@ -388,7 +322,6 @@ class QHEngine:
             ins = self._inside(reg, Pu[un])
             reg_of[un[ins]] = ri
         self.stats.t_assign += time.perf_counter() - t
-        # order: Z-order (Morton) curve on a 16 MW grid, so warm starts stay local
         order = _morton_order(Pu) if os.environ.get("ME_BATCH_ORDER", "morton") == "morton" \
             else np.lexsort((Pu[:, 1], Pu[:, 0] + Pu[:, 1]))
         pos = 0
@@ -406,8 +339,6 @@ class QHEngine:
                 continue
             reg = self._region(a, sol, box) if sol.x is not None else None
             if reg is None or reg.key in self.keys:
-                # basis already cached (point just outside it numerically) or no basis:
-                # take the point's own solve
                 Cv[i] = sol.obj
                 Xv[i] = sol.x[self.out_cols].copy()
                 MDv[i] = self._maxdual(sol)
@@ -429,7 +360,6 @@ class QHEngine:
                 reg_of[i] = -2
                 self.stats.n_self += 1
         self.stats.n_regions = len(self.regions)
-        # evaluate
         has = reg_of >= 0
         if self.regions:
             C0 = np.array([r.C0 for r in self.regions])
@@ -437,7 +367,6 @@ class QHEngine:
             ri = reg_of[has]
             Cv[has] = C0[ri] + np.einsum("ij,ij->i", g[ri], Pu[has])
         C_pts = Cv[inv].reshape(N, 5)
-        # outputs at the query points (offset 0)
         q = inv.reshape(N, 5)[:, 0]
         X = np.full((N, len(self.out_cols)), np.nan)
         MD = np.full(N, np.nan)
@@ -454,7 +383,6 @@ class QHEngine:
         return C_pts, X
 
     def circulating(self, X: np.ndarray) -> np.ndarray:
-        """Rows of X (outputs) whose solution has flow in both directions of a lossy pair."""
         out = np.zeros(len(X), bool)
         tol = self.model.prm.circulation_tol_mw
         base = self.o_pairs
@@ -467,7 +395,6 @@ class QHEngine:
 
 
 def _direct(p, a3: float, a4: float) -> dict:
-    """Exactly clear_qh's path (solve with circulation guard, then the price rule)."""
     added = {"SE3": float(a3), "SE4": float(a4)}
     sol = p.model.solve(added)
     if sol.status != "ok":
@@ -484,16 +411,12 @@ def clear_points(ts_utc, a3, a4, *, curves: str = "auto", cap: float | None = No
                  variant: str = "curves", dr: bool = True, prm: ModelParams | None = None,
                  feas_tol: float = FEAS_TOL, engine: QHEngine | None = None,
                  return_engine: bool = False):
-    """Clear one QH at the points (a3[i], a4[i]) MW of added SE3 / SE4 wind.
-
-    Returns a dict of numpy arrays (length N, input order): the OUT_FLOAT / OUT_BOOL columns,
-    "status" (object array, "ok" or clear_qh's failure status), "curve_source" (str).
-    Same numbers as api.clear_qh up to FEAS_TOL (see module doc)."""
+    """Clear one QH at (a3[i], a4[i]) MW added SE3/SE4 wind; same numbers as api.clear_qh up to FEAS_TOL."""
     a3 = np.asarray(a3, float)
     a4 = np.asarray(a4, float)
     N = len(a3)
     prm = prm or ModelParams()
-    if cap is not None and cap != prm.cap_mw:   # review-2 L1: override prm only if given
+    if cap is not None and cap != prm.cap_mw:
         prm = replace(prm, cap_mw=cap)
     res = {c: np.full(N, np.nan) for c in OUT_FLOAT}
     res.update({c: np.zeros(N, bool) for c in OUT_BOOL})
@@ -522,7 +445,6 @@ def clear_points(ts_utc, a3, a4, *, curves: str = "auto", cap: float | None = No
         pr[z] = ((cm - cp) / (2 * d), (cm - C[:, 0]) / d, (C[:, 0] - cp) / d)
     stu = np.full(nU, "ok", dtype=object)
     direct = engine.circulating(X) | ~np.isfinite(C).all(axis=1) | ~np.isfinite(X[:, :2]).all(axis=1)
-    # direct path for circulating / failed points
     for j in np.flatnonzero(direct):
         r = _direct(p, Au[j, 0], Au[j, 1])
         engine.stats.n_direct += 1
@@ -572,13 +494,10 @@ def clear_points(ts_utc, a3, a4, *, curves: str = "auto", cap: float | None = No
     return (res, engine) if return_engine else res
 
 
-# --------------------------------------------------------------------------- CLI
-
 THREAD_ENV = ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "POLARS_MAX_THREADS")
 
 
 def _worker_init():
-    # spawn children inherit os.environ; the env is set in main() before the pool starts
     import warnings
     warnings.filterwarnings("ignore")
 
@@ -589,7 +508,7 @@ def _run_qh(task):
     try:
         res, eng = clear_points(ts, a3, a4, return_engine=True, **spec)
         st = eng.stats if eng is not None else EngineStats()
-    except Exception as exc:  # noqa: BLE001 - reported per row, the batch goes on
+    except Exception as exc:  # noqa: BLE001
         res = {c: np.full(len(a3), np.nan) for c in OUT_FLOAT}
         res.update({c: np.zeros(len(a3), bool) for c in OUT_BOOL})
         res["status"] = np.full(len(a3), f"error:{type(exc).__name__}:{exc}"[:200], dtype=object)
@@ -600,7 +519,6 @@ def _run_qh(task):
 
 
 def _run_chunk(chunk):
-    """Several QHs of one CET day in one worker: the JAO day file is parsed once."""
     return [_run_qh(t) for t in chunk]
 
 
@@ -629,14 +547,10 @@ def _params(items, ap) -> ModelParams | None:
 
 def main(argv=None):
     import argparse
-    import os
 
     ap = argparse.ArgumentParser(
         prog="micro-euphemia-batch",
-        description="Clear many (ts_utc, added_mw_se3, added_mw_se4) points with the exact "
-                    "region-caching engine (micro_euphemia.batch).  Output: all input columns "
-                    "+ prices, price ranges, net positions, hub NPs, spill/lol, floor flags, "
-                    "status.  Rows are written grouped by QH (not in input order).")
+        description="Clear (ts_utc, added_mw_se3, added_mw_se4) points; output rows grouped by QH.")
     ap.add_argument("input", help="parquet with ts_utc, added_mw_se3, added_mw_se4 [, draw, pct, ...]")
     ap.add_argument("output", help="output parquet")
     ap.add_argument("--curves", default="auto", help="curve source: auto | 15b | standin (api default auto)")
@@ -678,7 +592,6 @@ def main(argv=None):
     from .fbdata import cet_day
 
     def tasks():
-        # chunks of <= qh_per_task QHs of the same CET day (one JAO day parse per chunk)
         by_day: dict = {}
         for ts, rows in groups.iter_rows():
             tsv = _norm_ts(ts if isinstance(ts, str) or ts.tzinfo else ts.replace(tzinfo=UTC))
@@ -725,7 +638,7 @@ def main(argv=None):
         pool = None
     else:
         from multiprocessing import get_context
-        # spawn: fork deadlocks once polars' thread pool has run in the parent
+        # fork deadlocks once polars' thread pool has run
         pool = get_context("spawn").Pool(args.workers, initializer=_worker_init)
         it = pool.imap_unordered(_run_chunk, tasks(), chunksize=1)
     try:
@@ -753,8 +666,7 @@ def main(argv=None):
           f"lookups {tot.n_lookups}, regions {tot.n_regions}, HiGHS solves {tot.n_solves}, "
           f"direct (circulation/failed) {tot.n_direct}; worker time: solve {tot.t_solve:.0f} s, "
           f"region {tot.t_region:.0f} s, assign {tot.t_assign:.0f} s", flush=True)
-    # review-3 M3: failures must not pass silently.  "no_fb_data" (the 32 QHs of 2026-11-06)
-    # is an expected status; anything else that is not "ok" makes the exit code 2.
+    # no_fb_data: the 32 QHs of 2026-11-06 lack JAO net positions
     bad = {k: v for k, v in status_counts.items() if k not in ("ok", "no_fb_data")}
     if bad:
         import sys

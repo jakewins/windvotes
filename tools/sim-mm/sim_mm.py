@@ -1,25 +1,4 @@
-"""Step 15D: refused SE3 + SE4 wind parks cleared with micro-Euphemia (tools/micro-euphemia).
-
-Alternative path to data/sim (the beta model). For each QH of the step-6 grid, each nested random
-build order ("draw") and each % built, the added MW in SE3 and SE4 is the sum of the drawn parks'
-production (central production case). Every (QH, added SE3, added SE4) point is cleared with the
-micro-Euphemia batch engine, and the results are aggregated like data/sim (p50 over draws).
-
-Subcommands:
-  points     write the point sets (work/points_<run>.pqt) for the runs in RUNS
-  run        clear one run's points with `micro-euphemia-batch` (work/out_<run>.pqt)
-  aggregate  write data/sim-mm/ from the cleared points (+ the beta model on the same draws)
-
-    uv run --package sim-mm sim-mm points [--k K] [runs...]
-    uv run --package sim-mm sim-mm run central_combined
-    uv run --package sim-mm sim-mm aggregate
-
-`points --k K` overrides the number of draws of the named runs (default: Run.k in RUNS). The K
-used is written next to the points (work/points_<run>.k.json) and every later step (run,
-aggregate, analyse, tools/sim-mm-site via load_cube) reads it from there, so K is set once.
-
-Work files (multi-GB) live in data/sim-mm/work/ (gitignored).
-"""
+"""Step 15D: refused SE3 + SE4 wind parks cleared with micro-Euphemia (research/15d-comparison.md)."""
 from __future__ import annotations
 
 import argparse
@@ -52,7 +31,7 @@ EXPENSIVE = sim.EXPENSIVE_SPREAD_EUR_MWH   # SE4 - SE3 > 10 EUR/MWh (strict)
 BETA = sim.BETA_CENTRAL       # 0.011, page model
 FLOOR_EUR_MWH = -2.0          # 15B price-taking floor / added-wind bid
 CURTAIL_TOL_MW = 1.0
-# validated range of the micro-Euphemia model (research/15c-micro-euphemia.md "Current model")
+# micro-Euphemia validated range (research/15c-micro-euphemia.md "Current model")
 VALID_SE3_MW = 5500.0
 VALID_SE4_MW = 3800.0
 
@@ -60,12 +39,12 @@ VALID_SE4_MW = 3800.0
 @dataclass
 class Run:
     name: str
-    build: str                 # "combined" (SE3+SE4 parks, one order) or "se4_only"
-    k: int                     # draws (first k build orders)
+    build: str
+    k: int
     pcts: tuple[int, ...]
-    params: tuple[str, ...] = ()       # micro-euphemia-batch --param KEY=VALUE
+    params: tuple[str, ...] = ()
     note: str = ""
-    se3_fit: bool = False      # SE3 production at the SE3-fitted level (review-15d-points M4)
+    se3_fit: bool = False
 
 
 PCTS_MAIN = tuple(range(0, 101, 5))
@@ -104,8 +83,6 @@ def k_file(name: str) -> Path:
 
 
 def resolved(r: Run) -> Run:
-    """The run with the K its points were written with (work/points_<run>.k.json, written by
-    `points`); RUNS' default k when no such file exists (point sets made before the option)."""
     f = k_file(r.name)
     return replace(r, k=int(json.loads(f.read_text())["k"])) if f.exists() else r
 
@@ -116,20 +93,19 @@ def die(msg: str) -> None:
 
 
 def m_of(pct: int, n: int) -> int:
-    """Parks built at pct: round-half-up(pct/100 * n), as data/sim."""
+    # round half up, as data/sim
     return int(np.floor(pct / 100 * n + 0.5))
 
 
-# ---------------------------------------------------------------------------- inputs
 @dataclass
 class Inputs:
-    ts: pl.Series                      # UTC QH starts (data/sim grid)
-    se3: np.ndarray                    # actual prices EUR/MWh
+    ts: pl.Series                      # UTC QH starts
+    se3: np.ndarray                    # EUR/MWh
     se4: np.ndarray
     se4_slugs: list[str]
     se4_kinds: list[str]
     se4_nameplate: np.ndarray
-    P4: np.ndarray                     # n4 x T central production MW
+    P4: np.ndarray                     # n4 x T MW
     se3_slugs: list[str]
     se3_kinds: list[str]
     se3_nameplate: np.ndarray
@@ -139,8 +115,7 @@ class Inputs:
 
 
 def load_inputs() -> Inputs:
-    """data/sim's QH grid and SE4 park set (household_bill.sim_inputs, i.e. the simulation's own
-    joins and filters), Aurora excluded; SE3 counted parks from data/vetoed-production-se3*."""
+    """SE4: data/sim's grid and parks (household_bill.sim_inputs), Aurora excluded; SE3: data/vetoed-production-se3*."""
     import household_bill as hb
     in_scope, df = hb.sim_inputs()
     mult = sim.PRODUCTION_CASES[PRODUCTION_CASE]
@@ -171,7 +146,6 @@ def load_inputs() -> Inputs:
     if overlap:
         die(f"slug in both zones: {overlap}")
     ts = df["ts_utc"]
-    # QH alignment: both production files are keyed on the UTC QH start like prices.pqt
     if ts.dtype.time_zone != "UTC" or not (ts.diff().drop_nulls() == dt.timedelta(minutes=15)).all():
         die("data/sim grid is not a contiguous UTC QH grid")
     notes = [f"SE4: {len(s4)} parks ({sum(k == 'offshore' for k in k4)} offshore), "
@@ -190,9 +164,8 @@ def load_inputs() -> Inputs:
 
 
 def orders_for(build: str, inp: Inputs, k: int) -> tuple[np.ndarray, np.ndarray]:
-    """Build orders (k x n) and a zone mask over the build's park list (True = SE3).
-    combined: park list = SE4 parks (data/sim order) then SE3 parks (slug order), one permutation
-    of all of them per draw. se4_only: data/sim's own orders for excl_uncertain_zone (first k)."""
+    """combined: SE4 parks (data/sim order) then SE3 (slug order), one permutation per draw;
+    se4_only: data/sim's own excl_uncertain_zone orders (first k)."""
     n4, n3 = len(inp.se4_slugs), len(inp.se3_slugs)
     if build == "combined":
         orders = sim.build_orders(n4 + n3, np.random.default_rng([SEED_MM, 0]))[:k]
@@ -211,11 +184,10 @@ def orders_for(build: str, inp: Inputs, k: int) -> tuple[np.ndarray, np.ndarray]
 
 def added(inp: Inputs, build: str, orders: np.ndarray, is3: np.ndarray, pct: int,
           se3_fit: bool = False):
-    """(A3, A4): k x T added MW in SE3 and SE4 at pct, and m (parks built)."""
     P3 = inp.P3 * inp.se3_fit_ratio[:, None] if se3_fit else inp.P3
     n = orders.shape[1]
     m = m_of(pct, n)
-    S = sim.subset_matrix(orders, m)               # k x n
+    S = sim.subset_matrix(orders, m)
     if build == "combined":
         A4 = S[:, ~is3] @ inp.P4
         A3 = S[:, is3] @ P3
@@ -228,7 +200,6 @@ def added(inp: Inputs, build: str, orders: np.ndarray, is3: np.ndarray, pct: int
     return A3, A4, m
 
 
-# ---------------------------------------------------------------------------- points
 def cmd_points(args) -> None:
     inp = load_inputs()
     for n_ in inp.notes:
@@ -247,7 +218,7 @@ def cmd_points(args) -> None:
         parts = []
         for pct in r.pcts:
             A3, A4, m = added(inp, r.build, orders, is3, pct, r.se3_fit)
-            kk = 1 if m == 0 else r.k         # pct 0: one baseline point per QH (draw 0)
+            kk = 1 if m == 0 else r.k         # pct 0: draw 0 only
             parts.append(pl.DataFrame({
                 "ts_utc": np.tile(inp.ts.to_numpy(), kk),
                 "pct": np.full(kk * T, pct, np.int16),
@@ -305,9 +276,7 @@ def main() -> None:
     args.fn(args)
 
 
-# ---------------------------------------------------------------------------- aggregate
 def finished(name: str) -> bool:
-    """The run's batch finished with exit 0 (runtime file written after the batch exits)."""
     f = WORK / f"out_{name}.runtime.json"
     return f.exists() and json.loads(f.read_text())["exit"] == 0
 
@@ -320,24 +289,23 @@ OUT_COLS = ["ts_utc", "pct", "draw", "added_mw_se3", "added_mw_se4", "price_se3_
 
 @dataclass
 class Cube:
-    """One run's cleared points as (pct, draw, QH) arrays on the data/sim grid."""
     run: Run
     A3: np.ndarray
     A4: np.ndarray
-    M3: np.ndarray            # model prices (raw)
+    M3: np.ndarray
     M4: np.ndarray
     floor3: np.ndarray
     floor4: np.ndarray
-    curt3: np.ndarray         # added wind curtailed > CURTAIL_TOL_MW
+    curt3: np.ndarray
     curt4: np.ndarray
-    disp3: np.ndarray         # displaced floor supply (incl. curtailment) > CURTAIL_TOL_MW
+    disp3: np.ndarray
     disp4: np.ndarray
-    guard: np.ndarray         # spill or lol used
-    ok: np.ndarray            # (T,) every point of the QH has status ok
+    guard: np.ndarray
+    ok: np.ndarray
     status_counts: dict
-    n3: np.ndarray            # (pct, draw) SE3 parks built
+    n3: np.ndarray
     n4: np.ndarray
-    gw3: np.ndarray           # (pct, draw) nameplate GW built
+    gw3: np.ndarray           # nameplate GW
     gw4: np.ndarray
 
 
@@ -359,7 +327,7 @@ def load_cube(r: Run, inp: Inputs) -> Cube:
     cnt = np.zeros((P, K, T), np.int32)
     np.add.at(cnt, (pi, dr, t), 1)
     exp_cnt = np.ones((P, K, T), np.int32)
-    exp_cnt[0, 1:, :] = 0                       # pct 0: draw 0 only
+    exp_cnt[0, 1:, :] = 0
     if r.pcts[0] != 0 or not (cnt == exp_cnt).all():
         kd = int(d["draw"].max()) + 1
         die(f"{r.name}: point set is not exactly one point per (pct, draw, QH)"
@@ -368,7 +336,7 @@ def load_cube(r: Run, inp: Inputs) -> Cube:
     def cube(col, dtype=float):
         a = np.zeros((P, K, T), dtype)
         a[pi, dr, t] = d[col].to_numpy().astype(dtype)
-        a[0, 1:, :] = a[0, 0, :]                # broadcast the baseline point
+        a[0, 1:, :] = a[0, 0, :]
         return a
     st = d["status"].to_numpy().astype(str)
     status_counts = {str(k_): int(v) for k_, v in zip(*np.unique(st, return_counts=True))}
@@ -387,14 +355,13 @@ def load_cube(r: Run, inp: Inputs) -> Cube:
              cube("spill_se3", bool) | cube("spill_se4", bool) | cube("lol_se3", bool)
              | cube("lol_se4", bool),
              okp, status_counts, *([None] * 4))
-    # the passed-through MW must be exactly what the build orders give (no row mix-up)
     orders, is3 = orders_for(r.build, inp, K)
     n3, n4, gw3, gw4 = (np.zeros((P, K)) for _ in range(4))
     np_ = np.r_[inp.se4_nameplate, inp.se3_nameplate] if r.build == "combined" else (
         inp.se3_nameplate if r.build == "se3_only" else inp.se4_nameplate)
     for i, pct in enumerate(r.pcts):
         A3, A4, m = added(inp, r.build, orders, is3, pct, r.se3_fit)
-        # tolerance: BLAS thread count changes the summation order (1e-9 MW level)
+        # BLAS thread count changes summation order (1e-9 MW level)
         if not (np.allclose(A3, c.A3[i], rtol=0, atol=1e-6) and np.allclose(A4, c.A4[i], rtol=0, atol=1e-6)):
             die(f"{r.name}: added MW in the output differ from the build orders at pct {pct}")
         S = sim.subset_matrix(orders, m).astype(bool)
@@ -417,7 +384,6 @@ def day_index(ts: pl.Series):
 
 
 def daily_max(x: np.ndarray, valid: np.ndarray, starts: np.ndarray) -> np.ndarray:
-    """(..., T) -> (..., days): max over the day's valid QHs."""
     y = np.where(valid, x, -np.inf)
     return np.maximum.reduceat(y, starts, axis=-1)
 
@@ -455,16 +421,16 @@ def cmd_aggregate(args) -> None:
     actual_bill = float(cost(se4 @ w))
     for r in runs:
         c = load_cube(r, inp)
-        r = c.run                          # K as written by `points`
+        r = c.run
         ok = c.ok
         n_ok = int(ok.sum())
-        # anchored counterfactual: actual + (model at pct - model at 0); excluded QHs keep actual
+        # anchored: actual + (model at pct - model at 0); excluded QHs keep actual
         D3 = np.where(ok, c.M3 - c.M3[0:1], 0.0)
         D4 = np.where(ok, c.M4 - c.M4[0:1], 0.0)
         p3 = se3 + D3
         p4 = se4 + D4
-        pb = se4 - sim.reduction(spread, c.A4, BETA)       # beta model on the same draws
-        pb = np.where(ok, pb, se4)                         # excluded QH keep actual on both sides
+        pb = se4 - sim.reduction(spread, c.A4, BETA)
+        pb = np.where(ok, pb, se4)
         if not np.array_equal(pb[0, 0], se4):
             die("beta at pct 0 does not reproduce the actual price")
         base_err3 = c.M3[0, 0, ok] - se3[ok]
@@ -472,13 +438,13 @@ def cmd_aggregate(args) -> None:
         exp0 = (spread[ok] > EXPENSIVE)
         n_exp0 = int(exp0.sum())
         dvalid = np.add.reduceat(ok.astype(int), starts)
-        dm4 = daily_max(p4, ok, starts)                    # P x K x days
+        dm4 = daily_max(p4, ok, starts)
         dm3 = daily_max(p3, ok, starts)
         dmb = daily_max(pb, ok, starts)
         a4max = daily_max(se4, ok, starts)
         a3max = daily_max(se3, ok, starts)
         outside = (c.A3 > VALID_SE3_MW) | (c.A4 > VALID_SE4_MW)
-        bill = cost(p4 @ w)                                # P x K
+        bill = cost(p4 @ w)
         billb = cost(pb @ w)
         if not np.allclose(bill[0], actual_bill, rtol=0, atol=1e-6):
             die("pct 0 bill differs from the actual-price bill")
@@ -567,7 +533,6 @@ def cmd_aggregate(args) -> None:
                 "share_draws_outside_validated": outside[i].mean(0).astype(np.float32),
                 "share_draws_se4_up_1eur": (p4[i] > se4 + 1).mean(0).astype(np.float32),
             }))
-        # checks: nested draws -> each draw's added MW non-decreasing in pct
         if (np.diff(c.A3, axis=0) < -1e-6).any() or (np.diff(c.A4, axis=0) < -1e-6).any():
             die(f"{r.name}: added MW not nested in pct")
         checks.append(f"{r.name}: {r.k} draws x {len(r.pcts)} pct x {T} QH; status {c.status_counts}; "
@@ -590,7 +555,6 @@ def cmd_aggregate(args) -> None:
 
 
 def cmd_analyse(args) -> None:
-    """Diagnostics for research/15d-comparison.md -> data/sim-mm/analysis.md."""
     inp = load_inputs()
     se3, se4 = inp.se3, inp.se4
     spread = se4 - se3
@@ -605,7 +569,7 @@ def cmd_analyse(args) -> None:
         if not finished(name):
             continue
         c = load_cube(r, inp)
-        r = c.run                          # K as written by `points`
+        r = c.run
         ok = c.ok
         p4 = se4 + np.where(ok, c.M4 - c.M4[0:1], 0.0)
         p3 = se3 + np.where(ok, c.M3 - c.M3[0:1], 0.0)
@@ -638,7 +602,6 @@ def cmd_analyse(args) -> None:
                     peak_rows.append([name, pct, str(days[int(d_)]), f"{a4[d_]:.0f}",
                                       f"{np.median(dm4[i][:, d_]):.0f}", f"{np.median(dmb[i][:, d_]):.0f}"])
         if r.build == "se4_only":
-            # price drop per GW of added SE4 wind, binned by added MW (all pct > 0 pooled)
             A = c.A4[1:][:, :, ok].ravel()
             d_mm = (se4 - p4[1:])[:, :, ok].ravel()
             d_b = (se4 - pb[1:])[:, :, ok].ravel()
@@ -654,9 +617,6 @@ def cmd_analyse(args) -> None:
             keep[name] = (c.A3, c.A4, p4, ok, r.pcts)
         del c, p4, p3, pb
     if len(keep) == 2:
-        # review-15d-aggregate M1: SE3 add-on at matched SE4 MW. With no SE3 wind, the SE4 price
-        # at a QH depends only on the SE4 MW, so the SE4-only cube (all pct x draws of that QH) is
-        # interpolated at each combined draw's own SE4 MW.
         A3c, A4c, p4c, ok, pc_ = keep["central_combined"]
         _, A4s, p4s, _, _ = keep["central_se4_only"]
         T = len(se4)
@@ -701,8 +661,7 @@ def cmd_analyse(args) -> None:
 
 
 def published_beta() -> dict[int, dict]:
-    """data/sim's published page model (K = 2000, all 6148 QH): mean SE4, mean daily max p50,
-    share expensive removed; data/household's November bill (median over 2000 draws)."""
+    """data/sim page model (K = 2000, 6148 QH); data/household November bill median."""
     s = (pl.read_parquet(sim.OUT / "summary.pqt")
          .filter((pl.col("production_case") == PRODUCTION_CASE) & (pl.col("variant") == SE4_VARIANT)
                  & (pl.col("beta") == sim.beta_label(BETA))
@@ -766,7 +725,6 @@ def tables(S: pl.DataFrame, daily: pl.DataFrame) -> str:
                        "expensive removed mm (mm SE3)", "expensive removed mm (actual SE3, beta's definition)",
                        "expensive removed beta",
                        "Nov bill kr mm", "Nov bill kr beta", "Nov bill kr published"], rows))
-    # SE3 add-on
     rows = []
     for pct in PCTS_MAIN:
         c_, s_ = row("central_combined", pct), row("central_se4_only", pct)
@@ -782,7 +740,6 @@ def tables(S: pl.DataFrame, daily: pl.DataFrame) -> str:
     out.append(md(["%", "SE4 drop SE4-only", "SE4 drop combined", "share of combined drop from SE3 parks",
                    "bill saving SE4-only kr", "bill saving combined kr",
                    "added GW SE4 combined", "added GW SE4 SE4-only"], rows))
-    # bands
     rows = []
     for run in RUNS:
         if run.startswith("smoke"):
@@ -798,7 +755,6 @@ def tables(S: pl.DataFrame, daily: pl.DataFrame) -> str:
     out.append("## All runs at 25 / 50 / 100 %\n")
     out.append(md(["run", "%", "K", "SE4 mean mm", "SE3 mean mm", "daily max SE4 mm",
                    "expensive removed mm", "Nov bill kr mm", "SE4 mean beta (same draws)"], rows))
-    # flags
     rows = []
     for run in ("central_combined", "central_se4_only", "se3_only"):
         for pct in (10, 25, 50, 75, 100):
@@ -820,8 +776,6 @@ def tables(S: pl.DataFrame, daily: pl.DataFrame) -> str:
 
 
 def beta_check(inp: Inputs) -> None:
-    """The se4_only build orders are data/sim's: with all 2000 of them the beta rule must give
-    data/sim/summary.pqt's mean SE4 price (central, excl_uncertain_zone, 0.011) at every pct."""
     vi = sim.VARIANTS.index(SE4_VARIANT)
     orders = sim.build_orders(len(inp.se4_slugs), np.random.default_rng([sim.SEED, vi]))
     s = (pl.read_parquet(sim.OUT / "summary.pqt")

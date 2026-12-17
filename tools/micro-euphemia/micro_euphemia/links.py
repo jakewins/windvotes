@@ -1,22 +1,4 @@
-"""Realised HVDC / external-link flows over the study period (JAO net positions), used for
-round-2 link caps and outage detection (review-15c-2 H2).
-
-* Realised per-direction caps: the maximum observed hub NP per direction over all QHs with net
-  positions (import = NP > 0 into the Nordic grid, export = -NP).  Example: Baltic Cable never
-  exceeds 420 MW import / 431 MW export in Q4 2026 although the Nordic allocation rows allow
-  600 / 615 (the limit is on the Hansa/TenneT side).
-* Rolling caps (round 3, central): the same maximum over a +-7-day window around the QH (review-3
-  L2: Baltic Cable's limit moves week to week, export max 216 MW in weeks 43-44 against 431 over
-  the period).  The period maximum stays as `link_caps="realised"`.
-* Outages: a link whose hub NP stays within +-1 MW for >= 24 h (96 consecutive QHs) is treated
-  as out for every QH in that run, PROVIDED the price gap between its two zones lies outside the
-  loss band (|p_a - p_b| > l * max(|p_a|, |p_b|) + 1 EUR/MWh) in at least half of the run
-  (round 3, review-3 L3: zero flow at equal prices is economic, not an outage; this drops the
-  Storebaelt run 10-30/11-01, which never left the band).  Example: NorNed 2026-10-16 22:00 - 11-18 22:45 UTC (3 140 QHs)
-  and 12-01/12-02 - 12-04; COBRA 10-26 - 10-30; Storebaelt 10-30 - 11-01; SwePol 11-14/15,
-  11-20 - 11-22; SWL several (already RAM 0 in the FB file).  A 24 h idle period at finite
-  prices on both sides is practically impossible without an outage or a zero capacity.
-"""
+"""Realised link caps and outage runs from JAO net positions; see research/15c-micro-euphemia.md."""
 
 from __future__ import annotations
 
@@ -29,12 +11,11 @@ import numpy as np
 
 from .fbdata import EXTERNAL, EXTERNAL_LOSS, INTERNAL_LOSS, INTERNAL_PAIRS, RAW_JAO, UTC
 
-ZERO_MW = 1.0
-OUTAGE_QH = 96
+ZERO_MW = 1.0                      # idle: |hub NP| < 1 MW
+OUTAGE_QH = 96                     # idle >= 24 h = outage, if the price gap is outside the loss band
 LINK_HUBS = tuple(EXTERNAL) + tuple(h for p in INTERNAL_PAIRS for h in p[:2])
-WINDOW_QH = 7 * 96
-GAP_SHARE = 0.5
-# (zone at the hub, zone at the other end, loss) per link hub, for the outage price-gap test
+WINDOW_QH = 7 * 96  # +-7 days
+GAP_SHARE = 0.5  # idle run is an outage if >= this share has a price gap > l*max|p| + 1 EUR/MWh
 _NEAR = {"SE4_BC": "se4", "SE4_NB": "se4", "SE4_SP": "se4", "DK2_KO": "dk2", "DK1_DE": "dk1",
          "NO2_NK": "no2", "NO2_ND": "no2", "DK1_CO": "dk1", "FI_EL": "fi"}
 LINK_ZONES = {h: (_NEAR[h], EXTERNAL[h], EXTERNAL_LOSS.get(h, 0.0)) for h in EXTERNAL}
@@ -50,8 +31,6 @@ def _ts(s: str) -> datetime:
 
 @lru_cache(maxsize=1)
 def link_table():
-    """Returns (ts list, {hub: NP0 array}, period caps {hub: (max_import, max_export)},
-    out {hub: set of ts in outage runs}, rolling caps {hub: (imp array, exp array)})."""
     from .prices import prices_at
     rows = []
     for f in sorted(RAW_JAO.glob("netpos_*.json.gz")):
@@ -70,7 +49,7 @@ def link_table():
         imp, exp = np.maximum(v, 0.0), np.maximum(-v, 0.0)
         n = len(v)
         ri, re_ = np.empty(n), np.empty(n)
-        for i in range(n):                 # +-7-day window (rows are time-ordered QHs)
+        for i in range(n):
             lo, hi = max(0, i - WINDOW_QH), min(n, i + WINDOW_QH + 1)
             ri[i], re_[i] = imp[lo:hi].max(), exp[lo:hi].max()
         roll[h] = (ri, re_)
@@ -101,7 +80,6 @@ def _ts_index():
 
 
 def realised_caps(hub: str, ts_utc=None) -> tuple[float, float]:
-    """(max import, max export) MW: over the period, or over +-7 days around ts_utc."""
     if ts_utc is None:
         return link_table()[2][hub]
     i = _ts_index().get(ts_utc.astimezone(UTC))

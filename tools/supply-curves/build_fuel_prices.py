@@ -1,17 +1,4 @@
-"""Build data/supply-curves/inputs/fuel_prices_daily.csv from cached raw downloads.
-
-Run (from repo root):
-  UV_CACHE_DIR=$TMPDIR/uv-cache uv run --no-project --with openpyxl --with xlrd \
-      python -I tools/supply-curves/build_fuel_prices.py
-
-Raw inputs (all under data/raw/, gitignored; see costs.csv for URLs):
-  eex/emission-spot-primary-market-auction-report-2026-data.xlsx  EUA primary auction clearing prices
-  eex/ngp/TTF_NGP_60_Days_2026-12-16.csv                          EEX TTF Neutral Gas Price (last 60 days only)
-  eex/ngp/ETF_NGP_45_Days_2026-12-16.csv                          EEX ETF (DK/SE joint zone) Neutral Gas Price
-  tradinghub/the_imbalance_final_2026-09-01_2026-12-16.json       THE Gastagesindex (German hub daily index)
-  eia/RBRTEd.xls                                                  Brent spot, USD/bbl
-  riksbank/SEK{EUR,USD}PMI_D_2026-10-01_2026-12-16.json           FX
-"""
+"""Build inputs/fuel_prices_daily.csv from cached data/raw downloads (needs openpyxl, xlrd; URLs in costs.csv)."""
 
 import csv
 import datetime as dt
@@ -26,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "supply-curves" / "inputs" / "fuel_prices_daily.csv"
 START, END = dt.date(2026, 10, 1), dt.date(2026, 12, 16)
-MWH_PER_BBL = 1.70  # ~5.8 MMBtu/bbl crude x 0.29307 MWh/MMBtu (EIA conversion convention)
+MWH_PER_BBL = 1.70  # 5.8 MMBtu/bbl x 0.29307 MWh/MMBtu (EIA)
 
 
 def eua():
@@ -79,7 +66,7 @@ def main():
     etf, the = ngp(RAW / "eex/ngp/ETF_NGP_45_Days_2026-12-16.csv", 0, 1), the_index()
     br, eur, usd = brent(), fx("SEKEURPMI"), fx("SEKUSDPMI")
     both = [k for k in ttf if k in the]
-    spread = sum(the[k] - ttf[k] for k in both) / len(both)  # THE minus TTF, mean over overlap
+    spread = sum(the[k] - ttf[k] for k in both) / len(both)
     last = {}
     rows = []
     d = START
@@ -88,7 +75,6 @@ def main():
             if d in src:
                 last[name] = src[d]
             return last.get(name)
-        # seed forward-fill values from before START
         for name, src in (("eua", e), ("brent", br), ("eur", eur), ("usd", usd)):
             if name not in last:
                 prev = [k for k in src if k < START]

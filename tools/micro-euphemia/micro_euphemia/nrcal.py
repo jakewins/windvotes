@@ -1,17 +1,4 @@
-"""Calibrate the price-responsive-neighbour scale k (ModelParams.nr_k, neighbour_response =
-"linear") on the 15b-dr spec.
-
-Targets (per MW of added SE4 wind):
-  (a) mean dNP_SE4/da over 0->200 MW on random QHs  ~ 0.72  (15B: observed 0.63-0.81, 0.74)
-  (b) SE3 price response, QHs whose spread 24 h earlier > 30 EUR/MWh ("lag24_spread_gt30"):
-      data -0.03 EUR/MWh per MW (beta_history.csv, pooled_2021_2026 c: 0.032; 2026: 0.049;
-      with the c13 controls 0.012)
-  (c) SE4-SE3 spread response on the same QHs: data -0.011 (page beta) .. -0.016
-Model responses are secants over 0->500 MW (also 0->1000 reported).
-
-Writes data/micro-euphemia/validation_15b-dr-nr_calibration.pqt (one row per k and QH).
-Usage: uv run --package micro-euphemia python -m micro_euphemia.nrcal [--n 150] [--ks ...]
-"""
+"""Calibrate ModelParams.nr_k ("linear" neighbours); targets in research/15c-micro-euphemia.md §H."""
 
 from __future__ import annotations
 

@@ -1,13 +1,4 @@
-"""Fetch day-ahead prices for every zone of the Nordic FB domain plus the external
-HVDC neighbours (EE, NL), which data/market/prices.pqt does not hold.
-
-Nord Pool data portal (free, ~63-day rolling window), cached per CET delivery day in
-data/raw/nordpool/prices_allzones_<D>.json.  Days outside the window are filled from
-energy-charts (`/price?bzn=X`), cached in data/raw/energy-charts/price_<X>_<D>.json.
-Writes data/micro-euphemia/prices_allzones.pqt: ts_utc + price_<zone>_eur_mwh.
-
-Usage: uv run --package micro-euphemia micro-euphemia-fetch-prices [--no-fetch]
-"""
+"""Day-ahead prices, all FB-domain zones + EE, NL: Nord Pool data portal (~63-day window), energy-charts fallback."""
 
 from __future__ import annotations
 
@@ -25,7 +16,6 @@ RAW_NP = ROOT / "data/raw/nordpool"
 RAW_EC = ROOT / "data/raw/energy-charts"
 OUT = ROOT / "data/micro-euphemia/prices_allzones.pqt"
 
-# Nord Pool code -> column suffix
 AREAS = {
     "SE1": "se1", "SE2": "se2", "SE3": "se3", "SE4": "se4",
     "NO1": "no1", "NO2": "no2", "NO3": "no3", "NO4": "no4", "NO5": "no5",

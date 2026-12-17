@@ -1,23 +1,4 @@
-"""Validation of micro-Euphemia.  Writes data/micro-euphemia/validation_<spec>_*.pqt and
-validation_summary.md.
-
-Curve specs (SPECS): standin (synthetic, FB-machinery test), 15b-dr (15B curves + 15B's
-price-responsive demand, 15B's proposed central), 15b-supply (15B curves, demand_mw fixed),
-and the slope sensitivities 15b-{dr,supply}-x0.5 / -x2.
-
-  (0)   15B curve-implied price at the observed NP, no network (curve_check_15b.pqt)
-  (i)   baseline (added = 0) over all QHs with FB data: prices, SE3/SE4 NP and hub-flow /
-        absorber deviations from JAO NP0
-  (ii)  step-5 facts: binding rows and SE3/SE4 response to added SE4 0..3000 MW, three peak QHs
-  (iii) monotonicity / response on random QHs: own and cross price effects, dNP_SE4/da at
-        0->200 MW, how often SE3/SE4 clear at or near the curve floor under added wind
-  (iv)  added SE4 MW to reach SE3+1 and spread <= 10, vs step-5 headroom and step-14 beta
-  (v)   absorption-cap sensitivity (cap in {inf, 1000, 250, 0} MW)
-
-Usage: uv run --package micro-euphemia micro-euphemia-validate [--specs a,b] [--parts ...]
-       [--n-mono 300] [--n-cmp 300] [--procs 8]
-Without --specs/--parts the default PLAN runs.
-"""
+"""micro-Euphemia validation (research/15c-micro-euphemia.md); writes data/micro-euphemia/validation_*."""
 
 from __future__ import annotations
 
@@ -40,9 +21,7 @@ from .prices import source_label
 
 
 def Pool(n):
-    """spawn: fork is unsafe once polars' thread pool has run in the parent (workers
-    deadlock), and forkserver (the 3.14 default) needs a unix socket, which the sandbox blocks.
-    Each worker loads its own caches (JAO days, prices, curves)."""
+    # spawn: fork deadlocks after polars' thread pool ran; forkserver needs a blocked unix socket
     return get_context("spawn").Pool(n)
 
 
@@ -77,8 +56,7 @@ PLAN = {
     "15b-dr-x0.5": ["i", "ii"], "15b-dr-x2": ["i", "ii"],
     "15b-supply-x0.5": ["i", "ii"], "15b-supply-x2": ["i", "ii"],
 }
-# price-responsive neighbours (neighbour_response="linear"), k calibrated in nrcal.py on target
-# (a) mean dNP_SE4/da(0->200 MW) = 0.72 -> NR_K_CAL (research/15c-micro-euphemia.md §H)
+# nrcal.py fit to mean dNP_SE4/da(0->200 MW) = 0.72 (research/15c-micro-euphemia.md §H)
 NR_K_CAL = 3500.0
 for _lab, _k in (("nr0", 0.0), ("nrcal", NR_K_CAL), ("nrhalf", NR_K_CAL / 2), ("nrx2", NR_K_CAL * 2)):
     SPECS[f"15b-dr-{_lab}"] = dict(curves="15b", variant="curves", dr=True,
@@ -86,9 +64,7 @@ for _lab, _k in (("nr0", 0.0), ("nrcal", NR_K_CAL), ("nrhalf", NR_K_CAL / 2), ("
     LABEL[f"15b-dr-{_lab}"] = f"15B curves + DR, price-responsive neighbours k = {_k:g}"
     PLAN[f"15b-dr-{_lab}"] = ["ii", "iii", "iv"] + (["i"] if _lab == "nrcal" else [])
 
-# round 1 (review-15c-1): two-sided responsive neighbours + far-zone nodes + curtailable added
-# wind.  Elasticities from respcal.py (validation_resp_calibration_<set>.json); RESP_SET picks
-# the central target set.
+# elasticities from respcal.py: validation_resp_calibration_<RESP_SET>.json
 RESP_SET = "Dp"
 
 
@@ -117,8 +93,6 @@ for _lab, _kw in (("resp", dict(prm=_resp())),
                               else ["ii", "iii", "iv"] if _lab.startswith("resp-e") or _lab == "resp-cap"
                               else ["i", "ii"])
 
-# round 2 (review-15c-2): central = ModelParams() defaults (KS/SP free, ext_gap "stuck",
-# realised link caps + outages, depth-scaled elasticities, flow-calibrated e_dk/e_cont).
 def _r2(scale=1.0, **kw):
     e = {g: v * scale for g, v in ModelParams().resp_e.items()}
     return ModelParams(resp_e=e, **kw)
@@ -137,8 +111,6 @@ for _lab, _kw, _parts in (
     LABEL[f"15b-dr-{_lab}"] = f"15B + DR, round-2 model ({_lab})"
     PLAN[f"15b-dr-{_lab}"] = _parts
 
-# round 3 (review-15c-3): central = ModelParams() defaults (PL in "cont", LT/EE floor 14,
-# hour-level gate for KS/FS/SwePol, +-7-day realised link caps, gap-tested outages).
 for _lab, _kw, _parts in (
         ("r3", dict(prm=ModelParams()), ["i", "ii", "iv"]),
         ("r3-s0.25", dict(prm=ModelParams(resp_scale=0.25)), ["iv"]),
@@ -187,8 +159,6 @@ def _dist_row(s: pl.Series) -> str:
             + "/".join(f"{q:.0f}" for q in qs))
 
 
-# --------------------------------------------------------------------------- (0)
-
 def curve_check_15b() -> pl.DataFrame:
     _, _, idx, _, _, _ = C._load_15b()
     rows = []
@@ -205,8 +175,6 @@ def curve_check_15b() -> pl.DataFrame:
     df.write_parquet(OUT / "curve_check_15b.pqt")
     return df
 
-
-# --------------------------------------------------------------------------- (i)
 
 def _baseline_day(args):
     spec, ts_list = args
@@ -268,8 +236,6 @@ def baseline(spec: str, procs: int) -> pl.DataFrame:
     return df
 
 
-# --------------------------------------------------------------------------- (ii)
-
 def facts(spec: str) -> pl.DataFrame:
     rows = []
     for ts in FACT_QH:
@@ -292,8 +258,6 @@ def facts(spec: str) -> pl.DataFrame:
     return df
 
 
-# --------------------------------------------------------------------------- (iii)
-
 def _mono_qh(args):
     spec, ts = args
     rows = []
@@ -315,7 +279,6 @@ def _mono_qh(args):
                          "curtailed_se4_mw": r["curtailed_mw_se4"], "dual_flag": r["dual_flag"],
                          "absorbed_total_mw": sum(abs(v) for v in r["absorbed_mw"].values()),
                          "binding": "; ".join(n for n, _, _ in r["binding"][:6])})
-    # review-2 M5: does SE4 rise when SE3 parks are added on top of SE4 parks?
     for a4 in (1000.0, 2000.0):
         for a3 in (0.0, 2000.0, 4000.0):
             r = _clear(spec, ts, {"SE3": a3, "SE4": a4})
@@ -347,11 +310,7 @@ def monotonicity(spec: str, n: int, procs: int, seed: int = 1) -> pl.DataFrame:
     return df
 
 
-# --------------------------------------------------------------------------- (iv)
-
 def _needed(spec, ts, target_fn, hi=20000.0, tol=10.0):
-    """Smallest added SE4 MW with target_fn(result) true (bisection; assumes monotone).
-    A failed solve inside the bisection aborts with status 'solve_failed:<status>'."""
     r0 = _clear(spec, ts, {"SE4": 0.0})
     if r0["status"] != "ok":
         return None, r0["status"], None
@@ -419,8 +378,6 @@ def step5_compare(spec: str, n: int, procs: int, seed: int = 2) -> pl.DataFrame:
     return df
 
 
-# --------------------------------------------------------------------------- (v) caps
-
 CAPS = (math.inf, 1000.0, 250.0, 0.0)
 
 
@@ -447,8 +404,6 @@ def _caps_qh(args):
 
 
 def caps(spec: str, n: int, procs: int, seed: int = 1) -> pl.DataFrame:
-    """Absorption-cap sensitivity (design §4.4) on the first n QHs of the (iii) sample plus
-    the three fact QHs."""
     ts_all = all_qh_timestamps()
     sample = sorted(random.Random(seed).sample(ts_all, 300))[:: max(1, 300 // n)][:n] + FACT_QH
     with Pool(procs) as pool:
@@ -458,8 +413,6 @@ def caps(spec: str, n: int, procs: int, seed: int = 1) -> pl.DataFrame:
     df.write_parquet(OUT / f"validation_{spec}_caps.pqt")
     return df
 
-
-# --------------------------------------------------------------------------- summary
 
 def summarize(spec, done: dict) -> list[str]:
     L = [f"## `{spec}`: {LABEL[spec]}", ""]

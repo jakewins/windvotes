@@ -1,14 +1,4 @@
-"""Step 15E: page-facing extract of the micro-Euphemia Monte Carlo (data/sim-mm, run
-central_combined) plus the "vems nej" refuser-group runs -> data/sim-mm-site/site.json.
-
-    PYTHONPATH=tools/sim-mm .venv/bin/python tools/sim-mm-site/sim_mm_site.py [--rerun]
-
-Reads (never writes) data/sim-mm/summary.pqt, data/sim-mm/daily_max.pqt and
-data/sim-mm/work/out_central_combined.pqt, and imports tools/sim-mm/sim_mm.py read-only.
-Writes data/sim-mm-site/site.json and data/sim-mm-site/work/refusers_{points,out,prices}.pqt
-(the refuser points cleared with micro-euphemia-batch -j 8, reused unless --rerun or the points
-changed; refusers_prices.pqt is the small extract that site.json uses).
-"""
+"""Step 15E: page-facing extract of the micro-Euphemia Monte Carlo -> data/sim-mm-site/site.json."""
 from __future__ import annotations
 
 import argparse
@@ -34,7 +24,6 @@ RUN = "central_combined"
 SE4_TOML = ROOT / "data" / "wind-parks"
 SE3_TOML = ROOT / "data" / "wind-parks-se3"
 THRESHOLDS = (5.0, 10.0, 20.0)
-# neighbour-response band (15C-2 sign-off: the page states it in one method sentence)
 BAND_RUNS = {"x0.25": "resp_x0.25_combined", "x4": "resp_x4_combined"}
 BAND_PCTS = (25, 50, 100)
 
@@ -63,14 +52,13 @@ def r4(x):
 
 
 def read_sim_mm(name: str) -> tuple[pl.DataFrame, str, str]:
-    """Read data/sim-mm/<name> (bytes hashed as read); retry, then fall back to git HEAD."""
     path = sm.OUT / name
     for attempt in range(5):
         try:
             b = path.read_bytes()
             df = pl.read_parquet(io.BytesIO(b))
             return df, hashlib.sha256(b).hexdigest(), f"data/sim-mm/{name} (working tree)"
-        except Exception as e:      # mid-rewrite by the running sensitivity job
+        except Exception as e:
             log(f"read {name} failed ({e}); retry {attempt + 1}")
             time.sleep(10)
     b = subprocess.run(["git", "show", f"HEAD:data/sim-mm/{name}"], cwd=ROOT, capture_output=True,
@@ -89,12 +77,10 @@ def decided_by(zone: str, slug: str) -> str:
 
 
 def n_parks(inp: sm.Inputs) -> int:
-    """Counted parks of the combined runs (SE4 + SE3; was 146 before the rule-A clean-up)."""
     return len(inp.se4_slugs) + len(inp.se3_slugs)
 
 
 def classify(inp: sm.Inputs) -> tuple[dict, list[dict], list[dict]]:
-    """group name -> (mask4, mask3); per-park lists for SE4 and SE3."""
     parks = {"SE4": [], "SE3": []}
     for zone, slugs, npl in (("SE4", inp.se4_slugs, inp.se4_nameplate),
                              ("SE3", inp.se3_slugs, inp.se3_nameplate)):
@@ -122,7 +108,7 @@ def classify(inp: sm.Inputs) -> tuple[dict, list[dict], list[dict]]:
 def refuser_points(inp: sm.Inputs, masks: dict) -> pl.DataFrame:
     T = len(inp.ts)
     orders, is3 = sm.orders_for("combined", inp, 1)
-    A3all, A4all, m = sm.added(inp, "combined", orders, is3, 100)   # exactly the cube's pct 100
+    A3all, A4all, m = sm.added(inp, "combined", orders, is3, 100)
     if m != n_parks(inp):
         die(f"pct 100 is not all {n_parks(inp)} parks")
     cols = []
@@ -163,7 +149,6 @@ def run_refusers(pts: pl.DataFrame, rerun: bool) -> pl.DataFrame:
     if not out.select("ts_utc", "pct", "draw", "added_mw_se3", "added_mw_se4").equals(
             pts.select("ts_utc", "pct", "draw", "added_mw_se3", "added_mw_se4")):
         die("refuser output rows do not match the points")
-    # small committed copy of what site.json uses (refusers_out.pqt is ~28 MB, gitignored)
     out.with_columns(pl.col("pct").replace_strict({i: g for i, (g, _) in enumerate(GROUPS)},
                                                   return_dtype=pl.String).alias("group")).write_parquet(
         WORK / "refusers_prices.pqt", compression="zstd")
@@ -183,7 +168,6 @@ def main() -> None:
     actual_bill = float(cost(se4 @ w))
     r = sm.RUNS[RUN]
 
-    # ---------------------------------------------------------------- committed results
     summ_all, sha_sum, src_sum = read_sim_mm("summary.pqt")
     dm_all, sha_dm, src_dm = read_sim_mm("daily_max.pqt")
     S = summ_all.filter(pl.col("run") == RUN).sort("pct")
@@ -192,12 +176,11 @@ def main() -> None:
         die(f"summary pct grid {S['pct'].to_list()} != {list(r.pcts)}")
     srow = {int(x["pct"]): x for x in S.iter_rows(named=True)}
 
-    # ---------------------------------------------------------------- refuser groups
     masks, parks4, parks3 = classify(inp)
     pts = refuser_points(inp, masks)
     out = run_refusers(pts, args.rerun)
     G = len(GROUPS)
-    M3 = out["price_se3_eur_mwh"].to_numpy().reshape(T, G).T     # G x T
+    M3 = out["price_se3_eur_mwh"].to_numpy().reshape(T, G).T
     M4 = out["price_se4_eur_mwh"].to_numpy().reshape(T, G).T
     st = out["status"].to_numpy().astype(str).reshape(T, G).T
     if set(np.unique(st)) - {"ok", "no_fb_data"}:
@@ -205,7 +188,6 @@ def main() -> None:
     ok = (st == "ok").all(0)
     n_ok = int(ok.sum())
 
-    # ---------------------------------------------------------------- cube (thresholds + checks)
     log("loading the central_combined cube ...")
     c = sm.load_cube(r, inp)
     if not np.array_equal(c.ok, ok):
@@ -223,7 +205,7 @@ def main() -> None:
         checks.append(f"{zone} model prices: refuser baseline = {RUN} pct 0 (max |diff| {d0:.1e}), "
                       f"refuser all = {RUN} pct 100 draw 0 (max |diff| {d1:.1e}) on the {n_ok} QH")
 
-    # anchored as cmd_aggregate
+    # anchored as sim_mm.cmd_aggregate
     p3 = se3 + np.where(ok, c.M3 - c.M3[0:1], 0.0)
     p4 = se4 + np.where(ok, c.M4 - c.M4[0:1], 0.0)
     spread0 = (se4 - se3)[ok]
@@ -247,11 +229,7 @@ def main() -> None:
     for row in thr_rows:
         row["removed_pct50"], row["removed_pct100"] = r4(row["removed_pct50"]), r4(row["removed_pct100"])
 
-    # neighbour-response band: each band run's bill median (summary.pqt, K_band draws) minus the
-    # central run's median over the SAME first K_band draws (all combined runs share one seeded
-    # build order, so draw d is the same park order in every run). The band runs must have been
-    # made on the same park list as the central run (checked at pct 100, where every park is built).
-    bill_c = cost(p4 @ w)                                       # P x K
+    bill_c = cost(p4 @ w)
     if abs(float(np.median(bill_c[i50])) - srow[50]["nov_bill_sek_median"]) > 1e-6:
         die("central bill median at pct 50 from the cube != summary.pqt")
     s100 = srow[100]
@@ -282,7 +260,6 @@ def main() -> None:
         band["by_pct"]["50"]["bill_delta_sek_x0.25"], band["by_pct"]["50"]["bill_delta_sek_x4"]))
     del c, p3, p4, bill_c
 
-    # refuser anchored means
     a4m, a3m = float(se4[ok].mean()), float(se3[ok].mean())
     refusers = {}
     gw4_tot, gw3_tot = inp.se4_nameplate.sum() / 1000, inp.se3_nameplate.sum() / 1000
@@ -332,13 +309,11 @@ def main() -> None:
         for k_ in ("mean_price_se4_eur_mwh", "delta_mean_price_se4_eur_mwh", "mean_price_se3_eur_mwh",
                    "delta_mean_price_se3_eur_mwh", "nov_bill_sek", "nov_bill_delta_sek"):
             refusers[g][k_] = r4(refusers[g][k_])
-    # sum of group deltas vs all (interaction, information only)
     sum_d = sum(refusers[g]["delta_mean_price_se4_eur_mwh"] for g in sub)
     checks.append(f"info: sum of the three group SE4 deltas {sum_d:+.4f} vs all "
                   f"{refusers['all']['delta_mean_price_se4_eur_mwh']:+.4f} EUR/MWh (not additive: the "
                   f"price response is non-linear)")
 
-    # ---------------------------------------------------------------- per pct
     keys = ["n_parks_se3_mean", "n_parks_se4_mean", "built_gw_se3_mean", "built_gw_se4_mean",
             "mean_price_se4_eur_mwh", "mean_price_se4_median_eur_mwh", "mean_price_se3_eur_mwh",
             "mean_price_se3_median_eur_mwh", "mean_daily_max_se4_p50_eur_mwh",
@@ -358,7 +333,6 @@ def main() -> None:
     checks.append(f"pct 0 mean SE4 / SE3 = actual over the {n_ok} QH ({a4m:.4f} / {a3m:.4f})")
     k_draws = int(S["k_draws"][0])
 
-    # ---------------------------------------------------------------- daily max
     days = D.filter(pl.col("pct") == 0)["day_local"].to_list()
     if any((b - a).days != 1 for a, b in zip(days, days[1:])):
         die("daily_max days are not consecutive")
@@ -388,7 +362,6 @@ def main() -> None:
     checks.append(f"2026-11-06: actual daily max over all 96 QH (SE4 {full4:.2f}, SE3 {full3:.2f}) equals "
                   f"the max over the {int(d0['n_qh'][di])} QH used")
 
-    # ---------------------------------------------------------------- provenance
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     me_commit = subprocess.run(["git", "log", "-1", "--format=%H", "--", "tools/micro-euphemia"], cwd=ROOT,
                                capture_output=True, text=True).stdout.strip()

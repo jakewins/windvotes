@@ -1,21 +1,4 @@
-"""Team 15B inputs: per-QH SE3/SE4 production by type, consumption, DA net position, price.
-
-Run: uv run --package supply-curves supply-curves-inputs [--no-fetch]
-
-Sources (all free, no auth):
-- eSett open data EXP16/Volumes (production per type) and EXP15/Consumption per MBA, CC0
-  ("All data is provided in accordance with the Creative Commons CC Zero License",
-  opendata.esett.com). Values are MWh per settlement period (15 min from Q4 2023) -> MW x4.
-  Cache: data/raw/esett/15b/exp1{5,6}_<ZONE>_<YYYY-MM>.json (own copy, so the
-  market-history cache is untouched).
-- JAO Nordic netPos (cached by tools/fetch-market in data/raw/jao/netpos_<D>.json.gz):
-  hub_SE3 / hub_SE4 = DA market-clearing net position of the AC bidding zone, MW,
-  positive = export (injection). HVDC flows are separate virtual hubs (SE3_SWL, SE4_BC, ...).
-- Nord Pool DA prices: data/market/prices.pqt (tools/fetch-market).
-
-Output: data/supply-curves/inputs/zone_qh.pqt (long: ts_utc, zone, ...), one row per QH and
-zone for the prices.pqt period.
-"""
+"""15B inputs: per-QH SE3/SE4 eSett production/consumption, JAO net position, DA price -> inputs/zone_qh.pqt."""
 from __future__ import annotations
 
 import argparse
@@ -38,7 +21,6 @@ TECHS = ["hydro", "nuclear", "solar", "thermal", "wind", "windOffshore", "energy
 
 
 def _month_bounds(y: int, m: int) -> tuple[datetime, datetime]:
-    # local-month bounds in UTC (CET/CEST); generous: start 1 day early, end 1 day late
     a = datetime(y, m, 1, tzinfo=UTC) - timedelta(hours=2)
     b = datetime(y + (m == 12), m % 12 + 1, 1, tzinfo=UTC)
     return a, b
@@ -84,6 +66,7 @@ def load_esett() -> pl.DataFrame:
         for zone in MBA:
             p = RAW_ES / f"exp16_{zone}_{y}-{m:02d}.json"
             if p.exists():
+                # eSett EXP16/EXP15 (CC0): MWh per 15-min period -> MW x4; eSett reports consumption negative
                 for e in json.loads(p.read_text()):
                     d = rows.setdefault((_ts(e["timestampUTC"]), zone), {})
                     for t in TECHS:
@@ -111,6 +94,7 @@ def load_netpos(days: list[date]) -> pl.DataFrame:
             continue
         for e in json.loads(gzip.open(p).read())["data"]:
             t = _ts(e["dateTimeUtc"])
+            # JAO Nordic netPos hub_SE3/hub_SE4: AC-zone DA net position, + = export
             for z in MBA:
                 rows.append({"ts_utc": t, "zone": z, "net_position_mw": e.get(f"hub_{z}"),
                              "hvdc_net_import_mw": sum(

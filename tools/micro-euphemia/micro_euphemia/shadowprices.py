@@ -1,24 +1,6 @@
-"""Published Euphemia shadow prices of the JAO Nordic flow-based domain, and the area prices
-they imply.
+"""Euphemia FB shadow prices (JAO Nordic fbDomainShadowPrice, joined to finalComputation on mrId).
+Join key (dateTimeUtc, mrId); JAO id differs. Checked 2026-12-04: 12112/12112 rows matched, identical ram/PTDFs.
 
-Source: JAO Nordic publication tool, "Shadow Price and Flow FB" page
-  https://publicationtool.jao.eu/nordic/api/data/fbDomainShadowPrice
-(same query form as finalComputation; filter NonRedundant=true). Cached per CET delivery day
-as data/raw/jao/shadowprice_<D>.json.gz (gzip of the raw JSON response).
-
-Each row is a copy of the corresponding finalComputation row (same mrId, cnecName, contName,
-ram, PTDFs) plus `shadowPrice` (EUR/MWh, >= 0, Euphemia dual of PTDF·NP <= RAM) and `flowFb`.
-The JAO `id` differs between the two endpoints, so the join key is (dateTimeUtc, mrId).
-Checked on 2026-12-04: unique on both sides, all 12112 non-redundant FB rows matched, identical
-ram/PTDFs/cnecName.  (cnecName + contName is also unique; cnecName alone is not.)
-
-Price identity (plain FB, one balance per synchronous area):
-    p_h = pi_area(h) - sum_k mu_k * PTDF[k, h]
-Areas: DK1 synchronous area {DK1, DK1_CO, DK1_DE, DK1_KS, DK1_SK, DK1_SB}; Nordic area = all
-other hubs (incl. DK2).  External-link and HVDC-pair congestion is priced on Euphemia ATC lines
-outside this domain, so it does not appear in mu (e.g. AC_Maximum_SE4_NB can bind at mu = 0).
-
-CLI:
   uv run --package micro-euphemia python -m micro_euphemia.shadowprices fetch [FIRST LAST]
   uv run --package micro-euphemia python -m micro_euphemia.shadowprices check
 """
@@ -60,8 +42,6 @@ def _ts(s: str) -> datetime:
     return datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(UTC)
 
 
-# --------------------------------------------------------------------------- fetch
-
 def _cet_bounds(day: date) -> tuple[datetime, datetime]:
     a = datetime(day.year, day.month, day.day, tzinfo=CET)
     n = day + timedelta(days=1)
@@ -70,7 +50,6 @@ def _cet_bounds(day: date) -> tuple[datetime, datetime]:
 
 
 def fetch_day(day: date, client=None) -> str:
-    """Fetch and cache one CET day. Returns 'cached', 'ok', 'empty' or 'http <code>'."""
     import httpx
 
     p = path_for(day)
@@ -125,14 +104,12 @@ def fetch_range(first: date, last: date, pause_s: float = 1.5) -> dict[date, str
     return out
 
 
-# --------------------------------------------------------------------------- load
-
 @dataclass
 class SPRow:
     mrid: str
     cnec_name: str
     cont_name: str
-    mu: float          # shadowPrice, EUR/MWh
+    mu: float          # EUR/MWh, >= 0
     ram: float
     flow_fb: float | None
     ptdf: dict[str, float]
@@ -140,7 +117,6 @@ class SPRow:
 
 @lru_cache(maxsize=8)
 def load_rows(day: date) -> dict[datetime, list[SPRow]]:
-    """All non-redundant rows with shadow price, per QH (UTC start). {} if not cached."""
     p = path_for(day)
     if not p.exists():
         return {}
@@ -156,40 +132,11 @@ def load_rows(day: date) -> dict[datetime, list[SPRow]]:
 
 
 def load_shadow_prices(day: date) -> dict[datetime, dict[str, float]]:
-    """{ts_utc: {mrId: mu}} for every non-redundant row (mu = 0 for non-binding rows).
-    Join to fb_nonredundant rows on (dateTimeUtc, mrId)."""
     return {ts: {r.mrid: r.mu for r in rows} for ts, rows in load_rows(day).items()}
 
 
-def match_fb(day: date) -> dict:
-    """Verify the join with data/raw/jao/fb_nonredundant_<day>.json.gz.
-    Returns counts: fb rows, matched, rows whose ram/PTDF/name differ, sp rows unmatched."""
-    fbp = RAW_JAO / f"fb_nonredundant_{day.isoformat()}.json.gz"
-    sp = load_rows(day)
-    if not fbp.exists() or not sp:
-        return {"fb_rows": 0, "matched": 0, "differ": 0, "sp_unmatched": 0}
-    S = {(ts, r.mrid): r for ts, rows in sp.items() for r in rows}
-    seen = set()
-    n = m = diff = 0
-    for r in json.loads(gzip.decompress(fbp.read_bytes()))["data"]:
-        n += 1
-        k = (_ts(r["dateTimeUtc"]), r["mrId"])
-        s = S.get(k)
-        if s is None:
-            continue
-        m += 1
-        seen.add(k)
-        if (abs(s.ram - r["ram"]) > 1e-9 or s.cnec_name != r["cnecName"]
-                or any(abs(s.ptdf.get(h[5:], 0.0) - v) > 1e-12
-                       for h, v in r.items() if h.startswith("ptdf_"))):
-            diff += 1
-    return {"fb_rows": n, "matched": m, "differ": diff, "sp_unmatched": len(S) - len(seen)}
-
-
-# --------------------------------------------------------------------------- implied prices
-
 def hub_offsets(rows: list[SPRow]) -> dict[str, float]:
-    """o_h = -sum_k mu_k PTDF[k, h]  (so p_h = pi_area(h) + o_h)."""
+    """o_h = -sum_k mu_k PTDF[k, h], p_h = pi_area(h) + o_h."""
     o: dict[str, float] = {}
     for r in rows:
         if r.mu == 0.0:
@@ -204,15 +151,13 @@ def hub_offsets(rows: list[SPRow]) -> dict[str, float]:
 
 @dataclass
 class AreaPrices:
-    pi: dict[str, float | None]          # {"NORDIC": ..., "DK1": ...}
-    implied: dict[str, float]            # every hub: pi_area + o_h
-    residual: dict[str, float]           # zone: p_obs - implied (zones with a price only)
+    pi: dict[str, float | None]
+    implied: dict[str, float]
+    residual: dict[str, float]           # p_obs - implied
     n_binding: int
 
 
 def area_prices(rows: list[SPRow], p_obs: dict[str, float | None]) -> AreaPrices:
-    """pi per synchronous area by least squares over the zones with observed prices
-    (p_obs keyed by zone code, e.g. 'SE3'); residuals p_obs - (pi - PTDF^T mu)."""
     o = hub_offsets(rows)
     pi: dict[str, float | None] = {}
     for area in ("NORDIC", "DK1"):
@@ -239,7 +184,6 @@ def cached_days() -> list[date]:
 
 
 def check_all(days: list[date] | None = None) -> dict:
-    """Residual check over all cached QH. Returns per-zone max/p99 |residual| and coverage."""
     days = days or cached_days()
     res: dict[str, list[float]] = {}
     nq = 0

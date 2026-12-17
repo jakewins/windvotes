@@ -1,41 +1,4 @@
-"""Step 15B: per-unit available capacity per QH in SE3/SE4 from REMIT UMMs.
-
-Source: Nord Pool UMM platform public API (https://ummapi.nordpoolgroup.com,
-documented at /swagger/v1/swagger.json, no login).  GET /messages "Returns
-messages (only the lastest versions)"; we ask for messageTypes=1 (production
-unavailability) in areas SE3 (10Y1001A1001A46L) and SE4 (10Y1001A1001A47J) and
-page through ALL latest versions (a few thousand), then filter client side on
-event overlap with the study period.  (The server-side EventStartDate /
-EventStopDate filters have undocumented semantics and drop events that started
-before the window, so we do not rely on them.)
-
-Rules applied:
-  * one row per messageId, highest version (defensive; API already returns latest)
-  * eventStatus != 1 dropped (3 = cancelled, carries cancellationReason;
-    2 = dismissed/inactive)
-  * only units whose areaEic is SE3/SE4
-  * units keyed by production unit EIC (generation-unit messages are rolled up
-    to their production unit):  per QH,
-        unavail_PU = min(installed, max(max_msgs PU-level unavail,
-                                        sum_GU max_msgs GU-level unavail))
-    i.e. overlapping messages for the same (sub)unit -> min availability
-  * a time period covering only part of a QH contributes unavailable MW
-    weighted by the covered fraction of the QH.
-  * units with no message overlapping the period but with UMM events after
-    2023-01-01 are included at available = installed (unit_has_period_msgs=False);
-    older ones (decommissioned Ringhals 1-2 / Oskarshamn 1-2, stale EICs) are not.
-  * installed MW per unit = value in its most recently published message.
-
-Outputs
-  data/supply-curves/inputs/umm_units.pqt   (ts_utc, zone, unit_name, unit_eic,
-      fuel_type, installed_mw, available_mw, n_active_msgs, unit_has_period_msgs)
-  data/supply-curves/inputs/umm_messages.csv (flat list of messages used)
-Raw cache: data/raw/nordpool-umm/messages_latest_<YYYYMMDD>.json (+ enums).
-
-Usage: uv run --package supply-curves fetch-umm [--refresh] [--no-fetch]
-  default: reuse the newest snapshot if one exists, else fetch.
-  --refresh: fetch a new snapshot (dated today) even if one exists.
-"""
+"""Per-unit available capacity per QH in SE3/SE4 from Nord Pool REMIT UMMs (fetch-umm [--refresh] [--no-fetch])."""
 
 from __future__ import annotations
 
@@ -59,11 +22,10 @@ ZONES = {"10Y1001A1001A46L": "SE3", "10Y1001A1001A47J": "SE4"}
 PERIOD_START = datetime(2026, 10, 1, tzinfo=timezone.utc)
 PERIOD_END = datetime(2026, 12, 17, tzinfo=timezone.utc)  # exclusive
 QH = timedelta(minutes=15)
-RECENT_CUTOFF = datetime(2023, 1, 1, tzinfo=timezone.utc)  # see "fully available" units
+RECENT_CUTOFF = datetime(2023, 1, 1, tzinfo=timezone.utc)  # drops Ringhals 1-2, Oskarshamn 1-2, stale EICs
 PAGE = 500
 SLEEP_S = 1.5
 
-# Fallbacks; refreshed from /infrastructure/* on fetch.
 FUEL = {1: "Biomass", 2: "Fossil Brown coal/Lignite", 3: "Fossil Coal-derived gas",
         4: "Fossil Gas", 5: "Fossil Hard coal", 6: "Fossil Oil", 7: "Fossil Oil shale",
         8: "Fossil Peat", 9: "Geothermal", 10: "Hydro Pumped Storage",
@@ -96,6 +58,7 @@ def fetch_snapshot() -> Path:
                 json.dumps(_get(client, f"/infrastructure/{name}"), ensure_ascii=False))
             time.sleep(SLEEP_S)
         skip, total = 0, None
+        # all latest versions, filtered client side: server EventStartDate/StopDate drop events begun earlier
         while total is None or skip < total:
             params = [("messageTypes", 1), ("areas", "10Y1001A1001A46L"),
                       ("areas", "10Y1001A1001A47J"), ("limit", PAGE), ("skip", skip)]
@@ -119,7 +82,6 @@ def latest_snapshot() -> Path | None:
 
 
 def _ts(s: str) -> datetime:
-    # "2026-12-14T10:15:00.0000000Z" -> aware datetime (7 fractional digits)
     s = s.rstrip("Z")
     if "." in s:
         a, b = s.split(".")
@@ -134,7 +96,6 @@ def build(snapshot: Path) -> None:
         fuel = {x["value"]: x["text"] for x in json.loads(fp.read_text())}
     raw = json.loads(snapshot.read_text())["items"]
 
-    # latest version per messageId
     best: dict[str, dict] = {}
     for m in raw:
         if m.get("messageType") != 1:
@@ -143,14 +104,13 @@ def build(snapshot: Path) -> None:
         if cur is None or m["version"] > cur["version"]:
             best[m["messageId"]] = m
     n_latest = len(best)
-    msgs = [m for m in best.values() if m.get("eventStatus") == 1]
+    msgs = [m for m in best.values() if m.get("eventStatus") == 1]  # 2 dismissed, 3 cancelled
     n_dropped_status = n_latest - len(msgs)
 
     nq = int((PERIOD_END - PERIOD_START) / QH)
     q_edges = np.array([(PERIOD_START + i * QH).timestamp() for i in range(nq + 1)])
 
     def qh_profile(periods: list[tuple[float, float, float]]) -> np.ndarray:
-        """Time-weighted unavailable MW per QH for one message on one (sub)unit."""
         prof = np.zeros(nq)
         for a, b, mw in periods:
             lo = np.maximum(q_edges[:-1], a)
@@ -159,7 +119,7 @@ def build(snapshot: Path) -> None:
             prof += frac * mw
         return prof
 
-    units: dict[str, dict] = {}  # PU key -> info
+    units: dict[str, dict] = {}
     pu_lvl: dict[str, list[np.ndarray]] = defaultdict(list)
     gu_lvl: dict[str, dict[str, list[np.ndarray]]] = defaultdict(lambda: defaultdict(list))
     active: dict[str, np.ndarray] = {}
@@ -208,7 +168,7 @@ def build(snapshot: Path) -> None:
                                           "fuel": fuel.get(u.get("fuelType"), str(u.get("fuelType"))),
                                           "installed": 0.0, "pub": ""})
             info["names"][pname] += 1
-            if m["publicationDate"] > info["pub"]:  # installed MW from newest message
+            if m["publicationDate"] > info["pub"]:
                 info["installed"], info["pub"] = float(pinst), m["publicationDate"]
             prof = qh_profile(periods)
             if lvl == "PU":
@@ -217,9 +177,7 @@ def build(snapshot: Path) -> None:
                 gu_lvl[key][gkey].append(prof)
             active[key] = active.get(key, np.zeros(nq, dtype=np.int32)) + (prof > 0)
 
-    # Units with UMMs in recent years but none overlapping the period: fully available
-    # (as far as UMMs tell).  Cutoff drops decommissioned units (Ringhals 1-2,
-    # Oskarshamn 1-2) and stale EICs.
+    # units reporting since RECENT_CUTOFF but not in the period: fully available
     n_period_units = len(units)
     for m in msgs:
         for lvl in ("productionUnits", "generationUnits"):
@@ -256,7 +214,7 @@ def build(snapshot: Path) -> None:
         un_gu = np.zeros(nq)
         for profs in gu_lvl.get(key, {}).values():
             un_gu += np.max(profs, axis=0)
-        un = np.minimum(np.maximum(un_pu, un_gu), inst)
+        un = np.minimum(np.maximum(un_pu, un_gu), inst)  # overlapping messages: min availability
         name = max(info["names"].items(), key=lambda kv: kv[1])[0]
         frames.append(pl.DataFrame({
             "ts_utc": ts, "zone": info["zone"], "unit_name": name, "unit_eic": info["eic"],

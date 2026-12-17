@@ -32,7 +32,7 @@ class Prepared:
 
 _CACHE: "OrderedDict[tuple, Prepared]" = OrderedDict()
 _CACHE_MAX = 64
-_FIT_CACHE: dict = {}   # duals do not depend on the neighbour / curve parameters
+_FIT_CACHE: dict = {}
 
 
 def _norm_ts(ts) -> datetime:
@@ -56,7 +56,6 @@ def _fit_for(ts, qh, pr, prm):
 
 def prepare(ts_utc, *, curves: str = "auto", prm: ModelParams | None = None,
             variant: str = "curves", dr: bool = True) -> Prepared | str:
-    """Load data, fit duals and build the LP of one QH.  Returns a status string on failure."""
     prm = prm or ModelParams()
     ts = _norm_ts(ts_utc)
     key = (ts, curves, variant, dr, repr(prm))
@@ -79,8 +78,6 @@ def prepare(ts_utc, *, curves: str = "auto", prm: ModelParams | None = None,
         return "dualfit_failed"
     hour = None
     if prm.hourly_gate == "hour":
-        # the 4 QHs of the clock hour (CET hours start on full UTC hours): their duals decide
-        # whether KS / FS / SwePol are capped for the whole hour (review-3 M1)
         h0 = ts.replace(minute=0, second=0, microsecond=0)
         hour = []
         for k in range(4):
@@ -102,29 +99,11 @@ def prepare(ts_utc, *, curves: str = "auto", prm: ModelParams | None = None,
 def clear_qh(ts_utc, added_mw: dict[str, float] | None = None, *, curves: str = "auto",
              cap: float | None = None, prices: bool = True, prm: ModelParams | None = None,
              variant: str = "curves", dr: bool = True, binding_tol_mw: float = 1e-3) -> dict:
-    """Clear SE3+SE4 at QH ts_utc (QH start, UTC) with added_mw = {"SE3": MW, "SE4": MW} of
-    extra price-taking injection.
-
-    Returns a dict:
-      status                      "ok" | "no_fb_data" | "no_curves" | "no_price" |
-                                  "dualfit_failed" | "infeasible:<highs status>"
-      price_se3, price_se4        EUR/MWh, midpoint rule (±delta finite differences)
-      price_range_se3/se4         (left, right) derivatives: price for one MW less / more
-      dual_price_se3/se4          raw HiGHS dual of the balance row (one subgradient)
-      net_position_se3/se4        MW, JAO convention (+ = net export / injection)
-      np0_se3/se4, p_obs_se3/se4  observed point
-      hub_np, hub_delta           NP and change for HUBS_OF_INTEREST (SWL flow SE3->SE4 =
-                                  -hub_np["SE3_SWL"])
-      absorbed_mw                 per absorber zone / external hub: -Delta (MW absorbed)
-      binding                     [(row name, type, mu EUR/MWh per MW)] rows active in the
-                                  solution with nonzero dual
-      dualfit                     residuals (P_hat - observed) per zone/hub, HVDC KKT
-                                  violations, stage objectives, n binding rows at NP0
-      curve_source, cap_mw, circulation_fixed
-    """
+    """Clear SE3+SE4 at QH ts_utc with added_mw = {"SE3": MW, "SE4": MW} price-taking injection.
+    NPs in JAO sign (+ = net injection/export); SWL flow SE3->SE4 = -hub_np["SE3_SWL"]."""
     added = {z: float((added_mw or {}).get(z, 0.0)) for z in FREE_ZONES}
     prm = prm or ModelParams()
-    if cap is not None and cap != prm.cap_mw:   # review-1 L1: only override prm if given
+    if cap is not None and cap != prm.cap_mw:
         prm = replace(prm, cap_mw=cap)
     ts = _norm_ts(ts_utc)
     p = prepare(ts, curves=curves, prm=prm, variant=variant, dr=dr)
@@ -158,7 +137,6 @@ def clear_qh(ts_utc, added_mw: dict[str, float] | None = None, *, curves: str = 
     for z in FREE_ZONES:
         cols = [i for i, n in enumerate(lp.col_names) if n.startswith((f"spill[{z}", f"lol[{z}"))]
         out[f"spill_lol_{z.lower()}"] = tuple(float(x[i]) for i in cols)
-    # binding rows in the solution: active and with a nonzero dual
     fb_act = sol.row_act[lp.fb_rows]
     fb_dual = sol.row_dual[lp.fb_rows]
     ub = lp.row_hi[lp.fb_rows]
@@ -174,20 +152,16 @@ def clear_qh(ts_utc, added_mw: dict[str, float] | None = None, *, curves: str = 
                                              for k in np.flatnonzero(f.mu > 1e-6)),
                                             key=lambda t: -t[1])}
     out["circulation_fixed"] = list(p.model.fixed_circulation)
-    # added-wind curtailment (review-1 H3) and last-resort spill / loss of load
     for z in FREE_ZONES:
         zl = z.lower()
         cc = lp.curt_cols.get(z)
         out[f"curtailed_mw_{zl}"] = float(x[cc]) if cc is not None else 0.0
         sp, ll = out[f"spill_lol_{zl}"]
         out[f"spill_flag_{zl}"] = bool(sp > 1e-6 or ll > 1e-6)
-        # review-3 L1: price-taking supply not dispatched = existing 15B supply at <= the bid
-        # backed down + added wind curtailed (relative to full dispatch of both)
         fc = lp.floor_cols.get(z, [])
         out[f"displaced_floor_supply_mw_{zl}"] = float(
             sum(lp.col_hi[j] - x[j] for j in fc)) + out[f"curtailed_mw_{zl}"]
     out["far_absorbed_mw"] = {zf: float(x[j]) for zf, j in lp.far_cols.items()}
-    # review-1 M3: exploding row duals
     fbd = np.abs(sol.row_dual[lp.fb_rows]) if len(lp.fb_rows) else np.zeros(1)
     out["max_fb_dual"] = float(fbd.max())
     out["dual_flag"] = bool(fbd.max() > 1e4)

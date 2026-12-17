@@ -1,22 +1,4 @@
-"""Out-of-sample validation of the supply-curve SHAPE (slope), by "curve transfer".
-
-For a test QH t and a horizon h, take the curve anchored at s = t - h (observed flexible
-output and price at s), update everything that is observed at t and is not the answer:
-price-taking output (wind, solar, other, nuclear), demand D_t and the DA net position NP_t,
-and keep the DA adjustment r_s of the anchor. Solve S_t(p) = D_t + NP_t for p and compare
-with the observed p_t. The revealed-supply functions g_k and lambda are estimated on the
-training folds only; flexible-output bounds are computed with the test fold masked.
-Folds: 5, by calendar week (week index mod 5), so test days are held out in 7-day blocks.
-
-Baseline: persistence (p_t = p_s). A curve that is too flat predicts too little price change,
-one that is too steep too much; the regression of the observed change on the predicted change
-(slope b) is ~1 when the curve slope is right.
-
-Writes data/supply-curves/validation.csv (per zone, horizon, variant) and
-data/supply-curves/validation_qh.pqt (per test QH predictions, central variant).
-
-Run: uv run --package supply-curves validate-curves
-"""
+"""Out-of-sample "curve transfer" validation of the supply-curve slope (research/15b-supply-curves.md)."""
 from __future__ import annotations
 
 import numpy as np
@@ -27,8 +9,7 @@ from curves_lib import (FLEX, ROOT, ZONES, DemandResponse, add_umm, estimate, fl
 
 OUT = ROOT / "data/supply-curves"
 HORIZONS = {"1h": 4, "4h": 16, "24h": 96, "7d": 672}
-# variants: multiplier on the OLS-NNLS shape; "iv" = 2SLS-scaled (the published curves)
-MULTS = [0.5, 2.0]  # multipliers on the 2SLS-scaled lambda (slope x0.5 and x2)
+MULTS = [0.5, 2.0]  # slope x0.5 / x2 on the 2SLS-scaled lambda
 
 
 def predict(x, idx_t, idx_s, rvs, bounds, grid, dr, oracle_r=False):
@@ -43,7 +24,6 @@ def predict(x, idx_t, idx_s, rvs, bounds, grid, dr, oracle_r=False):
         q = x[f"{k}_mw"].to_numpy()
         lo, hi, lo2 = bounds[k]
         cum += flex_cum(rvs[k], grid, q[idx_s], p[idx_s], lo[idx_t], hi[idx_t], lo2[idx_t])
-    # demand response: flexible demand at t is taken at the anchor's price (p_t is the answer)
     cum += dr.e * np.clip(grid, 0.0, dr.p_max)[None, :]
     tgt = target[idx_t] - dr.accepted(p[idx_s]) + dr.e * dr.p_max
     cum = np.maximum.accumulate(cum, axis=1)

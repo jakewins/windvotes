@@ -1,5 +1,4 @@
-"""Run: UV_CACHE_DIR=$TMPDIR/uv-cache uv run --package micro-euphemia --with pytest \
-        pytest tools/micro-euphemia/tests -q"""
+"""Run: uv run --package micro-euphemia --with pytest pytest tools/micro-euphemia/tests -q"""
 
 from datetime import datetime
 
@@ -13,7 +12,7 @@ from micro_euphemia.fbdata import (AREA_MASK, EXTERNAL, HUB_IDX, HUBS, INTERNAL_
                                    INTERNAL_PAIRS, QH, UTC, load_qh)
 from micro_euphemia.model import ModelParams, QHModel, build_lp
 
-FIXED = ModelParams(neighbour_response="fixed", hourly_blocks="fixed")   # round-0 model
+FIXED = ModelParams(neighbour_response="fixed", hourly_blocks="fixed")
 
 QHS = [datetime(2026, 12, 4, 15, 45, tzinfo=UTC), datetime(2026, 11, 9, 16, 15, tzinfo=UTC),
        datetime(2026, 11, 10, 7, 30, tzinfo=UTC), datetime(2026, 12, 12, 8, 0, tzinfo=UTC),
@@ -30,7 +29,7 @@ def test_np0_feasible_and_area_balanced(ts):
 
 
 def test_missing_netpos_qh_is_no_fb_data():
-    """2026-11-06 (CET): 32 QH (spanning backup) published without net positions."""
+    """2026-11-06 CET: JAO published 32 QH (spanning backup) without net positions."""
     from datetime import date
     from micro_euphemia.fbdata import load_day
     d = load_day(date(2026, 11, 6))
@@ -52,7 +51,7 @@ def test_baseline_reproduces_observed_standin(ts):
 
 @pytest.mark.parametrize("ts", QHS[:4])
 def test_sign_conventions_added_se4(ts):
-    """Adding SE4 MW never raises SE4's net import (NP never falls) nor its price."""
+    """Added SE4 MW: NP_SE4 never falls, price never rises."""
     prev_np, prev_p = -np.inf, np.inf
     for a in range(0, 3001, 500):
         r = clear_qh(ts, {"SE4": a}, curves="standin")
@@ -72,10 +71,8 @@ def test_balance_pairs_absorb_only(ts, added, mode):
     assert sol.status == "ok"
     lp, x = p.lp, sol.x
     np_new = p.qh.np0 + x[lp.delta_cols]
-    # per-area balance
     for area, m in AREA_MASK.items():
         assert abs(np_new[m].sum()) < 1e-4, area
-    # pair bookkeeping with losses
     for a, b, n in INTERNAL_PAIRS:
         gp_ab, gm_ab, gp_ba, gm_ba = lp.pair_cols[n]
         f0ab, f0ba = lp.f0[n]
@@ -85,12 +82,10 @@ def test_balance_pairs_absorb_only(ts, added, mode):
         assert fab >= -1e-6 and fba >= -1e-6
         assert abs(np_new[HUB_IDX[a]] - (-fab + (1 - ell) * fba)) < 1e-4
         assert abs(np_new[HUB_IDX[b]] - ((1 - ell) * fab - fba)) < 1e-4
-    # absorb-only (fixed mode): every non-free zone and external hub only lowers its NP
     if mode == "fixed":
         r = clear_qh(ts, added, curves="standin", prm=prm)
         for h, v in r["absorbed_mw"].items():
             assert v >= -1e-6, (h, v)
-    # FB rows hold
     viol = p.qh.ptdf @ np_new - p.qh.ram
     assert viol.max() < 1e-3
 
@@ -101,27 +96,22 @@ def test_external_gate_and_cap(ts):
     for h in EXTERNAL:
         v = p.lp.values[h]
         rc, ec = p.lp.ext_cols[h]
-        if v["p_ext"] is None:  # no far-side price: hub held fixed
+        if v["p_ext"] is None:
             assert p.lp.col_hi[ec] == 0.0 and p.lp.col_hi[rc] == 0.0
             continue
         if not v["gate_open"]:
             assert p.lp.col_hi[ec] == 0.0
-        # values never exceed the hub's implied price (no arbitrage at the observed point)
         assert v["v_export"] <= v["P_hat"] + 1e-9
         assert v["v_import_reduction"] <= v["P_hat"] + 1e-9
-    # hourly blocks are fixed in the central case
     r = clear_qh(ts, {"SE4": 2000}, curves="standin", prm=FIXED)
     assert abs(r["absorbed_mw"]["SE4_SP"]) < 1e-6
     assert abs(r["hub_delta"]["SE3_KS"]) < 1e-6
-    # cap = 0: no absorber or external hub moves
     r0 = clear_qh(ts, {"SE4": 2000}, curves="standin", prm=FIXED, cap=0.0)
     assert r0["status"] == "ok"
     assert max(abs(v) for v in r0["absorbed_mw"].values()) < 1e-6
 
 
 def _toy_qh():
-    """Two rows NP_SE4 <= 0 and -NP_SE4 <= 0: SE4 islanded (otherwise SE3 and SE4 trade
-    freely through the unconstrained AC grid)."""
     ptdf = np.zeros((2, 31))
     ptdf[0, HUB_IDX["SE4"]] = 1.0
     ptdf[1, HUB_IDX["SE4"]] = -1.0
@@ -130,8 +120,7 @@ def _toy_qh():
 
 
 def test_price_midpoint_rule_on_toy_lp():
-    """SE4 alone (cap 0, all HVDC fixed): steps 100 MW @ 10 and 100 MW @ 20, demand 100 MW
-    -> the observed point is the kink; the price range is [10, 20] and the midpoint 15."""
+    """Steps 100 MW @ 10 and @ 20, demand 100 MW: kink, range [10, 20], midpoint 15."""
     qh = _toy_qh()
     cv = {"SE4": ZoneCurve("SE4", np.array([10.0, 20.0]), np.array([100.0, 100.0]), 100.0,
                            np.zeros(0), np.zeros(0), 0.0, 15.0, "toy"),
@@ -148,7 +137,6 @@ def test_price_midpoint_rule_on_toy_lp():
     assert pz["SE4"]["left"] == pytest.approx(20.0)
     assert pz["SE4"]["right"] == pytest.approx(10.0)
     assert pz["SE4"]["price"] == pytest.approx(15.0)
-    # inside a step: unique price
     s = m.solve({"SE4": 50.0})
     pz = m.prices({"SE4": 50.0}, s.obj)
     assert pz["SE4"]["price"] == pytest.approx(10.0)
@@ -165,12 +153,10 @@ def test_linear_neighbours_k0_equals_fixed_and_k_lowers_export(ts):
         rk = clear_qh(ts, {"SE4": a}, curves="standin", prm=link)
         assert abs(rf["price_se4"] - r0["price_se4"]) < 1e-6
         assert abs(rf["net_position_se4"] - r0["net_position_se4"]) < 1e-6
-        # declining neighbour values: no more export, no higher SE4 price than fixed
         assert rk["net_position_se4"] <= rf["net_position_se4"] + 1e-6
         assert rk["price_se4"] <= rf["price_se4"] + 1e-6
         for v in rk["absorbed_mw"].values():
             assert v >= -1e-6
-    # baseline unchanged by k
     rb = clear_qh(ts, {}, curves="standin", prm=link)
     assert abs(rb["price_se4"] - rb["p_obs_se4"]) < 0.05
 
@@ -181,12 +167,11 @@ def test_linear_segments_decline():
     assert p.lp.seg_cols
     for h, cols in p.lp.seg_cols.items():
         vals = [-p.lp.c[j] for j in cols]
-        assert all(b <= a + 1e-9 for a, b in zip(vals, vals[1:])), h  # concave value
+        assert all(b <= a + 1e-9 for a, b in zip(vals, vals[1:])), h
         assert vals[0] <= p.lp.values[h].get("v", max(p.lp.values[h].get("v_import_reduction", -1e9),
                                                        p.lp.values[h].get("v_export", -1e9)))
 
 
-# ---------------------------------------------------------------- review-1: responsive model
 RESP = ModelParams(neighbour_response="responsive")
 
 
@@ -217,13 +202,13 @@ def test_responsive_monotone_and_two_sided(ts):
         if prev is not None:
             assert r["price_se4"] <= prev["price_se4"] + 1e-5
             assert r["net_position_se4"] >= prev["net_position_se4"] - 1e-6
-        injected |= min(r["absorbed_mw"].values()) < -1.0   # some neighbour injects more
+        injected |= min(r["absorbed_mw"].values()) < -1.0
         prev = r
     assert injected or ts == QHS[3]
 
 
 def test_curtailment_replaces_spill():
-    """Added wind curtails at its bid (-2) instead of spilling at -500 (review-1 H3)."""
+    """Added wind curtails at its -2 bid instead of spilling at -500."""
     ts = QHS[3]
     big = {"SE4": 15000.0}
     r_mr = clear_qh(ts, big, curves="standin", prm=ModelParams(add_bid_eur_mwh=None, cap_mw=0.0))
@@ -244,14 +229,12 @@ def test_param_bounds_cover_added_mw():
 
 
 def test_cap_override_only_when_given():
-    """review-1 L1: clear_qh(prm=ModelParams(cap_mw=250)) must keep cap 250."""
     r = clear_qh(QHS[0], {"SE4": 2000}, curves="standin",
                  prm=ModelParams(neighbour_response="fixed", cap_mw=250.0))
     assert r["cap_mw"] == 250.0
     assert max(abs(v) for v in r["absorbed_mw"].values()) <= 250.0 + 1e-6
 
 
-# ---------------------------------------------------------------- review-2
 def test_outage_and_realised_caps():
     from micro_euphemia.links import is_out, realised_caps
     ts = datetime(2026, 11, 10, 7, 30, tzinfo=UTC)          # NorNed out 10-16 .. 11-18
@@ -296,7 +279,6 @@ def test_batch_cap_override_and_columns():
     assert abs(r["curtailed_mw_se4"] - res["curtailed_mw_se4"][1]) < 1e-5
 
 
-# ---------------------------------------------------------------- review-3
 def test_zone_elasticities_and_scale():
     from micro_euphemia.model import _e_zone
     prm = ModelParams()
