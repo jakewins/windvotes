@@ -57,6 +57,7 @@ SITE_CONFIG = SITE / "site.config.json"
 # step 15E: the page's model (micro-Euphemia, data/sim-mm central_combined, page extract)
 MM_SITE_JSON = ROOT / "data" / "sim-mm-site" / "site.json"
 MM_RUN = "central_combined"
+MODEL_PROVISIONAL = True           # pending 15A-15D sign-offs (JOURNAL.md); set False when signed off
 PCT_STEP = 5                       # the model's pct grid (the slider's step)
 EXPENSIVE_EUR_MWH = 10.0           # TASK.md: SE4 - SE3 > 10 EUR/MWh
 PRICES = ROOT / "data" / "market" / "prices.pqt"
@@ -181,9 +182,12 @@ def build_sim(src: dict) -> dict:
     n_used, n_excl = req(base, "n_qh_used", src=w), req(base, "n_qh_excluded", src=w)
     out = {
         "schema_version": 2,
-        "provisional": False,
+        # step 15E: the model has pending sign-offs (15B demand response, 15C Konti-Skan/SwePol
+        # and neighbour elasticities, 15A SE3 production level and out-of-scope parks), so the
+        # page keeps its "Preliminära siffror" banner until they are signed off
+        "provisional": MODEL_PROVISIONAL,
         "model": {"name": "micro-Euphemia", "run": MM_RUN, "source": w,
-                  "research": "research/15d-comparison.md, data/sim-mm/README.md"},
+                  "readme": "data/sim-mm/README.md, data/sim-mm-site/README.md"},
         "period": {**period_block(t0, t1, req(base, "full_grid_n_qh", src=w)),
                    "n_qh_used": n_used, "n_qh_excluded": n_excl},
         "expensive_threshold_eur_mwh": r(EXPENSIVE_EUR_MWH, 1),
@@ -299,7 +303,7 @@ def build_daily_max(src: dict, period: dict, K: list[str]) -> dict:
             # the chart's fixed y axis covers every value drawn at any pct
             "axis_max_eur_mwh": max([*se4, *se3, *(v for k in K for v in p50[k] + s3[k])]),
             "mean_p50": {k: r(mean(p50[k]), 1) for k in K},
-            "mean_se3_p50": {k: r(mean(s3[k]), 1) for k in K},
+            "mean_se3_p50": {k: r(mean(req(dm, "p50_se3", k, src=w)), 1) for k in K},
             "mean_drop": {k: r(mean(se4) - mean(p50[k]), 1) for k in K},
             "lower_by_eur_mwh": DAY_LOWER_BY_EUR_MWH,
             "n_days_lower": {k: sum(a - b >= DAY_LOWER_BY_EUR_MWH - 1e-9 for a, b in zip(se4, p50[k]))
@@ -663,8 +667,10 @@ def build_parks(mm: dict, repo_url: str) -> tuple[dict, list[Path]]:
             else:
                 p["model_status"] = "no_data"
             p["refuser_group"] = REFUSER_GROUP.get(p["refused_by"], "unknown")
+            ld = p.get("lead_decision") or ""
             p["provisional"] = (p["data_source"] == "index" or p["review_verdict"] is None
-                                or (p["review_verdict"] == "disputed" and not p.get("lead_decision")))
+                                or (p["review_verdict"] == "disputed" and not ld)
+                                or "NEEDS SIGN-OFF" in ld.upper() or "PENDING USER SIGN-OFF" in ld.upper())
             p["toml_url"] = (f"{repo_url}/blob/main/{pdir.relative_to(ROOT)}/{slug}.toml"
                              if p["data_source"] == "toml"
                              else f"{repo_url}/blob/main/data/wind-parks/INDEX.md")

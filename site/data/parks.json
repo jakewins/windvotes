@@ -16,7 +16,7 @@
   "n_in_model_se3": 96,
   "gw_in_model_se3": 20.92,
   "n_from_toml": 183,
-  "n_provisional": 2,
+  "n_provisional": 9,
   "by_refuser": {
    "municipality": {
     "n": 91,
@@ -5366,7 +5366,7 @@
    "in_sim": false,
    "model_status": "uz",
    "refuser_group": "state",
-   "provisional": false,
+   "provisional": true,
    "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks-se3/sylen.toml"
   },
   {
@@ -5402,7 +5402,7 @@
    "in_sim": false,
    "model_status": "uz",
    "refuser_group": "state",
-   "provisional": false,
+   "provisional": true,
    "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks-se3/gavle-ost.toml"
   },
   {
@@ -5726,7 +5726,7 @@
    "in_sim": false,
    "model_status": "out_of_scope",
    "refuser_group": "municipality",
-   "provisional": false,
+   "provisional": true,
    "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks-se3/galleraberget.toml"
   },
   {
@@ -5870,7 +5870,7 @@
    "in_sim": false,
    "model_status": "out_of_scope",
    "refuser_group": "municipality",
-   "provisional": false,
+   "provisional": true,
    "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks-se3/hogsjon.toml"
   },
   {
@@ -6014,7 +6014,7 @@
    "in_sim": false,
    "model_status": "out_of_scope",
    "refuser_group": "municipality",
-   "provisional": false,
+   "provisional": true,
    "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks-se3/mortsjo.toml"
   },
   {
@@ -6050,7 +6050,7 @@
    "in_sim": false,
    "model_status": "out_of_scope",
    "refuser_group": "municipality",
-   "provisional": false,
+   "provisional": true,
    "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks-se3/styggtjarnsberget.toml"
   },
   {
@@ -6302,7 +6302,7 @@
    "in_sim": false,
    "model_status": "out_of_scope",
    "refuser_group": "municipality",
-   "provisional": false,
+   "provisional": true,
    "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks-se3/stormyran.toml"
   },
   {

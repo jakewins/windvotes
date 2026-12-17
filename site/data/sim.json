@@ -1,11 +1,11 @@
 {
  "schema_version": 2,
- "provisional": false,
+ "provisional": true,
  "model": {
   "name": "micro-Euphemia",
   "run": "central_combined",
   "source": "data/sim-mm-site/site.json",
-  "research": "research/15d-comparison.md, data/sim-mm/README.md"
+  "readme": "data/sim-mm/README.md, data/sim-mm-site/README.md"
  },
  "period": {
   "start_utc": "2026-10-11T22:00:00+00:00",
@@ -390,7 +390,7 @@
    "35": 152.2,
    "40": 147.0,
    "45": 140.3,
-   "50": 134.5,
+   "50": 134.4,
    "55": 129.1,
    "60": 123.6,
    "65": 120.1,

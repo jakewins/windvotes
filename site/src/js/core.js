@@ -83,8 +83,6 @@ export const FORMATS = {
   gw1: (v, l) => nf(l, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(v / 1000),
   // MW -> GW with two decimals, for a measured maximum that must not round up (2154 -> "2,15")
   gw2: (v, l) => nf(l, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v / 1000),
-  // a beta label "0.0285" (EUR/MWh per MW) as written in the locale: "0,0285"
-  beta: (v, l) => nf(l, { minimumFractionDigits: String(v).split(".")[1].length }).format(Number(v)),
   // MW, or "?" when unknown; "≈" prefix is added by the template, not here
   mw: (v, l) => (v === null || v === undefined ? "?" : nf(l, { maximumFractionDigits: 1 }).format(v)),
   sha7: (v) => String(v).slice(0, 7),

@@ -1,15 +1,15 @@
 {
  "schema_version": 2,
  "generated_by": "tools/export-site-data",
- "git_head": "cd85933689e051b911f1719498f9f4e4ab0ebe02",
+ "git_head": "3250a33847316378953e7efccf188922dfaa6b7f",
  "model": {
   "name": "micro-Euphemia",
   "run": "central_combined",
   "source": "data/sim-mm-site/site.json",
-  "research": "research/15d-comparison.md, data/sim-mm/README.md"
+  "readme": "data/sim-mm/README.md, data/sim-mm-site/README.md"
  },
  "provisional": {
-  "sim": false,
+  "sim": true,
   "parks": true,
   "vetoed_production": false
  },
@@ -30,7 +30,7 @@
   {
    "path": "data/sim-mm-site/site.json",
    "sha256": "2bac7f1a4034772fda7efc4af30badf7de23d3bda6c756eeb0c699352b1b9c2e",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/market/prices.pqt",

@@ -200,6 +200,24 @@ for (const r of tr) for (const k of ["share_expensive_qh", "removed_pct50", "rem
 for (const [k, v] of Object.entries(sim.caveat)) if (k.startsWith("share") && !(v >= 0 && v <= 1)) fail(`caveat ${k} ${v} is not a share`);
 if (sim.caveat.pct_half !== 50 || sim.caveat.pct_all !== 100) fail("the caveat copy says hälften / alla: pct_half must be 50 and pct_all 100");
 if (sim.period.n_qh_used + sim.period.n_qh_excluded !== sim.period.n_qh) fail("period QH used + excluded is not the period");
+// review 15E L8: tie the page data back to the model extract (data/sim-mm-site/site.json)
+{ const mm = JSON.parse(fs.readFileSync(new URL("../data/sim-mm-site/site.json", ROOT), "utf8"));
+  const r1 = (x) => Math.round(x * 10) / 10, r3 = (x) => Math.round(x * 1000) / 1000;
+  mm.thresholds.forEach((m, i) => {
+    const row = tr[i];
+    if (row.threshold_eur_mwh !== m.threshold_eur_mwh || row.n_expensive_qh !== m.n_expensive_before
+        || Math.abs(row.removed_pct50 - r3(m.removed_pct50)) > 1e-9 || Math.abs(row.removed_pct100 - r3(m.removed_pct100)) > 1e-9) fail(`threshold row ${i} differs from data/sim-mm-site`);
+  });
+  for (const g of [...br.order, "all"]) {
+    const gd = g === "all" ? br.all : br.groups[g];
+    if (gd.n_parks !== mm.refusers[g].n_parks || Math.abs(gd.mean_price_se4_eur_mwh - r1(mm.refusers[g].mean_price_se4_eur_mwh)) > 1e-9) fail(`by_refuser ${g} differs from data/sim-mm-site`);
+  }
+  for (const k of K) {
+    const want = 10 * Math.round(mm.by_pct[k].nov_bill_sek_median / 10);
+    if (data.household.electricity_cost_kr[k] !== want) fail(`bill at ${k} % is not data/sim-mm-site's ${want}`);
+    if (Math.abs(sim.daily_max.mean_p50[k] - r1(mm.by_pct[k].mean_daily_max_se4_p50_eur_mwh)) > 0.051) fail(`mean daily max at ${k} % differs from data/sim-mm-site`);
+  }
+  if (!sim.provisional || !data.manifest.any_provisional) fail("the model has pending sign-offs: sim.provisional and the banner must stay on"); }
 
 // daily max: pct 0 is the actual (SE4 and SE3); the summary numbers match the arrays; days are
 // the period's consecutive local days. Step 15E: per-day bars may rise slightly with pct (SE3

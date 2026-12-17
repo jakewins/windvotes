@@ -13,7 +13,7 @@
       <tbody>
       {%- for row in d.sim.threshold_table.rows %}
         {%- set k = "sim#threshold_table/rows/" + loop.index0 + "/" %}
-        <tr><th scope="row">{% num k + "threshold_eur_mwh", "ore" %}</th><td>{% num k + "share_expensive_qh", "pct0" %}</td><td>{% num k + "removed_pct50", "pct5" %}</td><td>{% num k + "removed_pct100", "pct5" %}</td></tr>
+        <tr><th scope="row">{% num k + "threshold_eur_mwh", "ore" %}</th><td>{% num k + "share_expensive_qh", "pct0" %}</td><td>{% num k + "removed_pct50", "pct0" %}</td><td>{% num k + "removed_pct100", "pct0" %}</td></tr>
       {%- endfor %}
       </tbody>
     </table>
