@@ -1936,3 +1936,27 @@ NEEDS SIGN-OFF:
   DE, small zones), one far-zone node per external zone fed by all its hubs with losses,
   added wind curtailable at −2 €/MWh, gate threshold ≥ rounding, calibration on Oct–Nov
   responses with December held out.
+
+## 2026-12-17 — 15C: round-1 fixes + batch engine (unreviewed)
+
+- **Neighbours (new default `responsive`):** every other Nordic zone is two-sided around its
+  dual-consistent price (absorbs at P̂ − x/e, injects at P̂ + x/e, 50 MW segments to 3 GW); one
+  far-zone node per external zone (DE_LU, NL, LT, PL, EE) fed by all its hubs with losses; the
+  observed hub-vs-far gap is a wedge on the arc (on/off gate kept as sensitivity "cap").
+  Elasticities (MW per €/MWh): hydro 175, DK 41, DE/NL 479, LT/EE/PL 14 (calibration "Dp":
+  controlled c13 price responses + IV net-position response + a weak depth prior; the
+  unpenalised fits are degenerate). Added wind curtailable at −2 €/MWh. HVDC pair gate only
+  above 0.1 €.
+- **New data finding:** SE4 NP responds to forecast wind; IV (forecast proxy) gives
+  dNP_SE4/dwind 0.86 [0.71, 1.00] vs OLS 0.69 (attenuation). IV price responses are
+  weather-confounded (DE −0.028 €/MWh per MW of SE4 wind).
+- **Results:** baseline NPs/flows exact, prices +0.10/+0.12 €/MWh (15B grid). SE3 rises > 1 € at
+  +1 GW SE4 in 6/300 QHs (round 0: 93), 0/45 peak QHs. December hold-out: model NP 0.98 vs
+  data 0.80–0.84; SE4 −0.008 vs −0.006; SE3 −0.005 vs −0.009. Median added SE4 MW to spread
+  ≤ 10: 3.3 GW (β step 14: 6.4 GW; implied β 0.022; QH-level corr 0.21). Flow split off
+  (Baltic Cable over-used, Kontek under-used).
+- **Batch engine** (`micro_euphemia/batch.py`): exact parametric-bounds region cache over the
+  LP matrices; prices within 4e-4 €/MWh of `clear_qh` on 3000 points; 3–6.5 k points/s on 16
+  workers → 18 M points in ~0.8–1.7 h. 2.5 % of points have alternative-optimum flows (same
+  prices and cost).
+- Next: review round 2.

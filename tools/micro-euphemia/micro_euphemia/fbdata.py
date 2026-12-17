@@ -117,7 +117,7 @@ def cet_day(ts_utc: datetime) -> date:
     return ts_utc.astimezone(CET).date()
 
 
-@lru_cache(maxsize=8)
+@lru_cache(maxsize=96)   # all study days (~3 MB each); 8 thrashed on random QH order (review-1 L2)
 def load_day(day: date) -> dict[datetime, QH] | None:
     """All QHs of one CET delivery day with both FB domain and net positions.
     QHs with missing net positions (32 QH on 2026-11-06) are left out."""

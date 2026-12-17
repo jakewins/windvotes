@@ -16,7 +16,7 @@ from .model import LPMatrices, ModelParams, QHModel, build_lp
 from .prices import prices_at
 
 HUBS_OF_INTEREST = ("SE4_BC", "SE4_NB", "SE4_SP", "SE4_SWL", "SE3_SWL", "SE3_KS", "SE3_FS",
-                    "DK2_KO", "DK1_DE")
+                    "DK2_KO", "DK1_DE", "DK2", "DK2_SB")
 
 
 @dataclass
@@ -32,6 +32,7 @@ class Prepared:
 
 _CACHE: "OrderedDict[tuple, Prepared]" = OrderedDict()
 _CACHE_MAX = 64
+_FIT_CACHE: dict = {}   # duals do not depend on the neighbour / curve parameters
 
 
 def _norm_ts(ts) -> datetime:
@@ -62,7 +63,13 @@ def prepare(ts_utc, *, curves: str = "auto", prm: ModelParams | None = None,
         if c is None:
             return "no_curves" if curves == "15b" else "no_price"
         cv[z] = c
-    f = dual_fit(qh, pr, prm.fit)
+    fk = (ts, repr(prm.fit))
+    f = _FIT_CACHE.get(fk)
+    if f is None:
+        f = dual_fit(qh, pr, prm.fit)
+        _FIT_CACHE[fk] = f
+        if len(_FIT_CACHE) > 4 * _CACHE_MAX:
+            _FIT_CACHE.pop(next(iter(_FIT_CACHE)))
     if not f.status.startswith("ok"):
         return "dualfit_failed"
     lp = build_lp(qh, cv, pr, f, prm)
@@ -74,7 +81,7 @@ def prepare(ts_utc, *, curves: str = "auto", prm: ModelParams | None = None,
 
 
 def clear_qh(ts_utc, added_mw: dict[str, float] | None = None, *, curves: str = "auto",
-             cap: float = math.inf, prices: bool = True, prm: ModelParams | None = None,
+             cap: float | None = None, prices: bool = True, prm: ModelParams | None = None,
              variant: str = "curves", dr: bool = True, binding_tol_mw: float = 1e-3) -> dict:
     """Clear SE3+SE4 at QH ts_utc (QH start, UTC) with added_mw = {"SE3": MW, "SE4": MW} of
     extra price-taking injection.
@@ -98,7 +105,7 @@ def clear_qh(ts_utc, added_mw: dict[str, float] | None = None, *, curves: str = 
     """
     added = {z: float((added_mw or {}).get(z, 0.0)) for z in FREE_ZONES}
     prm = prm or ModelParams()
-    if cap != prm.cap_mw:
+    if cap is not None and cap != prm.cap_mw:   # review-1 L1: only override prm if given
         prm = replace(prm, cap_mw=cap)
     ts = _norm_ts(ts_utc)
     p = prepare(ts, curves=curves, prm=prm, variant=variant, dr=dr)
@@ -148,4 +155,19 @@ def clear_qh(ts_utc, added_mw: dict[str, float] | None = None, *, curves: str = 
                                              for k in np.flatnonzero(f.mu > 1e-6)),
                                             key=lambda t: -t[1])}
     out["circulation_fixed"] = list(p.model.fixed_circulation)
+    # added-wind curtailment (review-1 H3) and last-resort spill / loss of load
+    for z in FREE_ZONES:
+        zl = z.lower()
+        cc = lp.curt_cols.get(z)
+        out[f"curtailed_mw_{zl}"] = float(x[cc]) if cc is not None else 0.0
+        sp, ll = out[f"spill_lol_{zl}"]
+        out[f"spill_flag_{zl}"] = bool(sp > 1e-6 or ll > 1e-6)
+    out["far_absorbed_mw"] = {zf: float(x[j]) for zf, j in lp.far_cols.items()}
+    # review-1 M3: exploding row duals
+    fbd = np.abs(sol.row_dual[lp.fb_rows]) if len(lp.fb_rows) else np.zeros(1)
+    out["max_fb_dual"] = float(fbd.max())
+    out["dual_flag"] = bool(fbd.max() > 1e4)
+    out["gates"] = {"closed": len(lp.gate_log.get("closed", [])),
+                    "wedged": len(lp.gate_log.get("wedged", [])),
+                    "closed_list": list(lp.gate_log.get("closed", []))}
     return out

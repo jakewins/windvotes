@@ -86,6 +86,37 @@ for _lab, _k in (("nr0", 0.0), ("nrcal", NR_K_CAL), ("nrhalf", NR_K_CAL / 2), ("
     LABEL[f"15b-dr-{_lab}"] = f"15B curves + DR, price-responsive neighbours k = {_k:g}"
     PLAN[f"15b-dr-{_lab}"] = ["ii", "iii", "iv"] + (["i"] if _lab == "nrcal" else [])
 
+# round 1 (review-15c-1): two-sided responsive neighbours + far-zone nodes + curtailable added
+# wind.  Elasticities from respcal.py (validation_resp_calibration_<set>.json); RESP_SET picks
+# the central target set.
+RESP_SET = "Dp"
+
+
+def resp_e(tset: str = RESP_SET) -> dict:
+    import json
+    f = OUT / f"validation_resp_calibration_{tset}.json"
+    if f.exists():
+        return json.loads(f.read_text())["e_cal"]
+    return {"hydro": 10.0, "dk": 3.0, "cont": 50.0, "small": 1.5}
+
+
+def _resp(scale=1.0, tset=RESP_SET, **kw):
+    e = {g: v * scale for g, v in resp_e(tset).items()}
+    return ModelParams(neighbour_response="responsive", resp_e=e, **kw)
+
+
+for _lab, _kw in (("resp", dict(prm=_resp())),
+                  ("resp-e0.5", dict(prm=_resp(0.5))), ("resp-e2", dict(prm=_resp(2.0))),
+                  ("resp-B", dict(prm=_resp(tset="B"))),
+                  ("resp-cap", dict(prm=_resp(ext_gap="cap"))),
+                  ("resp-slope0.5", dict(prm=_resp(), variant="curves_slope_x0.5")),
+                  ("resp-slope2", dict(prm=_resp(), variant="curves_slope_x2"))):
+    SPECS[f"15b-dr-{_lab}"] = dict(curves="15b", variant=_kw.pop("variant", "curves"), dr=True, **_kw)
+    LABEL[f"15b-dr-{_lab}"] = f"15B + DR, responsive neighbours ({_lab})"
+    PLAN[f"15b-dr-{_lab}"] = (["i", "ii", "iii", "iv"] if _lab in ("resp", "resp-B")
+                              else ["ii", "iii", "iv"] if _lab.startswith("resp-e") or _lab == "resp-cap"
+                              else ["i", "ii"])
+
 HUB_ERR = ("SE4_BC", "SE4_NB", "SE4_SP", "SE3_SWL", "SE3_KS", "SE3_FS", "DK2_KO")
 
 
@@ -165,7 +196,10 @@ def _baseline_day(args):
                     "binding": "; ".join(f"{n} ({m:.1f})" for n, _, m in r["binding"][:4]),
                     "absorbed_total_mw": sum(abs(v) for v in r["absorbed_mw"].values()),
                     "circulation_fixed": ",".join(r["circulation_fixed"]),
-                    "curve_source": r["curve_source"]}
+                    "curve_source": r["curve_source"],
+                    "gates_closed": r["gates"]["closed"], "gates_wedged": r["gates"]["wedged"],
+                    "gates_closed_list": "; ".join(f"{a}:{b}" for a, b in r["gates"]["closed_list"]),
+                    "max_fb_dual": r["max_fb_dual"], "dual_flag": r["dual_flag"]}
             for h in HUB_ERR:
                 row[f"err_np_{h}"] = r["hub_delta"][h]
             ab = r["absorbed_mw"]
@@ -241,6 +275,8 @@ def _mono_qh(args):
                          "curve_floor_se3": r["curve_floor_se3"],
                          "curve_floor_se4": r["curve_floor_se4"],
                          "spill_se3_mw": r["spill_lol_se3"][0], "spill_se4_mw": r["spill_lol_se4"][0],
+                         "curtailed_se3_mw": r["curtailed_mw_se3"],
+                         "curtailed_se4_mw": r["curtailed_mw_se4"], "dual_flag": r["dual_flag"],
                          "absorbed_total_mw": sum(abs(v) for v in r["absorbed_mw"].values()),
                          "binding": "; ".join(n for n, _, _ in r["binding"][:6])})
     return rows
@@ -411,6 +447,10 @@ def summarize(spec, done: dict) -> list[str]:
               f"- dual: max other-Nordic price residual {_fmt(_q(ok['fit_max_nordic_resid']), 'EUR/MWh')}",
               f"- dual: max internal-HVDC KKT violation (ATC-line rent / ramping; closes that "
               f"direction) {_fmt(_q(ok['fit_max_hvdc_kkt']), 'EUR/MWh')}",
+              f"- HVDC/external gates per QH: closed mean {ok['gates_closed'].mean():.2f} "
+              f"(QHs with any closure {(ok['gates_closed'] > 0).sum()}), wedged mean "
+              f"{ok['gates_wedged'].mean():.2f}; QHs with an FB row dual > 1e4: "
+              f"{int(ok['dual_flag'].sum())}",
               f"- runtime per QH (prepare + solve + 4 price solves): mean "
               f"{ok['runtime_s'].mean():.3f} s, p90 {ok['runtime_s'].quantile(.9):.3f} s", "",
               "Worst 15 QHs by max abs price error:", "",
@@ -482,16 +522,20 @@ def summarize(spec, done: dict) -> list[str]:
               f"{j['dnp'].quantile(.1):.2f}/{j['dnp'].median():.2f}/{j['dnp'].quantile(.9):.2f}; "
               f"QHs with SE4 > 200 EUR/MWh ({hi.height}): mean {hi['dnp'].mean() if hi.height else float('nan'):.2f}, "
               f"median {hi['dnp'].median() if hi.height else float('nan'):.2f}", ""]
-        L += ["| added MW (zone) | SE4 near floor | SE4 <= 0 | SE3 near floor | SE3 <= 0 | SE4 spill > 1 MW |",
-              "|---|---|---|---|---|---|"]
+        if "curtailed_se4_mw" in df.columns:
+            L.append(f"- QHs x steps with an FB row dual > 1e4: {int(df['dual_flag'].sum())} of {df.height}")
+        L += ["| added MW (zone) | SE4 near floor | SE4 <= 0 | SE3 near floor | SE3 <= 0 | SE4 spill > 1 MW | added wind curtailed > 1 MW (share; mean MW) |",
+              "|---|---|---|---|---|---|---|"]
         for zone in ("SE4", "SE3"):
             for a in (500, 1000, 2000, 3000):
                 g = df.filter((pl.col("zone_added") == zone) & (pl.col("added_mw") == a))
                 if g.height == 0:
                     continue
+                cc = f"curtailed_{zone.lower()}_mw"
+                cu = (f"{(g[cc] > 1).mean():.1%}; {g[cc].mean():.0f}" if cc in g.columns else "n/a")
                 L.append(f"| {a} ({zone}) | {g['near_floor_se4'].mean():.1%} | "
                          f"{(g['price_se4'] <= 0).mean():.1%} | {g['near_floor_se3'].mean():.1%} | "
-                         f"{(g['price_se3'] <= 0).mean():.1%} | {(g['spill_se4_mw'] > 1).mean():.1%} |")
+                         f"{(g['price_se3'] <= 0).mean():.1%} | {(g['spill_se4_mw'] > 1).mean():.1%} | {cu} |")
         L.append("")
     if "v" in done:
         df = done["v"].filter(pl.col("status") == "ok")

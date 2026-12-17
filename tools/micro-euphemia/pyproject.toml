@@ -15,6 +15,7 @@ dependencies = [
 [project.scripts]
 micro-euphemia-fetch-prices = "micro_euphemia.fetch_prices:main"
 micro-euphemia-validate = "micro_euphemia.validate:main"
+micro-euphemia-batch = "micro_euphemia.batch:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]

@@ -13,6 +13,8 @@ from micro_euphemia.fbdata import (AREA_MASK, EXTERNAL, HUB_IDX, HUBS, INTERNAL_
                                    INTERNAL_PAIRS, QH, UTC, load_qh)
 from micro_euphemia.model import ModelParams, QHModel, build_lp
 
+FIXED = ModelParams(neighbour_response="fixed")   # round-0 model (absorb-only, flat values)
+
 QHS = [datetime(2026, 12, 4, 15, 45, tzinfo=UTC), datetime(2026, 11, 9, 16, 15, tzinfo=UTC),
        datetime(2026, 11, 10, 7, 30, tzinfo=UTC), datetime(2026, 12, 12, 8, 0, tzinfo=UTC),
        datetime(2026, 10, 20, 6, 45, tzinfo=UTC)]
@@ -60,10 +62,12 @@ def test_sign_conventions_added_se4(ts):
         prev_np, prev_p = r["net_position_se4"], r["price_se4"]
 
 
+@pytest.mark.parametrize("mode", ["fixed", "responsive"])
 @pytest.mark.parametrize("ts", QHS[:4])
 @pytest.mark.parametrize("added", [{"SE4": 1500.0}, {"SE3": 2000.0}, {"SE3": 500.0, "SE4": 2500.0}])
-def test_balance_pairs_absorb_only(ts, added):
-    p = prepare(ts, curves="standin")
+def test_balance_pairs_absorb_only(ts, added, mode):
+    prm = ModelParams(neighbour_response=mode)
+    p = prepare(ts, curves="standin", prm=prm)
     sol = p.model.solve({"SE3": added.get("SE3", 0.0), "SE4": added.get("SE4", 0.0)})
     assert sol.status == "ok"
     lp, x = p.lp, sol.x
@@ -81,10 +85,11 @@ def test_balance_pairs_absorb_only(ts, added):
         assert fab >= -1e-6 and fba >= -1e-6
         assert abs(np_new[HUB_IDX[a]] - (-fab + (1 - ell) * fba)) < 1e-4
         assert abs(np_new[HUB_IDX[b]] - ((1 - ell) * fab - fba)) < 1e-4
-    # absorb-only: every non-free zone and external hub only lowers its NP
-    r = clear_qh(ts, added, curves="standin")
-    for h, v in r["absorbed_mw"].items():
-        assert v >= -1e-6, (h, v)
+    # absorb-only (fixed mode): every non-free zone and external hub only lowers its NP
+    if mode == "fixed":
+        r = clear_qh(ts, added, curves="standin", prm=prm)
+        for h, v in r["absorbed_mw"].items():
+            assert v >= -1e-6, (h, v)
     # FB rows hold
     viol = p.qh.ptdf @ np_new - p.qh.ram
     assert viol.max() < 1e-3
@@ -92,7 +97,7 @@ def test_balance_pairs_absorb_only(ts, added):
 
 @pytest.mark.parametrize("ts", QHS[:4])
 def test_external_gate_and_cap(ts):
-    p = prepare(ts, curves="standin")
+    p = prepare(ts, curves="standin", prm=FIXED)
     for h in EXTERNAL:
         v = p.lp.values[h]
         rc, ec = p.lp.ext_cols[h]
@@ -105,11 +110,11 @@ def test_external_gate_and_cap(ts):
         assert v["v_export"] <= v["P_hat"] + 1e-9
         assert v["v_import_reduction"] <= v["P_hat"] + 1e-9
     # hourly blocks are fixed in the central case
-    r = clear_qh(ts, {"SE4": 2000}, curves="standin")
+    r = clear_qh(ts, {"SE4": 2000}, curves="standin", prm=FIXED)
     assert abs(r["absorbed_mw"]["SE4_SP"]) < 1e-6
     assert abs(r["hub_delta"]["SE3_KS"]) < 1e-6
     # cap = 0: no absorber or external hub moves
-    r0 = clear_qh(ts, {"SE4": 2000}, curves="standin", cap=0.0)
+    r0 = clear_qh(ts, {"SE4": 2000}, curves="standin", prm=FIXED, cap=0.0)
     assert r0["status"] == "ok"
     assert max(abs(v) for v in r0["absorbed_mw"].values()) < 1e-6
 
@@ -155,7 +160,7 @@ def test_linear_neighbours_k0_equals_fixed_and_k_lowers_export(ts):
     lin0 = ModelParams(neighbour_response="linear", nr_k=0.0)
     link = ModelParams(neighbour_response="linear", nr_k=3500.0)
     for a in (0.0, 500.0, 1500.0):
-        rf = clear_qh(ts, {"SE4": a}, curves="standin")
+        rf = clear_qh(ts, {"SE4": a}, curves="standin", prm=FIXED)
         r0 = clear_qh(ts, {"SE4": a}, curves="standin", prm=lin0)
         rk = clear_qh(ts, {"SE4": a}, curves="standin", prm=link)
         assert abs(rf["price_se4"] - r0["price_se4"]) < 1e-6
@@ -179,3 +184,68 @@ def test_linear_segments_decline():
         assert all(b <= a + 1e-9 for a, b in zip(vals, vals[1:])), h  # concave value
         assert vals[0] <= p.lp.values[h].get("v", max(p.lp.values[h].get("v_import_reduction", -1e9),
                                                        p.lp.values[h].get("v_export", -1e9)))
+
+
+# ---------------------------------------------------------------- review-1: responsive model
+RESP = ModelParams(neighbour_response="responsive")
+
+
+@pytest.mark.parametrize("ts", QHS[:4])
+def test_responsive_baseline_exact_and_balanced(ts):
+    r = clear_qh(ts, {}, curves="standin", prm=RESP)
+    assert r["status"] == "ok"
+    for z in ("se3", "se4"):
+        assert abs(r[f"price_{z}"] - r[f"p_obs_{z}"]) < 0.05
+        assert abs(r[f"net_position_{z}"] - r[f"np0_{z}"]) < 13.0
+    assert max(abs(v) for v in r["absorbed_mw"].values()) < 1.0
+    assert max(abs(v) for v in r["far_absorbed_mw"].values()) < 1.0
+    p = prepare(ts, curves="standin", prm=RESP)
+    sol = p.model.solve({"SE4": 1500.0})
+    np_new = p.qh.np0 + sol.x[p.lp.delta_cols]
+    for area, m in AREA_MASK.items():
+        assert abs(np_new[m].sum()) < 1e-4, area
+    assert (p.qh.ptdf @ np_new - p.qh.ram).max() < 1e-3
+
+
+@pytest.mark.parametrize("ts", QHS[:4])
+def test_responsive_monotone_and_two_sided(ts):
+    prev = None
+    injected = False
+    for a in (0, 250, 500, 1000, 2000, 3000):
+        r = clear_qh(ts, {"SE4": a}, curves="standin", prm=RESP)
+        assert r["status"] == "ok"
+        if prev is not None:
+            assert r["price_se4"] <= prev["price_se4"] + 1e-5
+            assert r["net_position_se4"] >= prev["net_position_se4"] - 1e-6
+        injected |= min(r["absorbed_mw"].values()) < -1.0   # some neighbour injects more
+        prev = r
+    assert injected or ts == QHS[3]
+
+
+def test_curtailment_replaces_spill():
+    """Added wind curtails at its bid (-2) instead of spilling at -500 (review-1 H3)."""
+    ts = QHS[3]
+    big = {"SE4": 15000.0}
+    r_mr = clear_qh(ts, big, curves="standin", prm=ModelParams(add_bid_eur_mwh=None, cap_mw=0.0))
+    r_c = clear_qh(ts, big, curves="standin", prm=ModelParams(cap_mw=0.0))
+    assert r_mr["spill_flag_se4"] and r_mr["price_se4"] < -400
+    assert r_c["curtailed_mw_se4"] > 1000 and not r_c["spill_flag_se4"]
+    assert abs(r_c["price_se4"] - (-2.0)) < 0.6
+
+
+def test_param_bounds_cover_added_mw():
+    p = prepare(QHS[0], curves="standin")
+    kinds = {(k, z) for k, _, z, _, _ in p.lp.param_bounds}
+    assert ("row", "SE3") in kinds and ("col", "SE4") in kinds
+    s1 = p.model.solve({"SE4": 700.0})
+    p.model._set_added({"SE4": 700.0})
+    s2 = p.model._run()
+    assert abs(s1.obj - s2.obj) < 1e-6
+
+
+def test_cap_override_only_when_given():
+    """review-1 L1: clear_qh(prm=ModelParams(cap_mw=250)) must keep cap 250."""
+    r = clear_qh(QHS[0], {"SE4": 2000}, curves="standin",
+                 prm=ModelParams(neighbour_response="fixed", cap_mw=250.0))
+    assert r["cap_mw"] == 250.0
+    assert max(abs(v) for v in r["absorbed_mw"].values()) <= 250.0 + 1e-6

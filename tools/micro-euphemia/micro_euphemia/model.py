@@ -56,14 +56,29 @@ DEPTH_GW = {"SE1": 1.2, "SE2": 2.1, "NO1": 4.5, "NO2": 4.0, "NO3": 3.0, "NO4": 2
             "de_lu": 57.6, "pl": 20.0, "nl": 13.0, "lt": 1.5, "ee": 1.0}
 
 
+# Response groups for neighbour_response="responsive" (round-1 review H1/H2).  Elasticity e_g in
+# MW per EUR/MWh: a neighbour (Nordic zone or far zone) moves its net position by e_g MW per
+# EUR/MWh of price change, i.e. its value per MW changes by 1/e_g EUR/MWh per MW.
+#   hydro: SE1, SE2, NO1-NO5, FI -- reservoir hydro (and FI, mostly coupled to SE1/SE2 through
+#          the RAC/Fenno-Skan rows) that re-schedules water against price: flexible, cheap
+#   dk:    DK1, DK2 -- thermal + wind, small zones whose response is mostly transit to DE
+#   cont:  DE_LU, NL -- deep continental markets (merit order of tens of GW)
+#   small: LT, EE, PL -- shallow (LT, EE) or reached only through SwePol, fixed in the central case
+RESP_GROUP = {**{z: "hydro" for z in ("SE1", "SE2", "NO1", "NO2", "NO3", "NO4", "NO5", "FI")},
+              "DK1": "dk", "DK2": "dk", "de_lu": "cont", "nl": "cont",
+              "lt": "small", "ee": "small", "pl": "small"}
+FAR_ZONES = ("de_lu", "nl", "lt", "pl", "ee")
+
+
 @dataclass
 class ModelParams:
     cap_mw: float = math.inf          # absorption cap per absorber / external hub (MW)
     eps: float = 1e-3                 # tie-break cost per MW moved (EUR/MWh)
     delta_mw: float = 1.0             # price finite-difference step
     gate_tol: float = 1.0             # external export gate tolerance (EUR/MWh)
-    hvdc_gate_tol: float = 5e-4       # KKT violation (EUR/MWh) that closes a direction; must be
-                                      # < eps, else a smaller violation still pays for a move
+    hvdc_gate_tol: float = 0.1        # internal-pair KKT gain (EUR/MWh per MW) above which a
+                                      # direction is closed; smaller gains become a wedge cost on
+                                      # that direction (review-1 M2; was 5e-4 and close-only)
     fix_internal_hvdc: bool = False   # True: all internal HVDC flows fixed at NP0 too
     hourly_blocks: str = "fixed"      # "fixed": Konti-Skan + SwePol held at NP0 (QPRE hourly
                                       # blocks, fb-conventions §5); "free": treated like others
@@ -75,11 +90,26 @@ class ModelParams:
     # neighbour treatment: "fixed" (design v0: constant value per absorbed MW) or "linear":
     # value declines as the neighbour absorbs, v(x) = v0 - (nr_k / depth_GW) * x[GW], in
     # nr_seg_mw segments up to nr_max_mw, then flat at the last value (LP stays an LP).
-    neighbour_response: str = "fixed"
+    neighbour_response: str = "responsive"   # round 1 central (was "fixed")
     nr_k: float = 0.0                 # EUR/MWh per GW absorbed per GW of depth
     nr_seg_mw: float = 50.0
     nr_max_mw: float = 3000.0
     nr_depth_gw: dict = field(default_factory=lambda: dict(DEPTH_GW))
+    # "responsive": two-sided price-responsive Nordic neighbours + one far node per external zone
+    # calibrated (respcal.py, set Dp: step-13a controlled price moments + IV NP moment, weak
+    # depth prior; data/micro-euphemia/validation_resp_calibration_Dp.json)
+    resp_e: dict = field(default_factory=lambda: {"hydro": 174.9207, "dk": 40.7675, "cont": 478.9245,
+                                                  "small": 13.9609})
+    resp_group: dict = field(default_factory=lambda: dict(RESP_GROUP))
+    resp_seg_mw: float = 50.0
+    resp_nseg: int = 60               # 3 GW of segments each way, then a flat tail
+    resp_two_sided: bool = True       # False = absorb-only (design v0 rule) with slopes
+    ext_gap: str = "wedge"            # hub-vs-far price gap at NP0: "wedge" (persists as a price
+                                      # wedge, flow responds beyond it) or "cap" (direction closed
+                                      # if gap > gate_tol, the v0 gate)
+    # added wind: supply bid (EUR/MWh) at which the ADDED MW curtail (review-1 H3); None = the
+    # added MW are must-run (only the -500 spill guard below them)
+    add_bid_eur_mwh: float | None = -2.0
 
 
 @dataclass
@@ -104,6 +134,17 @@ class LPMatrices:
     values: dict                      # absorber/external values and gates used
     f0: dict                          # pair -> (f0_ab, f0_ba)
     seg_cols: dict = field(default_factory=dict)  # hub -> absorption-segment columns ("linear")
+    # RHS/bound entries that depend on added_mw: (kind "row"|"col", index, zone, d_lo, d_hi):
+    # lo(a) = lo_at_0 + d_lo * a_zone, hi(a) = hi_at_0 + d_hi * a_zone, with a column's hi
+    # clamped to >= lo (so a < 0, used by the price finite difference, means no curtailment)
+    # (values at a = 0 are in
+    # row_lo/row_hi/col_lo/col_hi).  Balance rows: ("row", bal, z, -1, -1); curtailable added
+    # wind: ("col", curt, z, 0, 1).
+    param_bounds: list = field(default_factory=list)
+    curt_cols: dict = field(default_factory=dict)  # zone -> curtailment column of added wind
+    far_cols: dict = field(default_factory=dict)   # far zone -> X column (extra absorption, MW)
+    far_arcs: dict = field(default_factory=dict)   # hub -> (gp_imp, gm_imp, gp_exp, gm_exp)
+    gate_log: dict = field(default_factory=dict)   # "closed"/"wedged": list of (link, column)
 
 
 def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
@@ -121,8 +162,11 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
     eps = prm.eps
     values: dict = {}
     linear = prm.neighbour_response == "linear"
-    if prm.neighbour_response not in ("fixed", "linear"):
+    resp = prm.neighbour_response == "responsive"
+    if prm.neighbour_response not in ("fixed", "linear", "responsive"):
         raise ValueError(prm.neighbour_response)
+    pending_two: dict = {}            # Nordic zone -> (centre value, e)
+    gate_log = {"closed": [], "wedged": []}
     pending_seg: dict = {}            # hub -> [(base intervals)], added after the rows exist
     delta = np.zeros(31, dtype=int)
     for h in HUBS:
@@ -139,7 +183,14 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
             else:
                 lo = -cap
             values[h] = {"v": float(v), "p_obs": p_obs, "P_hat": float(P_hat)}
-            if linear and lo < 0:
+            if resp and lo < 0:
+                # two-sided: centred on the dual-consistent hub price P_hat (with published mu
+                # within 0.01 EUR/MWh of p_obs for p50), so NP0 stays optimal on both sides
+                vc = float(P_hat)
+                values[h]["v"] = vc
+                delta[i] = col(f"D[{h}]", 0.0, -cap, cap)
+                pending_two[h] = (vc, prm.resp_e[prm.resp_group[h]])
+            elif linear and lo < 0:
                 delta[i] = col(f"D[{h}]", 0.0, lo, 0.0)
                 pending_seg[h] = ([(0.0, -lo, float(v))], prm.nr_depth_gw[h])
             else:
@@ -182,6 +233,8 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
 
     # free zones
     bal_rows, bal_base = {}, {}
+    param_bounds: list = []
+    curt_cols: dict = {}
     for z in FREE_ZONES:
         cv = curves[z]
         ent = [(delta[HUB_IDX[z]], -1.0)]
@@ -189,15 +242,26 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
             ent.append((col(f"q[{z},{s_}]", float(p), 0.0, float(q)), 1.0))
         for j, (p, q) in enumerate(zip(cv.demand_price, cv.demand_qty)):
             ent.append((col(f"dr[{z},{j}]", -float(p), 0.0, float(q)), -1.0))
+        if prm.add_bid_eur_mwh is not None:
+            cc = col(f"curt[{z}]", -float(prm.add_bid_eur_mwh), 0.0, 0.0)
+            curt_cols[z] = cc
+            param_bounds.append(("col", cc, z, 0.0, 1.0))
+            ent.append((cc, -1.0))
         ent.append((col(f"spill[{z}]", -P_FLOOR, 0.0, np.inf), -1.0))
         ent.append((col(f"lol[{z}]", P_CAP, 0.0, np.inf), 1.0))
         base = cv.demand_fixed_mw + qh.np0[HUB_IDX[z]]
         bal_base[z] = float(base)
         bal_rows[z] = row(f"BAL[{z}]", ent, base, base)
+        param_bounds.append(("row", bal_rows[z], z, -1.0, -1.0))
 
     # external hubs
     ext_cols = {}
-    for h, sfx in EXTERNAL.items():
+    far_cols, far_arcs, far_rows = {}, {}, {}
+    if resp:
+        for zf in FAR_ZONES:
+            far_cols[zf] = col(f"X[{zf}]", 0.0, -cap, cap)
+            far_rows[zf] = row(f"FAR[{zf}]", [(far_cols[zf], -1.0)], 0.0, 0.0)
+    for h, sfx in (EXTERNAL.items() if not resp else ()):
         i = HUB_IDX[h]
         px = prices.get(sfx)
         ell = prm.ext_loss.get(h, 0.0)
@@ -228,6 +292,50 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
         ext_cols[h] = (rc, ec)
         row(f"EXT[{h}]", [(delta[i], 1.0), (rc, 1.0), (ec, 1.0)], 0.0, 0.0)
 
+    if resp:
+        for h, sfx in EXTERNAL.items():
+            i = HUB_IDX[h]
+            px = prices.get(sfx)
+            ell = prm.ext_loss.get(h, 0.0)
+            P_hat = float(fit.P[i])
+            imp0, exp0 = max(qh.np0[i], 0.0), max(-qh.np0[i], 0.0)
+            live = px is not None and np.isfinite(P_hat) and h not in fixed_blocks
+            up = prm.flow_ub_mw if live else 0.0
+            # more export first reduces an import (and vice versa): 2 eps to start the other way
+            gpi = col(f"gpi[{h}]", eps * (2 if exp0 > 0 else 1), 0.0, up)
+            gmi = col(f"gmi[{h}]", eps, 0.0, imp0 if live else 0.0)
+            gpe = col(f"gpe[{h}]", eps * (2 if imp0 > 0 else 1), 0.0, up)
+            gme = col(f"gme[{h}]", eps, 0.0, exp0 if live else 0.0)
+            far_arcs[h] = (gpi, gmi, gpe, gme)
+            row(f"EXT[{h}]", [(delta[i], 1.0), (gpi, -1.0), (gmi, 1.0), (gpe, 1.0), (gme, -1.0)],
+                0.0, 0.0)
+            k = 1.0 - ell
+            r = far_rows[sfx]
+            for j, v in ((gpe, k), (gme, -k), (gpi, -1.0 / k), (gmi, 1.0 / k)):
+                rows_i.append(r)
+                rows_j.append(j)
+                rows_v.append(v)
+            entry = {"p_ext": px, "P_hat": P_hat, "import0_mw": float(imp0),
+                     "export0_mw": float(exp0), "wedge": {}, "closed": []}
+            if live:
+                g_exp = k * px - P_hat            # gain per MW of more export
+                g_imp = P_hat - px / k            # gain per MW of more import
+                for name, j, gain, ok in (("more export", gpe, g_exp, True),
+                                          ("less export", gme, -g_exp, exp0 > 0),
+                                          ("more import", gpi, g_imp, True),
+                                          ("less import", gmi, -g_imp, imp0 > 0)):
+                    if not ok or gain <= 0:
+                        continue
+                    if prm.ext_gap == "cap" and gain > prm.gate_tol:
+                        cols_hi[j] = 0.0
+                        entry["closed"].append(name)
+                        gate_log["closed"].append((h, name))
+                    else:                          # wedge: NP0 stays exactly optimal
+                        cols_c[j] += gain
+                        entry["wedge"][name] = float(gain)
+                        gate_log["wedged"].append((h, name))
+            values[h] = entry
+
     # internal HVDC pairs
     pair_cols, f0 = {}, {}
     for a, b, n in INTERNAL_PAIRS:
@@ -245,32 +353,30 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
         gp_ba = col(f"gp[{n},ba]", eps * (2 if f_ab > 0 else 1), 0.0, up)
         gm_ba = col(f"gm[{n},ba]", eps, 0.0, 0.0 if fixed else f_ba)
         pair_cols[n] = (gp_ab, gm_ab, gp_ba, gm_ba)
-        # HVDC gate: a KKT violation left by the dual fit means the observed flow is held by
-        # a constraint outside the FB file (ramping); block the direction the LP would take.
+        # HVDC gate (review-1 M2): the gain per MW of each direction at the dual prices P_hat.
+        # A gain > hvdc_gate_tol means a constraint outside the FB file (ATC-line capacity,
+        # ramping) holds the observed flow: that direction is closed.  A smaller positive gain
+        # (price rounding) becomes a wedge cost on that column, so NP0 stays exactly optimal
+        # without closing a real route.
         Pa, Pb = fit.P[ia], fit.P[ib]
-        v_ab = -Pa + (1.0 - ell) * Pb   # > 0: more a->b would be profitable
-        v_ba = -Pb + (1.0 - ell) * Pa
-        blocked = []
-        if v_ab > prm.hvdc_gate_tol:
-            cols_hi[gp_ab] = 0.0
-            cols_hi[gm_ba] = 0.0
-            blocked.append("more a->b")
-        if v_ba > prm.hvdc_gate_tol:
-            cols_hi[gp_ba] = 0.0
-            cols_hi[gm_ab] = 0.0
-            blocked.append("more b->a")
-        # a blocked net reduction also blocks starting the reverse flow (else the LP emulates
-        # the reduction by circulating, which the circulation guard then has to undo)
-        if f_ab > 0 and -v_ab > prm.hvdc_gate_tol:
-            cols_hi[gm_ab] = 0.0
-            cols_hi[gp_ba] = 0.0
-            blocked.append("less a->b")
-        if f_ba > 0 and -v_ba > prm.hvdc_gate_tol:
-            cols_hi[gm_ba] = 0.0
-            cols_hi[gp_ab] = 0.0
-            blocked.append("less b->a")
+        v_ab = -Pa + (1.0 - ell) * Pb   # gain of more a->b
+        v_ba = -Pb + (1.0 - ell) * Pa   # gain of more b->a
+        blocked, wedged = [], {}
+        for name, j, gain, ok in (("more a->b", gp_ab, v_ab, True), ("less a->b", gm_ab, -v_ab, f_ab > 0),
+                                  ("more b->a", gp_ba, v_ba, True), ("less b->a", gm_ba, -v_ba, f_ba > 0)):
+            if not ok or fixed or gain <= 0:
+                continue
+            if gain > prm.hvdc_gate_tol:
+                cols_hi[j] = 0.0
+                blocked.append(name)
+                gate_log["closed"].append((n, name))
+            else:
+                cols_c[j] += gain
+                wedged[name] = float(gain)
+                gate_log["wedged"].append((n, name))
         values[n] = {"P_a": float(Pa), "P_b": float(Pb), "kkt_ab": float(v_ab),
-                     "kkt_ba": float(v_ba), "blocked": blocked, "f0_ab": f_ab, "f0_ba": f_ba}
+                     "kkt_ba": float(v_ba), "blocked": blocked, "wedged": wedged,
+                     "f0_ab": f_ab, "f0_ba": f_ba}
         k = 1.0 - ell
         row(f"PAIR[{a}]", [(delta[ia], 1.0), (gp_ab, 1.0), (gm_ab, -1.0), (gp_ba, -k), (gm_ba, k)],
             0.0, 0.0)
@@ -299,11 +405,45 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
             rows_v.append(1.0)
         values[h]["nr_slope_eur_mwh_per_gw"] = slope * 1000.0
 
+    # two-sided responsive segments: Delta_h = sum(inject) - sum(absorb)
+    def two_sided(tag, centre, e, link_row, sign):
+        """sign = +1: Delta enters link_row as +Delta (Nordic: Delta + sum(abs) - sum(inj) = 0);
+        far nodes use X = sum(abs) - sum(inj) (X > 0 = far zone absorbs more)."""
+        w, n = prm.resp_seg_mw, prm.resp_nseg
+        cols_h = []
+        for jj in range(1, n + 2):
+            tail = jj == n + 1
+            off = (n * w if tail else (jj - 0.5) * w) / e
+            ub = np.inf if tail else w
+            va = max(centre - off, P_FLOOR)                  # value of absorbing this MW
+            ca = col(f"abs[{tag},{jj}]", -(va - eps), 0.0, ub)
+            cols_h.append(ca)
+            rows_i.append(link_row); rows_j.append(ca); rows_v.append(sign * 1.0)
+            if prm.resp_two_sided:
+                vi = min(centre + off, P_CAP)                # cost of injecting this MW
+                ci = col(f"inj[{tag},{jj}]", vi + eps, 0.0, ub)
+                cols_h.append(ci)
+                rows_i.append(link_row); rows_j.append(ci); rows_v.append(-sign * 1.0)
+        return cols_h
+    for h, (vc, e) in pending_two.items():
+        r = row(f"LIN[{h}]", [(delta[HUB_IDX[h]], 1.0)], 0.0, 0.0)
+        seg_cols[h] = two_sided(h, vc, e, r, 1.0)
+        values[h]["e_mw_per_eur"] = e
+    for zf in far_cols:
+        px = prices.get(zf)
+        if px is None:
+            continue
+        r = row(f"FSEG[{zf}]", [(far_cols[zf], 1.0)], 0.0, 0.0)
+        e = prm.resp_e[prm.resp_group[zf]]
+        seg_cols[zf] = two_sided(zf, float(px), e, r, -1.0)
+        values[zf] = {"p_far": float(px), "e_mw_per_eur": e}
+
     A = coo_matrix((rows_v, (rows_i, rows_j)), shape=(len(rnames), len(names)))
     return LPMatrices(np.array(cols_c), A, np.array(rlo, float), np.array(rhi, float),
                       np.array(cols_lo, float), np.array(cols_hi, float), names, rnames, delta,
                       bal_rows, bal_base, np.array(fb_rows), sum_rows, pair_cols, ext_cols,
-                      values, f0, seg_cols)
+                      values, f0, seg_cols, param_bounds, curt_cols, far_cols, far_arcs,
+                      gate_log)
 
 
 @dataclass
@@ -346,9 +486,21 @@ class QHModel:
         self.n_retries = 0
 
     def _set_added(self, added: dict[str, float]):
-        for z, r in self.lp.bal_rows.items():
-            v = self.lp.bal_base[z] - float(added.get(z, 0.0))
-            self.h.changeRowBounds(r, v, v)
+        """The single place that applies added_mw to the HiGHS model (param_bounds)."""
+        lp = self.lp
+        inf = highspy.kHighsInf
+        pb = lp.param_bounds or [("row", r, z, -1.0, -1.0) for z, r in lp.bal_rows.items()]
+        for kind, j, z, dlo, dhi in pb:
+            a = float(added.get(z, 0.0))
+            if kind == "row":
+                lo, hi = lp.row_lo[j] + dlo * a, lp.row_hi[j] + dhi * a
+                self.h.changeRowBounds(int(j), lo if np.isfinite(lo) else -inf,
+                                       hi if np.isfinite(hi) else inf)
+            else:
+                lo, hi = lp.col_lo[j] + dlo * a, lp.col_hi[j] + dhi * a
+                hi = max(hi, lo)   # a < 0 (price finite difference at a = 0): no curtailment
+                self.h.changeColBounds(int(j), lo if np.isfinite(lo) else -inf,
+                                       hi if np.isfinite(hi) else inf)
 
     def _run(self) -> Solution:
         self.h.run()
