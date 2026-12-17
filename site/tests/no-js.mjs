@@ -30,8 +30,8 @@ const svg = (html.match(/<svg class="chart daily-chart"[\s\S]*?<\/svg>/) || [""]
 if ((svg.match(/<rect class="bar"/g) || []).length !== dm.n_days) fail(`daily chart does not have ${dm.n_days} bars`);
 if ((svg.match(/<rect class="bar"[^>]*><title>[^<]+<\/title><\/rect>/g) || []).length !== dm.n_days) fail("daily chart bars lack their labels");
 if (!/<path class="actual" d="M[\d.]+/.test(svg)) fail("daily chart has no actual-price line");
-// the slider is prerendered at 100 % (user, editorial pass 2026-12-16); everything below uses P0
-const P0 = 100;
+// the slider is prerendered at 50 % (user, 2026-12-17); everything below uses P0
+const P0 = 50;
 if (!new RegExp(`id="pct"[^>]*value="${P0}"`).test(html.replace(/\s+/g, " "))) fail(`slider is not prerendered at ${P0} %`);
 // the prerendered chart is the P0 state of the shared chart code, byte for byte
 const want = dailyChart(sim, { pct: P0, width: 360, lang: "sv", labels: dailyLabels(str), priceFactor: priceFactorOf({ display }) });

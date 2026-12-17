@@ -19,10 +19,10 @@ export function loadData() {
 
 // Step 15E: the page shows one model (micro-Euphemia, sim.model); only the slider (P, the %
 // of all refused parks in SE3 and SE4 built, on sim.pct_grid) changes. The prerendered state is
-// 100 % (user, editorial pass 2026-12-16).
+// 50 % (user, 2026-12-17).
 export function initialState(sim) {
-  if (!sim.pct_grid.includes(100)) throw new Error("sim.pct_grid lacks 100");
-  return { P: 100 };
+  if (!sim.pct_grid.includes(50)) throw new Error("sim.pct_grid lacks 50");
+  return { P: 50 };
 }
 
 export function dailyLabels(str) {
