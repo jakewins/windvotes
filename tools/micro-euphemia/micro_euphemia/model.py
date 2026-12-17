@@ -101,6 +101,22 @@ class ModelParams:
     hourly_gate: str = "hour"
     resp_depth_scale: bool = True
     add_bid_eur_mwh: float | None = -2.0   # 15B price-taking floor; None = must-run
+    # constant supply blocks ((zone, MW, EUR/MWh), ...), e.g. Barsebäck (data/market/barseback.json);
+    # CLI form "SE4:1200:-2[;...]"
+    extra_supply: tuple = ()
+
+    def __post_init__(self):
+        es = self.extra_supply
+        if isinstance(es, str):
+            es = [x.split(":") for x in es.split(";") if x]
+        if any(len(x) != 3 for x in es):
+            raise ValueError(f"extra_supply {self.extra_supply!r}: want ZONE:MW:EUR[;...]")
+        es = tuple((str(z), float(mw), float(eur)) for z, mw, eur in es)
+        for z, mw, eur in es:
+            # not below the 15B floor (-2): near_floor / curve_floor read the curve minimum
+            if z not in FREE_ZONES or not (mw >= 0 and math.isfinite(mw)) or not -2.0 <= eur <= P_CAP:
+                raise ValueError(f"extra_supply entry {(z, mw, eur)}")
+        self.extra_supply = es
 
 
 @dataclass
@@ -217,7 +233,10 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
         ent = [(delta[HUB_IDX[z]], -1.0)]
         fb_ = (prm.add_bid_eur_mwh if prm.add_bid_eur_mwh is not None else -2.0) + 1e-9
         floor_cols[z] = []
-        for s_, (p, q) in enumerate(zip(cv.supply_price, cv.supply_qty)):
+        xs = [(eur, mw) for zz, mw, eur in prm.extra_supply if zz == z]
+        sp = np.concatenate([cv.supply_price, [e for e, _ in xs]])
+        sq = np.concatenate([cv.supply_qty, [m for _, m in xs]])
+        for s_, (p, q) in enumerate(zip(sp, sq)):
             cq = col(f"q[{z},{s_}]", float(p), 0.0, float(q))
             ent.append((cq, 1.0))
             if p <= fb_:

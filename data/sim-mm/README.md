@@ -109,6 +109,21 @@ K = 200 overnight re-run (commands in that JOURNAL entry). Run status, runtimes 
 which runs are in the aggregates: `checks.txt` and `research/15d-comparison.md` "What was run".
 Results: `tables.md`, `analysis.md` (both generated).
 
+**Barsebäck run (step 16, the page's toggle).** `central_combined_barseback` = `central_combined`
+(same seeded build orders, so give both the same `--k`) plus Barsebäck 1+2 as a constant SE4
+supply block of 1 200 MW net in every QH (`data/market/barseback.json`; 100 % availability, the
+user's "fully working" plant), bid at −2 EUR/MWh like 15B's existing nuclear
+(`--param extra_supply=SE4:1200:-2`; micro-Euphemia `ModelParams.extra_supply`). It is
+**anchored on `central_combined`'s pct 0** (`Run.anchor`; `summary.pqt` column `anchor`): price =
+actual + (model with Barsebäck at pct − model without Barsebäck at 0), so its pct 0 is the effect
+of Barsebäck alone and its pct-0 bill is not the actual bill. `aggregate` therefore needs
+`central_combined` finished first, and `analyse` skips the run. The flags (`near_floor`,
+`displaced_floor`) count the block as floor supply. Guards: `run` records the run's params and a hash of the
+micro-Euphemia source in `work/out_<run>.runtime.json`; `aggregate` stops unless the anchored run
+and its anchor were cleared with the same code and with the params in `RUNS` (so a changed
+`barseback.json` forces a re-run), and adds the anchor to a named run list. The β columns of the
+anchored run are NaN (β has no Barsebäck).
+
 ## Files
 
 | file | content |

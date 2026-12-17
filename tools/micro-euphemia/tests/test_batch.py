@@ -34,8 +34,10 @@ def _points(seed, n=60):
 @pytest.mark.parametrize("spec", [{}, {"cap": 250.0}, {"curves": "standin"},
                                   {"prm": ModelParams(neighbour_response="linear", nr_k=20.0)},
                                   {"prm": ModelParams(neighbour_response="responsive")},
-                                  {"prm": ModelParams(add_bid_eur_mwh=None)}],
-                         ids=["default", "cap250", "standin", "linear", "responsive", "mustrun"])
+                                  {"prm": ModelParams(add_bid_eur_mwh=None)},
+                                  {"prm": ModelParams(extra_supply="SE4:1200:-2")}],
+                         ids=["default", "cap250", "standin", "linear", "responsive", "mustrun",
+                              "barseback"])
 def test_batch_matches_clear_qh(ts, spec):
     a3, a4 = _points(hash((ts, str(spec))) % 1000)
     r = clear_points(ts, a3, a4, **spec)
@@ -50,6 +52,8 @@ def test_batch_matches_clear_qh(ts, spec):
             assert abs(d[f"price_{z}"] - r[f"price_{z}_eur_mwh"][i]) < PRICE_TOL
             assert abs(d[f"price_range_{z}"][0] - r[f"price_left_{z}_eur_mwh"][i]) < PRICE_TOL
             assert abs(d[f"price_range_{z}"][1] - r[f"price_right_{z}_eur_mwh"][i]) < PRICE_TOL
+            for c in ("curtailed_mw", "displaced_floor_supply_mw"):
+                assert abs(d[f"{c}_{z}"] - r[f"{c}_{z}"][i]) < 1e-3, c
         dev = max([abs(d[f"net_position_{z}"] - r[f"net_position_{z}_mw"][i]) for z in ("se3", "se4")]
                   + [abs(d["hub_np"][h] - r[f"np_{h.lower()}_mw"][i]) for h in HUBS_OF_INTEREST])
         if dev > 1e-3:

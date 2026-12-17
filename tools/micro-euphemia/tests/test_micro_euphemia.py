@@ -350,3 +350,83 @@ def test_noise_shadow_price_does_not_pin_slack_rows():
     assert abs(r0["price_se4"] - r0["p_obs_se4"]) < 1.0
     r2 = clear_qh(ts, {"SE4": 2000.0})
     assert r2["price_se4"] > 100.0, r2["price_se4"]
+
+
+def _balance_terms(p, x, z):
+    """SE4 supply dispatched (all q cols), DR, curtail, spill, lol, NP change at solution x."""
+    lp = p.lp
+    nm = lp.col_names
+    pick = lambda pre: sum(x[i] for i, n in enumerate(nm) if n.startswith(f"{pre}[{z}"))  # noqa: E731
+    return {"q": pick("q"), "dr": pick("dr"), "curt": pick("curt"), "spill": pick("spill"),
+            "lol": pick("lol"), "dnp": x[lp.delta_cols[HUB_IDX[z]]]}
+
+
+def test_extra_supply_off_is_default_and_zero_is_identity():
+    assert ModelParams().extra_supply == ()
+    assert ModelParams(extra_supply="SE4:1200:-2").extra_supply == (("SE4", 1200.0, -2.0),)
+    with pytest.raises(ValueError):
+        ModelParams(extra_supply="SE5:1:-2")
+    ts = QHS[0]
+    a = {"SE3": 1000.0, "SE4": 800.0}
+    r0 = clear_qh(ts, a, curves="15b")
+    rz = clear_qh(ts, a, curves="15b", prm=ModelParams(extra_supply=(("SE4", 0.0, -2.0),)))
+    for z in ("se3", "se4"):
+        assert abs(r0[f"price_{z}"] - rz[f"price_{z}"]) < 1e-6
+        assert abs(r0[f"net_position_{z}"] - rz[f"net_position_{z}"]) < 1e-6
+
+
+def test_extra_supply_block_conservation_and_stacking():
+    """A constant SE4 block at -2 (Barsebäck): its MW go to more export, less other SE4 supply or
+    more DR demand (balance per zone holds); it is in the floor set, so it is backed down before
+    added wind at -2 is curtailed, like existing nuclear (15B)."""
+    mw = 1200.0
+    prm = ModelParams(extra_supply=(("SE4", mw, -2.0),))
+    curtailed = False
+    for ts, a4 in ((QHS[0], 0.0), (QHS[0], 1500.0), (datetime(2026, 11, 15, 1, 0, tzinfo=UTC), 6000.0)):
+        p0 = prepare(ts, curves="15b")
+        p1 = prepare(ts, curves="15b", prm=prm)
+        n = len(p1.curves["SE4"].supply_price)
+        j = p1.lp.col_names.index(f"q[SE4,{n}]")
+        assert p1.lp.col_hi[j] == mw and p1.lp.c[j] == -2.0 and j in p1.lp.floor_cols["SE4"]
+        s0, s1 = p0.model.solve({"SE4": a4}), p1.model.solve({"SE4": a4})
+        b0, b1 = _balance_terms(p0, s0.x, "SE4"), _balance_terms(p1, s1.x, "SE4")
+        for b, x in ((b0, s0.x), (b1, s1.x)):
+            # supply + added - curtail - spill + lol = demand_fixed + DR + NP0 + dNP
+            lhs = b["q"] + a4 - b["curt"] - b["spill"] + b["lol"] - b["dr"] - b["dnp"]
+            assert abs(lhs - p1.lp.bal_base["SE4"]) < 1e-4
+        blk = s1.x[j]
+        r1p = clear_qh(ts, {"SE4": a4}, curves="15b", prm=prm)["price_se4"]
+        if r1p > -2.0 + 0.01:                                 # above its bid: fully dispatched
+            assert abs(blk - mw) < 1e-6
+        else:                                                 # at the floor: may back down
+            assert blk <= mw + 1e-6
+        if s1.x[p1.lp.curt_cols["SE4"]] > 1e-6:      # block backs down before added wind curtails
+            assert blk < 1e-6
+            curtailed = True
+        r0 = clear_qh(ts, {"SE4": a4}, curves="15b")
+        r1 = clear_qh(ts, {"SE4": a4}, curves="15b", prm=prm)
+        assert r1["price_se4"] <= r0["price_se4"] + 1e-6
+    assert curtailed
+
+
+def test_extra_supply_two_zones_and_errors():
+    prm = ModelParams(extra_supply="SE4:1200:-2;SE3:500:30")
+    assert prm.extra_supply == (("SE4", 1200.0, -2.0), ("SE3", 500.0, 30.0))
+    p = prepare(QHS[0], curves="15b", prm=prm)
+    for z, mw, eur in prm.extra_supply:
+        j = p.lp.col_names.index(f"q[{z},{len(p.curves[z].supply_price)}]")
+        assert p.lp.col_hi[j] == mw and p.lp.c[j] == eur
+    assert sum(n.startswith("q[SE4,") for n in p.lp.col_names) == len(p.curves["SE4"].supply_price) + 1
+    for bad in ("SE4:1200", "SE4:-1:-2", "SE4:1200:-10"):
+        with pytest.raises(ValueError):
+            ModelParams(extra_supply=bad)
+
+
+def test_extra_supply_equals_added_wind_above_floor():
+    """Above the floor a -2 block and -2 price-taking added wind are the same supply shift."""
+    ts = QHS[0]
+    r_b = clear_qh(ts, {}, curves="15b", prm=ModelParams(extra_supply=(("SE4", 1200.0, -2.0),)))
+    r_w = clear_qh(ts, {"SE4": 1200.0}, curves="15b")
+    assert r_b["price_se4"] > 0
+    for z in ("se3", "se4"):
+        assert abs(r_b[f"price_{z}"] - r_w[f"price_{z}"]) < 0.01

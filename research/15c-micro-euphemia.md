@@ -54,6 +54,13 @@ observed point (added wind = 0) is reproduced exactly: net positions, hub flows,
 **Model rules (central)**
 - **Added wind** is a price-taking supply step bid at −2 €/MWh (matching 15B's wind). It
   curtails there.
+- **Extra supply blocks** (`ModelParams.extra_supply`, CLI `--param extra_supply=SE4:1200:-2`;
+  step 16, 2026-12-17): constant (zone, MW, €/MWh) steps appended to the zone's 15B supply curve.
+  At −2 a block is part of the floor supply, exactly like 15B's existing nuclear (metered output
+  at −2): it backs down before added wind curtails and counts in `displaced_floor_supply_mw_*`.
+  Used for Barsebäck 1+2 (1 200 MW net, `data/market/barseback.json`; sim-mm run
+  `central_combined_barseback`). Default `()`: the LP is unchanged (batch output bit-identical to
+  the previous commit on a 650-point sample). Tests: `test_extra_supply_*`, batch spec `barseback`.
 - **Neighbours.** Every other Nordic zone, and one node per external zone (DE-LU, NL, PL, LT, EE),
   answers two-sidedly around its dual-consistent price. Elasticity is in MW per €/MWh, by group,
   scaled by zone depth. These are **assumptions consistent with the data, not estimates**:

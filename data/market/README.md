@@ -602,3 +602,11 @@ from Svenska kraftnät, *Kraftbalansen på den svenska elmarknaden, rapport vår
 local copy in `data/raw/svk/`). Not fetched by any tool. `tools/export-site-data` reads it for
 `site/data/market.json` `nuclear_se3`, next to the mean SE3 nuclear production over the page's
 period from `se3_prodcons.pqt` `prod_nuclear_mw`.
+
+## `barseback.json` (hand-entered, 2026-12-17)
+
+Barsebäck 1 and 2 (Kävlinge, Skåne, SE4; ASEA-Atom BWRs), closed 1999-11-30 and 2005-05-31:
+**600 + 600 MW net** (615 gross each), from IAEA PRIS (BARSEBACK-1/-2) and SSM decision
+SSM2019-3585; sources and quotes in the file. `tools/sim-mm` run `central_combined_barseback`
+adds `net_mw_total` as a constant SE4 supply block in every QH (the page's Barsebäck toggle);
+`tools/export-site-data` reads it for the method paragraph.

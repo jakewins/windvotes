@@ -1,0 +1,23 @@
+{
+ "zone": "SE4",
+ "net_mw_total": 1200,
+ "units": [
+  {"name": "Barsebäck 1", "pris_name": "BARSEBACK-1", "type": "BWR (ASEA-Atom)", "net_mw": 600, "gross_mw": 615,
+   "commercial_operation": "1975-07-01", "shutdown": "1999-11-30"},
+  {"name": "Barsebäck 2", "pris_name": "BARSEBACK-2", "type": "BWR (ASEA-Atom)", "net_mw": 600, "gross_mw": 615,
+   "commercial_operation": "1977-07-01", "shutdown": "2005-05-31"}
+ ],
+ "note": "Net capacity at shutdown (the often-quoted 615 MW is gross). Kävlinge municipality, Skåne: bidding zone SE4. Used by tools/sim-mm run central_combined_barseback as a constant SE4 supply block of net_mw_total in every QH (100 % availability, the user's 'fully working' plant), bid at the 15B price-taking floor like existing nuclear.",
+ "sources": [
+  {"what": "net/gross capacity, type, commercial operation and shutdown dates",
+   "source": "IAEA PRIS (PRIS Analytics), reactors BARSEBACK-1 (id 538) and BARSEBACK-2 (id 540): netElectricalCapacity 600, grossElectricalCapacity 615, commercialDate, shutdownDate",
+   "url": "https://pris-stats.iaea.org/reactor/reactors-by-code/SE", "pages": ["https://pris-stats.iaea.org/reactor/538", "https://pris-stats.iaea.org/reactor/540"],
+   "accessed": "2026-12-17"},
+  {"what": "shutdown dates",
+   "source": "Strålsäkerhetsmyndigheten, beslut SSM2019-3585 (2019-12-06), 'Godkännande av NoR-SAR för Barsebäck 1 och 2': \"Reaktorn Barsebäck 1 är slutlig avställd sedan 30 november 1999 och reaktorn Barsebäck 2 sedan 31 maj 2005.\"",
+   "url": "https://www.stralsakerhetsmyndigheten.se/contentassets/2e734607167e42979ee14e581de10da1/beslut-om-godkannande-av-nor-sar-for-barseback-1-och-2.pdf",
+   "accessed": "2026-12-17"},
+  {"what": "government decision closing B2 (2004-12-16, right to operate ends at the end of May 2005)",
+   "source": "RÅ 2005 not 16 (Regeringsrätten)", "url": "https://lagen.nu/dom/ra/2005/not/16", "accessed": "2026-12-17"}
+ ]
+}

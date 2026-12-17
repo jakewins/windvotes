@@ -22,6 +22,7 @@ OUT = ROOT / "data" / "sim-mm"
 WORK = OUT / "work"
 SE3_PRODUCTION = ROOT / "data" / "vetoed-production-se3.pqt"
 SE3_PARKS_CSV = ROOT / "data" / "vetoed-production-se3-parks.csv"
+BARSEBACK = ROOT / "data" / "market" / "barseback.json"
 TZ = ZoneInfo("Europe/Stockholm")
 
 SEED_MM = 20261217            # combined SE3+SE4 build orders: default_rng([SEED_MM, 0])
@@ -45,6 +46,14 @@ class Run:
     params: tuple[str, ...] = ()
     note: str = ""
     se3_fit: bool = False
+    anchor: str | None = None     # run whose pct-0 model prices anchor this run (default: its own)
+
+
+def barseback_param() -> str:
+    """Both Barsebäck reactors at full net output in every QH, SE4, bid at the 15B price-taking
+    floor like existing nuclear (data/supply-curves/README.md)."""
+    mw = json.loads(BARSEBACK.read_text())["net_mw_total"]
+    return f"extra_supply=SE4:{mw:g}:{FLOOR_EUR_MWH:g}"
 
 
 PCTS_MAIN = tuple(range(0, 101, 5))
@@ -52,6 +61,9 @@ PCTS_BAND = (0, 10, 25, 50, 75, 100)
 RUNS = {r.name: r for r in [
     Run("central_combined", "combined", 50, PCTS_MAIN,
         note="central: SE3+SE4 counted parks, one nested build order over both"),
+    Run("central_combined_barseback", "combined", 50, PCTS_MAIN, (barseback_param(),),
+        note="central_combined's build orders plus Barsebäck 1+2 at full net output (page toggle)",
+        anchor="central_combined"),
     Run("central_se4_only", "se4_only", 50, PCTS_MAIN,
         note="SE4 parks only, the first K of data/sim's own build orders (beta-model draws)"),
     Run("smoke_combined", "combined", 2, (0, 50, 100), note="smoke test of the pipeline only"),
@@ -237,6 +249,14 @@ def cmd_points(args) -> None:
             f"[{len(r.pcts)}], {pts['ts_utc'].n_unique()} QH) -> {path.relative_to(ROOT)}")
 
 
+def model_code_hash() -> str:
+    """sha256[:16] of the micro-Euphemia source, so an anchored run can check its anchor's code."""
+    h = hashlib.sha256()
+    for f in sorted((ROOT / "tools" / "micro-euphemia" / "micro_euphemia").glob("*.py")):
+        h.update(f.name.encode() + b"\0" + f.read_bytes())
+    return h.hexdigest()[:16]
+
+
 def cmd_run(args) -> None:
     r = RUNS[args.run]
     pin = WORK / f"points_{r.name}.pqt"
@@ -250,6 +270,7 @@ def cmd_run(args) -> None:
     log(f"{r.name}: exit {rc} after {time.time() - t0:.0f} s")
     (WORK / f"out_{r.name}.runtime.json").write_text(json.dumps(
         {"run": r.name, "exit": rc, "seconds": time.time() - t0, "cmd": cmd,
+         "params": list(r.params), "model_code_sha256": model_code_hash(),
          "finished": dt.datetime.now(dt.timezone.utc).isoformat()}))
     sys.exit(rc)
 
@@ -404,6 +425,35 @@ def bill_weights(inp: Inputs):
     return w, kwh, b, lambda s_: hb.electricity_cost_sek(s_, kwh, b)
 
 
+def anchor_model(c: Cube, inp: Inputs) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(M3, M4, ok) at pct 0 of the run's anchor: its own pct 0, or for an anchored run (Barsebäck)
+    the anchor run's pct 0, so the counterfactual is measured from the actual system."""
+    r = c.run
+    if r.anchor is None:
+        return c.M3[0, 0], c.M4[0, 0], c.ok
+    path = WORK / f"out_{r.anchor}.pqt"
+    if not finished(r.anchor) or not path.exists():
+        die(f"{r.name} is anchored on {r.anchor}: run that first")
+    rt = {n_: json.loads((WORK / f"out_{n_}.runtime.json").read_text()) for n_ in (r.name, r.anchor)}
+    h = {n_: x.get("model_code_sha256") for n_, x in rt.items()}
+    if None in h.values() or h[r.name] != h[r.anchor]:
+        die(f"{r.name} and its anchor {r.anchor} were cleared with different (or unrecorded) "
+            f"micro-Euphemia code {h}: re-run both")
+    if rt[r.name].get("params") != list(r.params) or rt[r.anchor].get("params") != list(RUNS[r.anchor].params):
+        die(f"{r.name} / {r.anchor}: run params differ from RUNS (e.g. data/market/barseback.json changed): re-run")
+    d = (pl.scan_parquet(path).filter(pl.col("pct") == 0).select(OUT_COLS).collect()
+         .join(pl.DataFrame({"ts_utc": inp.ts, "t": np.arange(len(inp.ts))}), on="ts_utc", how="inner")
+         .sort("t"))
+    if d.height != len(inp.ts) or not (d["t"].to_numpy() == np.arange(len(inp.ts))).all() \
+            or (d["added_mw_se3"].abs().max() or 0) > 0 or (d["added_mw_se4"].abs().max() or 0) > 0:
+        die(f"{r.anchor}: pct 0 is not one zero-wind point per QH")
+    ok = d["status"].to_numpy().astype(str) == "ok"
+    if not np.array_equal(ok, c.ok):
+        die(f"{r.name}: QHs with status ok differ from its anchor {r.anchor}")
+    return (d["price_se3_eur_mwh"].to_numpy().astype(float),
+            d["price_se4_eur_mwh"].to_numpy().astype(float), ok)
+
+
 def cmd_aggregate(args) -> None:
     t0 = time.time()
     inp = load_inputs()
@@ -414,7 +464,12 @@ def cmd_aggregate(args) -> None:
     w, kwh, bill_p, cost = bill_weights(inp)
     runs = [r for r in RUNS.values() if finished(r.name) and not r.name.startswith("smoke")]
     if args.runs:
-        runs = [RUNS[n_] for n_ in args.runs]
+        names = list(args.runs)
+        for n_ in args.runs:      # summary.pqt is rewritten: keep an anchored run's anchor in it
+            a_ = RUNS[n_].anchor
+            if a_ and a_ not in names:
+                names.insert(names.index(n_), a_)
+        runs = [RUNS[n_] for n_ in names]
     log(f"runs: {[r.name for r in runs]}")
     OUT.mkdir(parents=True, exist_ok=True)
     summary_rows, daily_frames, pct_frames, checks = [], [], {}, list(inp.notes)
@@ -422,19 +477,21 @@ def cmd_aggregate(args) -> None:
     for r in runs:
         c = load_cube(r, inp)
         r = c.run
-        ok = c.ok
+        B3, B4, ok = anchor_model(c, inp)
         n_ok = int(ok.sum())
-        # anchored: actual + (model at pct - model at 0); excluded QHs keep actual
-        D3 = np.where(ok, c.M3 - c.M3[0:1], 0.0)
-        D4 = np.where(ok, c.M4 - c.M4[0:1], 0.0)
+        # anchored: actual + (model at pct - model at 0 [of the anchor run]); excluded QHs keep actual
+        D3 = np.where(ok, c.M3 - B3, 0.0)
+        D4 = np.where(ok, c.M4 - B4, 0.0)
         p3 = se3 + D3
         p4 = se4 + D4
         pb = se4 - sim.reduction(spread, c.A4, BETA)
         pb = np.where(ok, pb, se4)
         if not np.array_equal(pb[0, 0], se4):
             die("beta at pct 0 does not reproduce the actual price")
-        base_err3 = c.M3[0, 0, ok] - se3[ok]
-        base_err4 = c.M4[0, 0, ok] - se4[ok]
+        if r.anchor is not None:      # beta has no Barsebäck: its columns would look like results
+            pb = np.full_like(pb, np.nan)
+        base_err3 = B3[ok] - se3[ok]
+        base_err4 = B4[ok] - se4[ok]
         exp0 = (spread[ok] > EXPENSIVE)
         n_exp0 = int(exp0.sum())
         dvalid = np.add.reduceat(ok.astype(int), starts)
@@ -446,7 +503,7 @@ def cmd_aggregate(args) -> None:
         outside = (c.A3 > VALID_SE3_MW) | (c.A4 > VALID_SE4_MW)
         bill = cost(p4 @ w)
         billb = cost(pb @ w)
-        if not np.allclose(bill[0], actual_bill, rtol=0, atol=1e-6):
+        if r.anchor is None and not np.allclose(bill[0], actual_bill, rtol=0, atol=1e-6):
             die("pct 0 bill differs from the actual-price bill")
         for i, pct in enumerate(r.pcts):
             P4, P3, PB = p4[i][:, ok], p3[i][:, ok], pb[i][:, ok]
@@ -459,6 +516,7 @@ def cmd_aggregate(args) -> None:
             dvi = dvalid > 0
             row = {
                 "run": r.name, "build": r.build, "params": " ".join(r.params) or "central",
+                "anchor": r.anchor or r.name,
                 "pct": pct, "k_draws": r.k, "n_qh": n_ok, "n_qh_excluded": T - n_ok,
                 "n_parks_se3_mean": float(c.n3[i].mean()), "n_parks_se4_mean": float(c.n4[i].mean()),
                 "built_gw_se3_mean": float(c.gw3[i].mean()), "built_gw_se4_mean": float(c.gw4[i].mean()),
@@ -536,8 +594,9 @@ def cmd_aggregate(args) -> None:
         if (np.diff(c.A3, axis=0) < -1e-6).any() or (np.diff(c.A4, axis=0) < -1e-6).any():
             die(f"{r.name}: added MW not nested in pct")
         checks.append(f"{r.name}: {r.k} draws x {len(r.pcts)} pct x {T} QH; status {c.status_counts}; "
-                      f"{T - n_ok} QH excluded (no_fb_data); added MW equal to the build orders; "
-                      f"nested; pct 0 bill = actual; baseline model - actual SE3 "
+                      f"{T - n_ok} QH excluded (no_fb_data); added MW equal to the build orders; nested; "
+                      + ("pct 0 bill = actual; " if r.anchor is None else f"anchored on {r.anchor} pct 0; ")
+                      + f"baseline model - actual SE3 "
                       f"{base_err3.mean():+.3f} / SE4 {base_err4.mean():+.3f} EUR/MWh mean, "
                       f"SE4 |max| {np.abs(base_err4).max():.2f}")
         log(checks[-1])

@@ -73,6 +73,14 @@ Inputs (read only): `data/sim-mm/summary.pqt` and `daily_max.pqt` (rows `run ==
   seeded build order) and `bill_delta_sek_<x>` (band minus central, same draws). The script stops
   if a band run's pct-100 park counts / GW differ from the central run's (a band run made on an
   older park list must be re-run first).
+- `barseback` (optional; step 16, the page's Barsebäck toggle; present only when
+  `summary.pqt` has run `central_combined_barseback`): `run`, `anchor` (`central_combined`),
+  `params`, `zone`, `net_mw_total` (from `data/market/barseback.json`), `source`, `by_pct` (same
+  keys as `by_pct` above except `n_parks`; anchored on the actual system, so `by_pct["0"]` is
+  Barsebäck alone), and `daily_max` with `p50_se4`, `p50_se3`, `p5_se4`, `p95_se4` (same days).
+  The script stops unless the run has the same pct grid, `k_draws` and build orders (parks, GW,
+  added MW per pct) as `central_combined` and its mean SE4 is at or below `central_combined`'s at
+  every pct. The refuser and threshold tables stay wind-only.
 - `thresholds`: list over thresholds 5, 10, 20 EUR/MWh: `n_expensive_before`,
   `share_expensive_qh` (n / 6116), `removed_pct50`, `removed_pct100`.
 - `daily_max`: `tz`, `statistic`, `days` (ISO local dates, 64), `n_qh` (QH used per day),
