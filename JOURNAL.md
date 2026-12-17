@@ -1994,3 +1994,32 @@ NEEDS SIGN-OFF:
   +1/2/3 GW. Band: elasticities ×0.25…×4 → 2.9–3.4 GW, 41–52 % removed at +3 GW; KS/SP fixed
   2.75 GW / 55 %. Kontek pass-through still too low vs December data (0.14 vs 0.82).
 - Batch: exact to 4e-7 €/MWh on 1200 points; ~1000 points/s on 16 workers (≈ 5 h per 18 M).
+
+## 2026-12-17 — 15C: round-3 review and fixes; model ready for 15D
+
+- **Review 3 (research/review-15c-3.md):** fit for 15D. The stuck rule is correct (it closes only
+  directions already profitable at NP0; exports that become profitable later open, e.g. SwePol
+  316 MW import → 490 MW export at 12-04 +3 GW); outages real; batch = clear_qh to 4e-8; own
+  price monotone in 240 QH. Fixes: hourly-block links (KS, SP, FS) gated per hour, not per QH;
+  LT/EE were nearly rigid (PL moved to the continental group, LT/EE floored at 14 MW/€);
+  `resp_scale` for the elasticity band via the CLI (CLI exits 2 on failed rows); displaced
+  floor-supply column; ±7-day realised link caps; outage rule needs the gap outside the loss
+  band; "Current model" section completed for 15D.
+- **Central result (300 expensive QHs, added SE4 wind only):** median 3.5 GW (p10 0.9, p90 6.0)
+  to bring SE4−SE3 ≤ 10 €/MWh (step-14 β: 6.4 GW); SE4 −11/−26/−52/−87 €/MWh at
+  +0.5/1/2/3 GW; SE3 −9/−37 at +1/3 GW; expensive QHs removed 13/24/40 % at +1/2/3 GW.
+  Band: elasticities ×0.25…×4 → 3.2–3.7 GW, 36–48 % removed at +3 GW; KS/SP fixed 3.0 GW / 50 %.
+  Peak QH 12-04 16:45 local: SE4 746 → 717 → 616 €/MWh at +0/1/3 GW; SE4 is not boxed in.
+- Tests 86 pass; batch ~1000 points/s on 16 workers (≈ 5 h for 18 M points).
+
+**NEEDS SIGN-OFF (15C):**
+1. Konti-Skan and SwePol re-clear per QH in the central case (`hourly_blocks="free"`); holding
+   them at observed is the named sensitivity (shifts the median 3.5 → 3.0 GW).
+2. Neighbour elasticities are assumptions (prior-led; price moments and flow split barely
+   identify them): hydro ≈ 175, DK ≈ 22, DE 851 / NL 192 / PL 296, LT 16.8, EE 14 MW per €/MWh.
+   Proposed headline band ×0.25…×4.
+3. External links: a far-side gap > 2 € with Nordic slack is read as an external constraint
+   (direction closed); realised ±7-day flow caps; idle ≥ 24 h with gap outside the loss band =
+   outage.
+4. 15B's price-responsive demand used as the central curve (inherits 15B's pending sign-off).
+5. The 32 QHs of 2026-11-06 (no JAO net positions) are excluded from 15D.

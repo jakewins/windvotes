@@ -1,32 +1,105 @@
 # 15C — micro-Euphemia: SE3 + SE4 clearing under the Nordic flow-based domain
 
-Status: **round 2 (2026-12-17)** — see "Current model" below and §J. Builders extend this file; reviewers attack it.
+Status: **round 3 (2026-12-17)** — see "Current model" below and §K. Builders extend this file; reviewers attack it.
 
-## Current model (for 15D readers; round 2, 2026-12-17)
+## Current model (for 15D readers; round 3, 2026-12-17)
 
-`micro_euphemia.clear_qh(ts_utc, {"SE3": a3, "SE4": a4})`, or `micro_euphemia.batch` for many
-points (exact, same numbers). Per QH it solves a welfare-maximising LP:
+**What it is.** One welfare-maximising LP per quarter-hour (QH). SE3 and SE4 clear on team 15B's
+supply curves (price-responsive demand on). They clear against the published JAO Nordic
+flow-based domain of that QH: all non-redundant rows, published RAM/PTDF, one balance per
+synchronous area (Nordic; DK1). The duals are Euphemia's published shadow prices, so the
+observed point (added wind = 0) is reproduced exactly: net positions, hub flows, and prices up to
+15B's step grid (+0.1–0.2 €/MWh). Everything below is `ModelParams()` defaults.
 
-- **SE3 and SE4 clear on 15B's curves** (`data/supply-curves`, price-responsive demand on).
-  Added wind is a price-taking supply step that curtails at −2 €/MWh (`curtailed_mw_*`).
-- **Network:** the published JAO Nordic flow-based domain of that QH (all rows, published
-  RAM/PTDF), one balance per synchronous area (Nordic, DK1). The duals are Euphemia's published
-  shadow prices, so the observed point is reproduced exactly (NPs, hub flows, prices up to 15B's
-  step grid).
-- **Neighbours:** every other Nordic zone, and one node per external zone (DE-LU, NL, LT, PL,
-  EE), responds two-sidedly around its observed price. Elasticities are by group, scaled by zone
-  depth, and are **assumptions** (hydro 175, DK 21.7, continental 446, small 14 MW per €/MWh,
-  group means). 15D band: joint ×0.25 / ×4.
-- **Links:**
-  - HVDC losses are applied.
-  - Konti-Skan and SwePol re-clear per QH (**sign-off pending**; "fixed" is the sensitivity).
-  - External links carry the observed hub-vs-far price gap as a wedge only within 2 €.
-    Larger gaps with spare Nordic capacity close that direction.
-  - Per-direction caps are the realised maxima; links idle ≥ 24 h are out.
-- **Prices** are the ±1 MW midpoint of the welfare derivative.
+**How to run**
+- Python, one point:
+  `micro_euphemia.clear_qh(ts_utc, {"SE3": a3_mw, "SE4": a4_mw}) -> dict`.
+  `ts_utc` is the QH start, UTC. a3/a4 are MW of added price-taking wind.
+- Many points (exact, same numbers as `clear_qh`):
+  - Python: `micro_euphemia.batch.clear_points(ts, a3_array, a4_array)`.
+  - CLI: `uv run --package micro-euphemia micro-euphemia-batch IN.pqt OUT.pqt -j 16 [--param KEY=VALUE ...]`.
+  - Input columns: `ts_utc`, `added_mw_se3`, `added_mw_se4`; any other columns (`draw`, `pct`, …)
+    are passed through.
+  - The CLI prints status counts and exits with code 2 if any row has a status other than
+    `ok` / `no_fb_data`.
+- **Sensitivities via the CLI:**
+  - `--param resp_scale=0.25` / `=4` (elasticity band);
+  - `--param hourly_blocks=fixed`;
+  - `--param ext_gap=cap`;
+  - `--param link_caps=realised` (period caps);
+  - `--param cap_mw=250`;
+  - `--param add_bid_eur_mwh=0`.
+- **Runtime:** about 1 000 points/s on 16 workers (192 k 15D-like points in 191 s), so about 5 h
+  for 18 M points; `clear_qh` takes about 0.2 s for the first call per QH, then ms.
 
-Key results and their range are in §J3; earlier sections (§3–§I) document the history. They
-are superseded where marked.
+**Output columns (batch)**
+
+| column(s) | meaning |
+|---|---|
+| `price_se3/se4_eur_mwh` | midpoint of the ±1 MW welfare derivative |
+| `price_left/right_*` | the derivative for one MW less / more (they differ at a kink) |
+| `net_position_se3/se4_mw` | JAO sign (+ = net export) |
+| `np_<hub>_mw` | SE4_BC/NB/SP/SWL, SE3_SWL/KS/FS, DK2_KO, DK1_DE, DK2, DK2_SB (+ = injection into the Nordic grid) |
+| `curtailed_mw_*` | added wind curtailed **after** 15B's own price-taking supply at ≤ −2 €/MWh has fully backed down |
+| `displaced_floor_supply_mw_*` | that existing supply backed down **plus** curtailed added wind. Use this, or ΔNP, for "MW of added wind actually used" |
+| `far_absorbed_<de_lu,nl,lt,pl,ee>_mw`, `nordic_absorbed_total_mw` | extra absorption by the far zones / other Nordic zones |
+| `near_floor_*` | price ≤ lowest supply-step price (−2) + 0.5 |
+| `spill_*`, `lol_*` (+ `_mw`) | the −500 / +4 000 last-resort guards used (> 1 MW); never seen in validation |
+| `dual_flag` | some FB row dual > 1e4 (never seen) |
+| `max_fb_dual` | indicative only (dual degeneracy: it can differ from `clear_qh` by about 10) |
+| `direct_solve` | the point went through the exact `clear_qh` path (circulation guard; about 0.02 %) |
+| `status` | `ok`; `no_fb_data` for the 32 QHs of 2026-11-06 (spanning backup, no JAO net positions). **15D rule: exclude them and report the count (0.5 % of the period).** |
+| `curve_source` | e.g. `15b:curves:dr` |
+
+**Model rules (central)**
+- **Added wind** is a price-taking supply step bid at −2 €/MWh (matching 15B's wind). It
+  curtails there.
+- **Neighbours.** Every other Nordic zone, and one node per external zone (DE-LU, NL, PL, LT, EE),
+  answers two-sidedly around its dual-consistent price. Elasticity is in MW per €/MWh, by group,
+  scaled by zone depth. These are **assumptions consistent with the data, not estimates**:
+
+  | zone | e (MW per €/MWh) |
+  |---|---|
+  | SE1 | 59 |
+  | SE2 | 103 |
+  | NO1 / NO2 / NO3 / NO4 / NO5 | 221 / 196 / 147 / 108 / 98 |
+  | FI | 467 |
+  | DK1 / DK2 | 27 / 16 |
+  | DE-LU / NL / PL | 851 / 192 / 296 |
+  | LT / EE | 17 / 14 (floor 14) |
+
+- **Internal HVDC** (SWL, Fenno-Skan, Konti-Skan, Skagerrak, Storebælt) is free within the FB
+  rows, with losses.
+  - **HVDC gate:** a direction is closed if its NP0 gain at the dual prices exceeds 0.1 €/MWh
+    (an ATC-line cap or ramp outside the FB file). Smaller gains are kept as a wedge.
+  - For **Konti-Skan, Fenno-Skan and SwePol** (hourly blocks) the closure is decided on the
+    **hour**: closed only if the gain exceeds the threshold in all four QHs. Otherwise the QH's
+    gain is a wedge.
+  - Konti-Skan and SwePol re-clear per QH (`hourly_blocks="free"`; **sign-off pending**).
+- **External links**
+  - **Wedge vs close:** an observed hub-vs-far price gap ≤ 2 € stays a wedge. A larger gap closes
+    that direction if the Nordic allocation rows have slack ("stuck").
+  - **Caps:** each direction is capped at the realised maximum flow within ±7 days.
+  - **Outages:** a link idle (|NP| < 1 MW) for ≥ 24 h with a price gap beyond its loss band in
+    ≥ half of that time is **out**. That covers NorNed 10-16 – 12-04 (several runs), COBRA
+    10-26 – 10-30 and SwePol 11-14 – 11-22. SwePol idle runs shorter than 24 h are *not* treated
+    as out (review-3 L3, documented).
+- **Losses** apply on the pair and external arcs. Starting the opposite direction of a lossy link
+  costs 0.15 €/MWh (stops loop flows at negative prices).
+
+**Validated range and caveats**
+- **Validated range:** added SE3 ≤ 5.5 GW, SE4 ≤ 3.8 GW. Own prices never rise with own wind.
+- **Cross effects:** SE4 rises when SE3 parks are added in about 2–5 % of QHs
+  (FB-legitimate, report it).
+- **Flows:** per-link flows are **indicative only**. Route choice between links is near a tie,
+  and at degenerate points the flows are one optimum of several. Prices are robust.
+- **Recommended 15D bands:**
+  - **elasticity `resp_scale` ×0.25 … ×4 (headline)**, ×0.5 … ×2 (inner);
+  - `hourly_blocks=fixed`;
+  - `ext_gap=cap`.
+- Headline numbers: §K.
+
+Earlier sections (§1–§J) record how the model got here. Superseded parts are marked.
 
 ## 1. Question
 
@@ -937,3 +1010,57 @@ Oct–Nov prices were *not* targets and now match the OLS point estimates. In Oc
 3. **Elasticities are assumptions**, not identified by prices or flows. Report the ×0.25 / ×4 band.
 4. **Realised caps are period maxima.** Direction-specific capacity reductions shorter than 24 h (other than full outages) are not detected. The ±7-day-window variant suggested by the reviewer is not implemented.
 5. Single-QH ramping (review-2 M4): counterfactual flow steps between QHs can exceed HVDC ramp limits. Prices are robust to it, flows are not.
+
+---
+
+## K. Round 3 (review-15c-3): final fixes — current central
+
+### K1. Changes
+
+| item | change | effect / evidence |
+|---|---|---|
+| M3 | `ModelParams.resp_scale` multiplies every elasticity. Usable from the CLI: `--param resp_scale=0.25`. The batch CLI prints status counts and **exits 2** if any row is not `ok`/`no_fb_data`. | The ×0.25 / 1 / ×4 band was run through the CLI (300 expensive QHs × 5 points each): CLI = API to the cent, all rows ok, exit 0. A bad `--param` exits non-zero (test). |
+| M2 | PL moved to the continental group. LT/EE form the "small" group with a floor of 14 MW per €/MWh. Per-zone values are in §"Current model". | Before: LT 2.8, EE 1.9 (NordBalt −400 MW moved LT by 143 €). Now: LT 16.8, EE 14.0; DE-LU 851, NL 192, PL 296. |
+| M1 | Konti-Skan, Fenno-Skan and SwePol (`HOURLY_GATE_LINKS`): a direction closes only if its best-route NP0 gain exceeds the threshold in **all four QHs of the hour**. Otherwise the QH's gain is a wedge. All gates (internal and external) now act per **net direction**: both routes, e.g. "less a→b" and "start b→a", close together or carry the same wedge. Otherwise the LP routes around a wedge over the lossy reverse route; that made Konti-Skan circulate in 2.8 % of points in a first attempt. | Share of 200 QHs with the direction closed, per-QH → hour: KS SE3→DK1 54 → 41 %, FS SE3→FI 51 → 33 %, SwePol export 42 → 33 %, import 35 → 30 %. Circulation is back to 0.25 % (2/800 random points). |
+| L1 | New output `displaced_floor_supply_mw_se3/se4`: 15B's existing supply at ≤ the added-wind bid (−2 €/MWh) that is backed down, plus curtailed added wind. | Batch = API (1e-10). |
+| L2 | `link_caps="realised7d"` (central): per-direction realised maximum within ±7 days. The period maximum (`"realised"`) is the sensitivity. | Baltic Cable export cap p10/p50 216 / 431 MW; DK1–DE 2 500 / 3 479. |
+| L3 | An idle run (≥ 24 h, \|NP\| < 1 MW) counts as an outage only if the zone-price gap is outside the loss band (+1 €) in ≥ 50 % of it. | Drops the Storebælt run (10-30/11-01; economic zero flow). NorNed, COBRA and SwePol stay out. SwePol idle runs < 24 h are **not** treated as out. Documented, not changed. |
+| L4 | `max_fb_dual` documented as indicative (dual degeneracy). `dual_flag` is exact. | |
+| M4 | §"Current model" rewritten for 15D: API/CLI, schema, flags and thresholds, the 11-06 rule, validated range, curtailment semantics, per-zone e, bands, runtime. | |
+
+### K2. Headline validation (300 expensive QHs, `headroom.pqt` expensive, seed 2, added SE4 only; `validation_15b-dr-r3*_step5cmp.pqt`)
+
+| spec | MW to spread ≤ 10, p10 / **p50** / p90 | mean dSE4 at +0.5 / 1 / 2 / 3 GW (€/MWh) | mean dSE3 at +0.5 / 1 / 2 / 3 GW | expensive QHs removed at +1 / 2 / 3 GW |
+|---|---|---|---|---|
+| **central (r3)** | 869 / **3 511** / 5 996 | −11.3 / **−25.5** / −52.4 / −86.8 | −4.0 / −9.2 / −20.7 / −36.7 | **13 / 24 / 40 %** |
+| e ×0.25 | 703 / 3 247 / 5 596 | −18.0 / −34.8 / −67.9 / −103.0 | −7.1 / −13.6 / −28.7 / −45.8 | 15 / 28 / 48 % |
+| e ×0.5 | 742 / 3 330 / 5 850 | −14.3 / −29.9 / −59.5 / −93.6 | −5.4 / −11.3 / −24.4 / −40.5 | 14 / 27 / 44 % |
+| e ×2 | 986 / 3 623 / 6 182 | −9.0 / −22.1 / −47.2 / −81.8 | −3.0 / −7.5 / −18.0 / −33.9 | 10 / 21 / 38 % |
+| e ×4 | 1 094 / 3 701 / 6 172 | −7.3 / −19.4 / −43.3 / −78.0 | −2.2 / −6.2 / −16.0 / −31.6 | 9 / 18 / 36 % |
+| KS/SP fixed | 742 / 3 018 / 5 088 | −15.9 / −32.6 / −66.2 / −105.8 | −4.7 / −11.5 / −25.9 / −46.2 | 15 / 32 / 50 % |
+| ext "cap" | 859 / 3 511 / 5 996 | −12.5 / −26.3 / −53.1 / −87.2 | −4.2 / −9.4 / −21.1 / −37.0 | 13 / 25 / 40 % |
+| per-QH gate (round-2 rule) | 859 / 3 389 / 5 801 | −12.4 / −27.1 / −55.3 / −91.4 | | 13 / 25 / 43 % |
+| period link caps | 889 / 3 530 / 6 162 | −11.1 / −24.9 / −50.7 / −83.7 | | 12 / 24 / 38 % |
+| round-2 central | 859 / 3 257 / 5 449 | −15.3 / −30.7 / −65.0 / −102.0 | | 13 / 28 / 46 % |
+| step-14 β (spread−10)/0.011 | 1 535 / 6 423 / 11 049 | | | |
+
+As the reviewer predicted, M1 + M2 together soften the SE4 drop by about 15 %: −30.7 → −25.5 at
++1 GW, −102 → −87 at +3 GW. The elasticity band (×0.25 … ×4) spans −35 … −19 €/MWh at +1 GW and
+3.2 – 3.7 GW for the median. KS/SP fixed and ext "cap" lie inside or at the edge of that band.
+
+**Baseline** (6 116 QHs):
+- NPs and hub flows exact (max 3 MW, typically 1e-10);
+- prices +0.10 / +0.13 €/MWh (max 0.84 / 0.77, 15B step grid);
+- 0 FB duals > 1e4; 0.17 s per QH.
+
+**Fact QHs** (SE3 / SE4 at +0 / 1 / 2 / 3 GW SE4):
+
+| QH | SE3 / SE4 |
+|---|---|
+| 12-04 15:45 | 408/746, 394/717, 390/704, 357/616 |
+| 11-09 16:15 | 434/681, 429/672, 410/642, 385/604 |
+| 11-10 07:30 | 384/596, 368/570, 332/513, 290/455 |
+
+**Batch engine:**
+- Exactness against `clear_qh` (1 200 points, 60 random QHs, a3 ≤ 5.5 GW, a4 ≤ 3.8 GW): prices max 2.4e-7 €/MWh; NP 6e-10; curtailment 2e-10; displaced supply 2e-10; far absorption 1e-9; 0 status / dual-flag mismatches; 6 direct-path points (0.5 %).
+- Throughput is as in J4 (about 1 000 points/s on 16 workers, about 5 h for 18 M points). The changes in round 3 do not affect the region count.

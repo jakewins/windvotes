@@ -63,11 +63,14 @@ DEPTH_GW = {"SE1": 1.2, "SE2": 2.1, "NO1": 4.5, "NO2": 4.0, "NO3": 3.0, "NO4": 2
 #   hydro: SE1, SE2, NO1-NO5, FI -- reservoir hydro (and FI, mostly coupled to SE1/SE2 through
 #          the RAC/Fenno-Skan rows) that re-schedules water against price: flexible, cheap
 #   dk:    DK1, DK2 -- thermal + wind, small zones whose response is mostly transit to DE
-#   cont:  DE_LU, NL -- deep continental markets (merit order of tens of GW)
-#   small: LT, EE, PL -- shallow (LT, EE) or reached only through SwePol, fixed in the central case
+#   cont:  DE_LU, NL, PL -- deep Core-coupled markets (PL moved here in round 3, review-3 M2:
+#          with PL in "small", depth scaling made LT/EE near-rigid)
+#   small: LT, EE -- shallow Baltic zones, coupled to each other and LV; e floored at
+#          resp_min_e["small"] (14 MW per EUR/MWh, the round-1 group value) so neither is rigid
 RESP_GROUP = {**{z: "hydro" for z in ("SE1", "SE2", "NO1", "NO2", "NO3", "NO4", "NO5", "FI")},
-              "DK1": "dk", "DK2": "dk", "de_lu": "cont", "nl": "cont",
-              "lt": "small", "ee": "small", "pl": "small"}
+              "DK1": "dk", "DK2": "dk", "de_lu": "cont", "nl": "cont", "pl": "cont",
+              "lt": "small", "ee": "small"}
+HOURLY_GATE_LINKS = ("KS", "FS", "SE4_SP")   # gate/stuck decided on the hour (review-3 M1)
 FAR_ZONES = ("de_lu", "nl", "lt", "pl", "ee")
 
 
@@ -80,7 +83,32 @@ def _e_zone(prm, z) -> float:
         members = [m for m, gg in prm.resp_group.items() if gg == g and m in prm.nr_depth_gw]
         mean = sum(prm.nr_depth_gw[m] for m in members) / len(members)
         e *= prm.nr_depth_gw[z] / mean
-    return e
+    e = max(e, prm.resp_min_e.get(g, 0.0))
+    return e * prm.resp_scale
+
+
+def _hour_min_gains(h, hour, prm, px, k) -> dict:
+    """Min over the hour's QHs of each net direction's best NP0 gain (QH's own P_hat, this QH's
+    far price).  A direction counts as capped for the hour only if that min > threshold."""
+    i = HUB_IDX[h]
+    out = {"export": np.inf, "import": np.inf}
+    for q, f in hour:
+        P = float(f.P[i])
+        g_exp, g_imp = k * px - P, P - px / k
+        out["export"] = min(out["export"], max(g_exp, -g_imp))
+        out["import"] = min(out["import"], max(g_imp, -g_exp))
+    return out
+
+
+def _hour_min_pair_gains(a, b, ell, hour) -> dict:
+    ia, ib = HUB_IDX[a], HUB_IDX[b]
+    out = {"up": np.inf, "down": np.inf}
+    for q, f in hour:
+        Pa, Pb = float(f.P[ia]), float(f.P[ib])
+        v_ab, v_ba = -Pa + (1 - ell) * Pb, -Pb + (1 - ell) * Pa
+        out["up"] = min(out["up"], max(v_ab, -v_ba))
+        out["down"] = min(out["down"], max(-v_ab, v_ba))
+    return out
 
 
 @dataclass
@@ -135,9 +163,16 @@ class ModelParams:
                                       # "cap": close if gap > gate_tol (the v0 gate)
     ext_wedge_max: float = 2.0        # EUR/MWh: loss / rounding band kept as a wedge
     stuck_slack_mw: float = 10.0      # Nordic allocation-row slack that makes a large gap "stuck"
-    link_caps: str = "realised"       # "realised": per-direction cap = max observed hub NP over
-                                      # the period, and links idle (|NP| < 1 MW) for >= 24 h are
-                                      # out (links.py); "none": FB rows only
+    link_caps: str = "realised7d"     # "realised7d" (central, round 3): per-direction cap = max
+                                      # observed hub NP within +-7 days; "realised": over the
+                                      # period; both: links idle (|NP| < 1 MW) >= 24 h with a price
+                                      # gap beyond the loss band are out (links.py); "none"
+    resp_scale: float = 1.0           # multiplies every elasticity (15D band: 0.25 ... 4; CLI
+                                      # --param resp_scale=0.25)
+    resp_min_e: dict = field(default_factory=lambda: {"small": 14.0})   # floor per group
+    hourly_gate: str = "hour"         # KS, FS, SwePol: close a direction only if its NP0 gain
+                                      # exceeds the threshold in every QH of the hour (a real cap /
+                                      # ramp); else the QH gain is a wedge ("qh": round-2 per-QH)
     resp_depth_scale: bool = True     # e_z = e_group * depth_z / mean depth of the group's zones
                                       # (review-2 M7: NO5 should not respond like NO2)
     # added wind: supply bid (EUR/MWh) at which the ADDED MW curtail (review-1 H3); None = the
@@ -178,10 +213,14 @@ class LPMatrices:
     far_cols: dict = field(default_factory=dict)   # far zone -> X column (extra absorption, MW)
     far_arcs: dict = field(default_factory=dict)   # hub -> (gp_imp, gm_imp, gp_exp, gm_exp)
     gate_log: dict = field(default_factory=dict)   # "closed"/"wedged": list of (link, column)
+    floor_cols: dict = field(default_factory=dict) # zone -> 15B supply steps at <= the added-wind
+                                                   # bid (existing price-taking supply)
 
 
 def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
-             prm: ModelParams) -> LPMatrices:
+             prm: ModelParams, hour: list | None = None) -> LPMatrices:
+    """hour: [(QH, DualFit)] of the QHs of the same clock hour (incl. this one), for the
+    hour-level gate of HOURLY_GATE_LINKS; None = per-QH gate."""
     cols_c, cols_lo, cols_hi, names = [], [], [], []
 
     def col(name, cost, lo, hi):
@@ -268,11 +307,17 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
     bal_rows, bal_base = {}, {}
     param_bounds: list = []
     curt_cols: dict = {}
+    floor_cols: dict = {}
     for z in FREE_ZONES:
         cv = curves[z]
         ent = [(delta[HUB_IDX[z]], -1.0)]
+        fb_ = (prm.add_bid_eur_mwh if prm.add_bid_eur_mwh is not None else -2.0) + 1e-9
+        floor_cols[z] = []
         for s_, (p, q) in enumerate(zip(cv.supply_price, cv.supply_qty)):
-            ent.append((col(f"q[{z},{s_}]", float(p), 0.0, float(q)), 1.0))
+            cq = col(f"q[{z},{s_}]", float(p), 0.0, float(q))
+            ent.append((cq, 1.0))
+            if p <= fb_:
+                floor_cols[z].append(cq)
         for j, (p, q) in enumerate(zip(cv.demand_price, cv.demand_qty)):
             ent.append((col(f"dr[{z},{j}]", -float(p), 0.0, float(q)), -1.0))
         if prm.add_bid_eur_mwh is not None:
@@ -334,11 +379,12 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
             ell = prm.ext_loss.get(h, 0.0)
             P_hat = float(fit.P[i])
             imp0, exp0 = max(qh.np0[i], 0.0), max(-qh.np0[i], 0.0)
-            out = prm.link_caps == "realised" and is_out(h, qh.ts_utc)
+            caps_on = prm.link_caps in ("realised", "realised7d")
+            out = caps_on and is_out(h, qh.ts_utc)
             live = px is not None and np.isfinite(P_hat) and h not in fixed_blocks and not out
             up_i = up_e = prm.flow_ub_mw if live else 0.0
-            if live and prm.link_caps == "realised":
-                cimp, cexp = realised_caps(h)
+            if live and caps_on:
+                cimp, cexp = realised_caps(h, qh.ts_utc if prm.link_caps == "realised7d" else None)
                 up_i = max(cimp - imp0, 0.0)
                 up_e = max(cexp - exp0, 0.0)
             # more export first reduces an import (and vice versa): 2 eps to start the other way
@@ -367,31 +413,38 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
                 sl_imp = float(mrg[col_h >= 0.5].min()) if (col_h >= 0.5).any() else np.inf
                 g_exp = k * px - P_hat            # gain per MW of more export
                 g_imp = P_hat - px / k            # gain per MW of more import
-                # (name, column, gain, applies, slack of its NP direction, equivalent column)
-                cand = (("more export", gpe, g_exp, True, sl_exp, gmi),
-                        ("less import", gmi, -g_imp, imp0 > 0, sl_exp, gpe),
-                        ("more import", gpi, g_imp, True, sl_imp, gme),
-                        ("less export", gme, -g_exp, exp0 > 0, sl_imp, gpi))
-                for name, j, gain, ok, slack, equiv in cand:
-                    if not ok or gain <= 0:
+                # net directions: "export" (more export / less import) and "import" (more import /
+                # less export), each with two routes; decided on the best route's gain G
+                dirs = (("export", sl_exp, (("more export", gpe, g_exp, True),
+                                            ("less import", gmi, -g_imp, imp0 > 0))),
+                        ("import", sl_imp, (("more import", gpi, g_imp, True),
+                                            ("less export", gme, -g_exp, exp0 > 0))))
+                thr = prm.gate_tol if prm.ext_gap == "cap" else prm.ext_wedge_max
+                hour_min = _hour_min_gains(h, hour, prm, px, k) if (
+                    prm.hourly_gate == "hour" and h in HOURLY_GATE_LINKS and hour) else None
+                for dname, slack, routes in dirs:
+                    items = [(nm, c, g) for nm, c, g, ok in routes if ok]
+                    G = max([g for _, _, g in items], default=0.0)
+                    if G <= 0:
                         continue
                     if prm.ext_gap == "cap":
-                        close = gain > prm.gate_tol
+                        close = G > prm.gate_tol
                     elif prm.ext_gap == "stuck":
-                        close = gain > prm.ext_wedge_max and slack > prm.stuck_slack_mw
+                        close = G > prm.ext_wedge_max and slack > prm.stuck_slack_mw
                     else:
                         close = False
+                    if close and hour_min is not None and hour_min[dname] <= thr:
+                        close = False              # not a cap over the whole hour: QPRE wedge
                     if close:
-                        # close the net direction: both columns that move NP_h this way (else
-                        # the LP emulates it by running import and export together)
-                        cols_hi[j] = 0.0
-                        cols_hi[equiv] = 0.0
-                        entry["closed"].append(name)
-                        gate_log["closed"].append((h, name))
+                        for nm, c, *_ in routes:
+                            cols_hi[c] = 0.0
+                        entry["closed"].append(items[0][0])
+                        gate_log["closed"].append((h, items[0][0]))
                     else:                          # wedge: NP0 stays exactly optimal
-                        cols_c[j] += gain
-                        entry["wedge"][name] = float(gain)
-                        gate_log["wedged"].append((h, name))
+                        for nm, c, _ in items:
+                            cols_c[c] += G
+                            entry["wedge"][nm] = float(G)
+                        gate_log["wedged"].append((h, items[0][0]))
             values[h] = entry
 
     # internal HVDC pairs
@@ -402,7 +455,8 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
         f_ab = max(-qh.np0[ia], 0.0)
         f_ba = max(-qh.np0[ib], 0.0)
         f0[n] = (f_ab, f_ba)
-        out = prm.link_caps == "realised" and is_out(a, qh.ts_utc) and is_out(b, qh.ts_utc)
+        out = (prm.link_caps in ("realised", "realised7d") and is_out(a, qh.ts_utc)
+               and is_out(b, qh.ts_utc))
         fixed = prm.fix_internal_hvdc or n in fixed_blocks or out
         up = 0.0 if fixed else prm.flow_ub_mw
         # starting a flow against an existing one costs 2 eps, so the LP first reduces the
@@ -422,23 +476,34 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
         v_ab = -Pa + (1.0 - ell) * Pb   # gain of more a->b
         v_ba = -Pb + (1.0 - ell) * Pa   # gain of more b->a
         blocked, wedged = [], {}
+        hour_min = _hour_min_pair_gains(a, b, ell, hour) if (
+            prm.hourly_gate == "hour" and n in HOURLY_GATE_LINKS and hour) else None
         # each column has an equivalent one moving the net flow the same way (gp_ab ~ gm_ba,
         # gm_ab ~ gp_ba); closing one closes both, else the LP circulates around the closure
-        for name, j, gain, ok, equiv in (("more a->b", gp_ab, v_ab, True, gm_ba),
-                                         ("less a->b", gm_ab, -v_ab, f_ab > 0, gp_ba),
-                                         ("more b->a", gp_ba, v_ba, True, gm_ab),
-                                         ("less b->a", gm_ba, -v_ba, f_ba > 0, gp_ab)):
-            if not ok or fixed or gain <= 0:
+        # each net direction has two routes (a->b up: more a->b or less b->a; down: less a->b or
+        # more b->a).  Decide per net direction on its best route's gain G: close both routes if
+        # G > hvdc_gate_tol (for hourly blocks: in every QH of the hour), else wedge both by G
+        # (>= each route's own gain, so NP0 stays optimal and the lossy route is never preferred).
+        dirs = (("up", (("more a->b", gp_ab, v_ab, True), ("less b->a", gm_ba, -v_ba, f_ba > 0))),
+                ("down", (("less a->b", gm_ab, -v_ab, f_ab > 0), ("more b->a", gp_ba, v_ba, True))))
+        for dname, routes in dirs:
+            items = [(nm, c, g) for nm, c, g, ok in routes if ok]
+            G = max([g for _, _, g in items], default=0.0)
+            if fixed or G <= 0:
                 continue
-            if gain > prm.hvdc_gate_tol:
-                cols_hi[j] = 0.0
-                cols_hi[equiv] = 0.0
-                blocked.append(name)
-                gate_log["closed"].append((n, name))
+            close = G > prm.hvdc_gate_tol
+            if close and hour_min is not None:
+                close = hour_min[dname] > prm.hvdc_gate_tol
+            if close:
+                for nm, c, *_ in routes:
+                    cols_hi[c] = 0.0
+                blocked.append(items[0][0])
+                gate_log["closed"].append((n, items[0][0]))
             else:
-                cols_c[j] += gain
-                wedged[name] = float(gain)
-                gate_log["wedged"].append((n, name))
+                for nm, c, _ in items:
+                    cols_c[c] += G
+                    wedged[nm] = float(G)
+                gate_log["wedged"].append((n, items[0][0]))
         values[n] = {"P_a": float(Pa), "P_b": float(Pb), "kkt_ab": float(v_ab),
                      "kkt_ba": float(v_ba), "blocked": blocked, "wedged": wedged,
                      "f0_ab": f_ab, "f0_ba": f_ba, "out": out}
@@ -508,7 +573,7 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
                       np.array(cols_lo, float), np.array(cols_hi, float), names, rnames, delta,
                       bal_rows, bal_base, np.array(fb_rows), sum_rows, pair_cols, ext_cols,
                       values, f0, seg_cols, param_bounds, curt_cols, far_cols, far_arcs,
-                      gate_log)
+                      gate_log, floor_cols)
 
 
 def bidir_links(lp) -> list:

@@ -56,7 +56,10 @@ OUT_FLOAT = (["price_se3_eur_mwh", "price_se4_eur_mwh",
              + ["spill_se3_mw", "spill_se4_mw", "lol_se3_mw", "lol_se4_mw",
                 # round 2 (review-2 L2): curtailed added wind, far-zone / Nordic-neighbour
                 # absorption (MW, + = absorbs more than at NP0), max |FB row dual|
-                "curtailed_mw_se3", "curtailed_mw_se4"]
+                "curtailed_mw_se3", "curtailed_mw_se4",
+                # round 3 (review-3 L1): existing 15B price-taking supply (<= the added-wind
+                # bid) backed down + added wind curtailed
+                "displaced_floor_supply_mw_se3", "displaced_floor_supply_mw_se4"]
              + [f"far_absorbed_{z}_mw" for z in ("de_lu", "nl", "lt", "pl", "ee")]
              + ["nordic_absorbed_total_mw", "max_fb_dual"])
 OUT_BOOL = ["near_floor_se3", "near_floor_se4", "spill_se3", "spill_se4", "lol_se3", "lol_se4",
@@ -173,6 +176,13 @@ class QHEngine:
         cols += self.far
         self.o_abs = len(cols)
         cols += self.absorber
+        fl = getattr(lp, "floor_cols", {})
+        self.floor = [list(fl.get(z, [])) for z in self.zones]
+        self.floor_cap = [float(sum(lp.col_hi[j] for j in f)) for f in self.floor]
+        self.o_floor = []
+        for f in self.floor:
+            self.o_floor.append((len(cols), len(cols) + len(f)))
+            cols += f
         self.o_pairs = len(cols)
         self.out_cols = np.array(cols + pair_c)
         self.fb_rows = np.asarray(lp.fb_rows)
@@ -550,6 +560,10 @@ def clear_points(ts_utc, a3, a4, *, curves: str = "auto", cap: float | None = No
     for z in FAR:
         res[f"far_absorbed_{z}_mw"] = (X[inv, engine.o_far + engine.far_names.index(z)]
                                        if z in engine.far_names else np.zeros(N))
+    for k, z in enumerate(engine.zones):
+        a_, b_ = engine.o_floor[k]
+        res[f"displaced_floor_supply_mw_{z.lower()}"] = (
+            engine.floor_cap[k] - X[inv, a_:b_].sum(axis=1) + res[f"curtailed_mw_{z.lower()}"])
     res["nordic_absorbed_total_mw"] = -X[inv, engine.o_abs:engine.o_abs + len(engine.absorber)].sum(axis=1)
     res["max_fb_dual"] = MD[inv]
     res["dual_flag"] = res["max_fb_dual"] > DUAL_FLAG
@@ -684,8 +698,12 @@ def main(argv=None):
     done_pts = 0
     in_cols = [c for c in df.columns if c != "__row"]
 
+    status_counts: dict = {}
+
     def write(rows, res):
         nonlocal writer
+        for st_, c_ in zip(*np.unique(np.asarray(res["status"]).astype(str), return_counts=True)):
+            status_counts[st_] = status_counts.get(st_, 0) + int(c_)
         part = df[rows].select(in_cols)
         out = {c: res[c] for c in OUT_FLOAT + OUT_BOOL}
         out["status"] = np.asarray(res["status"]).astype(str)
@@ -728,10 +746,20 @@ def main(argv=None):
         if writer is not None:
             writer.close()
     el = time.perf_counter() - t0
+    if status_counts:
+        print("status counts: " + ", ".join(f"{k}: {v}" for k, v in sorted(status_counts.items())),
+              flush=True)
     print(f"done: {done_pts} points in {el:.1f} s ({done_pts / max(el, 1e-9):.0f} pts/s); "
           f"lookups {tot.n_lookups}, regions {tot.n_regions}, HiGHS solves {tot.n_solves}, "
           f"direct (circulation/failed) {tot.n_direct}; worker time: solve {tot.t_solve:.0f} s, "
           f"region {tot.t_region:.0f} s, assign {tot.t_assign:.0f} s", flush=True)
+    # review-3 M3: failures must not pass silently.  "no_fb_data" (the 32 QHs of 2026-11-06)
+    # is an expected status; anything else that is not "ok" makes the exit code 2.
+    bad = {k: v for k, v in status_counts.items() if k not in ("ok", "no_fb_data")}
+    if bad:
+        import sys
+        print(f"ERROR: {sum(bad.values())} rows failed: {bad}", file=sys.stderr, flush=True)
+        sys.exit(2)
 
 
 if __name__ == "__main__":

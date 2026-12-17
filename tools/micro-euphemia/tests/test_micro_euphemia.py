@@ -294,3 +294,53 @@ def test_batch_cap_override_and_columns():
     r = clear_qh(ts, {"SE3": 1500.0, "SE4": 3000.0}, curves="standin", prm=ModelParams(cap_mw=0.0))
     assert abs(r["price_se4"] - res["price_se4_eur_mwh"][1]) < 1e-5
     assert abs(r["curtailed_mw_se4"] - res["curtailed_mw_se4"][1]) < 1e-5
+
+
+# ---------------------------------------------------------------- review-3
+def test_zone_elasticities_and_scale():
+    from micro_euphemia.model import _e_zone
+    prm = ModelParams()
+    assert prm.resp_group["pl"] == "cont"
+    assert _e_zone(prm, "lt") >= 14.0 - 1e-9 and _e_zone(prm, "ee") >= 14.0 - 1e-9
+    prm4 = ModelParams(resp_scale=4.0)
+    for z in ("SE1", "NO5", "FI", "DK2", "de_lu", "pl", "lt"):
+        assert _e_zone(prm4, z) == pytest.approx(4.0 * _e_zone(prm, z))
+
+
+def test_hour_gate_never_closes_more_than_qh_gate():
+    ts = datetime(2026, 12, 4, 15, 45, tzinfo=UTC)
+    ph = prepare(ts, curves="standin")
+    pq = prepare(ts, curves="standin", prm=ModelParams(hourly_gate="qh"))
+    n_h = len(ph.lp.gate_log["closed"])
+    n_q = len(pq.lp.gate_log["closed"])
+    assert n_h <= n_q
+    r = clear_qh(ts, {}, curves="standin")
+    assert abs(r["price_se4"] - r["p_obs_se4"]) < 0.05
+
+
+def test_displaced_floor_supply_batch_matches_api():
+    from micro_euphemia.batch import clear_points
+    ts = datetime(2026, 11, 15, 1, 0, tzinfo=UTC)
+    a3, a4 = [0.0, 0.0, 2000.0], [0.0, 3000.0, 3000.0]
+    res = clear_points(ts, a3, a4, curves="15b")
+    for k in range(3):
+        r = clear_qh(ts, {"SE3": a3[k], "SE4": a4[k]}, curves="15b")
+        for z in ("se3", "se4"):
+            assert abs(r[f"displaced_floor_supply_mw_{z}"] - res[f"displaced_floor_supply_mw_{z}"][k]) < 1e-5
+            assert r[f"displaced_floor_supply_mw_{z}"] >= r[f"curtailed_mw_{z}"] - 1e-6
+
+
+def test_cli_exits_nonzero_on_failed_rows(tmp_path):
+    import polars as pl
+    import subprocess
+    import sys
+    inp = tmp_path / "in.pqt"
+    pl.DataFrame({"ts_utc": [datetime(2026, 12, 4, 15, 45, tzinfo=UTC)], "added_mw_se3": [0.0],
+                  "added_mw_se4": [500.0]}).write_parquet(inp)
+    out = tmp_path / "out.pqt"
+    ok = subprocess.run([sys.executable, "-m", "micro_euphemia.batch", str(inp), str(out), "-j", "1",
+                         "--curves", "standin", "--param", "resp_scale=0.25"], capture_output=True)
+    assert ok.returncode == 0, ok.stderr
+    bad = subprocess.run([sys.executable, "-m", "micro_euphemia.batch", str(inp), str(out), "-j", "1",
+                          "--curves", "standin", "--param", "resp_scale=x"], capture_output=True)
+    assert bad.returncode != 0

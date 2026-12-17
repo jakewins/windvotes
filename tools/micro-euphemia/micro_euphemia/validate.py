@@ -137,6 +137,22 @@ for _lab, _kw, _parts in (
     LABEL[f"15b-dr-{_lab}"] = f"15B + DR, round-2 model ({_lab})"
     PLAN[f"15b-dr-{_lab}"] = _parts
 
+# round 3 (review-15c-3): central = ModelParams() defaults (PL in "cont", LT/EE floor 14,
+# hour-level gate for KS/FS/SwePol, +-7-day realised link caps, gap-tested outages).
+for _lab, _kw, _parts in (
+        ("r3", dict(prm=ModelParams()), ["i", "ii", "iv"]),
+        ("r3-s0.25", dict(prm=ModelParams(resp_scale=0.25)), ["iv"]),
+        ("r3-s4", dict(prm=ModelParams(resp_scale=4.0)), ["iv"]),
+        ("r3-s0.5", dict(prm=ModelParams(resp_scale=0.5)), ["iv"]),
+        ("r3-s2", dict(prm=ModelParams(resp_scale=2.0)), ["iv"]),
+        ("r3-ksfixed", dict(prm=ModelParams(hourly_blocks="fixed")), ["iv"]),
+        ("r3-extcap", dict(prm=ModelParams(ext_gap="cap")), ["iv"]),
+        ("r3-qhgate", dict(prm=ModelParams(hourly_gate="qh")), ["iv"]),
+        ("r3-periodcaps", dict(prm=ModelParams(link_caps="realised")), ["iv"])):
+    SPECS[f"15b-dr-{_lab}"] = dict(curves="15b", variant="curves", dr=True, **_kw)
+    LABEL[f"15b-dr-{_lab}"] = f"15B + DR, round-3 model ({_lab})"
+    PLAN[f"15b-dr-{_lab}"] = _parts
+
 HUB_ERR = ("SE4_BC", "SE4_NB", "SE4_SP", "SE3_SWL", "SE3_KS", "SE3_FS", "DK2_KO")
 
 

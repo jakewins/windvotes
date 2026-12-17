@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from collections import OrderedDict
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import numpy as np
 
@@ -43,6 +43,17 @@ def _norm_ts(ts) -> datetime:
     return ts.astimezone(UTC)
 
 
+def _fit_for(ts, qh, pr, prm):
+    fk = (ts, repr(prm.fit))
+    f = _FIT_CACHE.get(fk)
+    if f is None:
+        f = dual_fit(qh, pr, prm.fit)
+        _FIT_CACHE[fk] = f
+        if len(_FIT_CACHE) > 4 * _CACHE_MAX:
+            _FIT_CACHE.pop(next(iter(_FIT_CACHE)))
+    return f
+
+
 def prepare(ts_utc, *, curves: str = "auto", prm: ModelParams | None = None,
             variant: str = "curves", dr: bool = True) -> Prepared | str:
     """Load data, fit duals and build the LP of one QH.  Returns a status string on failure."""
@@ -63,16 +74,24 @@ def prepare(ts_utc, *, curves: str = "auto", prm: ModelParams | None = None,
         if c is None:
             return "no_curves" if curves == "15b" else "no_price"
         cv[z] = c
-    fk = (ts, repr(prm.fit))
-    f = _FIT_CACHE.get(fk)
-    if f is None:
-        f = dual_fit(qh, pr, prm.fit)
-        _FIT_CACHE[fk] = f
-        if len(_FIT_CACHE) > 4 * _CACHE_MAX:
-            _FIT_CACHE.pop(next(iter(_FIT_CACHE)))
+    f = _fit_for(ts, qh, pr, prm)
     if not f.status.startswith("ok"):
         return "dualfit_failed"
-    lp = build_lp(qh, cv, pr, f, prm)
+    hour = None
+    if prm.hourly_gate == "hour":
+        # the 4 QHs of the clock hour (CET hours start on full UTC hours): their duals decide
+        # whether KS / FS / SwePol are capped for the whole hour (review-3 M1)
+        h0 = ts.replace(minute=0, second=0, microsecond=0)
+        hour = []
+        for k in range(4):
+            t2 = h0 + timedelta(minutes=15 * k)
+            q2 = qh if t2 == ts else load_qh(t2)
+            if q2 is None:
+                continue
+            f2 = f if t2 == ts else _fit_for(t2, q2, prices_at(t2), prm)
+            if f2.status.startswith("ok"):
+                hour.append((q2, f2))
+    lp = build_lp(qh, cv, pr, f, prm, hour=hour)
     p = Prepared(qh, pr, f, cv, lp, QHModel(lp, prm), "+".join(sorted({c.label for c in cv.values()})))
     _CACHE[key] = p
     if len(_CACHE) > _CACHE_MAX:
@@ -162,6 +181,11 @@ def clear_qh(ts_utc, added_mw: dict[str, float] | None = None, *, curves: str = 
         out[f"curtailed_mw_{zl}"] = float(x[cc]) if cc is not None else 0.0
         sp, ll = out[f"spill_lol_{zl}"]
         out[f"spill_flag_{zl}"] = bool(sp > 1e-6 or ll > 1e-6)
+        # review-3 L1: price-taking supply not dispatched = existing 15B supply at <= the bid
+        # backed down + added wind curtailed (relative to full dispatch of both)
+        fc = lp.floor_cols.get(z, [])
+        out[f"displaced_floor_supply_mw_{zl}"] = float(
+            sum(lp.col_hi[j] - x[j] for j in fc)) + out[f"curtailed_mw_{zl}"]
     out["far_absorbed_mw"] = {zf: float(x[j]) for zf, j in lp.far_cols.items()}
     # review-1 M3: exploding row duals
     fbd = np.abs(sol.row_dual[lp.fb_rows]) if len(lp.fb_rows) else np.zeros(1)
