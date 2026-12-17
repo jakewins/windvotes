@@ -13,7 +13,9 @@
 /.claude/
 .venv/
 __pycache__/
-data/raw/
+# data/raw is published via Git LFS; third-party reports are linked from data/raw/README.md, not republished
+data/raw/**/*.pdf
+data/raw/energimyndigheten/*.html
 node_modules/
 
 # site build output
