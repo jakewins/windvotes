@@ -21,22 +21,29 @@ tools/sim-mm/sim_mm.py ...` with `PYTHONPATH=tools/sim-mm`, which is the same co
 and cleared-point files in `work/` are several GB and gitignored; everything is deterministic
 (seeded), so they can be rebuilt. Runtime of the overnight run: see "Runs" below.
 
+**Current state (2026-12-17 overnight re-run, commit e0bc06e):** 126 parks (47 SE4 + 79 SE3,
+rule A), micro-Euphemia after the shadow-price noise fix (15C "Current model"), K = 100 for
+`central_combined` and `central_combined_barseback`, K = 20 for the two neighbour-band runs. The
+other runs in `RUNS` were not re-run and are not in the aggregates (see "Runs").
+
 ## Inputs
 
 - QH grid, actual prices, SE4 parks and their production: exactly data/sim's
   (`household_bill.sim_inputs()`, i.e. `simulate_parks_built`'s own joins and filters):
   6148 QH, 2026-10-11 22:00 UTC to 2026-12-14 23:00 UTC (end exclusive), keyed on the UTC QH
-  start. SE4 park set = data/sim's `excl_uncertain_zone` (50 parks, 8 offshore, 11.51 GW;
+  start. SE4 park set = data/sim's `excl_uncertain_zone` (47 parks, 7 offshore, 11.08 GW;
   **Aurora excluded**, as the page central).
-- SE3 parks: the 96 parks with `counted = true` in `data/vetoed-production-se3-parks.csv`
-  (`overlap.counted` and `in_scope`; 84 onshore + 12 offshore/lake, 20.92 GW). Sylen and Gävle Öst
-  are `in_scope = false` (15A lead decision, pending sign-off) and so are out. Production from
+- SE3 parks: the 79 parks with `counted = true` in `data/vetoed-production-se3-parks.csv`
+  (`overlap.counted` and `in_scope`, after the 2026-12-17 rule-A clean-up; 69 onshore + 10
+  offshore, 18.21 GW; `checks.txt`). Sylen, Gävle Öst and the lake park Vänerhavet are not
+  counted (15A lead decision, pending sign-off) and so are out. Production from
   `data/vetoed-production-se3.pqt` (same keys as the SE4 file; SE4 calibration `LEVEL_CAL`,
   15A central, conservative: it under-predicts the built SE3 fleet by about 22 %).
 - Production case **central** for both zones: onshore × 1, offshore × 1.171
-  (`simulate_parks_built.PRODUCTION_CASES`). The lake park Vänerhavet is `kind = offshore` in its
-  TOML and gets the offshore factor (negligible; review-15d-points L4).
-- Market model: `tools/micro-euphemia` at commit fe5f64d (15C round 3), `ModelParams()` defaults:
+  (`simulate_parks_built.PRODUCTION_CASES`). (The K = 50 run counted the lake park Vänerhavet,
+  `kind = offshore`, with the offshore factor; review-15d-points L4. It is out of the rule-A list.)
+- Market model: `tools/micro-euphemia` at commit 9fd43b9 (15C round 3 plus the shadow-price noise
+  fix and `extra_supply`; the K = 50 run used fe5f64d, before the fix), `ModelParams()` defaults:
   15B supply curves with price-responsive demand (pending sign-off), JAO Nordic flow-based domain
   per QH, responsive neighbours, Konti-Skan / SwePol re-cleared per QH (`hourly_blocks="free"`,
   pending sign-off), added wind bid at −2 EUR/MWh and curtailable there.
@@ -49,10 +56,10 @@ and cleared-point files in `work/` are several GB and gitignored; everything is 
 1. **Build orders (draws).** Same convention as data/sim method 3: a draw is a random permutation
    of the park list; at pct the first m = round-half-up(pct/100 · n) parks are built, so subsets
    are nested across pct (each draw is monotone in pct; common random numbers).
-   - `combined` runs: **one** permutation over the combined list of 146 parks (the 50 SE4 parks in
-     data/sim's order, then the 96 SE3 parks by slug), `numpy.random.default_rng([20261217, 0])`.
-     So pct is the share of *all* 146 parks; the number of SE4 parks built varies by draw (e.g. 18–32
-     at 50 %, median 26; review-15d-points M1). The park list hash is in `checks.txt`.
+   - `combined` runs: **one** permutation over the combined list of 126 parks (the 47 SE4 parks in
+     data/sim's order, then the 79 SE3 parks by slug), `numpy.random.default_rng([20261217, 0])`.
+     So pct is the share of *all* 126 parks; the number of SE4 parks built varies by draw (mean
+     23.3 at 50 %, `n_parks_se4_mean`; review-15d-points M1). The park list hash is in `checks.txt`.
    - `se4_only` runs: **data/sim's own build orders** for `excl_uncertain_zone`
      (`default_rng([20261213, 1])`), the first K of its 2000. `aggregate` checks that all 2000 of
      them reproduce `data/sim/summary.pqt`'s mean SE4 price at every pct (difference 0).
@@ -67,16 +74,17 @@ and cleared-point files in `work/` are several GB and gitignored; everything is 
    In the November bill they keep the actual price under both models (32 of 2880 November QH).
 5. **Anchoring.** The counterfactual price is `actual + (model(pct, draw) − model(0))` per QH and
    zone, so pct 0 reproduces the actual prices exactly, as data/sim does. The model's own baseline
-   error is small (mean +0.10 SE3 / +0.13 SE4 EUR/MWh, |max| SE4 0.77, 15B step grid);
+   error is small (mean +0.09 SE3 / +0.12 SE4 EUR/MWh, |max| SE4 0.66, 15B step grid; `checks.txt`);
    `mean_price_*_raw_model_eur_mwh` in the summary are the unanchored model means (they differ by
-   about 0.1 EUR/MWh; bills by 2–3 kr). Anchoring can put a price slightly below the −2 floor (down
+   about 0.1 EUR/MWh). Anchoring can put a price slightly below the −2 floor (down
    to −2.66 EUR/MWh) where the model's baseline is above actual; harmless for means
    (review-15d-aggregate L3).
 6. **β on the same draws.** For every run, the page rule (β 0.011, uncapped, SE3 fixed) is applied to
    the same draws' added SE4 MW, on the same 6116 QH; in the 32 excluded QH it also keeps the
    actual price (bill, `pct_NNN.pqt`). This is the apples-to-apples comparison; the
    published data/sim numbers (K = 2000, 6148 QH) are shown next to it for reference only. Using
-   the first 50 of 2000 draws shifts the β mean by about 1–2 EUR/MWh (review-15d-points M2).
+   the first 50 of 2000 draws shifted the β mean by about 1–2 EUR/MWh (K = 50 run;
+   review-15d-points M2).
 7. **Statistics** (as data/sim): per QH quantiles across draws; period means are means over draws
    of each draw's period mean (median, p5, p95 also given); **daily max** = per draw the max over
    the local day's QH (Europe/Stockholm), then p5 / p50 / p95 over draws (not the max of per-QH
@@ -99,14 +107,23 @@ and cleared-point files in `work/` are several GB and gitignored; everything is 
 
 ## Runs
 
-`RUNS` in `sim_mm.py`. Central runs K = 50 on the 21-level grid 0, 5, …, 100 (6.15 M points each);
+`RUNS` in `sim_mm.py`. Central runs on the 21-level grid 0, 5, …, 100 (`Run.k` = 50; the current
+files use K = 100 for `central_combined` and `central_combined_barseback`, 12.3 M points each);
 sensitivity runs K = 20 on 0, 10, 25, 50, 75, 100 (0.62 M points each). K is `Run.k` by default;
 `sim-mm points --k K <run>...` overrides it for the named runs and writes
 `work/points_<run>.k.json`, which `run`/`aggregate`/`analyse`/`tools/sim-mm-site` read (a run's K
-is set once, at `points`). **Stale since 2026-12-17:** the SE3 and SE4 park lists changed (rule A, incl. the review-final-2 decision; see
-JOURNAL 2026-12-17 "rule-A clean-up") after these runs; the folder is regenerated by the planned
-K = 200 overnight re-run (commands in that JOURNAL entry). Run status, runtimes and
-which runs are in the aggregates: `checks.txt` and `research/15d-comparison.md` "What was run".
+is set once, at `points`).
+
+**Overnight re-run, 2026-12-17** (after the rule-A clean-up and the shadow-price noise fix; JOURNAL
+2026-12-17): `points --k 100 central_combined central_combined_barseback`, then at `-j 16`
+`central_combined` 2 h 55 min, `central_combined_barseback` 2 h 38 min, `resp_x0.25_combined` +
+`resp_x4_combined` (K = 20) 24 min together; all exit 0, same micro-Euphemia source hash. These
+four runs are the aggregates. The other runs (`central_se4_only`, `se3_only`, `se3fit_combined`,
+`ksfixed_*`, `resp_*_se4_only`) were made on the old 146-park list before the fix and were not
+re-run; their `out_<run>.runtime.json` are moved to `work/stale-pre-ruleA`, so `aggregate` skips
+them, and they are not in `tables.md` / `analysis.md`
+(their K = 50 / K = 20 results are in `research/15d-comparison.md`, historical). Run status and
+checks: `checks.txt`.
 Results: `tables.md`, `analysis.md` (both generated).
 
 **Barsebäck run (step 16, the page's toggle).** `central_combined_barseback` = `central_combined`

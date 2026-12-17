@@ -130,7 +130,10 @@ same as §D9. `fit` warns if a published μ ≥ `MU_NOISE` ever sits on a row wi
 - **Files:** `data/micro-euphemia/validation_15b-dr-r3mu_{baseline,step5cmp}.pqt` and
   `noise_mu_pins_removed.pqt`. Batch = `clear_qh` on 1 200 points (40 affected + 20 random QHs):
   prices within 1.4e-7, 0 status mismatches.
-- sim-mm outputs predate this fix until the next re-run.
+- sim-mm outputs are post-fix since the 2026-12-17 overnight re-run (commit e0bc06e: 126 parks,
+  K = 100 `central_combined` and `central_combined_barseback`, K = 20 neighbour bands; page
+  figures in `research/15d-comparison.md`, dated note at the top). That run cleared 12.3 M points
+  per central run in 2 h 38 min – 2 h 55 min at `-j 16` (about 1 170–1 300 points/s).
 
 Earlier sections (§1–§J) record how the model got here. Superseded parts are marked.
 
@@ -338,6 +341,10 @@ the minimised cost C (adding 1 MW of free injection lowers cost by the price). L
 
 ## E. Parameters (ModelParams / DualFitParams)
 
+*Implementation v1 defaults. Two have since changed (updated 2026-12-17 to match `model.py`):
+`hvdc_gate_tol` and `hourly_blocks`, below. Parameters added later (responsive neighbours,
+`ext_gap`, `link_caps`, `add_bid_eur_mwh`, `extra_supply`, …) are in "Current model" and §H–K.*
+
 | parameter | default | meaning |
 |---|---|---|
 | `clear_qh(curves=…, variant=…, dr=…)` | "auto", "curves", True | "auto" = 15B where the files cover the QH (else stand-in); `variant` = 15B file (`curves_slope_x0.5` …); `dr` = 15B price-responsive demand |
@@ -345,8 +352,8 @@ the minimised cost C (adding 1 MW of free injection lowers cost by the price). L
 | `eps` | 1e-3 €/MWh/MW | tie-break cost |
 | `delta_mw` | 1 | finite-difference step of the price rule |
 | `gate_tol` | 1 €/MWh | external export gate |
-| `hvdc_gate_tol` | 5e-4 €/MWh | HVDC gate |
-| `hourly_blocks` | "fixed" | Konti-Skan + SwePol at NP0; "free" = sensitivity |
+| `hvdc_gate_tol` | 0.1 €/MWh (v1: 5e-4) | HVDC gate: a direction closes if its NP0 gain exceeds this, else a wedge |
+| `hourly_blocks` | "free" (v1: "fixed") | "free": Konti-Skan + SwePol re-clear per QH (central, sign-off pending); "fixed" = at NP0, a sensitivity |
 | `fix_internal_hvdc` | False | True: every internal pair at NP0 |
 | `internal_loss`, `ext_loss` | §2 / fb-conventions §4 | loss factors |
 | `fit.source` | "auto" | "published" μ if cached, else "fit" |

@@ -2401,3 +2401,24 @@ NEEDS SIGN-OFF (16):
 4. **Page scope:** "Vems nej" and the threshold table stay wind-only, as do the day table's column
    headers (the caption carries the scenario). The method paragraph comes last in the method list.
    `daily-max.csv` gains two Barsebäck columns when the block exists.
+
+## 2026-12-17 — Overnight re-run done (K = 100, 126 parks, post-fix) and docs brought up to date
+
+- Run (commit e0bc06e; started 15:51, `-j 16`, K = 100 for both central runs):
+  `central_combined` 2 h 55 min, `central_combined_barseback`
+  2 h 38 min, `resp_x0.25_combined` + `resp_x4_combined` (K = 20) 24 min together; all exit 0, one
+  micro-Euphemia source hash. Model: 126 parks (47 SE4 + 79 SE3, 29.29 GW, rule A), shadow-price
+  noise fix in. The SE4-only / SE3-only / SE3-fitted / KS-fixed runs were not re-run (set aside in
+  `data/sim-mm/work/stale-pre-ruleA`).
+- Export fix (07e9e7b): the mean-daily-max cross-check tolerance went from 0.051 to 0.101 in
+  `tools/export-site-data/export_site_data.py` and `site/tests/check-numbers.mjs`, because both
+  sides are rounded to 0.1 (one rounding step each way is allowed).
+- Headline (`data/sim-mm/summary.csv`): November bill 5 680 kr → 4 560 / 3 540 / 2 450 kr at
+  25 / 50 / 100 % built; with Barsebäck 5 310 / 4 000 / 2 950 / 1 910 kr at 0 / 25 / 50 / 100 %.
+  SE4 mean 211.2 → 154.4 / 106.9 / 59.2 EUR/MWh.
+- Docs updated to this state: data/sim-mm, data/sim-mm-site, data/household (page bill since 15E),
+  tools/sim-mm-site READMEs; dated note with the new figures at the top of
+  research/15d-comparison.md (historical analysis left as is); research/15c-micro-euphemia.md
+  "Current model" (sim-mm now post-fix) and §E (hvdc_gate_tol 0.1, hourly_blocks "free");
+  data/supply-curves/README.md (folds are 7-day blocks from the first day, not calendar weeks).
+  data/sim/README.md is generated and was already rewritten by the run.

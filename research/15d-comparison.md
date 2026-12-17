@@ -5,6 +5,34 @@ convention), tool `tools/sim-mm/`. Generated tables: `data/sim-mm/tables.md`,
 `data/sim-mm/analysis.md`. Reviews: `research/review-15d-points.md`,
 `research/review-15d-aggregate.md`. **Research track: the page and `data/sim/` are unchanged.**
 
+> **Update 2026-12-17 (overnight re-run, commit e0bc06e).** Since step 15E the page uses this
+> model (`central_combined`, via `data/sim-mm-site/`), and the data now differ from the report
+> below: **126 parks** (47 SE4 + 79 SE3, 29.29 GW, rule A; was 146), micro-Euphemia **after the
+> shadow-price noise fix** (15C "Current model"), **K = 100** for `central_combined` and the new
+> `central_combined_barseback` (Barsebäck 1+2, 1 200 MW in SE4, step 16), neighbour bands
+> `resp_x0.25/x4_combined` at K = 20. The SE4-only, SE3-only, SE3-fitted and KS/SP-fixed runs
+> were not re-run; everything below is the historical K = 50, 146-park, pre-fix analysis and is
+> not rewritten. Current figures (`data/sim-mm/summary.csv`, `tables.md`), 0 / 25 / 50 / 100 %
+> built:
+>
+> | | 0 % | 25 % | 50 % | 100 % |
+> |---|---|---|---|---|
+> | built GW SE3 / SE4 (mean) | 0 / 0 | 4.2 / 3.0 | 9.2 / 5.9 | 18.2 / 11.1 |
+> | SE4 mean mm, EUR/MWh | 211.2 | 154.4 | 106.9 | 59.2 |
+> | SE3 mean mm | 139.3 | 101.3 | 68.8 | 37.3 |
+> | SE4 daily max mm (mean of p50) | 301.0 | 254.1 | 191.7 | 128.4 |
+> | expensive QH removed (mm SE3) | 0 % | 28.9 % | 55.3 % | 78.3 % |
+> | Nov bill kr, median (p5–p95) | 5 680 | 4 557 (3 802–5 423) | 3 536 (3 047–4 127) | 2 448 |
+> | Nov bill kr, β same draws | 5 680 | 5 380 | 5 109 | 4 854 |
+> | with Barsebäck: SE4 mean | 188.1 | 124.2 | 81.5 | 42.5 |
+> | with Barsebäck: Nov bill kr | 5 309 | 3 997 | 2 955 | 1 909 |
+>
+> Neighbour band (K = 20, bill vs the central run on the same 20 draws, `site.json`
+> `neighbour_band`): elasticities × 0.25 −222 / −207 / −253 kr, × 4 +125 / +132 / +159 kr at
+> 25 / 50 / 100 %. Validity at 50 %: 48.0 % of points outside 15C's validated range, SE4 near the
+> floor in 28.1 % of QH-draws (`tables.md` flags). Against the K = 50 pre-fix run (table 2 below)
+> the bill moved 4 359 → 4 557 (25 %), 3 578 → 3 536 (50 %), 2 424 → 2 448 kr (100 %).
+
 ## What was run
 
 | run | build | draws K | % grid | points | runtime |

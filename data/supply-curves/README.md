@@ -173,7 +173,8 @@ leaves through the net position in the data. The curve is the zone's local suppl
 to be cleared with an endogenous NP (15C). It must not be read as a price-response estimate on
 its own.
 
-**Out-of-sample curve transfer (`validation.csv`).** 5 folds by calendar week; g, λ and DR are
+**Out-of-sample curve transfer (`validation.csv`).** 5 folds by week, counted in 7-day blocks from the
+first day of the period (2026-10-12, a Monday; fold = block mod 5); g, λ and DR are
 estimated on the training folds, bounds are computed with the test fold masked. For a test QH t,
 the curve anchored at s = t − h is updated with t's observed price-taking supply, demand and NP,
 then solved for p_t. Mean absolute error in EUR/MWh (persistence p_t = p_s in brackets):

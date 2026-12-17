@@ -16,7 +16,7 @@ floor-area scaling to an average-sized villa).
 |---|---|
 | `params.toml` | every model and bill parameter, with source ids (below) or marked ASSUMPTION |
 | `load.pqt` | per QH on the simulation grid where ERA5 exists (2026-10-12 to about 2026-12-08): `ts_utc, temp_c, soil_temp_c` (population-weighted ERA5), `household_kwh, heat_pump_kwh, load_kwh`, `cop_space_heat` (central model) |
-| `bill.csv` | per setup (`page` = rule 0.011, uncapped, the page model since step 14; `capped` = rule 0.011_cap2000; `beta_0.016` = the named sensitivity β 0.016, the step-11 page model) and pct 0..100: November kWh, median load-weighted SE4 price, electricity cost p50/p5/p95/mean over draws, whole bill (p50) |
+| `bill.csv` | per setup (`page` = rule 0.011, uncapped, the page model from step 14 to step 15E; the name is kept; `capped` = rule 0.011_cap2000; `beta_0.016` = the named sensitivity β 0.016, the step-11 page model) and pct 0..100: November kWh, median load-weighted SE4 price, electricity cost p50/p5/p95/mean over draws, whole bill (p50) |
 | `bill_draws.pqt` | per setup (`page`, `capped`, `beta_0.016`), pct and draw (K = 2000): Σ load × price (EUR/MWh·kWh) and the electricity cost, SEK |
 | `sensitivity.csv` | load-model variants, contract types (per-QH / plain monthly average / SE4-consumption-weighted average) and markups |
 | `site.json` | input to tools/export-site-data → site/data/household.json |
@@ -202,7 +202,15 @@ and Ei describes "kvartsprisavtal som ändras var 15:e minut" [EI-KVART]):
   weight by the area's consumption profile (`area_profile`, proxied by eSett SE4
   consumption from data/market-history).
 
-**Counterfactual.** The page model: `data/sim` headline `central_excl` (central production,
+**Page bill since step 15E (2026-12-17).** The page no longer shows this tool's counterfactual
+bill. It shows the micro-Euphemia bill from `data/sim-mm-site/site.json` (`central_combined`:
+126 parks, 47 SE4 + 79 SE3, K = 100; November bill 5 680 kr actual, median 4 557 / 3 536 /
+2 448 kr at 25 / 50 / 100 % built; with Barsebäck 5 309 / 3 997 / 2 955 / 1 909 kr at
+0 / 25 / 50 / 100 %; `data/sim-mm/summary.csv`), computed with this folder's `load.pqt` and
+`params.toml` `[bill]` through `electricity_cost_sek`. The house, its load and the other costs on
+the page still come from here (`site.json`). The β counterfactual below is kept as a comparison.
+
+**Counterfactual (β model; the page model until step 15E).** `data/sim` headline `central_excl` (central production,
 without Aurora, β 0.011 since step 14 (0.016 before), uncapped), K = 2000 nested draws with the simulation's seed and build
 orders. The tool imports `simulate_parks_built` (read_parks, build_orders, subset_matrix,
 reduction, load_base_wind, the constants) and rebuilds its QH grid the same way; it then checks

@@ -31,7 +31,9 @@ Inputs (read only): `data/sim-mm/summary.pqt` and `daily_max.pqt` (rows `run ==
   bill these 32 QH keep the actual price.
 - **Anchoring**: counterfactual price = actual + (model(scenario) − model(baseline)) per QH and
   zone, so the baseline reproduces the actual prices exactly.
-- **Median over draws**: K random nested build orders (`provenance.k_draws`; 50 in the current file, 200 after the planned re-run) over all N parks of the model (146 in the current file; the 2026-12-17 rule-A clean-up removes 20, see JOURNAL); at pct, the first
+- **Median over draws**: K random nested build orders (`provenance.k_draws`; 100 in the current
+  file, from the 2026-12-17 overnight re-run) over all N parks of the model (126 in the current
+  file: 47 SE4 + 79 SE3, 29.29 GW, after the 2026-12-17 rule-A clean-up); at pct, the first
   round-half-up(pct/100 × N) parks of each order are built. Period means are means over draws of
   each draw's mean over the 6116 QH (`_median` = median over draws).
 - **Daily max**: per draw, the max of the anchored price over the local day's used QH
@@ -90,15 +92,15 @@ Inputs (read only): `data/sim-mm/summary.pqt` and `daily_max.pqt` (rows `run ==
   `markup_ore_kwh`, `vat` (from `data/household/params.toml` `[bill]`).
 - `parks`: counts and nameplate GW per zone and total; `slugs_se4`, `slugs_se3`: lists of
   `{slug, nameplate_mw, decided_by, group}` for the parks in the model (SE4: data/sim's
-  `excl_uncertain_zone`, Aurora excluded; SE3: the 96 `counted` parks).
+  `excl_uncertain_zone`, 47 parks, Aurora excluded; SE3: the 79 `counted` parks).
 - `provenance`: `run`, `k_draws`, `repo_commit` (`git rev-parse HEAD` at generation),
   `micro_euphemia_commit` (last commit touching `tools/micro-euphemia`), `sources` (files read, with
   sha256), `generated`, `checks` (the lines below).
 
 ## Checks (the script stops if one fails)
 
-- Refuser groups partition the model's parks (146 until the rule-A clean-up of 2026-12-17; now read
-  from the inputs) by `decided_by`; their n and GW sum to the total.
+- Refuser groups partition the model's parks (126 in the current file, read from the inputs) by
+  `decided_by`; their n and GW sum to the total.
 - Neighbour band: the central bill median at pct 50 recomputed from the cube = `summary.pqt` (1e-6);
   band runs on the same park list as the central run (pct-100 park counts and GW, 1e-9).
 - The refuser runs use the same 6116 QH as `central_combined` (all excluded QH on 2026-11-06).
