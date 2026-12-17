@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead (review-final-2 minor #6): stays counted. Rule A does not apply: the refusal is the MPD Dalarna's (county_board, 2025-06-05, defence grounds), and Sandviken kommun said yes. The refusal is NOT FINAL: the company appealed and the MMD handed the case to the government in November 2025, with no government decision as of 2026-12-17 (final = false). Counted as refused at the time of the analysis; if the government grants the permit, the site is not lost and the park goes out of scope."
 slug = "galmsjomyran"
 name = "Galmsjömyran (OX2 / NAS Projects, formerly Njordr)"
 kind = "onshore"

@@ -54,8 +54,8 @@ supports = ["capacity.nameplate_mw", "capacity.turbine_count", "location.lat", "
 quote = "Energipark Pleione är belägen cirka 37 kilometer öster om Gotland, inom Sveriges ekonomiska zon ... cirka 194 km2 stort. Parkområdet avgränsas av hörnpunkter med koordinater som redovisas i Figur 2, koordinatsystem SWEREF99TM. ... Maximalt antal vindkraftverk 70 stycken ... Uppskattad total installerad effekt 1,05 GW ... Energipark Pleione planeras kunna anslutas till Gotland eller Sveriges fastland"
 
 [[sources]]
-url = "https://www.svk.se/siteassets/om-oss/rapporter/2023/delrapport-1-havsvind-kapacitet-och-punkter2.pdf"
-title = "Ny anslutningsprocess för havsbaserad vindkraft - delrapport. Del 1: Överföringskapacitet och anslutningspunkter på land (Svk 2023/2571, 2023-10-13)"
+url = "https://web.archive.org/web/20260204162453/https://www.svk.se/siteassets/om-oss/rapporter/2023/delrapport-1-havsvind-kapacitet-och-punkter2.pdf"
+title = "Ny anslutningsprocess för havsbaserad vindkraft - delrapport. Del 1: Överföringskapacitet och anslutningspunkter på land (Svk 2023/2571, 2023-10-13) [original svk.se URL returns 404 as of 2026-12-17; Wayback Machine snapshot of 2026-02-04]"
 publisher = "Svenska kraftnät"
 accessed = 2026-12-17
 supports = ["bidding_zone"]

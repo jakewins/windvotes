@@ -96,7 +96,7 @@ quote = "nätanslutningen från landtagningspunkten fram till anslutningspunkten
 
 [[sources]]
 url = "https://www.domstol.se/nyheter/2026/10/dom-i-mal-om-rattsprovning/"
-title = "Dom i mål om rättsprövning (mål 576-25), 2026-10-29"
+title = "Dom i mål om rättsprövning (mål 576-25), 2026-10-29 [the case is Triton's (OX2's rättsprövning, see triton.toml and INDEX.md); cited here only because it says just one of the 13 refused applicants appealed, i.e. not Södra Victoria. The court page names no park; HFD register not searched by party]"
 publisher = "Högsta förvaltningsdomstolen (Sveriges Domstolar)"
 accessed = 2026-12-14
 supports = ["rejection.final", "rejection.notes"]

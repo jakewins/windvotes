@@ -7,6 +7,8 @@ caveats; offshore level is disputed, see below) and PROVISIONAL**. Step 2b is in
 with a TOML use it, all others still come from `data/wind-parks/INDEX.md` (see Capacity).
 The parquet carries the key-value metadata `provisional=true`. Re-run once the TOMLs exist.
 
+**Update 2026-12-17 (rule A, review-final-2).** Regenerated with `--no-fetch`; all 61 parks now come from TOMLs, the pqt and validation CSV are byte-identical, and the parks CSV's `counted` now also requires `in_scope` (as for SE3), so liasjon, taggen, bivatrygg, grindtorpet and sjollen are `counted = false`. Counted now: **48 parks, 16 583 MW** (incl. Aurora 5.5 GW), mean 7 123 MW (CF 0.430). The tables below are older (49 parks, 17.8 GW) and predate these decisions.
+
 ## Files
 
 | file | content |

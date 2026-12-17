@@ -75,8 +75,8 @@ supports = ["location.lat", "location.lon"]
 quote = "Toiminta-alueen koordinaatit ID X Y 1 697321.828 6740570.183 2 689131.482 6742162.815 ... 30 697381.454 6758691.889 ... Koordinaattijärjestelmä: SWEREF99 TM"
 
 [[sources]]
-url = "https://www.svk.se/siteassets/om-oss/rapporter/2023/delrapport-1-havsvind-kapacitet-och-punkter2.pdf"
-title = "Ny anslutningsprocess för havsbaserad vindkraft - delrapport. Del 1: Överföringskapacitet och anslutningspunkter på land (Svk 2023/2571, 2023-10-13)"
+url = "https://web.archive.org/web/20260204162453/https://www.svk.se/siteassets/om-oss/rapporter/2023/delrapport-1-havsvind-kapacitet-och-punkter2.pdf"
+title = "Ny anslutningsprocess för havsbaserad vindkraft - delrapport. Del 1: Överföringskapacitet och anslutningspunkter på land (Svk 2023/2571, 2023-10-13) [original svk.se URL returns 404 as of 2026-12-17; Wayback Machine snapshot of 2026-02-04]"
 publisher = "Svenska kraftnät"
 accessed = 2026-12-17
 supports = ["bidding_zone"]

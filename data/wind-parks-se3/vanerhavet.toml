@@ -1,5 +1,6 @@
 schema_version = 1
-lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): IN, clause (b). Cloudberry's own project page: 'Med anledning av ställningstagandet från Mariestads kommun har vi beslutat att för närvarande pausa projektutvecklingen' (https://www.cloudberry.no/sv/project/vanern, re-read 2026-12-17). The deciding body for Mariestad's spring-2024 position is still unknown, so (a) is not shown."
+in_scope = false
+lead_decision = "2026-12-17 lead: OUT under rule A, user decision 2026-12-17 after review-final-2 (research/review-final-2-sources.md). The deciding Mariestad body is unknown (a 'ställningstagande' in spring 2024, no KS/KF/nämnd decision found), and the developer paused rather than stopped; (b) is not met strictly. Earlier lead note (superseded): 2026-12-17 lead: rule A (user sign-off 2026-12-17): IN, clause (b). Cloudberry's own project page: 'Med anledning av ställningstagandet från Mariestads kommun har vi beslutat att för närvarande pausa projektutvecklingen' (https://www.cloudberry.no/sv/project/vanern, re-read 2026-12-17). The deciding body for Mariestad's spring-2024 position is still unknown, so (a) is not shown."
 slug = "vanerhavet"
 name = "Vindpark Vänerhavet"
 kind = "offshore"

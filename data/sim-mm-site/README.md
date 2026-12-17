@@ -31,7 +31,7 @@ Inputs (read only): `data/sim-mm/summary.pqt` and `daily_max.pqt` (rows `run ==
   bill these 32 QH keep the actual price.
 - **Anchoring**: counterfactual price = actual + (model(scenario) − model(baseline)) per QH and
   zone, so the baseline reproduces the actual prices exactly.
-- **Median over draws**: K random nested build orders (`provenance.k_draws`; 50 in the current file, 200 after the planned re-run) over all N parks of the model (146 in the current file; the 2026-12-17 rule-A clean-up removes 16, see JOURNAL); at pct, the first
+- **Median over draws**: K random nested build orders (`provenance.k_draws`; 50 in the current file, 200 after the planned re-run) over all N parks of the model (146 in the current file; the 2026-12-17 rule-A clean-up removes 20, see JOURNAL); at pct, the first
   round-half-up(pct/100 × N) parks of each order are built. Period means are means over draws of
   each draw's mean over the 6116 QH (`_median` = median over draws).
 - **Daily max**: per draw, the max of the anchored price over the local day's used QH

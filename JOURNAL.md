@@ -2237,3 +2237,31 @@ Lead pass after the user sign-offs above (builder + SE4 checker + adversarial re
   supply-curves build/validate/analyze outputs (14 files) byte-identical.
 - Open: research/15c-micro-euphemia.md section E parameter table is stale (hvdc_gate_tol 5e-4,
   hourly_blocks "fixed"); now that code comments point there, update it or mark it superseded.
+
+## 2026-12-17 — rule A after review-final-2: four more parks out; SE4 production CSV fixed
+
+User decision after `research/review-final-2-sources.md`: drop the four parks that do not meet rule A
+strictly. Each TOML has `in_scope = false` and a `lead_decision` citing "rule A, user decision
+2026-12-17 after review-final-2".
+
+- **SE3:** simpevarp-havsvindpark (800 MW), vanerhavet (500), kranshallarna (190) out. Counted
+  **82 / 19 700 MW -> 79 / 18 210 MW** (onshore 69 / 3 534, offshore + lake 10 / 14 677); 31 TOMLs
+  out of scope.
+- **SE4:** sjollen (240) out. TOML-counted **49 / 16 823 MW -> 48 / 16 583 MW** (incl. Aurora); the
+  model's SE4 set (Aurora excluded) is **47** parks.
+- **Model park set after the re-run: 126 = 47 SE4 + 79 SE3** (was 146; the earlier entry's 130 is
+  superseded). The overnight commands in the 2026-12-17 "rule-A clean-up (15A-3)" entry are unchanged (no command depends on the
+  count); expect `n_parks` 126 in data/sim-mm-site/site.json and on the page.
+- **compute-production** now applies `in_scope` for SE4 too (it did for SE3 only), so
+  `data/vetoed-production-parks.csv` marks liasjon, taggen, bivatrygg, grindtorpet and sjollen
+  `counted = false` (review-final-2 minor #3). Re-ran `--no-fetch` for both zones: the pqt files and
+  validation CSVs are byte-identical; only the parks CSVs' `counted` flags changed. Readers of the
+  model take `counted` from the TOMLs, so nothing else moves.
+- **Minor fixes from review-final-2:** the dead SvK delrapport PDF (5 SE3 offshore TOMLs) now points
+  to the Wayback snapshot of 2026-02-04 (title notes the original 404); sodra-victoria.toml's HFD
+  576-25 source is labelled as Triton's case (cited only because just one applicant appealed);
+  galmsjomyran.toml has a lead_decision: stays counted (MPD refusal, rule A does not apply), refusal
+  not final (with the government since Nov 2025), goes out if granted.
+- INDEX (SE3 regenerated + prose; SE4 lead decisions and totals), production READMEs (headline
+  totals; their by-kind tables are flagged as older) updated. Validators pass; site tests pass on
+  the existing site/data (stale until the re-run, as before).

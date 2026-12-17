@@ -4,7 +4,7 @@ Step 15A in TASK.md. This is the SE3 counterpart of `data/vetoed-production.pqt`
 `tools/compute-production/compute_production.py`:
 `uv run --package compute-production compute-production --zone SE3` (add `--no-fetch` to
 use the raw caches only, or `--validate-only` to run only the fleet validation).
-Status: **built 2026-12-17 from the 122 reviewed TOMLs in `data/wind-parks-se3/`, rebuilt after rule A (82 counted parks, 19 700 MW)** (weather
+Status: **built 2026-12-17 from the 122 reviewed TOMLs in `data/wind-parks-se3/`, rebuilt after rule A (82 counted parks, 19 700 MW) and again after review-final-2 (user decision 2026-12-17: Simpevarp 800, Vänerhavet 500 and Kranshällarna 190 MW out): 79 counted parks, 18 210 MW, mean 7 926 MW (CF 0.435), p0/10/25/50/75/90/100 = 286 / 3 007 / 5 369 / 8 305 / 10 915 / 12 110 / 12 802 MW** (the pqt and validation are byte-identical; only `counted` flags changed). The by-kind and fleet tables below are as of the 82-park build and still need refreshing for the three parks (weather
 from `fetch-weather --zone SE3`; `compute-production --zone SE3 --no-fetch`). Not
 provisional: there is no INDEX fallback. The fleet validation below was first run on
 2026-12-16 and is unchanged in this build.
@@ -116,17 +116,17 @@ The full grid, including the `se4_cal` rows (level = `LEVEL_CAL`), is in
 2026-09-30T22:00Z to 2026-12-15T22:45Z (the same QH as the SE4 files).
 
 **In-scope and overlap handling.**
-- The pqt holds **every** TOML, including the 28 with `in_scope = false` and the 12 overlap
+- The pqt holds **every** TOML, including the 31 with `in_scope = false` and the 12 overlap
   members that are not counted.
 - To use only the counted parks, filter on the parks CSV column `counted`. It equals
   `overlap.counted` (default true) **and** `in_scope` (default true), so
   `in_scope = false` parks always have `counted = false`.
-- The 28 `in_scope = false` parks: sylen, gavle-ost, galleraberget, vastra-tjust, mortsjo,
+- The 31 `in_scope = false` parks: sylen, gavle-ost, galleraberget, vastra-tjust, mortsjo,
   vindasen, algfallet, skottfjallet, uvberget, stormyran, styggtjarnsberget, ingarp, hogsjon,
   ekesbo, and the 14 moved out under rule A on 2026-12-17 (user sign-off; see
   `data/wind-parks-se3/INDEX.md`, "Lead decisions"): stomne, borgvik, tretjarnsberget,
   stora-uvberget, hogaberget, vasterlisa, bjornetjarnsberget, gravlingkullarna, kungbergen,
-  gunnilstorp-tranhult, bjallhogen, lugnasberget, rosberget, vrenninge.
+  gunnilstorp-tranhult, bjallhogen, lugnasberget, rosberget, vrenninge; and 3 more after review-final-2 (user decision 2026-12-17): simpevarp-havsvindpark, vanerhavet, kranshallarna.
 
 **By kind and counted.** All CFs are MW-weighted over the period. The cf_case columns are the
 sim's production cases (onshore × 0.92 / 1.0 / 1.15; offshore × 1.0 / 1.171 / 1.25).

@@ -1,5 +1,6 @@
 schema_version = 1
-lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): IN, clause (b), borderline (largest single exposure, 800 MW). Cloudberry's own project page: 'Projektet inväntar just nu bättre kommunala förutsättningar för att kunna gå vidare med en tillståndsansökan' (https://www.cloudberry.no/sv/project/simpevarp-havsvindpark, re-read 2026-12-17); its news list carries the Oskarshamn and Borgholm 'no' items ('Efter Oskarshamns nej: Vi ser fram emot fortsatt dialog'). The developer ties the halt to the kommuner but does not say the project has stopped; the page status is still 'Samråd inom tillståndsprocessen'. Borgholm KSAU 2023-05-30 § 113 formally avstyrkte (3 of 98 turbines, clause (a)); no formal Oskarshamn KS/KF decision was found (the 95-turbine part rests on the S+M majority statement). Flagged for the user: OUT if (b) requires the developer to say the project stopped."
+in_scope = false
+lead_decision = "2026-12-17 lead: OUT under rule A, user decision 2026-12-17 after review-final-2 (research/review-final-2-sources.md). No formal Oskarshamn KS/KF decision (95 of 98 turbines rest on an S+M majority statement); the developer pauses ('inväntar bättre kommunala förutsättningar') rather than stops, so neither (a) nor (b) is met strictly. Borgholm's KSAU avstyrkan covers only 3 turbines and does not carry the park. Earlier lead note (superseded): 2026-12-17 lead: rule A (user sign-off 2026-12-17): IN, clause (b), borderline (largest single exposure, 800 MW). Cloudberry's own project page: 'Projektet inväntar just nu bättre kommunala förutsättningar för att kunna gå vidare med en tillståndsansökan' (https://www.cloudberry.no/sv/project/simpevarp-havsvindpark, re-read 2026-12-17); its news list carries the Oskarshamn and Borgholm 'no' items ('Efter Oskarshamns nej: Vi ser fram emot fortsatt dialog'). The developer ties the halt to the kommuner but does not say the project has stopped; the page status is still 'Samråd inom tillståndsprocessen'. Borgholm KSAU 2023-05-30 § 113 formally avstyrkte (3 of 98 turbines, clause (a)); no formal Oskarshamn KS/KF decision was found (the 95-turbine part rests on the S+M majority statement). Flagged for the user: OUT if (b) requires the developer to say the project stopped."
 slug = "simpevarp-havsvindpark"
 name = "Simpevarp havsvindpark"
 kind = "offshore"
@@ -56,8 +57,8 @@ supports = ["rejection.decided_by", "capacity.turbine_count"]
 quote = "Borgholm 1 (3) 0 (0) 1 (3) ... Oskarshamn 1 (95) 0 (0) 1 (95)"
 
 [[sources]]
-url = "https://www.svk.se/siteassets/om-oss/rapporter/2023/delrapport-1-havsvind-kapacitet-och-punkter2.pdf"
-title = "Ny anslutningsprocess för havsbaserad vindkraft - delrapport. Del 1: Överföringskapacitet och anslutningspunkter på land (Svk 2023/2571, 2023-10-13)"
+url = "https://web.archive.org/web/20260204162453/https://www.svk.se/siteassets/om-oss/rapporter/2023/delrapport-1-havsvind-kapacitet-och-punkter2.pdf"
+title = "Ny anslutningsprocess för havsbaserad vindkraft - delrapport. Del 1: Överföringskapacitet och anslutningspunkter på land (Svk 2023/2571, 2023-10-13) [original svk.se URL returns 404 as of 2026-12-17; Wayback Machine snapshot of 2026-02-04]"
 publisher = "Svenska kraftnät"
 accessed = 2026-12-17
 supports = ["bidding_zone"]

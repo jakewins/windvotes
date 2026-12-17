@@ -1,7 +1,7 @@
 """Step 4: counterfactual production of the refused SE4 parks -> data/vetoed-production.pqt
 
 One row per (park, QH): ts_utc, slug, production_mw (float32). All parks, counted or
-not (step 6 filters on overlap.counted).
+not (step 6 filters on overlap.counted and in_scope).
 
 Model, per park and QH (see data/vetoed-production.README.md for sources):
   1. hub-height wind from the Open-Meteo IFS 100 m / 200 m pair (data/weather/<slug>.pqt):
@@ -216,8 +216,8 @@ def load_parks(z: Zone) -> list[Park]:
     """TOML where one exists, INDEX.md fallback (PROVISIONAL) for every other INDEX slug.
     Review fix: previously the existence of *any* TOML switched off the INDEX fallback, so a
     partly finished step 2b silently dropped every park without a TOML.
-    SE3: TOMLs only, and in_scope = false parks are written with counted = false (the rule
-    tools/simulate-parks-built applies when it reads the TOMLs)."""
+    SE3: TOMLs only. Both zones: in_scope = false parks are written with counted = false (the
+    rule tools/simulate-parks-built applies when it reads the TOMLs)."""
     parks: list[Park] = []
     for p in sorted(z.parks_dir.glob("*.toml")):
         d = tomllib.loads(p.read_text())
@@ -225,9 +225,9 @@ def load_parks(z: Zone) -> list[Park]:
         if "nameplate_mw" not in cap:
             sys.exit(f"{p.name}: no capacity.nameplate_mw")
         kind = d["kind"]
-        counted = d.get("overlap", {}).get("counted", True)
-        if z.name != "SE4":
-            counted = bool(counted) and d.get("in_scope", True)
+        # both zones: in_scope = false (lead decision) is never counted (SE4 too since 2026-12-17;
+        # before, the SE4 CSV still marked liasjon/taggen/... counted, review-final-2 minor #3)
+        counted = bool(d.get("overlap", {}).get("counted", True)) and d.get("in_scope", True)
         parks.append(Park(d.get("slug", p.stem), kind, float(cap["nameplate_mw"]),
                           float(cap.get("hub_height_m", DEFAULT_HUB_M[kind])), counted, "toml"))
     if not z.index_fallback:

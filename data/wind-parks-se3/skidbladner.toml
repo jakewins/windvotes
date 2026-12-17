@@ -60,8 +60,8 @@ supports = ["location.lat", "location.lon", "rejection.final"]
 quote = "In november 2024 the Government rejected 13 offshore projects in the Baltic Sea and Skidbladner was among those. ... Number of units max 147 st Project area 1400 km² [map data: lat: 58.634039, lng: 19.8065707]"
 
 [[sources]]
-url = "https://www.svk.se/siteassets/om-oss/rapporter/2023/delrapport-1-havsvind-kapacitet-och-punkter2.pdf"
-title = "Ny anslutningsprocess för havsbaserad vindkraft - delrapport. Del 1: Överföringskapacitet och anslutningspunkter på land (Svk 2023/2571, 2023-10-13)"
+url = "https://web.archive.org/web/20260204162453/https://www.svk.se/siteassets/om-oss/rapporter/2023/delrapport-1-havsvind-kapacitet-och-punkter2.pdf"
+title = "Ny anslutningsprocess för havsbaserad vindkraft - delrapport. Del 1: Överföringskapacitet och anslutningspunkter på land (Svk 2023/2571, 2023-10-13) [original svk.se URL returns 404 as of 2026-12-17; Wayback Machine snapshot of 2026-02-04]"
 publisher = "Svenska kraftnät"
 accessed = 2026-12-17
 supports = ["bidding_zone"]
