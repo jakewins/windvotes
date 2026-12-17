@@ -2285,3 +2285,119 @@ strictly. Each TOML has `in_scope = false` and a `lead_decision` citing "rule A,
   - Batch = `clear_qh`.
 - **Details:** research/15c-micro-euphemia.md "Current model" (shadow-price note). sim-mm is not
   re-run here; the overnight re-run picks the fix up.
+
+## 2026-12-17 — Step 16: Barsebäck toggle (model, sim-mm, page)
+
+User request: "What if they hadn't closed Barsebäck?" A toggle next to the slider: Barsebäck
+running (toggle) × wind parks built (slider).
+
+- **Facts** (`data/market/barseback.json`, README line in data/market/README.md): Barsebäck 1 and
+  2 (Kävlinge, SE4; ASEA-Atom BWRs) **600 + 600 MW net** (615 gross each; the "615 MW" often quoted
+  is gross), closed **1999-11-30** and **2005-05-31**. Sources: IAEA PRIS (BARSEBACK-1 id 538,
+  BARSEBACK-2 id 540; the old pris.iaea.org URLs now redirect to pris-stats.iaea.org), SSM decision
+  SSM2019-3585 (quote with both dates), RÅ 2005 not 16 (government decision 2004-12-16 closing B2).
+- **Model** (micro-Euphemia `ModelParams.extra_supply`, CLI `--param extra_supply=SE4:1200:-2`):
+  constant (zone, MW, EUR/MWh) blocks appended to the zone's 15B supply curve. Barsebäck = 1 200 MW
+  in SE4 in every QH (100 % availability, as the user asked: "fully working"), bid at **−2 EUR/MWh**,
+  the 15B price-taking floor where 15B puts existing (SE3) nuclear at its metered output. So it is
+  floor supply: it backs down before added wind (−2 − eps) curtails, exactly like existing nuclear,
+  and counts in `displaced_floor_supply_mw_*`. Default `()` leaves the LP unchanged: batch output
+  bit-identical to HEAD on a 650-point sample. Tests (95 pass): identity at 0 MW / default; per-zone
+  balance and block conservation (block MW = ΔNP + other supply backed down + DR + curtail/spill/lol
+  changes) incl. a curtailing case; the block at −2 equals 1 200 MW of added wind above the floor;
+  batch = clear_qh with the block.
+- **sim-mm:** run `central_combined_barseback` = `central_combined`'s seeded build orders (same `--k`
+  ⇒ same draws) + the block; `Run.anchor = "central_combined"`: price = actual + (model with
+  Barsebäck at pct − model without at 0), so its pct 0 is Barsebäck alone. `aggregate` reads the
+  anchor's pct-0 prices from `work/out_central_combined.pqt` (checks: one zero-wind point per QH,
+  same ok QHs); `summary.pqt` gains `anchor`. `analyse` skips the run. Dry run of points → run →
+  aggregate → sim-mm-site on a 50-QH slice (K = 3) passes.
+- **sim-mm-site:** optional `barseback` block in site.json (by_pct, daily_max p50/p5/p95), only if
+  the run is in summary.pqt; stops unless same pct grid, k_draws and build orders as central and
+  mean SE4 ≤ central at every pct. Refuser ("Vems nej") and threshold tables stay wind-only.
+  Review fixes (adversarial, no High): `run` writes the params and a micro-Euphemia source hash to
+  `runtime.json`, and `aggregate` stops unless the anchored run and its anchor share both (a model
+  change between the two runs would otherwise land in "the Barsebäck effect"); a named
+  `aggregate` list gets the anchor added (summary.pqt is rewritten); the β columns of the anchored
+  run are NaN; the site's added-MW tolerance is 1e-6 and its "not above central" tolerance 1e-3;
+  `extra_supply` rejects malformed entries and bids below −2 (near_floor/curve_floor read the curve
+  minimum); `anchor_model` scans only pct 0; the tests check dispatch (full above −2), two zones,
+  errors, and batch = clear_qh for curtailed/displaced MW too.
+- **Preview** (50 QH: 40 random November + 9 other + 2026-12-04 16:45 local; 6 draws; pct 0/50/100;
+  `-j 6`; bill = actual + the sampled November load-weighted price change scaled to the month, so
+  rough). SE4 mean over the sample (actual 254.4 EUR/MWh):
+
+  | pct | wind only | + Barsebäck | Dec 4 16:45 (actual 745.8) wind / +B | Nov bill wind / +B (actual 5 680 kr) |
+  |---|---|---|---|---|
+  | 0 % | 254.4 | 234.1 (−20) | 746 / 716 | 5 680 / ≈ 5 170 (−510) |
+  | 50 % | 167.7 | 133.5 (−34 more) | 621 / 558 | ≈ 3 790 / ≈ 3 140 (−650 more) |
+  | 100 % | 99.6 | 59.2 (−40 more) | 102 / −2 | ≈ 2 670 / ≈ 1 730 |
+
+  Barsebäck alone lowers SE4 by about 8 % over the sample; with wind it lowers it further, by more
+  in EUR/MWh (more QHs where SE4 is otherwise import-limited become floor-bound). Sampling noise is
+  large (40 November QH); the overnight run gives the real numbers. Clearing cost per point is the
+  same as central (18.6 vs 17.9 s for 650 points).
+- **Page** (builder + adversarial reviewer): checkbox `role="switch"` "Om Barsebäck hade varit
+  igång" next to the slider, js-only, default OFF, rendered only when sim.json has a `barseback`
+  block (none in the current site/data: the toggle and the method paragraph are absent today and
+  appear with the next export). Key templates take a second state `{S}` ("" or "barseback/"):
+  hero bill, bill detail (saving vs the actual bill), daily chart (bars + SE3 line; the actual line
+  and the y axis are fixed across states) and daily table follow the toggle; "Vems nej", the
+  threshold table and the slider label stay wind-only. Method paragraph "Barsebäck." from
+  market.json facts (MW, start and closure years). Tests: check-numbers / no-js / client-smoke
+  cover both states at every pct when the block exists; `tests/barseback-fixture.mjs` exercises
+  the ON path now with a synthetic block in a temp copy (site/data and _site hashed unchanged).
+- Commits: 9fd43b9 (model, sim-mm, sim-mm-site, facts), ff9286c (page, export, tests).
+
+### Overnight re-run, superseding the commands in the "rule-A clean-up (15A-3)" entry (repo root; venv python)
+
+    # 1. data/sim (beta, K = 2000; sim-mm's beta_check compares against it) and data/household
+    nice .venv/bin/python tools/simulate-parks-built/simulate_parks_built.py
+    nice .venv/bin/python tools/household-bill/household_bill.py --no-fetch
+    # 2. set aside the stale runs that are not re-run (aggregate/analyse skip unfinished runs)
+    mkdir -p data/sim-mm/work/stale-pre-ruleA
+    for r in central_se4_only se3_only se3fit_combined ksfixed_combined resp_x0.25_se4_only \
+             resp_x4_se4_only ksfixed_se4_only smoke_combined; do
+      [ -f data/sim-mm/work/out_$r.runtime.json ] && mv data/sim-mm/work/out_$r.runtime.json data/sim-mm/work/stale-pre-ruleA/
+    done
+    # 3. points: central and Barsebäck with the SAME K (same draws; sim-mm-site stops otherwise)
+    export PYTHONPATH=tools/sim-mm
+    .venv/bin/python tools/sim-mm/sim_mm.py points --k 200 central_combined central_combined_barseback
+    .venv/bin/python tools/sim-mm/sim_mm.py points resp_x0.25_combined resp_x4_combined
+    # 4. clear: central FIRST (the Barsebäck run is anchored on it); no model-code change in
+    #    between (aggregate checks the micro-Euphemia source hash of both runs)
+    .venv/bin/python tools/sim-mm/sim_mm.py run central_combined -j 16              # ~6 h
+    .venv/bin/python tools/sim-mm/sim_mm.py run central_combined_barseback -j 16    # ~6 h
+    .venv/bin/python tools/sim-mm/sim_mm.py run resp_x0.25_combined -j 16           # ~18 min
+    .venv/bin/python tools/sim-mm/sim_mm.py run resp_x4_combined -j 16              # ~18 min
+    # 5. aggregate + analyse (two K = 200 cubes, one at a time: ~6-8 GB peak each)
+    .venv/bin/python tools/sim-mm/sim_mm.py aggregate central_combined central_combined_barseback \
+        resp_x0.25_combined resp_x4_combined
+    .venv/bin/python tools/sim-mm/sim_mm.py analyse
+    # 6. page extract (incl. the 5 refuser points, ~13 min) and page data, build, tests
+    .venv/bin/python tools/sim-mm-site/sim_mm_site.py --rerun
+    .venv/bin/python tools/export-site-data/export_site_data.py --no-fetch
+    cd site && npm run build && npm test
+
+  **Runtime at K = 200: about 13 h** (central 6 h + Barsebäck 6 h + bands 0.6 h + data/sim,
+  aggregate, sim-mm-site, export ~0.7 h; central K = 50 took 92 min at -j 16 and the Barsebäck
+  run costs the same per point). **Too long for one night.** Alternative: **K = 100 for both**
+  (`points --k 100 central_combined central_combined_barseback`, same first 100 draws) ≈ 7.3 h;
+  or K = 200 over two nights (night 1: steps 1-4 up to and incl. central; night 2: the Barsebäck
+  run, bands and steps 5-6; do not change tools/micro-euphemia in between).
+  After the run: the toggle and the method paragraph appear on the page with the export; the
+  `README`/K = 50 / 146-park figures listed in the earlier entry still need updating.
+
+NEEDS SIGN-OFF (16):
+1. **Modelling choice:** Barsebäck at 100 % availability (1 200 MW net every QH, as asked) and bid
+   at −2 EUR/MWh (15B's floor, like existing nuclear), so it backs down before added wind is
+   curtailed. Upper bound; the method says so.
+2. **K for the overnight run:** K = 200 for both runs (~13 h, two nights) or K = 100 for both
+   (~7.3 h, one night).
+3. **Copy to proofread** (in `_todo_proofread`): toggle label "Om Barsebäck hade varit igång"
+   ("i drift" is an option), the method paragraph "Barsebäck.", and the hidden scenario phrases
+   in the hero bill, bill detail ("om också Barsebäck hade varit igång"), daily caption, legends
+   and chart description.
+4. **Page scope:** "Vems nej" and the threshold table stay wind-only, as do the day table's column
+   headers (the caption carries the scenario). The method paragraph comes last in the method list.
+   `daily-max.csv` gains two Barsebäck columns when the block exists.
