@@ -6,6 +6,7 @@
 <title>{{ str.title }}</title>
 <meta name="description" content="{{ str.description }}">
 <meta name="color-scheme" content="light dark">
+{% if d.sim.provisional %}<meta name="robots" content="noindex">{% endif %}
 <link rel="stylesheet" href="css/site.css">
 <script>document.documentElement.classList.add("js")</script>
 </head>
