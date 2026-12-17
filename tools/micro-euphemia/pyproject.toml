@@ -1,0 +1,27 @@
+[project]
+name = "micro-euphemia"
+version = "0.1.0"
+description = "Step 15C: SE3+SE4 market clearing under the JAO Nordic flow-based domain"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.27",
+    "numpy>=2.0",
+    "polars>=1.0",
+    "pyarrow>=17",
+    "scipy>=1.13",
+    "highspy>=1.7",
+]
+
+[project.scripts]
+micro-euphemia-fetch-prices = "micro_euphemia.fetch_prices:main"
+micro-euphemia-validate = "micro_euphemia.validate:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["micro_euphemia"]

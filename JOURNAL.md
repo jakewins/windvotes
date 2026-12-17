@@ -1745,6 +1745,40 @@ goes into this journal under "NEEDS SIGN-OFF".
 - Common starting list: every VBK project area with ELID SE3 that is not built (478 areas; of
   which 73 avslagen, 5 överklagad, 289 "inte aktuellt", many pre-2014).
 
+## 2026-12-17 — 15C: micro-Euphemia started (lieutenant)
+
+- Design v0 in research/15c-micro-euphemia.md: per-QH welfare LP; SE3/SE4 on supply curves
+  (15B, or a labelled stand-in until 15B delivers); all other Nordic zones and the 9 external
+  HVDC hubs as price-taking **absorb-only** sinks (they may only lower their NP) at
+  dual-consistent values (fitted π, μ on the binding rows; v = min(observed, implied));
+  external-hub export gated when the far side pays more than the Nordic implied price
+  (a constraint outside the Nordic domain binds); internal HVDC pairs as directed flows with
+  losses measured from JAO netpos (KS 2.5 %, SK 2.9 %, SB 1.8 %, FS/SWL 0; ΣNP = 0 to 4e-5 MW).
+  Prices by the ±1 MW welfare-difference midpoint rule. Sensitivity: absorption caps
+  ∞/1000/250/0 MW per neighbour (0 = all other NPs fixed).
+- New data: `data/micro-euphemia/prices_allzones.pqt` (Nord Pool data portal for the 12 Nordic
+  zones + DE, LT, PL, EE, NL; energy-charts for days outside Nord Pool's rolling window, which
+  now starts after 2026-10-14).
+- Agents: core builder (LP, dual fit, stand-in curves, validation harness), FB-conventions
+  specialist (slack/PTDF, RAM, FBI, HVDC losses and ramping). Then a batch engine and two
+  hard FB review rounds.
+
+## 2026-12-17 — 15C: FB conventions settled; note for 15B
+
+- research/15c-fb-conventions.md (FB specialist): zone-to-slack PTDFs, hub NP + = into the AC
+  grid; **two synchronous-area balances** (DK1 area and Nordic area each sum to 0), not one;
+  `ram` is final (no 70 % minRAM in the Nordic CCR); plain FB (non-intuitive allowed); the
+  domain is hourly (4 QHs identical). JAO's published CNEC shadow prices
+  (`fbDomainShadowPrice`) reproduce SE2/SE3/SE4 prices to 0.009 €/MWh, so the model uses them
+  as its duals (the fit is the fallback); cached in data/raw/jao/shadowprice_<day>.json.gz.
+  External losses: Baltic Cable 2.4 %, NordLink 3.1 %, NorNed 3.2 % (Nordic end); the €1–3
+  SE4–DE gaps on an idle Baltic Cable are the loss band. Konti-Skan and SwePol trade in
+  hourly blocks with ramp limits: fixed at observed in the central case.
+- **For 15B (from 15C's check of the preliminary curves):** the observed point sits on a step
+  corner or within one 5-€ grid step, so a step-curve clearing at the observed NP misses
+  p_obs by mean 0.5–1.3, max 5 €/MWh. Suggest making the observed point the middle of a step
+  priced exactly p_obs (split that step); then the baseline is exact.
+
 ## 2026-12-17 — 15B: SE3/SE4 supply curves (ask ladders) for micro-Euphemia
 
 - **Real curves:**
@@ -1791,6 +1825,7 @@ NEEDS SIGN-OFF:
    test of these curves. Price and licence are unknown; ask marketdata.sales@epexspot.com.
 4. **Licence of derived fuel and UMM inputs.** `costs.csv` cites EEX and THE averages, and
    `umm_*` are Nord Pool UMM extracts. Both are committed in `data/supply-curves/inputs/`.
+
 ## 2026-12-17 — 15A: market inputs and tools committed; index merged; TOMLs in progress
 
 - **Market inputs (f0519a8, reviewed, research/review-15a-market.md).** New `tools/fetch-market-se3`:
@@ -1867,3 +1902,17 @@ NEEDS SIGN-OFF:
 5. **Näsudden Öst** net 24 MW vs gross 33.6 MW.
 6. **No aggregate remainder:** the onshore inventory names 4.9 GW counted vs 13b's 7.3 GW
    aggregate estimate; we did not add an unnamed-remainder row.
+
+## 2026-12-17 — 15C: core model built (unreviewed)
+
+- tools/micro-euphemia (fbdata, shadowprices, dualfit, curves, model, api, validate; 32 tests).
+  Published JAO shadow prices reproduce all 12 Nordic zone prices to ≤ 0.0075 €/MWh on all
+  7204 QH, so they are the model's duals. Two area balances, external/internal HVDC losses,
+  Konti-Skan + SwePol fixed (hourly blocks), absorb-only neighbours at fixed prices.
+- Baseline (added = 0, 6116 QH): stand-in exact; 15B curves (with DR) price error mean
+  +0.24/+0.31 €/MWh SE3/SE4 (max 2.5; curve grid, not network), NPs and all hub flows exact.
+- With added wind, fixed-price neighbours dominate: dNP_SE4/da ≈ 0.89 (history 0.63–0.81),
+  SE3 price *rises* with SE4 wind at peaks (+75 €/MWh at 11-09 +1 GW; data say it falls),
+  caps ∞→0 move results by hundreds of €/MWh. Median added SE4 MW to spread ≤ 10: 2.5 GW
+  (step-5 300 MW; step-14 β 6.4 GW). Next: review round 1, price-responsive neighbours, batch
+  engine.
