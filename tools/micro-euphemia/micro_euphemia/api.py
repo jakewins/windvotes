@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 import numpy as np
 
 from . import curves as C
-from .dualfit import DualFit, fit as dual_fit
+from .dualfit import MU_NOISE, DualFit, fit as dual_fit
 from .fbdata import ABSORBERS, EXTERNAL, FREE_ZONES, HUB_IDX, QH, UTC, load_qh
 from .model import LPMatrices, ModelParams, QHModel, build_lp
 from .prices import prices_at
@@ -149,7 +149,7 @@ def clear_qh(ts_utc, added_mw: dict[str, float] | None = None, *, curves: str = 
                       "resid": f.resid, "hvdc_kkt_viol": f.hvdc_kkt_viol, "stage1": f.stage1,
                       "stage2": f.stage2, "n_binding_np0": int(f.binding.sum()),
                       "binding_np0": sorted(((qh.names[k], float(f.mu[k]))
-                                             for k in np.flatnonzero(f.mu > 1e-6)),
+                                             for k in np.flatnonzero(f.mu > MU_NOISE)),
                                             key=lambda t: -t[1])}
     out["circulation_fixed"] = list(p.model.fixed_circulation)
     for z in FREE_ZONES:

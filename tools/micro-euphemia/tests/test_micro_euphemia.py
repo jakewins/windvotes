@@ -326,3 +326,27 @@ def test_cli_exits_nonzero_on_failed_rows(tmp_path):
     bad = subprocess.run([sys.executable, "-m", "micro_euphemia.batch", str(inp), str(out), "-j", "1",
                           "--curves", "standin", "--param", "resp_scale=x"], capture_output=True)
     assert bad.returncode != 0
+
+
+def test_noise_shadow_price_does_not_pin_slack_rows():
+    """JAO publishes mu ~1e-8 on rows with GW of headroom; the dual fit must not use them and the LP
+    must keep their margin (review-final-4 E4: SNITT_4AC got fitted mu 0.008, was pinned, and
+    12-03 07:45 at +2 GW SE4 cleared at -2 EUR/MWh)."""
+    from micro_euphemia.dualfit import MU_NOISE
+    from micro_euphemia.fbdata import cet_day
+    from micro_euphemia.shadowprices import load_shadow_prices
+    ts = datetime(2026, 12, 3, 7, 45, tzinfo=UTC)
+    p = prepare(ts)
+    raw = load_shadow_prices(cet_day(ts))[ts]
+    mu_raw = np.array([raw.get(r, 0.0) for r in p.qh.mrids])
+    noise = (mu_raw > 0) & (mu_raw < MU_NOISE) & (p.qh.margin > 50)
+    assert "SVK_SNITT_4AC (SE4>SE3)" in {p.qh.names[k] for k in np.flatnonzero(noise)}
+    ub = p.lp.row_hi[p.lp.fb_rows]
+    assert np.all(p.fit.mu[noise] == 0.0)
+    assert np.allclose(ub[noise], p.qh.margin[noise])
+    assert np.all(ub[p.fit.mu > MU_NOISE] == 0.0)
+    assert np.all(ub[mu_raw >= MU_NOISE] == 0.0)
+    r0 = clear_qh(ts, {})
+    assert abs(r0["price_se4"] - r0["p_obs_se4"]) < 1.0
+    r2 = clear_qh(ts, {"SE4": 2000.0})
+    assert r2["price_se4"] > 100.0, r2["price_se4"]

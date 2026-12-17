@@ -10,7 +10,7 @@ import numpy as np
 from scipy.sparse import coo_matrix
 
 from .curves import P_CAP, P_FLOOR, ZoneCurve
-from .dualfit import DualFit, DualFitParams
+from .dualfit import MU_NOISE, DualFit, DualFitParams
 from .links import is_out, realised_caps
 from .fbdata import (ABSORBERS, AREA_MASK, AREAS, EXTERNAL, EXTERNAL_LOSS, FREE_ZONES, HOURLY_BLOCKS,
                      HUB_IDX, HUBS, INTERNAL_LOSS, INTERNAL_PAIRS, QH)
@@ -197,7 +197,7 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
         return r
 
     m = np.maximum(qh.margin, 0.0)
-    m[fit.mu > 1e-9] = 0.0
+    m[fit.mu > MU_NOISE] = 0.0
     fb_rows = []
     for k in range(len(qh.names)):
         nz = np.flatnonzero(qh.ptdf[k])

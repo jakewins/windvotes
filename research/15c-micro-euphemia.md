@@ -97,7 +97,33 @@ observed point (added wind = 0) is reproduced exactly: net positions, hub flows,
   - **elasticity `resp_scale` ×0.25 … ×4 (headline)**, ×0.5 … ×2 (inner);
   - `hourly_blocks=fixed`;
   - `ext_gap=cap`.
-- Headline numbers: §K.
+- Headline numbers: §K (pre-fix; see the shadow-price note below for the post-fix values).
+
+**Shadow-price noise fix (2026-12-17, review-final-4 E4).** JAO publishes solver-noise μ on
+rows far from binding. Over all 6 116 QHs, the published μ > 0 split cleanly: 38 367 rows (948 QHs) have
+1e-10 ≤ μ ≤ 1.24e-7 (margins up to 14 GW, median 820 MW), and 42 514 rows have μ ≥ 3.27e-5
+(|margin| ≤ 3e-5 MW). Nothing lies in between. The old code put every μ > 0 row into the dual fit's
+binding set. Most got a fitted μ of 0 and stayed unpinned. But in 587 QHs the fit used 590 of them
+as free dual variables: fitted μ up to 0.31 €, mostly SVK_SNITT_4/4AC, 585 with margin > 50 MW,
+median 2.9 GW. The LP then pinned those rows at zero headroom, which froze the SE3–SE4 flows.
+Example: at 12-03 07:45, +2 GW SE4 cleared at −2 €/MWh; it now clears at 300 (345 at +0). Now
+`dualfit.MU_NOISE = 1e-6`: a published μ below it counts as 0, and only fitted μ above it pins a
+row (`model.py`; also the `binding_np0` output). Every pinned row now has margin ≤ 0.92 MW, the
+same as §D9. `fit` warns if a published μ ≥ `MU_NOISE` ever sits on a row with margin > τ
+(none in the period).
+- **Baseline (6 116 QHs):** NPs and hub flows unchanged (≤ 3e-9 MW). Prices changed in 562 QHs
+  (SE4 520, SE3 337), by at most 0.70 €/MWh (SE4). Most moved closer to observed (SE4 mean |err|
+  0.129 → 0.125); 13 got worse by > 0.05 €/MWh (max 0.18).
+- **300 expensive QHs (§K2 set):**
+  - mean dSE4 at +0.5/1/2/3 GW: −11.3/−25.5/−52.4/−86.8 → −10.5/−25.0/−50.5/−83.2;
+  - mean dSE3: −4.0/−9.2/−20.7/−36.7 → −4.0/−9.3/−21.2/−37.9;
+  - MW to spread ≤ 10, p10/p50/p90: 868/3 511/6 008 → 889/3 755/6 120;
+  - expensive QHs removed at +1/2/3 GW: 13/24/40 % → 12/23/37 %;
+  - 15 of 300 QHs move by > 1 €/MWh at +3 GW.
+- **Files:** `data/micro-euphemia/validation_15b-dr-r3mu_{baseline,step5cmp}.pqt` and
+  `noise_mu_pins_removed.pqt`. Batch = `clear_qh` on 1 200 points (40 affected + 20 random QHs):
+  prices within 1.4e-7, 0 status mismatches.
+- sim-mm outputs predate this fix until the next re-run.
 
 Earlier sections (§1–§J) record how the model got here. Superseded parts are marked.
 
@@ -285,7 +311,7 @@ the minimised cost C (adding 1 MW of free injection lowers cost by the price). L
 7. **Spill and loss-of-load columns** in SE3/SE4 at −500 / 4000 €/MWh (harmonised SDAC limits)
    keep the LP feasible for any added_mw.
 8. **Margins clipped at 0** (NP0 is feasible to −3e-5 MW) so Δ = 0 is always feasible.
-9. **Rows that carry μ > 0 are made exactly binding** (margin set to 0 in the LP; moves RAM
+9. **Rows that carry μ > `MU_NOISE` (1e-6; see the shadow-price note under "Current model") are made exactly binding** (margin set to 0 in the LP; moves RAM
    by ≤ τ = 1 MW, and in practice ≤ 0.01 MW with published μ). Without this the fitted duals
    are not a certificate of NP0: a row at 0.4 MW margin with μ > 0 lets the LP shift tens of
    MW of NP when the PTDF difference is small. Found in the stand-in baseline (2026-12-09

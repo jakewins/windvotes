@@ -2265,3 +2265,23 @@ strictly. Each TOML has `in_scope = false` and a `lead_decision` citing "rule A,
 - INDEX (SE3 regenerated + prose; SE4 lead decisions and totals), production READMEs (headline
   totals; their by-kind tables are flagged as older) updated. Validators pass; site tests pass on
   the existing site/data (stale until the re-run, as before).
+
+## 2026-12-17 — micro-Euphemia: shadow-price noise no longer pins slack FB rows (review-final-4 E4)
+
+- **Bug.** JAO publishes noise μ (1e-10 to 1.24e-7) on rows with up to 14 GW of headroom. The dual
+  fit put these rows in its binding set. In 587 QHs it gave 590 of them a real fitted μ (up to
+  0.31 €, mostly SVK_SNITT_4/4AC), and `model.py` then pinned them at zero margin. Example: 12-03
+  07:45 at +2 GW SE4 cleared at −2 €/MWh; it now clears at 300 (345 at +0).
+- **Rule.** `dualfit.MU_NOISE = 1e-6`. The published μ distribution has an empty gap between
+  1.24e-7 and 3.27e-5 (6 116 QHs). Every real μ sits at |margin| ≤ 3e-5 MW. A published μ below the
+  threshold counts as 0, and the LP pins only rows with fitted μ above it. The `binding_np0`
+  output uses the same constant. Every pinned row now has margin ≤ 0.92 MW. `fit` warns if a real μ ever sits on a slack row.
+  Regression test added. Independent review: accept; minor doc fixes and the warning applied.
+- **Effect.**
+  - Baseline: NPs and flows unchanged; prices within 0.7 €/MWh, slightly closer to observed.
+  - 300 expensive QHs, mean dSE4 at +1/+2/+3 GW: −25.5/−52.4/−86.8 → −25.0/−50.5/−83.2.
+  - Median MW to spread ≤ 10: 3 511 → 3 755.
+  - Reviewer's 400-QH sample: reproduced exactly.
+  - Batch = `clear_qh`.
+- **Details:** research/15c-micro-euphemia.md "Current model" (shadow-price note). sim-mm is not
+  re-run here; the overnight re-run picks the fix up.

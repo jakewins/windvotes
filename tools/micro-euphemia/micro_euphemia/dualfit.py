@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -10,6 +11,10 @@ from scipy.sparse import csr_matrix
 
 from .fbdata import (AREA_OF, EXTERNAL, EXTERNAL_LOSS, FREE_ZONES, HUB_IDX, HUBS, INTERNAL_LOSS,
                      INTERNAL_PAIRS, QH, ZONES, cet_day)
+
+# Published mu below this is Euphemia solver noise (all 38 k such rows <= 1.3e-7, margins to 14 GW);
+# real mu >= 3.2e-5 at |margin| <= 3e-5 MW (6 116 QH; research/15c-micro-euphemia.md §D9).
+MU_NOISE = 1e-6
 
 
 @dataclass
@@ -54,7 +59,9 @@ def published_mu(qh: QH) -> np.ndarray | None:
     m = day.get(qh.ts_utc) if day else None
     if not m:
         return None
-    return np.array([m.get(r, 0.0) for r in qh.mrids])
+    mu = np.array([m.get(r, 0.0) for r in qh.mrids])
+    mu[mu < MU_NOISE] = 0.0
+    return mu
 
 
 class _Terms:
@@ -80,6 +87,10 @@ def fit(qh: QH, prices: dict[str, float | None], prm: DualFitParams | None = Non
                        np.nan, "no_published_mu", "published")
     binding = qh.margin <= prm.tau_mw
     if mu_pub is not None:
+        slack = (mu_pub > 0) & ~binding
+        if slack.any():
+            warnings.warn(f"{qh.ts_utc}: published mu >= MU_NOISE on {slack.sum()} rows with margin > "
+                          f"tau (max {qh.margin[slack].max():.1f} MW); they will be pinned")
         binding |= mu_pub > 0
     B = np.flatnonzero(binding)
     nb = len(B)
