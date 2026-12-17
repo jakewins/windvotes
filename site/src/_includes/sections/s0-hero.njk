@@ -13,6 +13,11 @@
       <input id="pct" type="range" min="0" max="100" step="{{ d.sim.pct_step }}" value="{{ state0.P }}"
              aria-valuetext="">
       <div class="ticks" aria-hidden="true">{% for p in [0, 25, 50, 75, 100] %}<span>{% num "sim#pct/" + p, "pctpt" %}</span>{% endfor %}</div>
+      {#- Step 16 (lead 2026-12-17): "what if Barsebäck were still running", only when the data
+          have the run (sim.barseback); the prerender is OFF. #}
+      {%- if d.sim.barseback %}
+      <p class="toggle"><input id="bb" type="checkbox" role="switch" autocomplete="off" disabled aria-controls="reactive daily-box daily-table"> <label for="bb">{{ str.barseback_toggle }}</label></p>
+      {%- endif %}
     </div>
     <p class="no-js-only">{{ "bill_nojs" | t | safe }}</p>
     <p class="bill-detail">{{ "bill_detail" | t | safe }}</p>
@@ -24,9 +29,9 @@
       {% daily %}
       <figcaption>
         <ul class="legend">
-          <li><span class="sw sw-bar"></span>{{ str.legend_bars }}</li>
+          <li><span class="sw sw-bar"></span>{{ "legend_bars" | t | safe }}</li>
           <li><span class="sw sw-actual"></span>{{ str.legend_actual }}</li>
-          <li><span class="sw sw-se3"></span>{{ str.legend_se3 }}</li>
+          <li><span class="sw sw-se3"></span>{{ "legend_se3" | t | safe }}</li>
         </ul>
         <p class="note">{{ "daily_se3_note" | t | safe }}</p>
         <details class="daily-data">

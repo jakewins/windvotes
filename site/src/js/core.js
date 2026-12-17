@@ -3,8 +3,9 @@
 //
 // A data key is "file#path/to/value": `file` is a JSON file in site/data without ".json",
 // the path is "/"-separated (keys such as "0.020" contain dots). A key template may hold {P},
-// the slider's pct (a key of the per-pct objects in sim.json/household.json); the client
-// substitutes it when the reader moves the slider.
+// the slider's pct (a key of the per-pct objects in sim.json/household.json), and {S}, the
+// scenario path prefix (step 16): "" (wind only) or "barseback/" (the Barsebäck toggle, the
+// `barseback` blocks of sim.json/household.json); the client substitutes both on input.
 
 const LOCALE = { sv: "sv-SE", en: "en-GB" };
 
@@ -22,7 +23,7 @@ export function resolve(data, key) {
 }
 
 export function fillKey(tpl, state) {
-  return tpl.replace(/\{(P)\}/g, (_, k) => {
+  return tpl.replace(/\{(P|S)\}/g, (_, k) => {
     const v = state[k];
     if (v === undefined || v === null) throw new Error(`key template ${tpl} needs state.${k}`);
     return String(v);

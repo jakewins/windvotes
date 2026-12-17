@@ -1,17 +1,20 @@
 // The built HTML must carry the story without JS (plan 5), plus basic static a11y checks.
 // Step 7e: the daily-max price chart is the only figure (heatmap, effect, map come later).
 import fs from "node:fs";
+import path from "node:path";
 import { dailyChart } from "../src/js/charts/daily.js";
 import { dailyLabels } from "../eleventy.config.js";
 import { priceFactorOf } from "../src/js/core.js";
+import { DATA_DIR, OUT_DIR } from "./paths.mjs";
 
 const ROOT = new URL("../", import.meta.url);
-const html = fs.readFileSync(new URL("_site/index.html", ROOT), "utf8");
-const css = fs.readFileSync(new URL("_site/css/site.css", ROOT), "utf8");
-const parks = JSON.parse(fs.readFileSync(new URL("data/parks.json", ROOT), "utf8"));
-const sim = JSON.parse(fs.readFileSync(new URL("data/sim.json", ROOT), "utf8"));
+const html = fs.readFileSync(path.join(OUT_DIR, "index.html"), "utf8");
+const css = fs.readFileSync(path.join(OUT_DIR, "css/site.css"), "utf8");
+const readData = (f) => JSON.parse(fs.readFileSync(path.join(DATA_DIR, `${f}.json`), "utf8"));
+const parks = readData("parks");
+const sim = readData("sim");
 const str = JSON.parse(fs.readFileSync(new URL("src/strings/sv.json", ROOT), "utf8"));
-const display = JSON.parse(fs.readFileSync(new URL("data/display.json", ROOT), "utf8"));
+const display = readData("display");
 const errors = [];
 const fail = (m) => errors.push(m);
 const count = (re) => (html.match(re) || []).length;
@@ -45,10 +48,10 @@ if (!/<desc[^>]*>[^<]*kr\/kWh[^<]*med moms[^<]*<\/desc>/.test(svg)) fail("daily 
 if (/<desc[^>]*>[^<]*(öre\/kWh|dagar)[^<]*<\/desc>/.test(svg)) fail("daily chart description still has the days-lower clause");
 // the data table fallback: one row per day, the counterfactual column follows the slider
 const table = (html.match(/<table class="daily">[\s\S]*?<\/table>/) || [""])[0];
-if ((table.match(/data-kt="sim#daily_max\/p50\/\{P\}\/\d+"/g) || []).length !== dm.n_days) fail("daily table lacks a live row per day");
+if ((table.match(/data-kt="sim#\{S\}daily_max\/p50\/\{P\}\/\d+"/g) || []).length !== dm.n_days) fail("daily table lacks a live row per day");
 if ((table.match(/data-k="sim#daily_max\/actual_se4\/\d+"/g) || []).length !== dm.n_days) fail("daily table lacks the actual price per day");
 // step 15E: the SE3 column follows the slider too (SE3 parks are built and SE3 prices move)
-if ((table.match(/data-kt="sim#daily_max\/se3_p50\/\{P\}\/\d+"/g) || []).length !== dm.n_days) fail("daily table's SE3 column does not follow the slider");
+if ((table.match(/data-kt="sim#\{S\}daily_max\/se3_p50\/\{P\}\/\d+"/g) || []).length !== dm.n_days) fail("daily table's SE3 column does not follow the slider");
 // and the chart's SE3 line is the SE3 p50 at the prerendered pct, not the actual SE3
 if (!svg.includes('<path class="se3"') || dm.se3_p50[P0].every((v, i) => v === dm.actual_se3[i])) fail("SE3 line is missing or does not move at the prerendered pct");
 if ((table.match(/data-fmt="krkwh"/g) || []).length !== 3 * dm.n_days) fail("daily table cells are not all in kr/kWh");
@@ -115,6 +118,24 @@ if (!/<svg class="chart daily-chart" role="img" aria-labelledby="daily-d"/.test(
 if (!method.includes('data-k="household#eur_sek"') || !/snitt för november/.test(method)) fail("method lacks the November bill's own rate");
 if (/data-k="sim#(variants|hero_central|method_compare|beta_sensitivity|observed_se4_wind_max_mw)|data-k="wind-spread#|data-k="household#sensitivity/.test(html)) fail("the page still shows a beta-model number");
 
+// step 16: the Barsebäck toggle. Rendered only when sim.json has the run; JS-only like the slider;
+// the prerender is its OFF state (wind-only numbers, scenario phrases hidden). Without the run
+// the page carries no trace of it.
+{ const block = hero.slice(hero.indexOf('<div class="js-only">'), hero.indexOf('<p class="no-js-only">'));
+  const phrases = [...html.matchAll(/<span data-show-s="([^"]*)"( hidden)?[^>]*>/g)];
+  if (sim.barseback) {
+    const inp = (block.match(/<input id="bb"[^>]*>/) || [""])[0];
+    if (!inp) fail("the Barsebäck toggle is not inside the slider's js-only block");
+    if (!/type="checkbox"/.test(inp) || !/role="switch"/.test(inp) || /\schecked\b/.test(inp) || !/\sdisabled\b/.test(inp)) fail(`the Barsebäck toggle is not an unchecked switch, disabled until the data load: ${inp}`);
+    if (!/<label for="bb">Om Barsebäck hade varit igång<\/label>/.test(block)) fail("the Barsebäck toggle lacks its visible label");
+    if (!billHero.includes('data-kt="household#{S}electricity_cost_kr/{P}"') || !detail.includes('data-kt="household#{S}saving_kr/{P}"')) fail("the bill does not follow the toggle");
+    if (!phrases.length || phrases.some((m) => m[1] !== "barseback/" || !m[2])) fail("scenario phrases are missing or not hidden in the prerender");
+    if (!/<strong>Barsebäck\.<\/strong>[^<]*<span data-k="sim#pct\/0"[\s\S]*?<span data-k="market#barseback\/net_mw_total"/.test(method)) fail("method lacks the Barsebäck paragraph with its MW");
+    for (const i of [0, 1]) for (const k of ["commercial_operation_year", "shutdown_year"]) if (!method.includes(`data-k="market#barseback/units/${i}/${k}"`)) fail(`method lacks Barsebäck ${i + 1}'s ${k}`);
+  } else {
+    if (/id="bb"|Barsebäck/.test(html) || phrases.length) fail("the page mentions Barsebäck or carries scenario phrases, but sim.json has no barseback block");
+  } }
+
 // parks table: all rows present in the HTML (hidden only by JS-dependent CSS)
 const rows = count(/<tr[^>]*data-search=/g);
 if (rows !== parks.parks.length) fail(`parks table has ${rows} rows, parks.json has ${parks.parks.length}`);
@@ -159,7 +180,7 @@ if (!/prefers-color-scheme: dark/.test(css)) fail("no dark mode");
 // local links and downloads resolve
 for (const m of html.matchAll(/(?:href|src)="([^"#:]+)"/g)) {
   const p = m[1];
-  if (!fs.existsSync(new URL(`_site/${p}`, ROOT))) fail(`broken local link ${p}`);
+  if (!fs.existsSync(path.join(OUT_DIR, p))) fail(`broken local link ${p}`);
 }
 for (const m of html.matchAll(/href="#([^"]+)"/g)) {
   if (!ids.includes(m[1])) fail(`broken anchor #${m[1]}`);

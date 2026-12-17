@@ -35,8 +35,17 @@ function fill(tpl, vals) {
   return tpl.replace(/\{(\w+)\}/g, (_, k) => vals[k]);
 }
 
+// step 16: the scenario prefix S ("" or "barseback/") picks the block the bars and the SE3 line
+// come from; days, the actual line and the axis (which covers both) stay sim.daily_max.
+export function scenarioDailyMax(sim, S = "") {
+  if (!S) return sim.daily_max;
+  const b = sim[S.replace(/\/$/, "")];
+  if (!b || !b.daily_max) throw new Error(`dailyChart: no scenario ${S} in sim.json`);
+  return b.daily_max;
+}
+
 export function dailyChart(sim, opts) {
-  const { pct, lang = "sv", labels, showSe3 = true, priceFactor: pf } = opts;
+  const { pct, lang = "sv", labels, showSe3 = true, priceFactor: pf, scenario: S = "" } = opts;
   if (!(typeof pf === "number" && pf > 0)) throw new Error("dailyChart needs opts.priceFactor (priceFactorOf(data): display.json fx.eur_sek x (1 + vat.rate))");
   const kr = (v) => format(v, "krkwh", lang, pf);
   const dm = sim.daily_max;
@@ -55,9 +64,11 @@ export function dailyChart(sim, opts) {
   const gap = bw >= 5 ? 1 : 0.5;
   const sx = (i) => M.left + i * bw;
   const sy = (v) => M.top + (1 - Math.max(0, v) / max) * h;
-  const bars = dm.p50[pct];
-  const se3 = dm.se3_p50[pct];
-  if (!bars || !se3) throw new Error(`dailyChart: no data at pct ${pct} (grid ${Object.keys(dm.p50)})`);
+  const sc = scenarioDailyMax(sim, S);
+  const bb = S ? labels.bb : "";
+  const bars = sc.p50[pct];
+  const se3 = sc.se3_p50[pct];
+  if (!bars || !se3) throw new Error(`dailyChart: no data at pct ${pct} (grid ${Object.keys(sc.p50)})`);
 
   const parts = [];
   for (let i = 0; i * step <= maxKr + 1e-9; i++) {
@@ -78,7 +89,7 @@ export function dailyChart(sim, opts) {
   bars.forEach((v, i) => {
     const y = sy(v);
     const tip = fill(labels.bar, {
-      day: dayLabel(dm.days[i], lang), v: kr(v),
+      day: dayLabel(dm.days[i], lang), v: kr(v), bb,
       actual: kr(dm.actual_se4[i]), se3: kr(se3[i]),
     });
     parts.push(`<rect class="bar" x="${(sx(i) + gap / 2).toFixed(2)}" y="${y.toFixed(1)}" width="${Math.max(0.5, bw - gap).toFixed(2)}" height="${(M.top + h - y).toFixed(1)}"><title>${escapeHtml(tip)}</title></rect>`);
@@ -94,7 +105,7 @@ export function dailyChart(sim, opts) {
 
   const title = escapeHtml(labels.title);
   const desc = escapeHtml(fill(labels.desc, {
-    pct: format(pct, "pctpt", lang), mean: kr(dm.mean_p50[pct]),
+    pct: format(pct, "pctpt", lang), mean: kr(sc.mean_p50[pct]), bb,
     actual: kr(dm.mean_actual_se4),
   }));
   // the image is named by its description only: the visible h3 above (#daily-h) already names
@@ -104,14 +115,14 @@ export function dailyChart(sim, opts) {
 }
 
 // The chart as a table (accessible fallback, and readable without JS). The counterfactual
-// column follows the slider (data-kt). `captionHtml` is an already expanded copy string (it
+// columns follow the slider and the scenario toggle (data-kt). `captionHtml` is an already expanded copy string (it
 // carries a live pct span), so it is not escaped here.
 export function dailyTable(data, state, labels, lang = "sv", captionHtml = escapeHtml(labels.title)) {
   const rows = data.sim.daily_max.days.map((_, i) =>
     `<tr><th scope="row">${numberSpan(data, `sim#daily_max/days/${i}`, "date_dm", state, lang)}</th>` +
     `<td class="num">${numberSpan(data, `sim#daily_max/actual_se4/${i}`, "krkwh", state, lang)}</td>` +
-    `<td class="num">${numberSpan(data, `sim#daily_max/p50/{P}/${i}`, "krkwh", state, lang)}</td>` +
-    `<td class="num">${numberSpan(data, `sim#daily_max/se3_p50/{P}/${i}`, "krkwh", state, lang)}</td></tr>`);
+    `<td class="num">${numberSpan(data, `sim#{S}daily_max/p50/{P}/${i}`, "krkwh", state, lang)}</td>` +
+    `<td class="num">${numberSpan(data, `sim#{S}daily_max/se3_p50/{P}/${i}`, "krkwh", state, lang)}</td></tr>`);
   const th = labels.th.map((c, i) => `<th scope="col"${i ? ' class="num"' : ""}>${escapeHtml(c)}</th>`).join("");
   return `<table class="daily"><caption>${captionHtml}</caption><thead><tr>${th}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
 }

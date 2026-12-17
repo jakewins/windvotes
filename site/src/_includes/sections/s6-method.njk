@@ -5,6 +5,9 @@
     {%- for m in str.method %}
     <p>{{ m | tx | safe }}</p>
     {%- endfor %}
+    {%- if d.sim.barseback %}
+    <p>{{ "method_barseback" | t | safe }}</p>
+    {%- endif %}
     <h3>{{ str.thr_h }}</h3>
     <p>{{ str.thr_note | tx | safe }}</p>
     <div class="table-wrap">

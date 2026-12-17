@@ -2,31 +2,45 @@
 // tools/export-site-data) through the shared helpers in src/js/core.js, so the prerendered
 // HTML and the client use the same formatting and the same data keys.
 import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { expand, numberSpan, escapeHtml, format, priceFactorOf } from "./src/js/core.js";
 import { dailyChart, dailyTable } from "./src/js/charts/daily.js";
 
 // display.json (editorial pass 4/5): the EUR/SEK rate and the VAT for showing prices in kr/kWh incl. VAT
 const DATA_FILES = ["sim", "market", "parks", "household", "manifest", "display"];
 const LANGS = ["sv"]; // en comes in 7d-2
+// tests/barseback-fixture.mjs builds from a temporary data dir into a temporary output dir
+// (synthetic data must never reach site/data or site/_site)
+const SITE_DIR = path.dirname(fileURLToPath(import.meta.url));
+export const DATA_DIR = path.resolve(SITE_DIR, process.env.SITE_DATA_DIR || "data");
+const OUT_DIR = path.resolve(SITE_DIR, process.env.SITE_OUT_DIR || "_site");
 
 function readJson(p) {
   return JSON.parse(fs.readFileSync(new URL(p, import.meta.url), "utf8"));
 }
 
-export function loadData() {
-  return Object.fromEntries(DATA_FILES.map((f) => [f, readJson(`./data/${f}.json`)]));
+export function loadData(dir = DATA_DIR) {
+  return Object.fromEntries(DATA_FILES.map((f) => [f, JSON.parse(fs.readFileSync(path.join(dir, `${f}.json`), "utf8"))]));
 }
 
 // Step 15E: the page shows one model (micro-Euphemia, sim.model); only the slider (P, the %
 // of all refused parks in SE3 and SE4 built, on sim.pct_grid) changes. The prerendered state is
 // 50 % (user, 2026-12-17).
+// Step 16: S is the scenario prefix, "" = wind only; the prerender is the toggle's OFF state.
 export function initialState(sim) {
   if (!sim.pct_grid.includes(50)) throw new Error("sim.pct_grid lacks 50");
-  return { P: 50 };
+  return { P: 50, S: "" };
 }
 
 export function dailyLabels(str) {
-  return { title: str.daily_title, y: str.daily_y, desc: str.daily_desc, bar: str.daily_bar, th: str.daily_th };
+  return { title: str.daily_title, y: str.daily_y, desc: str.daily_desc, bar: str.daily_bar, th: str.daily_th, bb: str.daily_bb };
+}
+
+// scenario phrases (<span data-show-s="barseback/" hidden>…</span> in copy) are dropped when the
+// data have no Barsebäck block, so the page carries no toggle text at all
+export function dropScenarioPhrases(html, data) {
+  return data.sim.barseback ? html : html.replace(/<span data-show-s="[^"]*" hidden[^>]*>[^<]*<\/span>/g, "");
 }
 
 export default function (eleventyConfig) {
@@ -44,10 +58,10 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("t", (key, lang = "sv") => {
     const s = strings[lang][key];
     if (typeof s !== "string") throw new Error(`no string ${lang}.${key}`);
-    return expand(s, data, state0, lang);
+    return dropScenarioPhrases(expand(s, data, state0, lang), data);
   });
   // {{ someString | tx }}: the same for strings taken from arrays (objections, method).
-  eleventyConfig.addFilter("tx", (s, lang = "sv") => expand(s, data, state0, lang));
+  eleventyConfig.addFilter("tx", (s, lang = "sv") => dropScenarioPhrases(expand(s, data, state0, lang), data));
   eleventyConfig.addFilter("json", (v) => JSON.stringify(v).replace(/</g, "\\u003c"));
   // {% num "parks#parks/3/mw_sim", "mw" %}
   eleventyConfig.addShortcode("num", (key, fmt, lang = "sv") => numberSpan(data, key, fmt, state0, lang));
@@ -62,17 +76,17 @@ export default function (eleventyConfig) {
   eleventyConfig.addShortcode("dailytable", (arg) => {
     const lang = langOf(arg);
     return dailyTable(data, state0, dailyLabels(strings[lang]), lang,
-      expand(strings[lang].daily_table_caption, data, state0, lang));
+      dropScenarioPhrases(expand(strings[lang].daily_table_caption, data, state0, lang), data));
   });
 
-  eleventyConfig.addPassthroughCopy({ data: "data" });
+  eleventyConfig.addPassthroughCopy({ [path.relative(process.cwd(), DATA_DIR) || "."]: "data" });
   eleventyConfig.addPassthroughCopy({ "src/js": "js" });
   eleventyConfig.addPassthroughCopy({ "src/css": "css" });
-  eleventyConfig.addWatchTarget("./data/");
+  eleventyConfig.addWatchTarget(DATA_DIR);
   eleventyConfig.addWatchTarget("./src/strings/");
 
   return {
-    dir: { input: "src", output: "_site", includes: "_includes", data: "_data" },
+    dir: { input: "src", output: path.relative(process.cwd(), OUT_DIR), includes: "_includes", data: "_data" },
     templateFormats: ["njk"],
     htmlTemplateEngine: "njk",
   };

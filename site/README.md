@@ -59,6 +59,15 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
   (`axis_max_eur_mwh`). Each bar has a `<title>` tooltip; the `<details>` table under the chart
   is the accessible / no-JS fallback, and its SE4 and SE3 columns follow the slider. Daily
   maxima are over the QH the model covers (2026-11-06 has 64; see data/sim-mm-site/README.md).
+- **Barsebäck toggle (step 16).** A switch under the slider, "Om Barsebäck hade varit
+  igång": the second reader state `S`, a key prefix (`""` wind only, `"barseback/"`), so a
+  template such as `household#{S}electricity_cost_kr/{P}` reads `household.barseback…` when on.
+  The hero bill, the bill detail, the chart (bars and SE3 line; `dailyChart(..., { scenario })`)
+  and the day table follow it; the slider label, Vems nej? and the threshold table stay wind
+  only. Copy phrases that apply only when on are `<span data-show-s="barseback/" hidden>` (the
+  client toggles `hidden`). The toggle, these phrases and the method paragraph "Barsebäck." are
+  rendered only when `sim.json` has `barseback` (sim-mm run `central_combined_barseback`); the
+  prerender is the OFF state. The y axis covers both states.
 - **Vems nej?** (`s0b-refusers.njk`): for municipalities, courts and county boards, and the
   government, the number of parks (SE3 + SE4), GW and the change of the mean SE4 price vs the
   actual if all of that group's parks had been built (one micro-Euphemia run per group,
@@ -102,7 +111,15 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
     tests/no-js.mjs           prerendered daily chart (byte-equal to dailyChart at 50 %, one
                               labelled bar per day, actual line), the day table, hero numbers and
                               single model, assumption line, Vems nej?, all park rows, static a11y
-    tests/client-smoke.mjs    every slider state 0..100 resolves and renders at 280–720 px
+    tests/client-smoke.mjs    every slider state 0..100 resolves and renders at 280–720 px, at
+                              both toggle states when sim.json has `barseback` (bill with
+                              Barsebäck <= wind-only, same y axis); else no toggle on the page
+    tests/barseback-fixture.mjs  until the real run exists: copies site/data to a temp dir, adds
+                              a synthetic barseback block (wind-only minus a constant), builds
+                              into a temp dir (SITE_DATA_DIR / SITE_OUT_DIR, read by
+                              eleventy.config.js and tests/paths.mjs) and runs the three tests
+                              on it; site/data and _site are not touched (KEEP=1 keeps the
+                              temp dir); skipped once site/data has the real block
 
 URLs are relative (`data/…`, `js/…`), so the build works at any path prefix.
 

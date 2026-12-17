@@ -1,7 +1,8 @@
 // Client: slider, chart re-render at real width, parks table.
 // The page is fully prerendered; this only makes it interactive. One model (step 15E:
-// micro-Euphemia), so the slider (P, % of all refused parks in SE3 and SE4, on sim.pct_grid) is
-// the only reader state.
+// micro-Euphemia), so the slider (P, % of all refused parks in SE3 and SE4, on sim.pct_grid) and
+// the Barsebäck toggle (S, step 16: "" or "barseback/", only when sim.json has `barseback`) are
+// the reader state.
 import { resolve, fillKey, format, priceFactorOf } from "./core.js";
 import { dailyChart } from "./charts/daily.js";
 
@@ -19,10 +20,15 @@ function updateSpans(root = document) {
   }
 }
 
+// scenario phrases in the copy (data-show-s): shown only in their scenario
+function updatePhrases(root = document) {
+  for (const el of root.querySelectorAll("[data-show-s]")) el.hidden = el.dataset.showS !== state.S;
+}
+
 function renderChart() {
   const box = document.getElementById("daily-box");
   const width = Math.min(box.parentElement.clientWidth, 720);
-  box.innerHTML = dailyChart(data.sim, { pct: state.P, width, lang, labels, priceFactor: priceFactorOf(data) });
+  box.innerHTML = dailyChart(data.sim, { pct: state.P, scenario: state.S, width, lang, labels, priceFactor: priceFactorOf(data) });
 }
 
 function valueText() {
@@ -40,6 +46,7 @@ function update() {
     // the live region is updated only after input pauses (plan M6)
     live.setAttribute("aria-live", "off");
     updateSpans();
+    updatePhrases();
     renderChart();
     slider.setAttribute("aria-valuetext", valueText());
     clearTimeout(liveTimer);
@@ -68,6 +75,19 @@ async function initSlider() {
     return g.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a), g[0]);
   };
   slider.addEventListener("input", () => { state.P = snap(Number(slider.value)); update(); });
+  // step 16: the Barsebäck toggle; the prerender is the OFF state
+  const bb = document.getElementById("bb");
+  if (bb) {
+    if (!data.sim.barseback || !data.household.barseback) {
+      bb.closest(".toggle").hidden = true;
+    } else {
+      // prerendered disabled (OFF) until the data are here; a restored checked state is honoured
+      const onToggle = () => { state.S = bb.checked ? "barseback/" : ""; update(); };
+      bb.addEventListener("change", onToggle);
+      bb.disabled = false;
+      if (bb.checked) onToggle();
+    }
+  }
   // re-render at the container width (plan H6)
   let t = 0;
   new ResizeObserver(() => { clearTimeout(t); t = setTimeout(renderChart, 150); })
