@@ -29,5 +29,40 @@
   "installed_as_of": "2026-01-01",
   "installed_source": "Svenska kraftnät, Kraftbalansen på den svenska elmarknaden, rapport vår 2026, Tabell 3 (installerad effekt per elområde, januari 2026), p. 16 (39), row Kärnkraft, column SE3. Table source: Energiföretagen Sverige and Svenska kraftnät.",
   "installed_url": "https://www.svk.se/49aa58/siteassets/om-oss/rapporter/2026/kraftbalansen-pa-den-svenska-elmarknaden-rapport-var-2026.pdf"
+ },
+ "barseback": {
+  "zone": "SE4",
+  "net_mw_total": 1200,
+  "units": [
+   {
+    "name": "Barsebäck 1",
+    "net_mw": 600,
+    "shutdown": "1999-11-30",
+    "shutdown_year": 1999,
+    "commercial_operation_year": 1975
+   },
+   {
+    "name": "Barsebäck 2",
+    "net_mw": 600,
+    "shutdown": "2005-05-31",
+    "shutdown_year": 2005,
+    "commercial_operation_year": 1977
+   }
+  ],
+  "source": "data/market/barseback.json",
+  "sources": [
+   {
+    "source": "IAEA PRIS (PRIS Analytics), reactors BARSEBACK-1 (id 538) and BARSEBACK-2 (id 540): netElectricalCapacity 600, grossElectricalCapacity 615, commercialDate, shutdownDate",
+    "url": "https://pris-stats.iaea.org/reactor/reactors-by-code/SE"
+   },
+   {
+    "source": "Strålsäkerhetsmyndigheten, beslut SSM2019-3585 (2019-12-06), 'Godkännande av NoR-SAR för Barsebäck 1 och 2': \"Reaktorn Barsebäck 1 är slutlig avställd sedan 30 november 1999 och reaktorn Barsebäck 2 sedan 31 maj 2005.\"",
+    "url": "https://www.stralsakerhetsmyndigheten.se/contentassets/2e734607167e42979ee14e581de10da1/beslut-om-godkannande-av-nor-sar-for-barseback-1-och-2.pdf"
+   },
+   {
+    "source": "RÅ 2005 not 16 (Regeringsrätten)",
+    "url": "https://lagen.nu/dom/ra/2005/not/16"
+   }
+  ]
  }
 }

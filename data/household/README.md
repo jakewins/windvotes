@@ -263,7 +263,7 @@ extraction); RB-FX, SCB-POP and the ERA5 data are fetched by the tool itself.
 
 <!-- results:start (written by tools/household-bill) -->
 
-Last run: 2026-12-16 (37 s). Population weights (SCB 2024):
+Last run: 2026-12-17 (32 s). Population weights (SCB 2024):
 Malmo 365 644, Helsingborg 152 091, Lund 131 590, Kristianstad 86 379, Karlskrona 66 301, Vaxjo 98 334, Halmstad 106 084, Kalmar 72 704.
 
 ### November 2026 bill (page model: central production, without Aurora, β 0.011, uncapped; median over 2000 draws)
@@ -271,10 +271,10 @@ Malmo 365 644, Helsingborg 152 091, Lund 131 590, Kristianstad 86 379, Karlskron
 | built | parks | Nov kWh | load-weighted SE4 €/MWh (p50) | electricity cost kr (p50) | vs actual | p5–p95 kr | whole bill kr (p50) | capped 2.0 GW: electricity kr (p50) | β 0.016 (sensitivity): electricity kr (p50) |
 |---|---|---|---|---|---|---|---|---|---|
 | 0 % | 0 | 1666 | 239.4 | 5 680 | +0.0 % | 5 680–5 680 | 7 852 | 5 680 | 5 680 |
-| 25 % | 13 | 1666 | 226.5 | 5 382 | -5.2 % | 5 102–5 634 | 7 554 | 5 494 | 5 259 |
-| 50 % | 25 | 1666 | 216.1 | 5 141 | -9.5 % | 4 921–5 449 | 7 313 | 5 443 | 4 978 |
-| 75 % | 38 | 1666 | 207.7 | 4 948 | -12.9 % | 4 852–5 155 | 7 120 | 5 419 | 4 810 |
-| 100 % | 50 | 1666 | 203.1 | 4 840 | -14.8 % | 4 840–4 840 | 7 012 | 5 409 | 4 735 |
+| 25 % | 12 | 1666 | 227.0 | 5 393 | -5.0 % | 5 105–5 644 | 7 565 | 5 497 | 5 272 |
+| 50 % | 24 | 1666 | 215.9 | 5 137 | -9.6 % | 4 921–5 468 | 7 308 | 5 443 | 4 973 |
+| 75 % | 35 | 1666 | 208.4 | 4 964 | -12.6 % | 4 860–5 193 | 7 135 | 5 421 | 4 821 |
+| 100 % | 47 | 1666 | 203.4 | 4 848 | -14.6 % | 4 848–4 848 | 7 020 | 5 411 | 4 741 |
 
 - November: 1666 kWh (439 household, 1227 heat pump; mean space-heat COP 3.12).
 - Actual SE4 November: plain mean 238.2 €/MWh, load-weighted
@@ -313,22 +313,22 @@ ground-source statistic's house).
 
 | load model | heat pump | heat calibrated from | house m² | heat 2024 kWh | el 2024 kWh | Nov share of 2024 | SPF (heat/el) | Nov 2026 kWh | cost 0 % kr | cost 50 % kr | 50 % vs 0 % | 100 % vs 0 % |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| central | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 14194 | 10.0 % | 3.01 | 1666 | 5 680 | 5 141 | -9.5 % | -14.8 % |
-| balance_temp_13C | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26078 | 14167 | 10.1 % | 2.96 | 1714 | 5 835 | 5 278 | -9.5 % | -14.9 % |
-| balance_temp_17C | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 27102 | 14225 | 9.9 % | 3.06 | 1619 | 5 526 | 5 005 | -9.4 % | -14.7 % |
-| dhw_share_0.15 | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 27081 | 14301 | 10.2 % | 3.03 | 1711 | 5 829 | 5 275 | -9.5 % | -14.8 % |
-| dhw_share_0.3 | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 25706 | 13991 | 9.8 % | 2.98 | 1580 | 5 396 | 4 887 | -9.4 % | -14.7 % |
-| heat_pump_ground_radiator | ground_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 13040 | 9.0 % | 3.46 | 1342 | 4 589 | 4 154 | -9.5 % | -14.7 % |
-| heat_pump_air_water_floor | air_water_floor | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 13358 | 9.9 % | 3.33 | 1532 | 5 233 | 4 739 | -9.4 % | -14.7 % |
-| heat_pump_air_water_radiator_backup | air_water_radiator_backup | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 14256 | 10.0 % | 2.99 | 1666 | 5 680 | 5 141 | -9.5 % | -14.8 % |
-| calibration_total_12000_kwh | air_water_radiator | ground_radiator 12000 kWh 186.5 m2 | 157.3 | 19404 | 11802 | 9.8 % | 3.01 | 1334 | 4 566 | 4 135 | -9.4 % | -14.7 % |
-| household_5654_kwh | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 25739 | 14203 | 10.0 % | 3.01 | 1650 | 5 632 | 5 099 | -9.5 % | -14.8 % |
-| elvarme_v_direct | air_water_radiator | air_water_radiator 14437 kWh 148.7 m2 | 148.7 | 27474 | 14437 | 10.1 % | 3.01 | 1702 | 5 801 | 5 250 | -9.5 % | -14.8 % |
-| ground_source_in_combination | air_water_radiator | ground_radiator 15587 kWh 192.7 m2 | 157.3 | 28919 | 14962 | 10.1 % | 3.01 | 1772 | 6 038 | 5 464 | -9.5 % | -14.8 % |
-| house_186m2_step12b | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 186.5 | 31546 | 15834 | 10.2 % | 3.01 | 1893 | 6 444 | 5 831 | -9.5 % | -14.8 % |
-| ground_source_186m2_step12 | ground_radiator | ground_radiator 14466 kWh 186.5 m2 | 186.5 | 31546 | 14466 | 9.0 % | 3.46 | 1510 | 5 150 | 4 661 | -9.5 % | -14.8 % |
-| flat_household_shape | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 14194 | 10.0 % | 3.01 | 1666 | 5 605 | 5 067 | -9.6 % | -14.9 % |
-| daily_mean_temperature | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26594 | 14171 | 10.2 % | 3.02 | 1695 | 5 799 | 5 252 | -9.4 % | -14.7 % |
+| central | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 14194 | 10.0 % | 3.01 | 1666 | 5 680 | 5 137 | -9.6 % | -14.6 % |
+| balance_temp_13C | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26078 | 14167 | 10.1 % | 2.96 | 1714 | 5 835 | 5 274 | -9.6 % | -14.7 % |
+| balance_temp_17C | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 27102 | 14225 | 9.9 % | 3.06 | 1619 | 5 526 | 5 001 | -9.5 % | -14.6 % |
+| dhw_share_0.15 | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 27081 | 14301 | 10.2 % | 3.03 | 1711 | 5 829 | 5 271 | -9.6 % | -14.7 % |
+| dhw_share_0.3 | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 25706 | 13991 | 9.8 % | 2.98 | 1580 | 5 396 | 4 883 | -9.5 % | -14.6 % |
+| heat_pump_ground_radiator | ground_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 13040 | 9.0 % | 3.46 | 1342 | 4 589 | 4 151 | -9.5 % | -14.6 % |
+| heat_pump_air_water_floor | air_water_floor | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 13358 | 9.9 % | 3.33 | 1532 | 5 233 | 4 735 | -9.5 % | -14.6 % |
+| heat_pump_air_water_radiator_backup | air_water_radiator_backup | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 14256 | 10.0 % | 2.99 | 1666 | 5 680 | 5 137 | -9.6 % | -14.6 % |
+| calibration_total_12000_kwh | air_water_radiator | ground_radiator 12000 kWh 186.5 m2 | 157.3 | 19404 | 11802 | 9.8 % | 3.01 | 1334 | 4 566 | 4 132 | -9.5 % | -14.6 % |
+| household_5654_kwh | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 25739 | 14203 | 10.0 % | 3.01 | 1650 | 5 632 | 5 095 | -9.5 % | -14.6 % |
+| elvarme_v_direct | air_water_radiator | air_water_radiator 14437 kWh 148.7 m2 | 148.7 | 27474 | 14437 | 10.1 % | 3.01 | 1702 | 5 801 | 5 246 | -9.6 % | -14.7 % |
+| ground_source_in_combination | air_water_radiator | ground_radiator 15587 kWh 192.7 m2 | 157.3 | 28919 | 14962 | 10.1 % | 3.01 | 1772 | 6 038 | 5 459 | -9.6 % | -14.7 % |
+| house_186m2_step12b | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 186.5 | 31546 | 15834 | 10.2 % | 3.01 | 1893 | 6 444 | 5 826 | -9.6 % | -14.7 % |
+| ground_source_186m2_step12 | ground_radiator | ground_radiator 14466 kWh 186.5 m2 | 186.5 | 31546 | 14466 | 9.0 % | 3.46 | 1510 | 5 150 | 4 657 | -9.6 % | -14.6 % |
+| flat_household_shape | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26607 | 14194 | 10.0 % | 3.01 | 1666 | 5 605 | 5 063 | -9.7 % | -14.8 % |
+| daily_mean_temperature | air_water_radiator | ground_radiator 14466 kWh 186.5 m2 | 157.3 | 26594 | 14171 | 10.2 % | 3.02 | 1695 | 5 799 | 5 247 | -9.5 % | -14.6 % |
 
 ### Sensitivity: contract type (median over draws; price and electricity cost for the central load)
 
@@ -338,12 +338,12 @@ ground-source statistic's house).
 
 | setup | price weighting | 0 % (€/MWh / kr) | 25 % | 50 % | 100 % |
 |---|---|---|---|---|---|
-| page | load | 239.4 / 5 680 | 226.5 / 5 382 | 216.1 / 5 141 | 203.1 / 4 840 |
-| page | flat | 238.2 / 5 651 | 225.7 / 5 364 | 215.6 / 5 130 | 203.0 / 4 839 |
-| page | area_profile | 242.0 / 5 740 | 229.4 / 5 448 | 219.1 / 5 210 | 206.2 / 4 912 |
-| capped | load | 239.4 / 5 680 | 231.4 / 5 494 | 229.1 / 5 443 | 227.7 / 5 409 |
-| capped | flat | 238.2 / 5 651 | 230.2 / 5 468 | 228.0 / 5 415 | 226.4 / 5 379 |
-| capped | area_profile | 242.0 / 5 740 | 233.9 / 5 554 | 231.7 / 5 501 | 230.2 / 5 467 |
+| page | load | 239.4 / 5 680 | 227.0 / 5 393 | 215.9 / 5 137 | 203.4 / 4 848 |
+| page | flat | 238.2 / 5 651 | 226.2 / 5 375 | 215.4 / 5 126 | 203.4 / 4 847 |
+| page | area_profile | 242.0 / 5 740 | 229.8 / 5 458 | 218.9 / 5 206 | 206.6 / 4 921 |
+| capped | load | 239.4 / 5 680 | 231.5 / 5 497 | 229.1 / 5 443 | 227.8 / 5 411 |
+| capped | flat | 238.2 / 5 651 | 230.4 / 5 471 | 227.9 / 5 415 | 226.5 / 5 381 |
+| capped | area_profile | 242.0 / 5 740 | 234.1 / 5 557 | 231.7 / 5 501 | 230.3 / 5 468 |
 
 ### Sensitivity: supplier markup (central load, page model; central is 7.0 öre/kWh)
 
@@ -352,8 +352,8 @@ level and the percentage do.
 
 | markup (excl. VAT) | 0 % kr | 25 % | 50 % | 100 % | saving at 50 % kr | 50 % vs 0 % |
 |---|---|---|---|---|---|---|
-| 2.55 öre/kWh | 5 587 | 5 290 | 5 049 | 4 747 | 539 | -9.6 % |
-| 12.5 öre/kWh | 5 794 | 5 497 | 5 256 | 4 954 | 539 | -9.3 % |
+| 2.55 öre/kWh | 5 587 | 5 301 | 5 044 | 4 755 | 543 | -9.7 % |
+| 12.5 öre/kWh | 5 794 | 5 508 | 5 251 | 4 963 | 543 | -9.4 % |
 
 ### Checks
 
