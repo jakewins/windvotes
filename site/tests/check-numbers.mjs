@@ -227,7 +227,7 @@ if (sim.period.n_qh_used + sim.period.n_qh_excluded !== sim.period.n_qh) fail("p
   for (const k of K) {
     const want = 10 * Math.round(mm.by_pct[k].nov_bill_sek_median / 10);
     if (data.household.electricity_cost_kr[k] !== want) fail(`bill at ${k} % is not data/sim-mm-site's ${want}`);
-    if (Math.abs(sim.daily_max.mean_p50[k] - r1(mm.by_pct[k].mean_daily_max_se4_p50_eur_mwh)) > 0.051) fail(`mean daily max at ${k} % differs from data/sim-mm-site`);
+    if (Math.abs(sim.daily_max.mean_p50[k] - r1(mm.by_pct[k].mean_daily_max_se4_p50_eur_mwh)) > 0.101) fail(`mean daily max at ${k} % differs from data/sim-mm-site`);
   }
   if (!sim.provisional || !data.manifest.any_provisional) fail("the model has pending sign-offs: sim.provisional and the banner must stay on"); }
 

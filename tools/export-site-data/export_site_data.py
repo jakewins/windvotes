@@ -285,7 +285,8 @@ def build_sim(src: dict) -> dict:
     out["neighbour_band"] = {"pct": NB_PCT, "k_draws": req(src, "neighbour_band", "k_draws_x4", src=w)}
     out["daily_max"] = build_daily_max(src, out["period"], K)
     dm = out["daily_max"]
-    if any(abs(dm["mean_p50"][k] - r(req(bp, k, "mean_daily_max_se4_p50_eur_mwh", src=w), 1)) > 0.051
+    # both sides are rounded to 0.1, so they may differ by one rounding step
+    if any(abs(dm["mean_p50"][k] - r(req(bp, k, "mean_daily_max_se4_p50_eur_mwh", src=w), 1)) > 0.101
            for k in K):
         die("daily_max mean_p50 differs from the sim-mm summary")
     if "barseback" in src:
@@ -337,7 +338,7 @@ def build_sim_barseback(bb: dict, sim: dict, K: list[str]) -> dict:
                          "mean_p50": {k: r(mean(p50[k]), 1) for k in K},
                          "mean_se3_p50": {k: r(mean(req(dm, "p50_se3", k, src=w)), 1) for k in K}}}
     if any(abs(out["daily_max"]["mean_p50"][k]
-               - r(req(bp, k, "mean_daily_max_se4_p50_eur_mwh", src=w), 1)) > 0.051 for k in K):
+               - r(req(bp, k, "mean_daily_max_se4_p50_eur_mwh", src=w), 1)) > 0.101 for k in K):
         die(f"{w}: daily_max mean_p50 differs from its by_pct summary")
     if any(out["daily_max"]["mean_p50"][b] > out["daily_max"]["mean_p50"][a] for a, b in zip(K, K[1:])):
         warn(f"{w}: the mean daily max rises with pct somewhere")
