@@ -55,6 +55,16 @@ TARGETS = {
     # are weather-confounded (IV gives DE -0.028 EUR/MWh per MW of SE4 wind, not causal).
     "D": {"m_np4": (0.861, 0.145), "m_p4": (-0.0157, 0.021), "m_p3": (-0.0124, 0.018),
           "m_p3o": (-0.0194, 0.008), "filter": "lag24"},
+    # F (round 2, central): the FLOW SPLIT identifies e_dk vs e_cont (review-2 M1/M3), which the
+    # price moments cannot.  Oct-Nov OLS (targets.py; day + hour FE, DE wind controlled):
+    # Kontek export +0.285 [-0.013, 0.453], Oresund SE4->DK2 +0.174 [-0.003, 0.292], Baltic
+    # Cable export +0.026 [-0.043, 0.105] per MW of SE4 wind.  Only e_dk, e_cont are free
+    # (--free dk,cont); hydro and small stay at their assumed values.  Prices and NP: checks.
+    "F": {"m_flow_kontek": (0.285, 0.233), "m_flow_oresund": (0.174, 0.148),
+          "m_flow_bc": (0.026, 0.074), "filter": "all"},
+    # FIV: the same with the IV flow responses (forecast-proxy instrument), Oct-Nov
+    "FIV": {"m_flow_kontek": (0.477, 0.366), "m_flow_oresund": (0.248, 0.319),
+            "m_flow_bc": (0.040, 0.116), "filter": "all"},
 }
 # weak log-normal prior on the elasticities (MW per EUR/MWh), used with --prior: order-of-
 # magnitude depths, sd = ln(4) (a factor 4 either way costs 1 loss unit):
@@ -144,8 +154,10 @@ def prior_loss(e: dict) -> float:
 def loss(mom: dict, tset: str) -> float:
     T = TARGETS[tset]
     L = 0.0
-    for k in ("m_np4", "m_p4", "m_p3", "m_p3o"):
-        t, hw = T[k]
+    for k, th in T.items():
+        if k == "filter":
+            continue
+        t, hw = th
         v = mom["m_np4_all"] if k == "m_np4" else mom[k]
         L += ((v - t) / hw) ** 2
     return L
@@ -163,6 +175,9 @@ def main():
     ap.add_argument("--procs", type=int, default=8)
     ap.add_argument("--maxfev", type=int, default=60)
     ap.add_argument("--prior", action="store_true")
+    ap.add_argument("--free", default="hydro,dk,cont,small",
+                    help="groups to calibrate; the others stay at --base (round 2: dk,cont)")
+    ap.add_argument("--base", default="hydro=174.92,dk=40.77,cont=478.92,small=13.96")
     a = ap.parse_args()
     tset = a.set
     flt = TARGETS[tset]["filter"]
@@ -170,35 +185,60 @@ def main():
     ev = Evaluator(cal, a.procs)
     hist = []
 
+    free = a.free.split(",")
+    base = {k: float(v) for k, v in (it.split("=") for it in a.base.split(","))}
+
+    def to_e(x):
+        if len(free) == 4:
+            return params_from_x(x)
+        e = dict(base)
+        for g, v in zip(free, x):
+            e[g] = math.exp(v)
+        return e
+
     def f(x):
-        e = params_from_x(x)
+        e = to_e(x)
         mom = agg(ev.moments(e), flt)
-        L = loss(mom, tset) + (prior_loss(e) if a.prior else 0.0)
+        L = loss(mom, tset) + (prior_loss({g: e[g] for g in free} | {g: PRIOR[g] for g in PRIOR if g not in free}) if a.prior else 0.0)
+        if "dk" in free and "cont" in free and e["cont"] < e["dk"]:
+            L += 10.0 * math.log(e["dk"] / e["cont"]) ** 2     # ordering e_cont >= e_dk
         hist.append({"x": list(map(float, x)), "e": e, "loss": L, **mom})
         print(f"{len(hist):3d} L={L:7.3f} e={ {k: round(v, 2) for k, v in e.items()} } "
               f"np4={mom['m_np4_all']:.3f} p4={mom['m_p4']:.4f} p3={mom['m_p3']:.4f} "
-              f"p3o={mom['m_p3o']:.4f} spread={mom['m_spread']:.4f}", flush=True)
+              f"p3o={mom['m_p3o']:.4f} spread={mom['m_spread']:.4f} KO={mom['m_flow_kontek']:.3f} "
+              f"OR={mom['m_flow_oresund']:.3f} BC={mom['m_flow_bc']:.3f}", flush=True)
         return L
 
-    x0 = x_from_params(dict(PRIOR) if a.prior else {"hydro": 10.0, "dk": 3.0, "cont": 50.0, "small": 1.5})
+    if len(free) == 4:
+        x0 = x_from_params(dict(PRIOR) if a.prior else {"hydro": 10.0, "dk": 3.0, "cont": 50.0, "small": 1.5})
+    else:
+        x0 = [math.log(base[g]) for g in free]
+    nd = len(x0)
     r = minimize(f, x0, method="Nelder-Mead",
                  options={"maxfev": a.maxfev, "xatol": 0.05, "fatol": 0.01,
-                          "initial_simplex": np.array([x0] + [list(np.array(x0) + 1.2 * np.eye(4)[i])
-                                                              for i in range(4)])})
+                          "initial_simplex": np.array([x0] + [list(np.array(x0) + 1.2 * np.eye(nd)[i])
+                                                              for i in range(nd)])})
     best = min(hist, key=lambda h: h["loss"])
     ev.close()
     e = best["e"]
     # in-sample per-QH moments and hold-out (December)
+    tag = tset + ("p" if a.prior else "") + ("" if len(free) == 4 else "_" + "-".join(free))
     out = {"set": tset, "prior": bool(a.prior), "e_cal": e, "loss": best["loss"],
-           "prior_loss": prior_loss(e), "in_sample": best, "history": hist}
+           "prior_loss": prior_loss(e), "free": free, "in_sample": best, "history": hist}
     for name, months, seed in (("octnov", (10, 11), 11), ("dec", (12,), 12)):
         smp = cal if name == "octnov" else sample_ts(months, a.n, seed)
         ev = Evaluator(smp, a.procs)
         df = ev.moments(e)
         ev.close()
-        df.write_parquet(OUT / f"validation_resp_moments_{tset}{'p' if a.prior else ''}_{name}.pqt")
+        df.write_parquet(OUT / f"validation_resp_moments_{tag}_{name}.pqt")
         out[name] = {"all": agg(df, "all"), "lag24": agg(df, "lag24")}
-    tag = tset + ("p" if a.prior else "")
+        from .links import is_out
+        nd_out = df.with_columns(pl.col("ts_utc").map_elements(lambda t: is_out("NO2_ND", t),
+                                                                return_dtype=pl.Boolean).alias("nd_out"))
+        for lab, flt_ in (("norned_out", True), ("norned_in", False)):
+            sub = nd_out.filter(pl.col("nd_out") == flt_)
+            if sub.height:
+                out[name][lab] = agg(sub.drop("nd_out"), "all")
     (OUT / f"validation_resp_calibration_{tag}.json").write_text(json.dumps(out, indent=1, default=str))
     print(json.dumps({k: out[k] for k in ("set", "e_cal", "loss", "octnov", "dec")}, indent=1, default=str))
 

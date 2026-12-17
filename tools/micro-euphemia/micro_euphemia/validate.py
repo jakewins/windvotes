@@ -117,6 +117,26 @@ for _lab, _kw in (("resp", dict(prm=_resp())),
                               else ["ii", "iii", "iv"] if _lab.startswith("resp-e") or _lab == "resp-cap"
                               else ["i", "ii"])
 
+# round 2 (review-15c-2): central = ModelParams() defaults (KS/SP free, ext_gap "stuck",
+# realised link caps + outages, depth-scaled elasticities, flow-calibrated e_dk/e_cont).
+def _r2(scale=1.0, **kw):
+    e = {g: v * scale for g, v in ModelParams().resp_e.items()}
+    return ModelParams(resp_e=e, **kw)
+
+
+for _lab, _kw, _parts in (
+        ("r2", dict(prm=_r2()), ["i", "ii", "iii", "iv"]),
+        ("r2-ksfixed", dict(prm=_r2(hourly_blocks="fixed")), ["ii", "iii", "iv"]),
+        ("r2-e0.25", dict(prm=_r2(0.25)), ["ii", "iii", "iv"]),
+        ("r2-e4", dict(prm=_r2(4.0)), ["ii", "iii", "iv"]),
+        ("r2-e0.5", dict(prm=_r2(0.5)), ["ii", "iii", "iv"]),
+        ("r2-e2", dict(prm=_r2(2.0)), ["ii", "iii", "iv"]),
+        ("r2-extcap", dict(prm=_r2(ext_gap="cap")), ["ii", "iii", "iv"]),
+        ("r2-extwedge", dict(prm=_r2(ext_gap="wedge", link_caps="none")), ["ii", "iii", "iv"])):
+    SPECS[f"15b-dr-{_lab}"] = dict(curves="15b", variant="curves", dr=True, **_kw)
+    LABEL[f"15b-dr-{_lab}"] = f"15B + DR, round-2 model ({_lab})"
+    PLAN[f"15b-dr-{_lab}"] = _parts
+
 HUB_ERR = ("SE4_BC", "SE4_NB", "SE4_SP", "SE3_SWL", "SE3_KS", "SE3_FS", "DK2_KO")
 
 
@@ -279,6 +299,13 @@ def _mono_qh(args):
                          "curtailed_se4_mw": r["curtailed_mw_se4"], "dual_flag": r["dual_flag"],
                          "absorbed_total_mw": sum(abs(v) for v in r["absorbed_mw"].values()),
                          "binding": "; ".join(n for n, _, _ in r["binding"][:6])})
+    # review-2 M5: does SE4 rise when SE3 parks are added on top of SE4 parks?
+    for a4 in (1000.0, 2000.0):
+        for a3 in (0.0, 2000.0, 4000.0):
+            r = _clear(spec, ts, {"SE3": a3, "SE4": a4})
+            if r["status"] == "ok":
+                rows.append({"ts_utc": ts, "zone_added": f"SE3@SE4={a4:g}", "added_mw": a3,
+                             "status": "ok", "price_se3": r["price_se3"], "price_se4": r["price_se4"]})
     return rows
 
 
@@ -289,6 +316,9 @@ def monotonicity(spec: str, n: int, procs: int, seed: int = 1) -> pl.DataFrame:
         res = pool.map(_mono_qh, [(spec, t) for t in sample], chunksize=4)
     df = pl.DataFrame([r for d in res for r in d], infer_schema_length=None).sort(
         "ts_utc", "zone_added", "added_mw")
+    df.filter(pl.col("zone_added").str.starts_with("SE3@")).write_parquet(
+        OUT / f"validation_{spec}_cross_se3_on_se4.pqt")
+    df = df.filter(~pl.col("zone_added").str.starts_with("SE3@"))
     g = ("ts_utc", "zone_added")
     df = df.with_columns(
         d_price_se3=pl.col("price_se3").diff().over(g),
@@ -336,6 +366,12 @@ def _cmp_qh(args):
     out = {"ts_utc": ts, "status": s1 if s1 == s10 else f"{s1}/{s10}",
            "model_mw_to_se3_plus_1": a1, "model_mw_to_spread_10": a10}
     r = _clear(spec, ts, {})
+    for a in (500, 1000, 2000, 3000):
+        ra = _clear(spec, ts, {"SE4": float(a)})
+        if ra["status"] == "ok" and r["status"] == "ok":
+            out[f"d_se4_{a}"] = ra["price_se4"] - r["price_se4"]
+            out[f"d_se3_{a}"] = ra["price_se3"] - r["price_se3"]
+            out[f"spread_{a}"] = ra["price_se4"] - ra["price_se3"]
     if r["status"] == "ok":
         out |= {"spread0": r["price_se4"] - r["price_se3"],
                 "binding0": "; ".join(n for n, _, _ in r["binding"][:4])}
@@ -524,6 +560,19 @@ def summarize(spec, done: dict) -> list[str]:
               f"median {hi['dnp'].median() if hi.height else float('nan'):.2f}", ""]
         if "curtailed_se4_mw" in df.columns:
             L.append(f"- QHs x steps with an FB row dual > 1e4: {int(df['dual_flag'].sum())} of {df.height}")
+        cf = OUT / f"validation_{spec}_cross_se3_on_se4.pqt"
+        if cf.exists():
+            x = pl.read_parquet(cf)
+            for a4 in (1000.0, 2000.0):
+                g = x.filter(pl.col("zone_added") == f"SE3@SE4={a4:g}")
+                b = g.filter(pl.col("added_mw") == 0).select("ts_utc", pl.col("price_se4").alias("p0"))
+                for a3 in (2000.0, 4000.0):
+                    j = g.filter(pl.col("added_mw") == a3).join(b, on="ts_utc").with_columns(
+                        d=pl.col("price_se4") - pl.col("p0"))
+                    if j.height:
+                        L.append(f"- M5: SE4 rises > 1 EUR/MWh when +{a3:g} MW SE3 is added on top of "
+                                 f"+{a4:g} MW SE4: {(j['d'] > 1).mean():.1%} of {j.height} QHs "
+                                 f"(> 5: {(j['d'] > 5).mean():.1%}; mean change {j['d'].mean():.1f})")
         L += ["| added MW (zone) | SE4 near floor | SE4 <= 0 | SE3 near floor | SE3 <= 0 | SE4 spill > 1 MW | added wind curtailed > 1 MW (share; mean MW) |",
               "|---|---|---|---|---|---|---|"]
         for zone in ("SE4", "SE3"):
@@ -570,6 +619,14 @@ def summarize(spec, done: dict) -> list[str]:
                   "export_headroom_fb_mw", "beta14_to_spread_10_mw", "beta14_to_se3_mw"):
             if c in df.columns:
                 L.append(f"| {c} | {_dist_row(df[c])} |")
+        if "d_se4_1000" in df.columns:
+            L += ["", "15D headline metrics (expensive QHs, added SE4 only):", "",
+                  "| added SE4 | mean dSE4 (EUR/MWh) | mean dSE3 | share with spread <= 10 (removed) |",
+                  "|---|---|---|---|"]
+            for a in (500, 1000, 2000, 3000):
+                if f"d_se4_{a}" in df.columns:
+                    L.append(f"| +{a} MW | {df[f'd_se4_{a}'].mean():.1f} | {df[f'd_se3_{a}'].mean():.1f} | "
+                             f"{(df[f'spread_{a}'] <= 10).mean():.1%} |")
         if "near_floor_at_spread_10" in df.columns:
             L.append(f"\nspread <= 10 reached with SE3 or SE4 near its curve floor: "
                      f"{int(df['near_floor_at_spread_10'].fill_null(False).sum())} QHs")

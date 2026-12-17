@@ -1,5 +1,7 @@
 # micro-Euphemia validation
 
+> **Round 2 (2026-12-17):** the current central is the `15b-dr-r2` section in the "Round 2" block at the end (KS/SP free, external "stuck" rule, realised link caps/outages, depth-scaled elasticities). Earlier blocks are history.
+
 > **Round 1 (2026-12-17):** the central model is now `neighbour_response="responsive"` (two-sided
 > neighbours, far-zone nodes, curtailable added wind; calibration Dp). Its results are the
 > `15b-dr-resp*` sections in the "Round 1" block at the end. Sections above that block are the
@@ -1839,4 +1841,799 @@ Worst 15 QHs by max abs price error:
 | 1500 | 362.44 | 561.11 | 198.68 | -4153 | -614 | SE1 -76; NO1 -500; NO2 379; NO3 -297; NO4 -3; NO5 169; FI -100; DK1 219; DK2 900; DK1_DE -119; NO2_ND 723 |
 | 2000 | 332.19 | 513.26 | 181.07 | -4351 | -226 | SE1 -200; SE2 -200; NO1 -450; NO2 344; NO3 -306; NO4 300; NO5 343; FI -224; DK1 219; DK2 900; SE4_BC 155; DK1_DE -119; NO2_ND 723 |
 | 3000 | 313.96 | 487.12 | 173.16 | -4479 | 717 | SE1 -350; SE2 -362; NO1 -350; NO2 350; NO3 -317; NO4 617; NO5 450; FI -350; DK1 219; DK2 900; SE4_BC 917; DK1_DE -119; NO2_ND 694 |
+
+
+---
+
+# Round 2 (review-15c-2): central = ModelParams() defaults (KS/SP free, ext "stuck", realised link caps/outages, depth-scaled e, e_dk/e_cont from flows)
+
+## `15b-dr-r2`: 15B + DR, round-2 model (r2)
+
+### (i) Baseline, added = 0
+
+QHs: 6116; status: ok 6116; dual source: published 6116
+
+| quantity | error distribution (model − observed) |
+|---|---|
+| SE3 price (EUR/MWh) | n=6116, mean(signed) 0.116, mean|.| 0.118, p50 0.0797, p90 0.285, p99 0.473, max 0.839  |
+| SE4 price (EUR/MWh) | n=6116, mean(signed) 0.158, mean|.| 0.16, p50 0.127, p90 0.35, p99 0.54, max 0.773  |
+| NP SE3 (MW) | n=6116, mean(signed) 0.000496, mean|.| 0.000715, p50 3.27e-11, p90 1.29e-10, p99 1.58e-10, max 2.84  |
+| NP SE4 (MW) | n=6116, mean(signed) -0.000496, mean|.| 0.000715, p50 1.91e-11, p90 6.91e-11, p99 1.76e-10, max 2.84  |
+| hub NP SE4_BC (MW) | n=6116, mean(signed) 9.59e-13, mean|.| 5.89e-12, p50 0, p90 0, p99 1.95e-10, max 8.55e-10  |
+| hub NP SE4_NB (MW) | n=6116, mean(signed) -2.18e-14, mean|.| 2.18e-14, p50 0, p90 0, p99 0, max 1.01e-10  |
+| hub NP SE4_SP (MW) | n=6116, mean(signed) -1.88e-14, mean|.| 2.97e-13, p50 0, p90 0, p99 9.95e-12, max 1.53e-10  |
+| hub NP SE3_SWL (MW) | n=6116, mean(signed) -2.06e-12, mean|.| 5.09e-12, p50 0, p90 0, p99 1.69e-10, max 9.9e-10  |
+| hub NP SE3_KS (MW) | n=6116, mean(signed) -3.59e-13, mean|.| 3.65e-13, p50 0, p90 0, p99 0, max 3.77e-10  |
+| hub NP SE3_FS (MW) | n=6116, mean(signed) -6.6e-12, mean|.| 8.92e-12, p50 0, p90 3.11e-11, p99 1.58e-10, max 7.14e-10  |
+| hub NP DK2_KO (MW) | n=6116, mean(signed) -1.14e-12, mean|.| 5.07e-12, p50 0, p90 0, p99 1.45e-10, max 8.95e-10  |
+| sum abs(absorbed), all absorbers + external hubs (MW) | n=6116, mean(signed) 6.63e-11, mean|.| 6.63e-11, p50 2.64e-11, p90 1.65e-10, p99 6.49e-10, max 2.07e-09  |
+
+- QHs with abs price error > 0.01 / 1 / 5 EUR/MWh: 6083 / 0 / 0; with any absorber/external moved > 1 MW: 0
+- dual fit stage 1 (SE3+SE4 residual) > 1e-3: 0; max abs(mu - mu_published): n=6116, mean(signed) 0.0354, mean|.| 0.0354, p50 0.0102, p90 0.0544, p99 0.467, max 15.9 EUR/MWh
+- dual: max other-Nordic price residual n=6116, mean(signed) 0.462, mean|.| 0.462, p50 0.00901, p90 0.738, p99 10.1, max 26.2 EUR/MWh
+- dual: max internal-HVDC KKT violation (ATC-line rent / ramping; closes that direction) n=6116, mean(signed) 631, mean|.| 631, p50 65, p90 1.56e+03, p99 1.7e+03, max 1.7e+03 EUR/MWh
+- HVDC/external gates per QH: closed mean 6.08 (QHs with any closure 6115), wedged mean 7.73; QHs with an FB row dual > 1e4: 0
+- runtime per QH (prepare + solve + 4 price solves): mean 0.176 s, p90 0.222 s
+
+Worst 15 QHs by max abs price error:
+
+| ts_utc | p_obs SE3/SE4 | model SE3/SE4 | range SE3 | range SE4 | NP err SE3/SE4 | dual | binding at NP0 (mu) |
+|---|---|---|---|---|---|---|---|
+| 2026-10-27 19:00 | 0.01/92.50 | -0.83/92.61 | [-1.95, 0.30] | [92.16, 93.06] | 0.0/-0.0 | published | AC_Minimum_SE3_SWL (1630.8); DK1_NL_EXP (1551.9); FL1_S5 (HAGESKRUV_4_FT14) (706.2); AC_Minimum_SE4_NB (116.7) |
+| 2026-12-04 07:00 | 473.10/669.85 | 473.88/670.41 | [473.10, 474.67] | [669.85, 670.98] | 0.0/0.0 | published | CL7 S3-4 (CT72_Gustafs) - CL22_S5-6 (1484.6); SVK_SNITT_3 (ÖST>VÄST) (360.0); FI_PTC_RAC_SE1-FI (195.1); DK2_SV_IMP (45.6) |
+| 2026-11-10 07:15 | 369.44/575.38 | 369.60/576.15 | [369.44, 369.76] | [575.35, 576.95] | 0.0/0.0 | published | CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 (1259.8); CL3_S7 (ÅKER_4_CT30) (1176.8); SVK_SWEPOL (SE4->PL) (1099.1); FI_PTC_FI_EL_EXPORT (419.4) |
+| 2026-11-10 07:30 | 384.03/594.93 | 384.16/595.67 | [384.00, 384.32] | [594.93, 596.42] | 0.0/0.0 | published | CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 (1295.0); CL3_S7 (ÅKER_4_CT30) (1211.3); SVK_SWEPOL (SE4->PL) (1078.6); FI_PTC_FI_EL_EXPORT (462.6) |
+| 2026-12-04 17:30 | 402.32/671.90 | 403.06/672.49 | [402.32, 403.80] | [671.90, 673.09] | -0.0/0.0 | published | CL7 S1-2 (CT172_Tovåsen) (620.1); SVK_SNITT_3 (ÖST>VÄST) (593.1); 15326_11  65% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal (203.6); FI_PTC_FI_EL_EXPORT (194.9) |
+| 2026-12-04 08:00 | 456.29/647.61 | 457.02/648.07 | [456.29, 457.76] | [647.61, 648.54] | 0.0/0.0 | published | CL7 S1-2 (CT172_Tovåsen) (1682.7); SVK_SNITT_3 (ÖST>VÄST) (362.4); FI_PTC_FI_EL_EXPORT (83.5); FI_PTC_RAC_SE1-FI (74.3) |
+| 2026-12-04 15:45 | 407.50/745.80 | 408.23/746.36 | [407.50, 408.96] | [745.71, 747.01] | 0.0/-0.0 | published | SVK_SNITT_3 (ÖST>VÄST) (771.1); 15326_11  65% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal (295.7); FI_PTC_FI_EL_EXPORT (252.8); CL7 S1-2 (CT172_Tovåsen) (56.8) |
+| 2026-12-04 18:00 | 400.06/666.34 | 400.77/666.93 | [400.00, 401.53] | [666.34, 667.53] | 0.0/-0.0 | published | CL7 S1-2 (CT172_Tovåsen) (607.8); SVK_SNITT_3 (ÖST>VÄST) (590.1); FI_PTC_FI_EL_EXPORT (232.6); 15326_11  65% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal (196.5) |
+| 2026-12-04 14:45 | 401.51/721.92 | 402.19/722.46 | [401.51, 402.87] | [721.92, 723.00] | 0.0/0.0 | published | SVK_SNITT_3 (ÖST>VÄST) (720.7); 15326_11  65% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal (180.2); FI_PTC_FI_EL_EXPORT (178.0); CL7 S1-2 (CT172_Tovåsen) (143.5) |
+| 2026-12-04 15:00 | 450.49/715.51 | 451.17/716.04 | [450.38, 451.95] | [715.36, 716.72] | 0.0/0.0 | published | CL7 S1-2 (CT172_Tovåsen) (1076.4); SVK_SNITT_3 (ÖST>VÄST) (548.9); FI_PTC_FI_EL_EXPORT (225.1); 15326_11  65% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal (193.5) |
+| 2026-11-05 10:15 | 100.00/210.01 | 100.00/210.67 | [100.00, 100.00] | [210.00, 211.33] | 0.0/0.0 | published | RL6_S2 (HALLSBERG_2_OT12) - FL5_S1-2 (2166.7); AC_Minimum_SE3_SWL (1538.9); FL1_S5 (HAGESKRUV_4_FT14) (275.5); CL3_S7 (ÅKER_4_CT30) (225.0) |
+| 2026-10-21 21:45 | 25.55/90.01 | 25.77/90.67 | [25.55, 26.00] | [90.00, 91.33] | 0.0/0.0 | published | AC_Minimum_SE3_SWL (1621.8); FL1_S5 (HAGESKRUV_4_FT14) (257.9); FL8_S2-4 (HALL_4_FT81) (131.8); L12697_103.270.443  100% 420 Klæbu-Surna + 420 Borgvik-Hasle + 420 Loviseholm-Halden (88.2) |
+| 2026-11-22 03:45 | 52.06/80.01 | 52.48/80.66 | [52.03, 52.94] | [80.00, 81.32] | 0.0/0.0 | published | CL1 S4 (CT13_Kättbo) - CL26_S4-6 (439.2); RL6 S4 (CT34_Hamra) - HEDENL_A400_S2+FL8_S2-4+CL3_S7 (192.8); DK2_SV_IMP (99.8); 15351_11  55% S Kvilldal 420 En1 X (Side 2) + 420 Loviseholm-Halden + 420 Borgvik-Hasle (75.0) |
+| 2026-10-22 20:30 | 98.39/190.02 | 98.70/190.67 | [98.39, 99.00] | [190.00, 191.33] | 0.0/0.0 | published | AC_Minimum_SE3_SWL (1533.8); RL6_S2 (HALLSBERG_2_OT12) - FL5_S1-2 (888.8); FL1_S5 (HAGESKRUV_4_FT14) (251.5); CL7_S3-4 (GUSTAFS_4_CT72) - CL26_S4-6 (195.3) |
+| 2026-11-20 19:45 | 119.16/172.02 | 119.37/172.67 | [119.16, 119.59] | [172.00, 173.33] | 0.0/0.0 | published | CL1 S4 (CT13_Kättbo) - CL26_S4-6 (506.3); FI_PTC_FI_EL_EXPORT (128.8); SVK_SNITT_3 (ÖST>VÄST) (69.7); DK2_SV_IMP (38.3) |
+
+### (ii) Step-5 facts: added SE4 MW 0..3000
+
+**2026-12-04 15:45 UTC** — binding at 0: SVK_SNITT_3 (ÖST>VÄST) [PTC] (769.7); 15326_11  65% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (296.7); CL7 S1-2 (CT172_Tovåsen) [CNE] (67.0); FI_PTC_RAC_SE1-FI [PTC] (23.7); FL6 S5-6 (FT64_Hemsjö) - FL24_S1-2 [CNE] (20.6). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 408.23 | 746.36 | 338.13 | -4321 | -1987 |  |
+| 200 | 404.64 | 743.01 | 338.36 | -4331 | -1792 | SE1 47; NO1 50; NO2 73; NO3 -100; NO4 -23; DK2 50; DK2_KO 88 |
+| 500 | 395.19 | 721.57 | 326.38 | -4339 | -1508 | SE1 49; SE2 -100; NO1 50; NO2 50; NO4 15; NO5 45; DK2 50; SE4_BC 95; DK2_KO 209 |
+| 1000 | 392.61 | 713.51 | 320.90 | -4341 | -1016 | SE2 -140; NO1 50; NO2 50; NO3 100; NO4 55; NO5 40; FI -1; DK2 50; SE4_BC 431; SE4_SP 109; DK2_KO 209 |
+| 1500 | 389.77 | 704.37 | 314.60 | -4346 | -524 | SE1 -50; SE2 -200; NO1 118; NO2 100; NO3 179; NO4 104; NO5 50; FI -3; DK2 50; SE4_BC 431; SE4_SP 450; DK2_KO 209 |
+| 2000 | 387.03 | 696.23 | 309.20 | -4349 | -28 | SE1 -71; SE2 -286; NO1 178; NO2 150; NO3 250; NO4 150; NO5 100; FI -4; DK2 50; SE4_BC 431; SE4_SP 774; DK2_KO 209 |
+| 3000 | 322.41 | 525.75 | 203.34 | -4684 | 806 | SE1 -150; SE2 -50; NO1 238; NO2 200; NO3 555; NO4 352; NO5 50; FI -662; DK2 50; SE4_BC 431; SE4_NB 400; SE4_SP 806; DK2_KO 209 |
+
+**2026-11-09 16:15 UTC** — binding at 0: CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 [CNE] (1518.8); CL3_S7 (ÅKER_4_CT30) [CNE] (1410.7); AC_Maximum_SE3_SWL [AC] (706.3); L13704_183  70% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (83.4). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 434.17 | 680.56 | 246.38 | -4040 | -2026 |  |
+| 200 | 433.14 | 678.75 | 245.61 | -4045 | -1830 | SE2 -50; NO1 150; NO2 150; NO3 -26; NO4 50; NO5 50; FI -138; DK2 4 |
+| 500 | 431.16 | 675.50 | 244.33 | -4045 | -1530 | SE1 -43; SE2 -100; NO1 300; NO2 397; NO3 -117; NO4 100; NO5 150; FI -246; DK2 50 |
+| 1000 | 428.72 | 671.62 | 242.90 | -4052 | -1034 | SE1 -50; SE2 -100; NO1 300; NO2 492; NO3 -185; NO4 95; NO5 185; FI -247; DK2 150; SE4_BC 341 |
+| 1500 | 419.83 | 657.73 | 237.90 | -4065 | -546 | SE1 -50; SE2 -150; NO1 63; NO2 750; NO3 -169; NO4 94; NO5 200; FI -239; DK1 261; DK2 350; SE4_BC 341 |
+| 2000 | 409.51 | 641.59 | 232.07 | -4078 | -58 | SE1 -50; SE2 -200; NO1 -200; NO2 1100; NO3 -150; NO4 93; NO5 177; FI -229; DK1 339; DK2 350; SE4_BC 694 |
+| 3000 | 380.62 | 596.07 | 215.45 | -4130 | 906 | SE1 -50; SE2 -400; NO1 -383; NO2 1424; NO3 -141; NO4 362; NO5 300; FI -386; DK1 339; DK2 350; SE4_BC 772; SE4_SP 650 |
+
+**2026-11-10 07:30 UTC** — binding at 0: CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 [CNE] (1295.0); CL3_S7 (ÅKER_4_CT30) [CNE] (1211.2); PowerTransformer ENDK DK1 ASR KT51  1 Terminal : P [CNE] (410.8); SVK_SWEPOL (PL->SE4) [PTC] (133.8); L13704_183  70% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (84.2); 16146_11  65% 420 Klæbu-Surna + 300 Klæbu-Orkdal [CNE] (25.8); AC_Maximum_SE3_SWL [AC] (19.0). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 384.16 | 595.67 | 211.51 | -4008 | -2051 |  |
+| 200 | 382.03 | 591.82 | 209.79 | -4018 | -1855 | NO1 79; NO2 150; NO3 -154; NO4 -14; NO5 50; FI 2; DK1 50; DK2 50; DK1_DE -27 |
+| 500 | 378.00 | 585.63 | 207.63 | -4041 | -1559 | NO1 100; NO2 400; NO3 -345; NO4 -29; NO5 147; FI -9; DK1 100; DK2 150; DK1_DE -54 |
+| 1000 | 368.25 | 570.19 | 201.95 | -4093 | -1071 | NO1 -150; NO2 700; NO3 -324; NO4 -18; NO5 124; FI -98; DK1 231; DK2 370; DK1_DE 58 |
+| 1500 | 354.00 | 547.87 | 193.87 | -4171 | -607 | NO1 -550; NO2 1122; NO3 -293; NO4 -4; NO5 182; FI -199; DK1 300; DK2 700; DK1_DE 20 |
+| 2000 | 332.00 | 513.14 | 181.14 | -4290 | -158 | SE1 -50; SE2 -50; NO1 -500; NO2 1137; NO3 -300; NO4 242; NO5 258; FI -450; DK1 400; DK2 821; SE4_BC 132; DK1_DE -34 |
+| 3000 | 285.34 | 448.72 | 163.38 | -4541 | 747 | SE1 -100; SE2 -184; NO1 -421; NO2 1105; NO3 -310; NO4 558; NO5 400; FI -750; DK1 400; DK2 821; SE4_BC 771; SE4_NB 4; DK1_DE -34 |
+
+### (iii) Response on random QHs
+
+300 QHs, added [0, 200, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000] MW, one zone at a time (failed solves: 0).
+
+- added SE4: own-price increases 0 of 3900 steps (max 0); cross-price increases 168 steps in 66 QHs (max 11.6, median 0.35 EUR/MWh per grid step)
+- added SE3: own-price increases 0 of 3900 steps (max 0); cross-price increases 346 steps in 133 QHs (max 30.8, median 0.399 EUR/MWh per grid step)
+- SE3 change at added SE4 +1000 MW: rises > 1 EUR/MWh in 8 of 300 QHs, falls > 1 in 262; mean -10.5; peak QHs (SE4 > 300 at 0, n=45): mean -12.5, rises > 1 in 0
+- SE3 change at added SE4 +2000 MW: rises > 1 EUR/MWh in 10 of 300 QHs, falls > 1 in 280; mean -24.6; peak QHs (SE4 > 300 at 0, n=45): mean -28.4, rises > 1 in 1
+
+- dNP_SE4/da_SE4 at 0->200 MW (15B: observed 0.63–0.81 MW/MW, 0.74 overall): all 300 QHs mean 0.94, p10/50/90 0.86/0.97/0.99; QHs with SE4 > 200 EUR/MWh (168): mean 0.96, median 0.97
+
+- QHs x steps with an FB row dual > 1e4: 0 of 8400
+- M5: SE4 rises > 1 EUR/MWh when +2000 MW SE3 is added on top of +1000 MW SE4: 5.3% of 300 QHs (> 5: 3.7%; mean change -25.6)
+- M5: SE4 rises > 1 EUR/MWh when +4000 MW SE3 is added on top of +1000 MW SE4: 4.3% of 300 QHs (> 5: 3.7%; mean change -51.2)
+- M5: SE4 rises > 1 EUR/MWh when +2000 MW SE3 is added on top of +2000 MW SE4: 2.3% of 300 QHs (> 5: 1.7%; mean change -32.4)
+- M5: SE4 rises > 1 EUR/MWh when +4000 MW SE3 is added on top of +2000 MW SE4: 2.7% of 300 QHs (> 5: 2.0%; mean change -57.2)
+| added MW (zone) | SE4 near floor | SE4 <= 0 | SE3 near floor | SE3 <= 0 | SE4 spill > 1 MW | added wind curtailed > 1 MW (share; mean MW) |
+|---|---|---|---|---|---|---|
+| 500 (SE4) | 0.7% | 1.0% | 0.7% | 2.0% | 0.0% | 0.0%; 0 |
+| 1000 (SE4) | 1.7% | 2.3% | 1.3% | 4.0% | 0.0% | 0.0%; 0 |
+| 2000 (SE4) | 3.3% | 4.0% | 1.7% | 4.0% | 0.0% | 0.7%; 2 |
+| 3000 (SE4) | 7.3% | 10.0% | 3.3% | 6.0% | 0.0% | 2.3%; 17 |
+| 500 (SE3) | 0.7% | 1.0% | 2.3% | 4.0% | 0.0% | 0.0%; 0 |
+| 1000 (SE3) | 1.0% | 1.7% | 4.0% | 5.3% | 0.0% | 0.0%; 0 |
+| 2000 (SE3) | 1.7% | 2.3% | 8.0% | 8.7% | 0.0% | 0.0%; 0 |
+| 3000 (SE3) | 1.7% | 3.3% | 11.3% | 11.7% | 0.0% | 0.0%; 0 |
+
+### (iv) Added SE4 MW needed vs step 5 / step 14 (expensive QHs)
+
+status: ok 300
+
+| quantity | distribution (MW) |
+|---|---|
+| model_mw_to_se3_plus_1 | n=300 (finite 300), mean 3704, p10/25/50/75/90 1240/2266/3652/5195/6299 |
+| model_mw_to_spread_10 | n=300 (finite 300), mean 3228, p10/25/50/75/90 859/1758/3271/4609/5449 |
+| headroom_mw | n=300 (finite 300), mean 814, p10/25/50/75/90 300/300/300/1252/2032 |
+| export_headroom_fb_mw | n=300 (finite 300), mean 514, p10/25/50/75/90 0/0/0/952/1732 |
+| beta14_to_spread_10_mw | n=300 (finite 300), mean 6272, p10/25/50/75/90 1535/3165/6423/8857/11049 |
+| beta14_to_se3_mw | n=300 (finite 300), mean 7181, p10/25/50/75/90 2444/4074/7332/9766/11958 |
+
+15D headline metrics (expensive QHs, added SE4 only):
+
+| added SE4 | mean dSE4 (EUR/MWh) | mean dSE3 | share with spread <= 10 (removed) |
+|---|---|---|---|
+| +500 MW | -15.3 | -6.3 | 5.0% |
+| +1000 MW | -30.7 | -12.2 | 13.3% |
+| +2000 MW | -65.0 | -27.2 | 27.7% |
+| +3000 MW | -102.0 | -45.2 | 46.3% |
+
+spread <= 10 reached with SE3 or SE4 near its curve floor: 0 QHs
+
+finite & beta>0 (300 QHs): corr(model, beta-14) 0.19; median ratio model/beta-14 0.49; implied mean beta (spread-10)/MW = 0.0224 (median)
+
+## `15b-dr-r2-ksfixed`: 15B + DR, round-2 model (r2-ksfixed)
+
+### (ii) Step-5 facts: added SE4 MW 0..3000
+
+**2026-12-04 15:45 UTC** — binding at 0: SVK_SNITT_3 (ÖST>VÄST) [PTC] (769.7); 15326_11  65% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (296.7); CL7 S1-2 (CT172_Tovåsen) [CNE] (67.0); FI_PTC_RAC_SE1-FI [PTC] (23.7); FL6 S5-6 (FT64_Hemsjö) - FL24_S1-2 [CNE] (20.6). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 408.23 | 746.36 | 338.13 | -4321 | -1987 |  |
+| 200 | 404.64 | 743.01 | 338.36 | -4331 | -1792 | SE1 47; NO1 50; NO2 73; NO3 -100; NO4 -23; DK2 50; DK2_KO 88 |
+| 500 | 395.19 | 721.57 | 326.38 | -4339 | -1508 | SE1 49; SE2 -100; NO1 50; NO2 50; NO4 15; NO5 45; DK2 50; SE4_BC 95; DK2_KO 209 |
+| 1000 | 389.84 | 704.74 | 314.90 | -4346 | -1024 | SE1 -50; SE2 -200; NO1 98; NO2 50; NO3 200; NO4 103; NO5 50; FI -3; DK2 50; SE4_BC 431; DK2_KO 209 |
+| 1500 | 350.42 | 597.28 | 246.86 | -4536 | -608 | SE1 -200; SE2 -343; NO1 112; NO2 100; NO3 405; NO4 201; NO5 50; FI -5; DK2 50; SE4_BC 431; SE4_NB 154; DK2_KO 209 |
+| 2000 | 328.00 | 542.21 | 214.21 | -4655 | -171 | SE1 -89; SE2 50; NO1 183; NO2 200; NO3 450; NO4 258; NO5 50; FI -660; DK2 50; SE4_BC 431; SE4_NB 350; DK2_KO 209 |
+| 3000 | 284.00 | 411.49 | 127.49 | -4899 | 637 | SE1 -550; SE2 -769; NO1 50; NO2 -100; NO3 1600; NO4 980; NO5 21; FI -675; DK2 50; SE4_BC 431; SE4_NB 800; DK2_KO 209 |
+
+**2026-11-09 16:15 UTC** — binding at 0: CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 [CNE] (1518.1); CL3_S7 (ÅKER_4_CT30) [CNE] (1410.0); AC_Maximum_SE3_SWL [AC] (705.9); L13704_183  70% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (83.4). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 434.17 | 680.56 | 246.38 | -4040 | -2026 |  |
+| 200 | 433.14 | 678.75 | 245.61 | -4045 | -1830 | SE2 -50; NO1 150; NO2 150; NO3 -26; NO4 50; NO5 50; FI -138; DK2 4 |
+| 500 | 431.16 | 675.50 | 244.33 | -4045 | -1530 | SE1 -43; SE2 -100; NO1 300; NO2 397; NO3 -117; NO4 100; NO5 150; FI -246; DK2 50 |
+| 1000 | 428.72 | 671.62 | 242.90 | -4052 | -1034 | SE1 -50; SE2 -100; NO1 300; NO2 492; NO3 -185; NO4 95; NO5 185; FI -247; DK2 150; SE4_BC 341 |
+| 1500 | 419.83 | 657.73 | 237.90 | -4065 | -546 | SE1 -50; SE2 -150; NO1 63; NO2 750; NO3 -169; NO4 94; NO5 200; FI -239; DK1 261; DK2 350; SE4_BC 341 |
+| 2000 | 409.51 | 641.59 | 232.07 | -4078 | -58 | SE1 -50; SE2 -200; NO1 -200; NO2 1100; NO3 -150; NO4 93; NO5 177; FI -229; DK1 339; DK2 350; SE4_BC 694 |
+| 3000 | 322.49 | 517.18 | 194.69 | -4438 | 806 | SE1 -19; SE2 -900; NO1 -286; NO2 1401; NO3 -151; NO4 573; NO5 400; FI -300; DK1 300; DK2 389; SE4_BC 772; SE4_NB 250 |
+
+**2026-11-10 07:30 UTC** — binding at 0: CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 [CNE] (1295.3); CL3_S7 (ÅKER_4_CT30) [CNE] (1211.3); SVK_SWEPOL (PL->SE4) [PTC] (621.5); PowerTransformer ENDK DK1 ASR KT51  1 Terminal : P [CNE] (411.5); L13704_183  70% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (84.5); DK2_VE_IMP [PTC] (71.3); 16146_11  65% 420 Klæbu-Surna + 300 Klæbu-Orkdal [CNE] (24.6); AC_Maximum_SE3_SWL [AC] (19.0). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 384.16 | 595.67 | 211.51 | -4008 | -2051 |  |
+| 200 | 382.03 | 591.82 | 209.79 | -4018 | -1855 | NO1 79; NO2 150; NO3 -154; NO4 -14; NO5 50; FI 2; DK1 50; DK2 50; DK1_DE -27 |
+| 500 | 378.00 | 585.63 | 207.63 | -4041 | -1559 | NO1 100; NO2 400; NO3 -345; NO4 -29; NO5 147; FI -9; DK1 100; DK2 150; DK1_DE -54 |
+| 1000 | 364.04 | 563.58 | 199.54 | -4114 | -1084 | NO1 -272; NO2 850; NO3 -315; NO4 -15; NO5 150; FI -108; DK1 219; DK2 474; DK1_DE -119 |
+| 1500 | 349.41 | 540.80 | 191.39 | -4195 | -615 | NO1 -576; NO2 1149; NO3 -292; NO4 -4; NO5 209; FI -195; DK1 350; DK2 800; DK1_DE -191 |
+| 2000 | 332.02 | 513.21 | 181.19 | -4283 | -158 | SE1 -50; SE2 -50; NO1 -500; NO2 1129; NO3 -301; NO4 250; NO5 296; FI -438; DK1 400; DK2 816; SE4_BC 285; DK1_DE -218 |
+| 3000 | 275.79 | 435.26 | 159.47 | -4602 | 730 | SE1 -100; SE2 -200; NO1 -357; NO2 1093; NO3 -317; NO4 688; NO5 450; FI -890; DK1 400; DK2 816; SE4_BC 771; SE4_NB 50; DK1_DE -218 |
+
+### (iii) Response on random QHs
+
+300 QHs, added [0, 200, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000] MW, one zone at a time (failed solves: 0).
+
+- added SE4: own-price increases 0 of 3900 steps (max 0); cross-price increases 144 steps in 55 QHs (max 13.7, median 0.557 EUR/MWh per grid step)
+- added SE3: own-price increases 0 of 3900 steps (max 0); cross-price increases 331 steps in 142 QHs (max 30.8, median 0.519 EUR/MWh per grid step)
+- SE3 change at added SE4 +1000 MW: rises > 1 EUR/MWh in 10 of 300 QHs, falls > 1 in 263; mean -13.6; peak QHs (SE4 > 300 at 0, n=45): mean -15.2, rises > 1 in 0
+- SE3 change at added SE4 +2000 MW: rises > 1 EUR/MWh in 11 of 300 QHs, falls > 1 in 277; mean -31.0; peak QHs (SE4 > 300 at 0, n=45): mean -35.1, rises > 1 in 1
+
+- dNP_SE4/da_SE4 at 0->200 MW (15B: observed 0.63–0.81 MW/MW, 0.74 overall): all 300 QHs mean 0.92, p10/50/90 0.75/0.97/0.99; QHs with SE4 > 200 EUR/MWh (168): mean 0.95, median 0.97
+
+- QHs x steps with an FB row dual > 1e4: 0 of 8400
+- M5: SE4 rises > 1 EUR/MWh when +2000 MW SE3 is added on top of +1000 MW SE4: 3.3% of 300 QHs (> 5: 1.7%; mean change -31.7)
+- M5: SE4 rises > 1 EUR/MWh when +4000 MW SE3 is added on top of +1000 MW SE4: 3.3% of 300 QHs (> 5: 2.3%; mean change -64.0)
+- M5: SE4 rises > 1 EUR/MWh when +2000 MW SE3 is added on top of +2000 MW SE4: 1.3% of 300 QHs (> 5: 1.0%; mean change -39.1)
+- M5: SE4 rises > 1 EUR/MWh when +4000 MW SE3 is added on top of +2000 MW SE4: 1.3% of 300 QHs (> 5: 1.3%; mean change -69.0)
+| added MW (zone) | SE4 near floor | SE4 <= 0 | SE3 near floor | SE3 <= 0 | SE4 spill > 1 MW | added wind curtailed > 1 MW (share; mean MW) |
+|---|---|---|---|---|---|---|
+| 500 (SE4) | 0.7% | 1.0% | 0.7% | 2.0% | 0.0% | 0.0%; 0 |
+| 1000 (SE4) | 1.7% | 2.3% | 1.0% | 3.7% | 0.0% | 0.0%; 0 |
+| 2000 (SE4) | 3.7% | 4.3% | 1.7% | 4.3% | 0.0% | 0.7%; 2 |
+| 3000 (SE4) | 9.0% | 11.3% | 2.3% | 5.3% | 0.0% | 2.3%; 17 |
+| 500 (SE3) | 0.7% | 1.0% | 2.7% | 4.0% | 0.0% | 0.0%; 0 |
+| 1000 (SE3) | 1.0% | 1.7% | 4.0% | 5.3% | 0.0% | 0.0%; 0 |
+| 2000 (SE3) | 1.7% | 2.3% | 8.0% | 9.0% | 0.0% | 0.0%; 0 |
+| 3000 (SE3) | 2.0% | 4.0% | 12.3% | 12.3% | 0.0% | 0.0%; 0 |
+
+### (iv) Added SE4 MW needed vs step 5 / step 14 (expensive QHs)
+
+status: ok 300
+
+| quantity | distribution (MW) |
+|---|---|
+| model_mw_to_se3_plus_1 | n=300 (finite 300), mean 3208, p10/25/50/75/90 1074/1895/3154/4268/5635 |
+| model_mw_to_spread_10 | n=300 (finite 300), mean 2716, p10/25/50/75/90 654/1406/2754/3770/4736 |
+| headroom_mw | n=300 (finite 300), mean 814, p10/25/50/75/90 300/300/300/1252/2032 |
+| export_headroom_fb_mw | n=300 (finite 300), mean 514, p10/25/50/75/90 0/0/0/952/1732 |
+| beta14_to_spread_10_mw | n=300 (finite 300), mean 6272, p10/25/50/75/90 1535/3165/6423/8857/11049 |
+| beta14_to_se3_mw | n=300 (finite 300), mean 7181, p10/25/50/75/90 2444/4074/7332/9766/11958 |
+
+15D headline metrics (expensive QHs, added SE4 only):
+
+| added SE4 | mean dSE4 (EUR/MWh) | mean dSE3 | share with spread <= 10 (removed) |
+|---|---|---|---|
+| +500 MW | -18.5 | -6.7 | 6.0% |
+| +1000 MW | -38.5 | -14.5 | 16.3% |
+| +2000 MW | -76.3 | -32.0 | 36.0% |
+| +3000 MW | -120.4 | -54.3 | 55.3% |
+
+spread <= 10 reached with SE3 or SE4 near its curve floor: 1 QHs
+
+finite & beta>0 (300 QHs): corr(model, beta-14) 0.21; median ratio model/beta-14 0.41; implied mean beta (spread-10)/MW = 0.0266 (median)
+
+## `15b-dr-r2-e0.25`: 15B + DR, round-2 model (r2-e0.25)
+
+### (ii) Step-5 facts: added SE4 MW 0..3000
+
+**2026-12-04 15:45 UTC** — binding at 0: SVK_SNITT_3 (ÖST>VÄST) [PTC] (771.4); 15326_11  65% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (294.7); CL7 S1-2 (CT172_Tovåsen) [CNE] (51.9); FI_PTC_RAC_SE1-FI [PTC] (23.4); FL6 S5-6 (FT64_Hemsjö) - FL24_S1-2 [CNE] (20.1). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 408.75 | 747.05 | 338.30 | -4321 | -1987 |  |
+| 200 | 403.56 | 742.14 | 338.58 | -4331 | -1792 | NO2 17; NO3 -12; NO4 -1; DK2_KO 182 |
+| 500 | 394.99 | 720.00 | 325.01 | -4339 | -1511 | SE2 -50; NO1 50; NO2 52; NO3 -15; NO4 20; NO5 50; SE4_BC 93; DK2_KO 259 |
+| 1000 | 389.57 | 703.04 | 313.47 | -4346 | -1024 | SE1 -13; SE2 -100; NO1 67; NO2 50; NO3 50; NO4 45; NO5 50; FI -1; DK2 30; SE4_BC 431; SE4_SP 100; DK2_KO 229 |
+| 1500 | 383.22 | 683.00 | 299.78 | -4362 | -540 | SE1 -50; SE2 -156; NO1 200; NO2 159; NO3 50; NO4 87; NO5 100; FI -2; DK2 50; SE4_BC 431; SE4_SP 329; DK2_KO 209 |
+| 2000 | 369.93 | 643.95 | 274.02 | -4436 | -72 | SE1 -100; SE2 -226; NO1 197; NO2 150; NO3 150; NO4 126; NO5 100; FI -3; DK2 50; SE4_BC 431; SE4_SP 717; DK2_KO 209 |
+| 3000 | 282.08 | 411.26 | 129.17 | -4905 | 637 | SE1 -100; SE2 -112; NO1 200; NO2 122; NO3 500; NO4 295; NO5 100; FI -661; DK2 50; SE4_BC 431; SE4_NB 200; SE4_SP 806; DK2_KO 209 |
+
+**2026-11-09 16:15 UTC** — binding at 0: CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 [CNE] (1517.8); CL3_S7 (ÅKER_4_CT30) [CNE] (1409.3); AC_Maximum_SE3_SWL [AC] (705.9); AC_Maximum_SE4_NB [AC] (141.4); L13704_183  70% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (82.0). dNP_SE4/da (0->200 MW) = 0.96
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 434.48 | 681.05 | 246.57 | -4040 | -2026 |  |
+| 200 | 430.77 | 674.51 | 243.74 | -4045 | -1834 | SE2 -50; NO1 100; NO2 102; NO4 42; NO5 50; FI -106; SE4_BC 49 |
+| 500 | 429.95 | 673.20 | 243.25 | -4052 | -1534 | SE2 -50; NO1 150; NO2 150; NO3 -27; NO4 50; NO5 50; FI -144; DK2 50; SE4_BC 251 |
+| 1000 | 420.14 | 657.27 | 237.12 | -4058 | -1046 | SE1 -50; SE2 -100; NO1 350; NO2 401; NO3 -184; NO4 94; NO5 200; FI -241; DK1 50; DK2 100; SE4_BC 341 |
+| 1500 | 408.78 | 639.14 | 230.35 | -4078 | -562 | SE1 -50; SE2 -100; NO1 271; NO2 500; NO3 -184; NO4 96; NO5 200; FI -267; DK1 200; DK2 150; SE4_BC 606 |
+| 2000 | 394.61 | 617.11 | 222.50 | -4092 | -78 | SE1 -50; SE2 -138; NO1 180; NO2 600; NO3 -177; NO4 92; NO5 200; FI -250; DK1 350; DK2 250; SE4_BC 772; DK1_CO 60 |
+| 3000 | 355.83 | 555.13 | 199.30 | -4264 | 864 | SE1 -50; SE2 -250; NO1 9; NO2 1000; NO3 -166; NO4 300; NO5 200; FI -468; DK1 350; DK2 250; SE4_BC 772; SE4_NB 50; SE4_SP 575; DK1_CO 87 |
+
+**2026-11-10 07:30 UTC** — binding at 0: CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 [CNE] (1295.5); CL3_S7 (ÅKER_4_CT30) [CNE] (1210.8); PowerTransformer ENDK DK1 ASR KT51  1 Terminal : P [CNE] (411.7); AC_Maximum_SE4_NB [AC] (197.8); SVK_SWEPOL (PL->SE4) [PTC] (135.7); L13704_183  70% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (83.2); 16146_11  65% 420 Klæbu-Surna + 300 Klæbu-Orkdal [CNE] (23.0); AC_Maximum_SE3_SWL [AC] (19.0); DK2_VE_IMP [PTC] (0.1). dNP_SE4/da (0->200 MW) = 0.96
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 384.46 | 597.32 | 212.86 | -4008 | -2051 |  |
+| 200 | 378.15 | 585.57 | 207.42 | -4040 | -1859 | NO1 50; NO2 150; NO3 -134; NO4 -11; NO5 50; FI -9; DK1 34; DK2 50; DK1_DE -19 |
+| 500 | 368.94 | 571.11 | 202.17 | -4093 | -1571 | NO1 150; NO2 350; NO3 -330; NO4 -28; NO5 100; FI -28; DK1 50; DK2 100; DK1_DE 30 |
+| 1000 | 342.50 | 529.37 | 186.88 | -4230 | -1135 | NO1 -1; NO2 550; NO3 -335; NO4 -23; NO5 100; FI -125; DK1 200; DK2 250; DK1_DE 75 |
+| 1500 | 334.01 | 515.92 | 181.91 | -4273 | -652 | SE2 -42; NO1 -88; NO2 600; NO3 -329; NO5 150; FI -150; DK1 200; DK2 300; DK2_KO 402; DK1_DE 89 |
+| 2000 | 328.90 | 507.77 | 178.86 | -4305 | -166 | SE1 -26; SE2 -50; NO1 -100; NO2 650; NO3 -328; NO4 50; NO5 140; FI -200; DK1 200; DK2 300; SE4_BC 262; DK2_KO 600; DK1_DE 89 |
+| 3000 | 284.29 | 435.75 | 151.46 | -4545 | 730 | SE1 -67; SE2 -250; NO1 -230; NO2 1100; NO3 -321; NO4 550; NO5 200; FI -700; DK1 231; DK2 300; SE4_BC 771; DK2_KO 600; DK1_DE 58 |
+
+### (iii) Response on random QHs
+
+300 QHs, added [0, 200, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000] MW, one zone at a time (failed solves: 0).
+
+- added SE4: own-price increases 0 of 3900 steps (max 0); cross-price increases 144 steps in 66 QHs (max 14, median 0.875 EUR/MWh per grid step)
+- added SE3: own-price increases 0 of 3900 steps (max 0); cross-price increases 337 steps in 135 QHs (max 19.8, median 0.61 EUR/MWh per grid step)
+- SE3 change at added SE4 +1000 MW: rises > 1 EUR/MWh in 9 of 300 QHs, falls > 1 in 279; mean -15.4; peak QHs (SE4 > 300 at 0, n=45): mean -21.6, rises > 1 in 0
+- SE3 change at added SE4 +2000 MW: rises > 1 EUR/MWh in 3 of 300 QHs, falls > 1 in 290; mean -32.4; peak QHs (SE4 > 300 at 0, n=45): mean -41.0, rises > 1 in 0
+
+- dNP_SE4/da_SE4 at 0->200 MW (15B: observed 0.63–0.81 MW/MW, 0.74 overall): all 300 QHs mean 0.90, p10/50/90 0.75/0.95/0.98; QHs with SE4 > 200 EUR/MWh (168): mean 0.92, median 0.95
+
+- QHs x steps with an FB row dual > 1e4: 0 of 8400
+- M5: SE4 rises > 1 EUR/MWh when +2000 MW SE3 is added on top of +1000 MW SE4: 5.3% of 300 QHs (> 5: 3.7%; mean change -29.4)
+- M5: SE4 rises > 1 EUR/MWh when +4000 MW SE3 is added on top of +1000 MW SE4: 3.3% of 300 QHs (> 5: 2.7%; mean change -56.4)
+- M5: SE4 rises > 1 EUR/MWh when +2000 MW SE3 is added on top of +2000 MW SE4: 3.7% of 300 QHs (> 5: 1.7%; mean change -32.7)
+- M5: SE4 rises > 1 EUR/MWh when +4000 MW SE3 is added on top of +2000 MW SE4: 2.3% of 300 QHs (> 5: 1.0%; mean change -57.7)
+| added MW (zone) | SE4 near floor | SE4 <= 0 | SE3 near floor | SE3 <= 0 | SE4 spill > 1 MW | added wind curtailed > 1 MW (share; mean MW) |
+|---|---|---|---|---|---|---|
+| 500 (SE4) | 1.0% | 2.0% | 2.3% | 3.3% | 0.0% | 0.0%; 0 |
+| 1000 (SE4) | 2.3% | 4.0% | 3.3% | 4.3% | 0.0% | 0.0%; 0 |
+| 2000 (SE4) | 5.3% | 8.7% | 5.0% | 7.0% | 0.0% | 0.7%; 2 |
+| 3000 (SE4) | 12.7% | 16.3% | 7.7% | 10.0% | 0.0% | 4.0%; 23 |
+| 500 (SE3) | 0.7% | 1.7% | 4.3% | 6.0% | 0.0% | 0.0%; 0 |
+| 1000 (SE3) | 1.0% | 3.0% | 8.0% | 8.0% | 0.0% | 0.0%; 0 |
+| 2000 (SE3) | 1.0% | 3.3% | 12.3% | 12.3% | 0.0% | 0.0%; 0 |
+| 3000 (SE3) | 3.0% | 5.3% | 19.3% | 21.3% | 0.0% | 0.0%; 0 |
+
+### (iv) Added SE4 MW needed vs step 5 / step 14 (expensive QHs)
+
+status: ok 300
+
+| quantity | distribution (MW) |
+|---|---|
+| model_mw_to_se3_plus_1 | n=300 (finite 300), mean 3410, p10/25/50/75/90 811/1885/3340/4873/6016 |
+| model_mw_to_spread_10 | n=300 (finite 300), mean 2914, p10/25/50/75/90 635/1465/2891/4160/5254 |
+| headroom_mw | n=300 (finite 300), mean 814, p10/25/50/75/90 300/300/300/1252/2032 |
+| export_headroom_fb_mw | n=300 (finite 300), mean 514, p10/25/50/75/90 0/0/0/952/1732 |
+| beta14_to_spread_10_mw | n=300 (finite 300), mean 6272, p10/25/50/75/90 1535/3165/6423/8857/11049 |
+| beta14_to_se3_mw | n=300 (finite 300), mean 7181, p10/25/50/75/90 2444/4074/7332/9766/11958 |
+
+15D headline metrics (expensive QHs, added SE4 only):
+
+| added SE4 | mean dSE4 (EUR/MWh) | mean dSE3 | share with spread <= 10 (removed) |
+|---|---|---|---|
+| +500 MW | -23.1 | -9.7 | 8.0% |
+| +1000 MW | -40.5 | -17.1 | 15.3% |
+| +2000 MW | -78.5 | -35.3 | 33.7% |
+| +3000 MW | -117.6 | -53.9 | 52.0% |
+
+spread <= 10 reached with SE3 or SE4 near its curve floor: 4 QHs
+
+finite & beta>0 (300 QHs): corr(model, beta-14) 0.20; median ratio model/beta-14 0.43; implied mean beta (spread-10)/MW = 0.0256 (median)
+
+## `15b-dr-r2-e4`: 15B + DR, round-2 model (r2-e4)
+
+### (ii) Step-5 facts: added SE4 MW 0..3000
+
+**2026-12-04 15:45 UTC** — binding at 0: SVK_SNITT_3 (ÖST>VÄST) [PTC] (771.1); 15326_11  65% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (295.6); CL7 S1-2 (CT172_Tovåsen) [CNE] (56.5); FI_PTC_RAC_SE1-FI [PTC] (24.1); FL6 S5-6 (FT64_Hemsjö) - FL24_S1-2 [CNE] (20.3). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 407.69 | 745.94 | 338.26 | -4321 | -1987 |  |
+| 200 | 405.47 | 743.85 | 338.38 | -4324 | -1792 | SE1 100; SE2 -8; NO1 58; NO2 150; NO3 -170; NO4 -43; FI 1; DK2 105 |
+| 500 | 395.26 | 721.97 | 326.71 | -4339 | -1508 | SE1 150; SE2 -216; NO1 50; NO2 50; NO3 50; NO4 9; NO5 19; DK2 200; SE4_BC 91; DK2_KO 59 |
+| 1000 | 393.57 | 716.55 | 322.98 | -4341 | -1012 | SE1 87; SE2 -350; NO1 50; NO3 300; NO4 91; NO5 2; FI -2; DK2 200; SE4_BC 431; SE4_SP 88; DK2_KO 59 |
+| 1500 | 392.20 | 711.76 | 319.56 | -4341 | -516 | SE1 43; SE2 -450; NO1 41; NO2 -100; NO3 500; NO4 151; FI -4; DK2 200; SE4_BC 431; SE4_SP 580; DK2_KO 59 |
+| 2000 | 389.38 | 704.47 | 315.09 | -4346 | -24 | SE2 -419; NO1 171; NO2 100; NO3 379; NO4 165; NO5 50; FI -4; DK2 200; SE4_BC 431; SE4_SP 806; DK2_KO 59 |
+| 3000 | 349.65 | 598.97 | 249.32 | -4542 | 892 | SE1 -350; SE2 -214; NO1 192; NO2 400; NO3 342; NO4 227; NO5 -100; FI -5; DK2 200; SE4_BC 431; SE4_NB 670; SE4_SP 806; DK2_KO 59 |
+
+**2026-11-09 16:15 UTC** — binding at 0: CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 [CNE] (1517.9); CL3_S7 (ÅKER_4_CT30) [CNE] (1410.1); AC_Maximum_SE3_SWL [AC] (706.0); L13704_183  70% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (84.1). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 434.10 | 680.43 | 246.33 | -4040 | -2026 |  |
+| 200 | 433.84 | 679.98 | 246.14 | -4045 | -1830 | SE2 -50; NO1 150; NO2 150; NO3 -26; NO4 50; NO5 50; FI -138; DK2 4 |
+| 500 | 433.34 | 679.16 | 245.82 | -4045 | -1530 | SE1 -43; SE2 -100; NO1 300; NO2 397; NO3 -117; NO4 100; NO5 150; FI -246; DK2 50 |
+| 1000 | 430.50 | 674.71 | 244.21 | -4045 | -1034 | SE1 -50; SE2 -150; NO1 74; NO2 750; NO3 -170; NO4 93; NO5 200; FI -222; DK2 350; SE4_BC 111 |
+| 1500 | 428.08 | 670.91 | 242.84 | -4052 | -534 | SE1 -50; SE2 -200; NO1 -176; NO2 1050; NO3 -152; NO4 92; NO5 200; FI -209; DK2 584; SE4_BC 341 |
+| 2000 | 409.78 | 642.29 | 232.51 | -4078 | -58 | SE2 -473; NO1 -687; NO2 1395; NO3 -121; NO4 53; NO5 450; DK2 695; SE4_BC 619 |
+| 3000 | 388.13 | 608.40 | 220.27 | -4100 | 914 | SE1 50; SE2 -837; NO1 -857; NO2 1321; NO3 -118; NO4 104; NO5 800; FI 250; DK2 695; SE4_BC 772; SE4_SP 700 |
+
+**2026-11-10 07:30 UTC** — binding at 0: CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 [CNE] (1294.9); CL3_S7 (ÅKER_4_CT30) [CNE] (1211.3); PowerTransformer ENDK DK1 ASR KT51  1 Terminal : P [CNE] (410.8); AC_Maximum_SE4_NB [AC] (164.3); SVK_SWEPOL (PL->SE4) [PTC] (133.2); L13704_183  70% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (85.3); 16146_11  65% 420 Klæbu-Surna + 300 Klæbu-Orkdal [CNE] (24.8); AC_Maximum_SE3_SWL [AC] (19.0). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 384.05 | 595.12 | 211.06 | -4008 | -2051 |  |
+| 200 | 383.52 | 594.14 | 210.62 | -4014 | -1855 | NO1 100; NO2 184; NO3 -184; NO4 -17; NO5 50; FI 6; DK2 50 |
+| 500 | 382.20 | 592.05 | 209.85 | -4018 | -1555 | NO1 57; NO2 450; NO3 -341; NO4 -27; NO5 150; FI -8; DK1 100; DK2 160; DK1_DE -54 |
+| 1000 | 378.49 | 586.27 | 207.77 | -4040 | -1059 | NO1 -350; NO2 943; NO3 -309; NO4 -12; NO5 150; FI -94; DK1 219; DK2 534; DK1_DE -119 |
+| 1500 | 368.86 | 571.19 | 202.33 | -4093 | -571 | SE1 -33; SE2 50; NO1 -659; NO2 1130; NO3 -287; NO4 8; NO5 300; FI -200; DK1 224; DK2 900; DK1_DE -39 |
+| 2000 | 331.55 | 513.27 | 181.73 | -4290 | -158 | SE1 -100; SE2 50; NO1 -986; NO2 970; NO3 -279; NO4 468; NO5 1050; FI -791; DK1 231; DK2 900; SE4_BC 37; DK1_DE 58 |
+| 3000 | 288.13 | 455.43 | 167.30 | -4521 | 760 | SE1 -100; SE2 100; NO1 -1100; NO2 930; NO3 -274; NO4 527; NO5 1239; FI -1007; DK1 231; DK2 900; SE4_BC 771; SE4_NB 19; DK1_DE 58 |
+
+### (iii) Response on random QHs
+
+300 QHs, added [0, 200, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000] MW, one zone at a time (failed solves: 0).
+
+- added SE4: own-price increases 0 of 3900 steps (max 0); cross-price increases 175 steps in 64 QHs (max 13.2, median 0.275 EUR/MWh per grid step)
+- added SE3: own-price increases 0 of 3900 steps (max 0); cross-price increases 380 steps in 147 QHs (max 19.9, median 0.125 EUR/MWh per grid step)
+- SE3 change at added SE4 +1000 MW: rises > 1 EUR/MWh in 9 of 300 QHs, falls > 1 in 220; mean -6.6; peak QHs (SE4 > 300 at 0, n=45): mean -5.9, rises > 1 in 0
+- SE3 change at added SE4 +2000 MW: rises > 1 EUR/MWh in 12 of 300 QHs, falls > 1 in 265; mean -17.9; peak QHs (SE4 > 300 at 0, n=45): mean -16.3, rises > 1 in 0
+
+- dNP_SE4/da_SE4 at 0->200 MW (15B: observed 0.63–0.81 MW/MW, 0.74 overall): all 300 QHs mean 0.96, p10/50/90 0.91/0.98/1.00; QHs with SE4 > 200 EUR/MWh (168): mean 0.98, median 0.98
+
+- QHs x steps with an FB row dual > 1e4: 0 of 8400
+- M5: SE4 rises > 1 EUR/MWh when +2000 MW SE3 is added on top of +1000 MW SE4: 4.0% of 300 QHs (> 5: 3.3%; mean change -20.7)
+- M5: SE4 rises > 1 EUR/MWh when +4000 MW SE3 is added on top of +1000 MW SE4: 4.7% of 300 QHs (> 5: 3.7%; mean change -44.6)
+- M5: SE4 rises > 1 EUR/MWh when +2000 MW SE3 is added on top of +2000 MW SE4: 2.0% of 300 QHs (> 5: 1.3%; mean change -30.5)
+- M5: SE4 rises > 1 EUR/MWh when +4000 MW SE3 is added on top of +2000 MW SE4: 3.7% of 300 QHs (> 5: 2.3%; mean change -56.0)
+| added MW (zone) | SE4 near floor | SE4 <= 0 | SE3 near floor | SE3 <= 0 | SE4 spill > 1 MW | added wind curtailed > 1 MW (share; mean MW) |
+|---|---|---|---|---|---|---|
+| 500 (SE4) | 0.7% | 0.7% | 0.3% | 1.7% | 0.0% | 0.0%; 0 |
+| 1000 (SE4) | 0.7% | 0.7% | 0.7% | 2.3% | 0.0% | 0.0%; 0 |
+| 2000 (SE4) | 2.0% | 2.7% | 0.7% | 2.7% | 0.0% | 0.7%; 1 |
+| 3000 (SE4) | 5.3% | 6.0% | 1.0% | 3.7% | 0.0% | 2.0%; 11 |
+| 500 (SE3) | 0.3% | 0.3% | 0.7% | 2.0% | 0.0% | 0.0%; 0 |
+| 1000 (SE3) | 0.7% | 0.7% | 2.0% | 3.3% | 0.0% | 0.0%; 0 |
+| 2000 (SE3) | 1.3% | 2.0% | 4.0% | 6.0% | 0.0% | 0.0%; 0 |
+| 3000 (SE3) | 1.7% | 2.3% | 6.7% | 8.0% | 0.0% | 0.0%; 0 |
+
+### (iv) Added SE4 MW needed vs step 5 / step 14 (expensive QHs)
+
+status: ok 300
+
+| quantity | distribution (MW) |
+|---|---|
+| model_mw_to_se3_plus_1 | n=300 (finite 300), mean 4089, p10/25/50/75/90 1660/2686/4131/5547/6562 |
+| model_mw_to_spread_10 | n=300 (finite 300), mean 3550, p10/25/50/75/90 1016/2148/3438/4893/5869 |
+| headroom_mw | n=300 (finite 300), mean 814, p10/25/50/75/90 300/300/300/1252/2032 |
+| export_headroom_fb_mw | n=300 (finite 300), mean 514, p10/25/50/75/90 0/0/0/952/1732 |
+| beta14_to_spread_10_mw | n=300 (finite 300), mean 6272, p10/25/50/75/90 1535/3165/6423/8857/11049 |
+| beta14_to_se3_mw | n=300 (finite 300), mean 7181, p10/25/50/75/90 2444/4074/7332/9766/11958 |
+
+15D headline metrics (expensive QHs, added SE4 only):
+
+| added SE4 | mean dSE4 (EUR/MWh) | mean dSE3 | share with spread <= 10 (removed) |
+|---|---|---|---|
+| +500 MW | -9.6 | -3.5 | 3.7% |
+| +1000 MW | -23.1 | -8.4 | 10.0% |
+| +2000 MW | -50.8 | -19.7 | 22.0% |
+| +3000 MW | -86.6 | -36.7 | 40.7% |
+
+spread <= 10 reached with SE3 or SE4 near its curve floor: 0 QHs
+
+finite & beta>0 (300 QHs): corr(model, beta-14) 0.19; median ratio model/beta-14 0.54; implied mean beta (spread-10)/MW = 0.0202 (median)
+
+## `15b-dr-r2-e0.5`: 15B + DR, round-2 model (r2-e0.5)
+
+### (ii) Step-5 facts: added SE4 MW 0..3000
+
+**2026-12-04 15:45 UTC** — binding at 0: SVK_SNITT_3 (ÖST>VÄST) [PTC] (771.2); 15326_11  65% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (295.2); CL7 S1-2 (CT172_Tovåsen) [CNE] (54.4); FI_PTC_RAC_SE1-FI [PTC] (23.7); FL6 S5-6 (FT64_Hemsjö) - FL24_S1-2 [CNE] (20.2). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 408.75 | 746.79 | 338.04 | -4321 | -1987 |  |
+| 200 | 403.93 | 742.68 | 338.76 | -4331 | -1792 | SE1 21; NO1 13; NO2 50; NO3 -50; NO4 -11; DK2 13; DK2_KO 150 |
+| 500 | 395.17 | 721.12 | 325.95 | -4339 | -1508 | SE2 -60; NO1 50; NO2 50; NO4 24; NO5 45; DK2 50; SE4_BC 94; DK2_KO 209 |
+| 1000 | 391.71 | 709.96 | 318.26 | -4344 | -1020 | SE1 -9; SE2 -100; NO1 62; NO2 50; NO3 50; NO4 44; NO5 50; FI -1; DK2 50; SE4_BC 431; SE4_SP 110; DK2_KO 209 |
+| 1500 | 388.14 | 699.15 | 311.01 | -4346 | -528 | SE1 -50; SE2 -185; NO1 200; NO2 150; NO3 100; NO4 101; NO5 92; FI -2; DK2 50; SE4_BC 431; SE4_SP 339; DK2_KO 209 |
+| 2000 | 380.66 | 677.19 | 296.53 | -4377 | -44 | SE1 -100; SE2 -250; NO1 185; NO2 150; NO3 217; NO4 146; NO5 100; FI -4; DK2 50; SE4_BC 431; SE4_SP 754; DK2_KO 209 |
+| 3000 | 304.24 | 473.87 | 169.63 | -4780 | 727 | SE1 -150; SE2 -122; NO1 200; NO2 150; NO3 600; NO4 368; NO5 75; FI -662; DK2 50; SE4_BC 431; SE4_NB 300; SE4_SP 806; DK2_KO 209 |
+
+**2026-11-09 16:15 UTC** — binding at 0: CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 [CNE] (1517.0); CL3_S7 (ÅKER_4_CT30) [CNE] (1410.0); AC_Maximum_SE3_SWL [AC] (706.0); L13704_183  70% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (86.0). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 434.27 | 680.72 | 246.45 | -4040 | -2026 |  |
+| 200 | 432.21 | 677.12 | 244.91 | -4045 | -1830 | SE2 -50; NO1 150; NO2 150; NO3 -26; NO4 50; NO5 50; FI -138; DK2 4 |
+| 500 | 430.66 | 674.41 | 243.75 | -4045 | -1534 | SE1 -15; SE2 -100; NO1 250; NO2 250; NO3 -50; NO4 81; NO5 100; FI -200; DK2 50; SE4_BC 120 |
+| 1000 | 425.00 | 665.54 | 240.54 | -4053 | -1038 | SE1 -50; SE2 -100; NO1 320; NO2 450; NO3 -187; NO4 94; NO5 200; FI -244; DK1 50; DK2 100; SE4_BC 341 |
+| 1500 | 410.81 | 643.27 | 232.46 | -4071 | -558 | SE1 -50; SE2 -150; NO1 144; NO2 650; NO3 -175; NO4 91; NO5 200; FI -230; DK1 310; DK2 300; SE4_BC 341 |
+| 2000 | 408.34 | 639.40 | 231.06 | -4078 | -62 | SE1 -50; SE2 -150; NO1 100; NO2 700; NO3 -171; NO4 92; NO5 199; FI -243; DK1 370; DK2 300; SE4_BC 772 |
+| 3000 | 371.82 | 581.60 | 209.78 | -4179 | 894 | SE1 -50; SE2 -350; NO1 -250; NO2 1350; NO3 -148; NO4 366; NO5 219; FI -450; DK1 388; DK2 300; SE4_BC 772; SE4_SP 628 |
+
+**2026-11-10 07:30 UTC** — binding at 0: CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 [CNE] (1294.3); CL3_S7 (ÅKER_4_CT30) [CNE] (1211.3); PowerTransformer ENDK DK1 ASR KT51  1 Terminal : P [CNE] (411.8); AC_Maximum_SE4_NB [AC] (180.0); SVK_SWEPOL (PL->SE4) [PTC] (134.5); L13704_183  70% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (86.8); DK2_VE_IMP [PTC] (71.3); 16146_11  65% 420 Klæbu-Surna + 300 Klæbu-Orkdal [CNE] (25.1); AC_Maximum_SE3_SWL [AC] (19.0). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 384.31 | 596.41 | 212.11 | -4008 | -2051 |  |
+| 200 | 380.94 | 590.01 | 209.07 | -4029 | -1855 | NO1 61; NO2 150; NO3 -142; NO4 -12; NO5 50; FI -4; DK1 50; DK2 50; DK1_DE -27 |
+| 500 | 373.59 | 578.51 | 204.92 | -4067 | -1567 | NO1 145; NO2 400; NO3 -347; NO4 -30; NO5 100; FI -15; DK1 100; DK2 127; DK1_DE -54 |
+| 1000 | 356.78 | 552.06 | 195.28 | -4156 | -1099 | NO1 -100; NO2 650; NO3 -328; NO4 -20; NO5 117; FI -113; DK1 231; DK2 306; DK1_DE 58 |
+| 1500 | 335.72 | 519.01 | 183.29 | -4269 | -649 | SE1 -50; SE2 -35; NO1 -384; NO2 1000; NO3 -306; NO4 50; NO5 150; FI -200; DK1 300; DK2 591; DK1_DE 20 |
+| 2000 | 331.47 | 512.10 | 180.63 | -4290 | -158 | SE1 -50; SE2 -50; NO1 -400; NO2 1075; NO3 -305; NO4 150; NO5 150; FI -329; DK1 350; DK2 600; SE4_BC 178; DK2_KO 244; DK1_DE -7 |
+| 3000 | 285.16 | 444.60 | 159.44 | -4541 | 740 | SE1 -100; SE2 -200; NO1 -301; NO2 1136; NO3 -316; NO4 568; NO5 250; FI -741; DK1 350; DK2 600; SE4_BC 771; DK2_KO 244; DK1_DE -7 |
+
+### (iii) Response on random QHs
+
+300 QHs, added [0, 200, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000] MW, one zone at a time (failed solves: 0).
+
+- added SE4: own-price increases 0 of 3900 steps (max 0); cross-price increases 168 steps in 68 QHs (max 13.1, median 0.564 EUR/MWh per grid step)
+- added SE3: own-price increases 0 of 3900 steps (max 0); cross-price increases 337 steps in 130 QHs (max 19.3, median 0.563 EUR/MWh per grid step)
+- SE3 change at added SE4 +1000 MW: rises > 1 EUR/MWh in 10 of 300 QHs, falls > 1 in 274; mean -12.9; peak QHs (SE4 > 300 at 0, n=45): mean -16.8, rises > 1 in 0
+- SE3 change at added SE4 +2000 MW: rises > 1 EUR/MWh in 6 of 300 QHs, falls > 1 in 284; mean -28.3; peak QHs (SE4 > 300 at 0, n=45): mean -34.6, rises > 1 in 0
+
+- dNP_SE4/da_SE4 at 0->200 MW (15B: observed 0.63–0.81 MW/MW, 0.74 overall): all 300 QHs mean 0.92, p10/50/90 0.81/0.96/0.99; QHs with SE4 > 200 EUR/MWh (168): mean 0.94, median 0.96
+
+- QHs x steps with an FB row dual > 1e4: 0 of 8400
+- M5: SE4 rises > 1 EUR/MWh when +2000 MW SE3 is added on top of +1000 MW SE4: 5.0% of 300 QHs (> 5: 4.3%; mean change -27.2)
+- M5: SE4 rises > 1 EUR/MWh when +4000 MW SE3 is added on top of +1000 MW SE4: 3.3% of 300 QHs (> 5: 3.0%; mean change -54.0)
+- M5: SE4 rises > 1 EUR/MWh when +2000 MW SE3 is added on top of +2000 MW SE4: 1.7% of 300 QHs (> 5: 1.3%; mean change -33.0)
+- M5: SE4 rises > 1 EUR/MWh when +4000 MW SE3 is added on top of +2000 MW SE4: 1.3% of 300 QHs (> 5: 1.3%; mean change -57.3)
+| added MW (zone) | SE4 near floor | SE4 <= 0 | SE3 near floor | SE3 <= 0 | SE4 spill > 1 MW | added wind curtailed > 1 MW (share; mean MW) |
+|---|---|---|---|---|---|---|
+| 500 (SE4) | 1.0% | 1.7% | 1.0% | 2.7% | 0.0% | 0.0%; 0 |
+| 1000 (SE4) | 1.7% | 3.0% | 2.3% | 4.7% | 0.0% | 0.0%; 0 |
+| 2000 (SE4) | 4.3% | 6.0% | 3.3% | 5.3% | 0.0% | 0.7%; 2 |
+| 3000 (SE4) | 9.3% | 13.0% | 5.3% | 9.0% | 0.0% | 3.3%; 19 |
+| 500 (SE3) | 0.7% | 1.3% | 2.7% | 4.7% | 0.0% | 0.0%; 0 |
+| 1000 (SE3) | 1.0% | 2.0% | 5.7% | 6.7% | 0.0% | 0.0%; 0 |
+| 2000 (SE3) | 1.0% | 3.0% | 10.7% | 10.7% | 0.0% | 0.0%; 0 |
+| 3000 (SE3) | 1.7% | 4.0% | 13.7% | 15.3% | 0.0% | 0.0%; 0 |
+
+### (iv) Added SE4 MW needed vs step 5 / step 14 (expensive QHs)
+
+status: ok 300
+
+| quantity | distribution (MW) |
+|---|---|
+| model_mw_to_se3_plus_1 | n=300 (finite 300), mean 3532, p10/25/50/75/90 1055/2041/3457/5020/6123 |
+| model_mw_to_spread_10 | n=300 (finite 300), mean 3060, p10/25/50/75/90 723/1562/3066/4346/5264 |
+| headroom_mw | n=300 (finite 300), mean 814, p10/25/50/75/90 300/300/300/1252/2032 |
+| export_headroom_fb_mw | n=300 (finite 300), mean 514, p10/25/50/75/90 0/0/0/952/1732 |
+| beta14_to_spread_10_mw | n=300 (finite 300), mean 6272, p10/25/50/75/90 1535/3165/6423/8857/11049 |
+| beta14_to_se3_mw | n=300 (finite 300), mean 7181, p10/25/50/75/90 2444/4074/7332/9766/11958 |
+
+15D headline metrics (expensive QHs, added SE4 only):
+
+| added SE4 | mean dSE4 (EUR/MWh) | mean dSE3 | share with spread <= 10 (removed) |
+|---|---|---|---|
+| +500 MW | -19.1 | -8.0 | 5.3% |
+| +1000 MW | -35.5 | -14.5 | 13.7% |
+| +2000 MW | -71.5 | -31.1 | 30.7% |
+| +3000 MW | -109.9 | -49.5 | 49.3% |
+
+spread <= 10 reached with SE3 or SE4 near its curve floor: 0 QHs
+
+finite & beta>0 (300 QHs): corr(model, beta-14) 0.18; median ratio model/beta-14 0.45; implied mean beta (spread-10)/MW = 0.0243 (median)
+
+## `15b-dr-r2-e2`: 15B + DR, round-2 model (r2-e2)
+
+### (ii) Step-5 facts: added SE4 MW 0..3000
+
+**2026-12-04 15:45 UTC** — binding at 0: SVK_SNITT_3 (ÖST>VÄST) [PTC] (770.4); 15326_11  65% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (296.2); CL7 S1-2 (CT172_Tovåsen) [CNE] (61.9); FI_PTC_RAC_SE1-FI [PTC] (23.9); FL6 S5-6 (FT64_Hemsjö) - FL24_S1-2 [CNE] (20.5). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 407.87 | 746.08 | 338.21 | -4321 | -1987 |  |
+| 200 | 404.55 | 743.09 | 338.54 | -4331 | -1792 | SE1 81; NO1 100; NO2 100; NO3 -167; NO4 -38; NO5 3; DK2 100; DK2_KO 6 |
+| 500 | 395.22 | 721.86 | 326.63 | -4339 | -1508 | SE1 70; SE2 -150; NO1 50; NO2 50; NO3 50; NO4 23; NO5 20; DK2 100; SE4_BC 90; DK2_KO 159 |
+| 1000 | 393.18 | 715.30 | 322.12 | -4341 | -1012 | SE1 28; SE2 -200; NO1 50; NO2 19; NO3 150; NO4 64; NO5 50; FI -2; DK2 100; SE4_BC 431; SE4_SP 106; DK2_KO 159 |
+| 1500 | 391.03 | 708.24 | 317.21 | -4344 | -520 | SE2 -300; NO1 50; NO2 -37; NO3 336; NO4 115; FI -3; DK2 100; SE4_BC 431; SE4_SP 594; DK2_KO 159 |
+| 2000 | 389.88 | 704.73 | 314.85 | -4346 | -24 | SE1 -50; SE2 -377; NO1 150; NO2 100; NO3 377; NO4 174; NO5 72; FI -4; DK2 100; SE4_BC 431; SE4_SP 806; DK2_KO 159 |
+| 3000 | 338.44 | 570.54 | 232.10 | -4599 | 872 | SE1 -150; SE2 100; NO1 250; NO2 367; NO3 283; NO4 197; FI -508; DK2 100; SE4_BC 431; SE4_NB 545; SE4_SP 806; DK2_KO 159 |
+
+**2026-11-09 16:15 UTC** — binding at 0: CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 [CNE] (1517.8); CL3_S7 (ÅKER_4_CT30) [CNE] (1410.0); AC_Maximum_SE3_SWL [AC] (705.9); AC_Maximum_SE4_NB [AC] (110.1); L13704_183  70% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (83.9). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 434.12 | 680.47 | 246.35 | -4040 | -2026 |  |
+| 200 | 433.61 | 679.57 | 245.97 | -4045 | -1830 | SE2 -50; NO1 150; NO2 150; NO3 -26; NO4 50; NO5 50; FI -138; DK2 4 |
+| 500 | 432.62 | 677.94 | 245.33 | -4045 | -1530 | SE1 -43; SE2 -100; NO1 300; NO2 397; NO3 -117; NO4 100; NO5 150; FI -246; DK2 50 |
+| 1000 | 430.48 | 674.56 | 244.08 | -4045 | -1034 | SE1 -50; SE2 -100; NO1 250; NO2 550; NO3 -182; NO4 97; NO5 187; FI -253; DK2 200; SE4_BC 288 |
+| 1500 | 424.53 | 665.32 | 240.79 | -4058 | -538 | SE1 -50; SE2 -153; NO1 -50; NO2 900; NO3 -161; NO4 97; NO5 193; FI -250; DK1 150; DK2 450; SE4_BC 341 |
+| 2000 | 409.73 | 642.08 | 232.35 | -4078 | -58 | SE2 -300; NO1 -537; NO2 1437; NO3 -128; NO4 83; NO5 250; FI -201; DK1 200; DK2 491; SE4_BC 631 |
+| 3000 | 385.75 | 604.48 | 218.73 | -4105 | 910 | SE2 -550; NO1 -550; NO2 1391; NO3 -132; NO4 251; NO5 461; FI -150; DK1 200; DK2 491; SE4_BC 772; SE4_SP 684 |
+
+**2026-11-10 07:30 UTC** — binding at 0: CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 [CNE] (1295.1); CL3_S7 (ÅKER_4_CT30) [CNE] (1211.4); PowerTransformer ENDK DK1 ASR KT51  1 Terminal : P [CNE] (411.4); SVK_SWEPOL (PL->SE4) [PTC] (133.5); L13704_183  70% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (84.6); DK2_VE_IMP [PTC] (71.3); 16146_11  65% 420 Klæbu-Surna + 300 Klæbu-Orkdal [CNE] (25.3); AC_Maximum_SE3_SWL [AC] (19.0). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 384.09 | 595.30 | 211.21 | -4008 | -2051 |  |
+| 200 | 383.03 | 593.37 | 210.34 | -4014 | -1855 | NO1 85; NO2 150; NO3 -159; NO4 -14; NO5 50; FI 5; DK1 50; DK2 50; DK1_DE -27 |
+| 500 | 380.50 | 589.39 | 208.89 | -4029 | -1559 | NO1 71; NO2 450; NO3 -342; NO4 -28; NO5 135; FI -11; DK1 100; DK2 150; DK1_DE -54 |
+| 1000 | 372.98 | 577.60 | 204.63 | -4071 | -1067 | NO1 -350; NO2 945; NO3 -309; NO4 -12; NO5 150; FI -105; DK1 219; DK2 503; DK1_DE -119 |
+| 1500 | 366.64 | 567.69 | 201.06 | -4103 | -577 | NO1 -603; NO2 1148; NO3 -290; NO4 -2; NO5 213; FI -182; DK1 231; DK2 802; DK1_DE 58 |
+| 2000 | 331.96 | 513.24 | 181.27 | -4290 | -158 | SE1 -50; SE2 -50; NO1 -634; NO2 1075; NO3 -296; NO4 400; NO5 550; FI -647; DK1 231; DK2 900; SE4_BC 72; DK1_DE 58 |
+| 3000 | 287.16 | 453.23 | 166.07 | -4529 | 754 | SE1 -100; SE2 -76; NO1 -650; NO2 1046; NO3 -298; NO4 550; NO5 683; FI -849; DK1 231; DK2 900; SE4_BC 771; SE4_NB 15; DK1_DE 58 |
+
+### (iii) Response on random QHs
+
+300 QHs, added [0, 200, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000] MW, one zone at a time (failed solves: 0).
+
+- added SE4: own-price increases 0 of 3900 steps (max 0); cross-price increases 170 steps in 67 QHs (max 12.2, median 0.279 EUR/MWh per grid step)
+- added SE3: own-price increases 0 of 3900 steps (max 0); cross-price increases 363 steps in 138 QHs (max 22.5, median 0.226 EUR/MWh per grid step)
+- SE3 change at added SE4 +1000 MW: rises > 1 EUR/MWh in 8 of 300 QHs, falls > 1 in 242; mean -8.4; peak QHs (SE4 > 300 at 0, n=45): mean -8.7, rises > 1 in 0
+- SE3 change at added SE4 +2000 MW: rises > 1 EUR/MWh in 10 of 300 QHs, falls > 1 in 271; mean -21.1; peak QHs (SE4 > 300 at 0, n=45): mean -22.4, rises > 1 in 0
+
+- dNP_SE4/da_SE4 at 0->200 MW (15B: observed 0.63–0.81 MW/MW, 0.74 overall): all 300 QHs mean 0.95, p10/50/90 0.89/0.98/0.99; QHs with SE4 > 200 EUR/MWh (168): mean 0.97, median 0.98
+
+- QHs x steps with an FB row dual > 1e4: 0 of 8400
+- M5: SE4 rises > 1 EUR/MWh when +2000 MW SE3 is added on top of +1000 MW SE4: 4.7% of 300 QHs (> 5: 2.7%; mean change -23.1)
+- M5: SE4 rises > 1 EUR/MWh when +4000 MW SE3 is added on top of +1000 MW SE4: 4.7% of 300 QHs (> 5: 3.7%; mean change -47.3)
+- M5: SE4 rises > 1 EUR/MWh when +2000 MW SE3 is added on top of +2000 MW SE4: 1.7% of 300 QHs (> 5: 1.7%; mean change -31.1)
+- M5: SE4 rises > 1 EUR/MWh when +4000 MW SE3 is added on top of +2000 MW SE4: 2.3% of 300 QHs (> 5: 2.0%; mean change -56.5)
+| added MW (zone) | SE4 near floor | SE4 <= 0 | SE3 near floor | SE3 <= 0 | SE4 spill > 1 MW | added wind curtailed > 1 MW (share; mean MW) |
+|---|---|---|---|---|---|---|
+| 500 (SE4) | 0.7% | 0.7% | 0.3% | 2.0% | 0.0% | 0.0%; 0 |
+| 1000 (SE4) | 1.0% | 1.7% | 0.7% | 3.0% | 0.0% | 0.0%; 0 |
+| 2000 (SE4) | 2.3% | 3.0% | 0.7% | 3.0% | 0.0% | 0.7%; 1 |
+| 3000 (SE4) | 6.0% | 7.3% | 2.0% | 4.3% | 0.0% | 2.3%; 14 |
+| 500 (SE3) | 0.7% | 0.7% | 1.7% | 3.0% | 0.0% | 0.0%; 0 |
+| 1000 (SE3) | 0.7% | 1.3% | 2.7% | 4.7% | 0.0% | 0.0%; 0 |
+| 2000 (SE3) | 1.3% | 2.3% | 5.7% | 7.0% | 0.0% | 0.0%; 0 |
+| 3000 (SE3) | 1.7% | 3.0% | 8.0% | 9.0% | 0.0% | 0.0%; 0 |
+
+### (iv) Added SE4 MW needed vs step 5 / step 14 (expensive QHs)
+
+status: ok 300
+
+| quantity | distribution (MW) |
+|---|---|
+| model_mw_to_se3_plus_1 | n=300 (finite 300), mean 3900, p10/25/50/75/90 1426/2432/3877/5400/6514 |
+| model_mw_to_spread_10 | n=300 (finite 300), mean 3407, p10/25/50/75/90 977/1924/3398/4775/5674 |
+| headroom_mw | n=300 (finite 300), mean 814, p10/25/50/75/90 300/300/300/1252/2032 |
+| export_headroom_fb_mw | n=300 (finite 300), mean 514, p10/25/50/75/90 0/0/0/952/1732 |
+| beta14_to_spread_10_mw | n=300 (finite 300), mean 6272, p10/25/50/75/90 1535/3165/6423/8857/11049 |
+| beta14_to_se3_mw | n=300 (finite 300), mean 7181, p10/25/50/75/90 2444/4074/7332/9766/11958 |
+
+15D headline metrics (expensive QHs, added SE4 only):
+
+| added SE4 | mean dSE4 (EUR/MWh) | mean dSE3 | share with spread <= 10 (removed) |
+|---|---|---|---|
+| +500 MW | -12.1 | -4.8 | 4.3% |
+| +1000 MW | -26.6 | -10.2 | 11.0% |
+| +2000 MW | -57.9 | -23.4 | 25.7% |
+| +3000 MW | -93.9 | -40.8 | 44.0% |
+
+spread <= 10 reached with SE3 or SE4 near its curve floor: 0 QHs
+
+finite & beta>0 (300 QHs): corr(model, beta-14) 0.19; median ratio model/beta-14 0.52; implied mean beta (spread-10)/MW = 0.0212 (median)
+
+## `15b-dr-r2-extcap`: 15B + DR, round-2 model (r2-extcap)
+
+### (ii) Step-5 facts: added SE4 MW 0..3000
+
+**2026-12-04 15:45 UTC** — binding at 0: SVK_SNITT_3 (ÖST>VÄST) [PTC] (769.7); 15326_11  65% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (296.7); CL7 S1-2 (CT172_Tovåsen) [CNE] (67.0); FI_PTC_RAC_SE1-FI [PTC] (23.7); FL6 S5-6 (FT64_Hemsjö) - FL24_S1-2 [CNE] (20.6). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 408.23 | 746.36 | 338.13 | -4321 | -1987 |  |
+| 200 | 404.64 | 743.01 | 338.36 | -4331 | -1792 | SE1 47; NO1 50; NO2 73; NO3 -100; NO4 -23; DK2 50; DK2_KO 88 |
+| 500 | 395.19 | 721.57 | 326.38 | -4339 | -1508 | SE1 49; SE2 -100; NO1 50; NO2 50; NO4 15; NO5 45; DK2 50; SE4_BC 95; DK2_KO 209 |
+| 1000 | 392.61 | 713.51 | 320.90 | -4341 | -1016 | SE2 -140; NO1 50; NO2 50; NO3 100; NO4 55; NO5 40; FI -1; DK2 50; SE4_BC 431; SE4_SP 109; DK2_KO 209 |
+| 1500 | 389.77 | 704.37 | 314.60 | -4346 | -524 | SE1 -50; SE2 -200; NO1 118; NO2 100; NO3 179; NO4 104; NO5 50; FI -3; DK2 50; SE4_BC 431; SE4_SP 450; DK2_KO 209 |
+| 2000 | 387.03 | 696.23 | 309.20 | -4349 | -28 | SE1 -71; SE2 -286; NO1 178; NO2 150; NO3 250; NO4 150; NO5 100; FI -4; DK2 50; SE4_BC 431; SE4_SP 774; DK2_KO 209 |
+| 3000 | 322.41 | 525.75 | 203.34 | -4684 | 806 | SE1 -150; SE2 -50; NO1 238; NO2 200; NO3 555; NO4 352; NO5 50; FI -662; DK2 50; SE4_BC 431; SE4_NB 400; SE4_SP 806; DK2_KO 209 |
+
+**2026-11-09 16:15 UTC** — binding at 0: CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 [CNE] (1518.8); CL3_S7 (ÅKER_4_CT30) [CNE] (1410.7); AC_Maximum_SE3_SWL [AC] (706.3); L13704_183  70% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (83.4). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 434.17 | 680.56 | 246.38 | -4040 | -2026 |  |
+| 200 | 433.14 | 678.75 | 245.61 | -4045 | -1830 | SE2 -50; NO1 150; NO2 150; NO3 -26; NO4 50; NO5 50; FI -138; DK2 4 |
+| 500 | 431.16 | 675.50 | 244.33 | -4045 | -1530 | SE1 -43; SE2 -100; NO1 300; NO2 397; NO3 -117; NO4 100; NO5 150; FI -246; DK2 50 |
+| 1000 | 428.72 | 671.62 | 242.90 | -4052 | -1034 | SE1 -50; SE2 -100; NO1 300; NO2 492; NO3 -185; NO4 95; NO5 185; FI -247; DK2 150; SE4_BC 341 |
+| 1500 | 419.83 | 657.73 | 237.90 | -4065 | -546 | SE1 -50; SE2 -150; NO1 63; NO2 750; NO3 -169; NO4 94; NO5 200; FI -239; DK1 261; DK2 350; SE4_BC 341 |
+| 2000 | 409.51 | 641.59 | 232.07 | -4078 | -58 | SE1 -50; SE2 -200; NO1 -200; NO2 1100; NO3 -150; NO4 93; NO5 177; FI -229; DK1 339; DK2 350; SE4_BC 694 |
+| 3000 | 380.62 | 596.07 | 215.45 | -4130 | 906 | SE1 -50; SE2 -400; NO1 -383; NO2 1424; NO3 -141; NO4 362; NO5 300; FI -386; DK1 339; DK2 350; SE4_BC 772; SE4_SP 650 |
+
+**2026-11-10 07:30 UTC** — binding at 0: CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 [CNE] (1295.3); CL3_S7 (ÅKER_4_CT30) [CNE] (1211.3); PowerTransformer ENDK DK1 ASR KT51  1 Terminal : P [CNE] (411.5); SVK_SWEPOL (PL->SE4) [PTC] (133.8); L13704_183  70% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (84.5); DK2_VE_IMP [PTC] (71.3); 16146_11  65% 420 Klæbu-Surna + 300 Klæbu-Orkdal [CNE] (24.6); AC_Maximum_SE3_SWL [AC] (19.0). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 384.16 | 595.67 | 211.51 | -4008 | -2051 |  |
+| 200 | 382.03 | 591.82 | 209.79 | -4018 | -1855 | NO1 79; NO2 150; NO3 -154; NO4 -14; NO5 50; FI 2; DK1 50; DK2 50; DK1_DE -27 |
+| 500 | 378.00 | 585.63 | 207.63 | -4041 | -1559 | NO1 100; NO2 400; NO3 -345; NO4 -29; NO5 147; FI -9; DK1 100; DK2 150; DK1_DE -54 |
+| 1000 | 368.25 | 570.19 | 201.95 | -4093 | -1071 | NO1 -150; NO2 700; NO3 -324; NO4 -18; NO5 124; FI -98; DK1 231; DK2 370; DK1_DE 58 |
+| 1500 | 354.00 | 547.87 | 193.87 | -4171 | -607 | NO1 -550; NO2 1122; NO3 -293; NO4 -4; NO5 182; FI -199; DK1 300; DK2 700; DK1_DE 20 |
+| 2000 | 332.00 | 513.14 | 181.14 | -4290 | -158 | SE1 -50; SE2 -50; NO1 -500; NO2 1137; NO3 -300; NO4 242; NO5 258; FI -450; DK1 400; DK2 821; SE4_BC 132; DK1_DE -34 |
+| 3000 | 285.34 | 448.72 | 163.38 | -4541 | 747 | SE1 -100; SE2 -184; NO1 -421; NO2 1105; NO3 -310; NO4 558; NO5 400; FI -750; DK1 400; DK2 821; SE4_BC 771; SE4_NB 4; DK1_DE -34 |
+
+### (iii) Response on random QHs
+
+300 QHs, added [0, 200, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000] MW, one zone at a time (failed solves: 0).
+
+- added SE4: own-price increases 0 of 3900 steps (max 0); cross-price increases 170 steps in 68 QHs (max 11.6, median 0.317 EUR/MWh per grid step)
+- added SE3: own-price increases 0 of 3900 steps (max 0); cross-price increases 345 steps in 138 QHs (max 30.8, median 0.474 EUR/MWh per grid step)
+- SE3 change at added SE4 +1000 MW: rises > 1 EUR/MWh in 9 of 300 QHs, falls > 1 in 264; mean -10.8; peak QHs (SE4 > 300 at 0, n=45): mean -12.5, rises > 1 in 0
+- SE3 change at added SE4 +2000 MW: rises > 1 EUR/MWh in 10 of 300 QHs, falls > 1 in 279; mean -25.2; peak QHs (SE4 > 300 at 0, n=45): mean -28.4, rises > 1 in 1
+
+- dNP_SE4/da_SE4 at 0->200 MW (15B: observed 0.63–0.81 MW/MW, 0.74 overall): all 300 QHs mean 0.94, p10/50/90 0.85/0.97/0.99; QHs with SE4 > 200 EUR/MWh (168): mean 0.95, median 0.97
+
+- QHs x steps with an FB row dual > 1e4: 0 of 8400
+- M5: SE4 rises > 1 EUR/MWh when +2000 MW SE3 is added on top of +1000 MW SE4: 5.0% of 300 QHs (> 5: 3.0%; mean change -26.3)
+- M5: SE4 rises > 1 EUR/MWh when +4000 MW SE3 is added on top of +1000 MW SE4: 4.3% of 300 QHs (> 5: 3.0%; mean change -51.8)
+- M5: SE4 rises > 1 EUR/MWh when +2000 MW SE3 is added on top of +2000 MW SE4: 2.7% of 300 QHs (> 5: 2.0%; mean change -32.3)
+- M5: SE4 rises > 1 EUR/MWh when +4000 MW SE3 is added on top of +2000 MW SE4: 2.7% of 300 QHs (> 5: 2.3%; mean change -57.2)
+| added MW (zone) | SE4 near floor | SE4 <= 0 | SE3 near floor | SE3 <= 0 | SE4 spill > 1 MW | added wind curtailed > 1 MW (share; mean MW) |
+|---|---|---|---|---|---|---|
+| 500 (SE4) | 0.7% | 1.0% | 0.3% | 1.7% | 0.0% | 0.0%; 0 |
+| 1000 (SE4) | 1.7% | 2.3% | 1.0% | 3.7% | 0.0% | 0.0%; 0 |
+| 2000 (SE4) | 3.3% | 4.3% | 1.3% | 3.7% | 0.0% | 0.7%; 2 |
+| 3000 (SE4) | 7.7% | 10.0% | 3.0% | 5.7% | 0.0% | 2.3%; 17 |
+| 500 (SE3) | 0.7% | 1.0% | 2.7% | 4.0% | 0.0% | 0.0%; 0 |
+| 1000 (SE3) | 1.0% | 1.7% | 4.0% | 5.3% | 0.0% | 0.0%; 0 |
+| 2000 (SE3) | 1.7% | 2.3% | 8.0% | 9.0% | 0.0% | 0.0%; 0 |
+| 3000 (SE3) | 2.0% | 3.7% | 11.3% | 11.7% | 0.0% | 0.0%; 0 |
+
+### (iv) Added SE4 MW needed vs step 5 / step 14 (expensive QHs)
+
+status: ok 300
+
+| quantity | distribution (MW) |
+|---|---|
+| model_mw_to_se3_plus_1 | n=300 (finite 300), mean 3670, p10/25/50/75/90 1172/2236/3652/5195/6270 |
+| model_mw_to_spread_10 | n=300 (finite 300), mean 3194, p10/25/50/75/90 781/1758/3242/4609/5449 |
+| headroom_mw | n=300 (finite 300), mean 814, p10/25/50/75/90 300/300/300/1252/2032 |
+| export_headroom_fb_mw | n=300 (finite 300), mean 514, p10/25/50/75/90 0/0/0/952/1732 |
+| beta14_to_spread_10_mw | n=300 (finite 300), mean 6272, p10/25/50/75/90 1535/3165/6423/8857/11049 |
+| beta14_to_se3_mw | n=300 (finite 300), mean 7181, p10/25/50/75/90 2444/4074/7332/9766/11958 |
+
+15D headline metrics (expensive QHs, added SE4 only):
+
+| added SE4 | mean dSE4 (EUR/MWh) | mean dSE3 | share with spread <= 10 (removed) |
+|---|---|---|---|
+| +500 MW | -16.7 | -6.5 | 6.3% |
+| +1000 MW | -32.2 | -12.4 | 15.0% |
+| +2000 MW | -66.2 | -27.8 | 28.0% |
+| +3000 MW | -102.4 | -45.4 | 46.3% |
+
+spread <= 10 reached with SE3 or SE4 near its curve floor: 0 QHs
+
+finite & beta>0 (300 QHs): corr(model, beta-14) 0.19; median ratio model/beta-14 0.49; implied mean beta (spread-10)/MW = 0.0224 (median)
+
+## `15b-dr-r2-extwedge`: 15B + DR, round-2 model (r2-extwedge)
+
+### (ii) Step-5 facts: added SE4 MW 0..3000
+
+**2026-12-04 15:45 UTC** — binding at 0: SVK_SNITT_3 (ÖST>VÄST) [PTC] (770.2); 15326_11  65% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (296.9); FI_PTC_FI_EL_EXPORT [PTC] (239.3); AC_Minimum_NO2_NK [AC] (104.8); CL7 S1-2 (CT172_Tovåsen) [CNE] (59.9); FI_PTC_RAC_SE1-FI [PTC] (24.0); FL6 S5-6 (FT64_Hemsjö) - FL24_S1-2 [CNE] (20.4); DK1_NL_IMP [PTC] (14.4). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 407.67 | 745.77 | 338.10 | -4321 | -1987 |  |
+| 200 | 404.50 | 743.01 | 338.50 | -4331 | -1792 | SE1 50; NO1 25; NO2 50; NO3 -103; NO4 -24; DK2 50; DK2_KO 85; NO2_ND 52 |
+| 500 | 395.17 | 721.60 | 326.42 | -4339 | -1508 | SE1 50; SE2 -96; NO1 50; NO2 50; NO4 12; DK2 50; SE4_BC 96; DK2_KO 209; NO2_ND 41 |
+| 1000 | 395.04 | 721.15 | 326.11 | -4339 | -1008 | SE1 31; SE2 -100; NO1 55; NO2 50; NO4 25; NO5 50; DK1 50; DK2 50; SE4_BC 541; DK2_KO 209; DK1_DE -50; NO2_ND 52 |
+| 1500 | 389.96 | 705.00 | 315.04 | -4346 | -523 | SE1 -50; SE2 -174; NO1 50; NO3 200; NO4 92; NO5 50; FI -2; DK1 50; DK2 50; SE4_BC 615; SE4_SP 400; DK2_KO 209; DK1_DE -50 |
+| 2000 | 388.36 | 699.90 | 311.53 | -4346 | -28 | SE1 -53; SE2 -250; NO1 150; NO2 115; NO3 200; NO4 127; NO5 50; FI -3; DK1 50; DK2 50; SE4_BC 615; SE4_SP 621; DK2_KO 209; DK1_DE -50; NO2_ND 103 |
+| 3000 | 336.99 | 566.79 | 229.80 | -4610 | 865 | SE1 -50; SE2 100; NO1 200; NO2 221; NO3 296; NO4 181; NO5 50; FI -598; DK1 50; DK2 50; SE4_BC 615; SE4_NB 269; SE4_SP 916; DK2_KO 209; DK1_DE -50; NO2_ND 104 |
+
+**2026-11-09 16:15 UTC** — binding at 0: CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 [CNE] (1517.1); CL3_S7 (ÅKER_4_CT30) [CNE] (1409.8); FI_PTC_FI_EL_EXPORT [PTC] (374.2); L13704_183  70% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (85.2); AC_Maximum_SE3_SWL [AC] (22.6). dNP_SE4/da (0->200 MW) = 1.00
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 434.09 | 680.40 | 246.30 | -4040 | -2026 |  |
+| 200 | 433.88 | 680.06 | 246.18 | -4045 | -1826 | NO4 2; FI -13; DK2_KO 206 |
+| 500 | 433.69 | 679.69 | 246.00 | -4045 | -1530 | SE2 -35; NO1 50; NO2 50; NO4 17; FI -50; DK2_KO 458 |
+| 1000 | 432.73 | 678.00 | 245.27 | -4045 | -1030 | SE1 -45; SE2 -100; NO1 151; NO2 200; NO3 -50; NO4 85; NO5 100; FI -200; DK2_KO 695; NO2_ND 155 |
+| 1500 | 429.80 | 673.30 | 243.50 | -4052 | -534 | SE1 -50; SE2 -100; NO1 200; NO2 350; NO3 -177; NO4 100; NO5 129; FI -282; SE4_BC 306; DK2_KO 695; NO2_ND 310 |
+| 2000 | 409.02 | 640.77 | 231.75 | -4078 | -58 | SE1 -50; SE2 -200; NO1 -382; NO2 750; NO3 -136; NO4 101; NO5 100; FI -263; DK2 50; SE4_BC 645; DK2_KO 645; NO2_ND 670 |
+| 3000 | 382.91 | 599.79 | 216.88 | -4120 | 906 | SE1 -50; SE2 -350; NO1 -350; NO2 779; NO3 -141; NO4 250; NO5 211; FI -298; DK2 50; SE4_BC 956; SE4_SP 530; DK2_KO 645; NO2_ND 620 |
+
+**2026-11-10 07:30 UTC** — binding at 0: CL7_S3-4 (GUSTAFS_4_CT72) - CL22_S5-6 [CNE] (1294.9); CL3_S7 (ÅKER_4_CT30) [CNE] (1211.3); FI_PTC_FI_EL_EXPORT [PTC] (449.1); PowerTransformer ENDK DK1 ASR KT51  1 Terminal : P [CNE] (410.8); SVK_SWEPOL (PL->SE4) [PTC] (133.8); L13704_183  70% 420 Namsos-Ogndal + 300 Tunnsjødal-Verdal [CNE] (85.7); 16146_11  65% 420 Klæbu-Surna + 300 Klæbu-Orkdal [CNE] (24.0); AC_Maximum_SE3_SWL [AC] (19.0); AC_Minimum_NO2_NK [AC] (0.1). dNP_SE4/da (0->200 MW) = 0.98
+
+| added SE4 MW | SE3 | SE4 | spread | NP SE3 | NP SE4 | absorbed (MW) |
+|---|---|---|---|---|---|---|
+| 0 | 384.04 | 594.95 | 210.91 | -4008 | -2051 |  |
+| 200 | 382.40 | 592.34 | 209.94 | -4018 | -1855 | NO1 50; NO2 115; NO3 -166; NO4 -14; NO5 50; FI -3; DK2 50; NO2_ND 103 |
+| 500 | 378.79 | 586.70 | 207.91 | -4040 | -1559 | NO1 20; NO2 300; NO3 -337; NO4 -25; NO5 100; FI -25; DK1 100; DK2 125; DK1_DE -54; NO2_ND 258 |
+| 1000 | 368.49 | 570.53 | 202.05 | -4093 | -1071 | NO1 -350; NO2 550; NO3 -307; NO4 -10; NO5 72; FI -131; DK1 228; DK2 350; DK1_DE 19; NO2_ND 472 |
+| 1500 | 354.00 | 547.87 | 193.87 | -4169 | -607 | NO1 -546; NO2 601; NO3 -294; NO4 -4; NO5 185; FI -199; DK1 300; DK2 700; DK1_DE 20; NO2_ND 517 |
+| 2000 | 331.96 | 513.14 | 181.19 | -4290 | -158 | SE1 -50; SE2 -50; NO1 -486; NO2 641; NO3 -300; NO4 202; NO5 250; FI -400; DK1 400; DK2 821; SE4_BC 149; DK1_DE -34; NO2_ND 465 |
+| 3000 | 313.04 | 485.84 | 172.81 | -4386 | 804 | SE1 -66; SE2 -150; NO1 -386; NO2 618; NO3 -312; NO4 512; NO5 350; FI -700; DK1 400; DK2 821; SE4_BC 955; DK1_DE -34; NO2_ND 465 |
+
+### (iii) Response on random QHs
+
+300 QHs, added [0, 200, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000] MW, one zone at a time (failed solves: 0).
+
+- added SE4: own-price increases 0 of 3900 steps (max 0); cross-price increases 165 steps in 73 QHs (max 13, median 0.35 EUR/MWh per grid step)
+- added SE3: own-price increases 0 of 3900 steps (max 0); cross-price increases 297 steps in 121 QHs (max 18.9, median 0.281 EUR/MWh per grid step)
+- SE3 change at added SE4 +1000 MW: rises > 1 EUR/MWh in 4 of 300 QHs, falls > 1 in 244; mean -6.6; peak QHs (SE4 > 300 at 0, n=45): mean -9.4, rises > 1 in 0
+- SE3 change at added SE4 +2000 MW: rises > 1 EUR/MWh in 6 of 300 QHs, falls > 1 in 278; mean -17.5; peak QHs (SE4 > 300 at 0, n=45): mean -23.4, rises > 1 in 1
+
+- dNP_SE4/da_SE4 at 0->200 MW (15B: observed 0.63–0.81 MW/MW, 0.74 overall): all 300 QHs mean 0.98, p10/50/90 0.96/0.98/1.00; QHs with SE4 > 200 EUR/MWh (168): mean 0.97, median 0.98
+
+- QHs x steps with an FB row dual > 1e4: 0 of 8400
+- M5: SE4 rises > 1 EUR/MWh when +2000 MW SE3 is added on top of +1000 MW SE4: 0.7% of 300 QHs (> 5: 0.3%; mean change -20.8)
+- M5: SE4 rises > 1 EUR/MWh when +4000 MW SE3 is added on top of +1000 MW SE4: 0.3% of 300 QHs (> 5: 0.3%; mean change -46.3)
+- M5: SE4 rises > 1 EUR/MWh when +2000 MW SE3 is added on top of +2000 MW SE4: 4.0% of 300 QHs (> 5: 3.3%; mean change -28.7)
+- M5: SE4 rises > 1 EUR/MWh when +4000 MW SE3 is added on top of +2000 MW SE4: 5.7% of 300 QHs (> 5: 5.0%; mean change -54.5)
+| added MW (zone) | SE4 near floor | SE4 <= 0 | SE3 near floor | SE3 <= 0 | SE4 spill > 1 MW | added wind curtailed > 1 MW (share; mean MW) |
+|---|---|---|---|---|---|---|
+| 500 (SE4) | 0.0% | 0.3% | 1.0% | 2.0% | 0.0% | 0.0%; 0 |
+| 1000 (SE4) | 0.7% | 1.3% | 2.0% | 3.3% | 0.0% | 0.0%; 0 |
+| 2000 (SE4) | 2.0% | 2.7% | 2.7% | 6.0% | 0.0% | 0.0%; 0 |
+| 3000 (SE4) | 5.0% | 6.0% | 3.0% | 6.3% | 0.0% | 1.0%; 3 |
+| 500 (SE3) | 0.0% | 0.3% | 2.0% | 3.0% | 0.0% | 0.0%; 0 |
+| 1000 (SE3) | 0.0% | 0.7% | 3.3% | 4.3% | 0.0% | 0.0%; 0 |
+| 2000 (SE3) | 0.0% | 1.3% | 6.7% | 8.0% | 0.0% | 0.0%; 0 |
+| 3000 (SE3) | 0.3% | 2.3% | 11.0% | 11.3% | 0.0% | 0.0%; 0 |
+
+### (iv) Added SE4 MW needed vs step 5 / step 14 (expensive QHs)
+
+status: ok 300
+
+| quantity | distribution (MW) |
+|---|---|
+| model_mw_to_se3_plus_1 | n=300 (finite 300), mean 4256, p10/25/50/75/90 1973/2812/4170/5566/6709 |
+| model_mw_to_spread_10 | n=300 (finite 300), mean 3793, p10/25/50/75/90 1660/2520/3828/5059/5820 |
+| headroom_mw | n=300 (finite 300), mean 814, p10/25/50/75/90 300/300/300/1252/2032 |
+| export_headroom_fb_mw | n=300 (finite 300), mean 514, p10/25/50/75/90 0/0/0/952/1732 |
+| beta14_to_spread_10_mw | n=300 (finite 300), mean 6272, p10/25/50/75/90 1535/3165/6423/8857/11049 |
+| beta14_to_se3_mw | n=300 (finite 300), mean 7181, p10/25/50/75/90 2444/4074/7332/9766/11958 |
+
+15D headline metrics (expensive QHs, added SE4 only):
+
+| added SE4 | mean dSE4 (EUR/MWh) | mean dSE3 | share with spread <= 10 (removed) |
+|---|---|---|---|
+| +500 MW | -5.5 | -3.3 | 0.3% |
+| +1000 MW | -14.3 | -7.6 | 1.7% |
+| +2000 MW | -44.5 | -19.6 | 16.0% |
+| +3000 MW | -82.6 | -36.5 | 35.7% |
+
+spread <= 10 reached with SE3 or SE4 near its curve floor: 2 QHs
+
+finite & beta>0 (300 QHs): corr(model, beta-14) 0.18; median ratio model/beta-14 0.59; implied mean beta (spread-10)/MW = 0.0186 (median)
 

@@ -31,6 +31,7 @@ delta_cols, pair_cols/f0, col_names): extra columns or rows in model.build_lp ne
 from __future__ import annotations
 
 import math
+import os
 import time
 from dataclasses import dataclass, field, replace
 
@@ -39,7 +40,8 @@ import numpy as np
 
 from .api import HUBS_OF_INTEREST, prepare
 from .fbdata import FREE_ZONES, HUB_IDX
-from .model import ModelParams
+from .model import ModelParams, bidir_links
+from .fbdata import ABSORBERS
 
 FEAS_TOL = 1e-7          # MW: primal feasibility tolerance of a cached region
 COEF_TOL = 1e-12         # |dz/da| below this is treated as 0
@@ -51,9 +53,16 @@ OUT_FLOAT = (["price_se3_eur_mwh", "price_se4_eur_mwh",
               "price_left_se4_eur_mwh", "price_right_se4_eur_mwh",
               "net_position_se3_mw", "net_position_se4_mw"]
              + [f"np_{h.lower()}_mw" for h in HUBS_OF_INTEREST]
-             + ["spill_se3_mw", "spill_se4_mw", "lol_se3_mw", "lol_se4_mw"])
+             + ["spill_se3_mw", "spill_se4_mw", "lol_se3_mw", "lol_se4_mw",
+                # round 2 (review-2 L2): curtailed added wind, far-zone / Nordic-neighbour
+                # absorption (MW, + = absorbs more than at NP0), max |FB row dual|
+                "curtailed_mw_se3", "curtailed_mw_se4"]
+             + [f"far_absorbed_{z}_mw" for z in ("de_lu", "nl", "lt", "pl", "ee")]
+             + ["nordic_absorbed_total_mw", "max_fb_dual"])
 OUT_BOOL = ["near_floor_se3", "near_floor_se4", "spill_se3", "spill_se4", "lol_se3", "lol_se4",
-            "direct_solve"]
+            "direct_solve", "dual_flag"]
+FAR = ("de_lu", "nl", "lt", "pl", "ee")
+DUAL_FLAG = 1e4
 
 
 @dataclass
@@ -68,6 +77,7 @@ class Region:
     a_star: np.ndarray = None   # point whose solve produced the basis
     G_all: np.ndarray = None    # all halfplanes (G, h are those not redundant on the box)
     h_all: np.ndarray = None
+    maxdual: float = float("nan")   # max |FB row dual|: constant on the region (same basis)
 
 
 @dataclass
@@ -83,6 +93,20 @@ class EngineStats:
     t_region: float = 0.0
     t_assign: float = 0.0
     extra: dict = field(default_factory=dict)
+
+
+def _morton_order(P: np.ndarray, cell: float = 16.0) -> np.ndarray:
+    q = np.floor((P - P.min(axis=0)) / cell).astype(np.uint64)
+    q = np.minimum(q, np.uint64(0xFFFF))
+
+    def spread(v):
+        v = (v | (v << np.uint64(8))) & np.uint64(0x00FF00FF)
+        v = (v | (v << np.uint64(4))) & np.uint64(0x0F0F0F0F)
+        v = (v | (v << np.uint64(2))) & np.uint64(0x33333333)
+        v = (v | (v << np.uint64(1))) & np.uint64(0x55555555)
+        return v
+    key = spread(q[:, 0]) | (spread(q[:, 1]) << np.uint64(1))
+    return np.lexsort((P[:, 1], P[:, 0], key))
 
 
 def param_bounds(lp, zones) -> list[tuple[int, int, float, float]]:
@@ -135,9 +159,23 @@ class QHEngine:
         self.lol = [names.index(f"lol[{z}]") for z in self.zones]
         self.hub_cols = [int(lp.delta_cols[HUB_IDX[h]]) for h in HUBS_OF_INTEREST]
         self.zone_cols = [int(lp.delta_cols[HUB_IDX[z]]) for z in self.zones]
-        self.pairs = [(n_, cols, lp.f0[n_]) for n_, cols in getattr(lp, "pair_cols", {}).items()]
+        # circulation check covers internal pairs and (responsive) external arcs
+        self.pairs = bidir_links(lp)
         pair_c = [c for _, cols, _ in self.pairs for c in cols]
-        self.out_cols = np.array(self.zone_cols + self.hub_cols + self.spill + self.lol + pair_c)
+        self.curt = [lp.curt_cols[z] for z in self.zones if z in getattr(lp, "curt_cols", {})]
+        self.far = [lp.far_cols[z] for z in FAR if z in getattr(lp, "far_cols", {})]
+        self.far_names = [z for z in FAR if z in getattr(lp, "far_cols", {})]
+        self.absorber = [int(lp.delta_cols[HUB_IDX[z]]) for z in ABSORBERS]
+        cols = self.zone_cols + self.hub_cols + self.spill + self.lol
+        self.o_curt = len(cols)
+        cols += self.curt
+        self.o_far = len(cols)
+        cols += self.far
+        self.o_abs = len(cols)
+        cols += self.absorber
+        self.o_pairs = len(cols)
+        self.out_cols = np.array(cols + pair_c)
+        self.fb_rows = np.asarray(lp.fb_rows)
         self.regions: list[Region] = []
         self.keys: set[bytes] = set()
         self.box = None
@@ -284,7 +322,12 @@ class QHEngine:
         DX = Dfull[self.out_cols]
         X0 = sol.x[self.out_cols] - DX @ a
         self.stats.t_region += time.perf_counter() - t
-        return Region(key, G, hh, C0, g, X0, DX, a.copy(), G_all, h_all)
+        return Region(key, G, hh, C0, g, X0, DX, a.copy(), G_all, h_all, self._maxdual(sol))
+
+    def _maxdual(self, sol) -> float:
+        if sol.row_dual is None or len(self.fb_rows) == 0:
+            return float("nan")
+        return float(np.abs(np.asarray(sol.row_dual)[self.fb_rows]).max())
 
     def _filter(self, G, hh, box):
         """Drop halfplanes that hold on the whole box (the lookup points' bounding box)."""
@@ -323,6 +366,7 @@ class QHEngine:
         reg_of = np.full(nU, -1, dtype=np.int64)
         Cv = np.full(nU, np.nan)
         Xv = {}                                      # self-resolved points: outputs
+        MDv = {}                                     # self-resolved points: max |FB dual|
         self.stats.n_points += N
         self.stats.n_lookups += nU
         # first, existing regions (engine reused for several batches of the same QH)
@@ -334,8 +378,9 @@ class QHEngine:
             ins = self._inside(reg, Pu[un])
             reg_of[un[ins]] = ri
         self.stats.t_assign += time.perf_counter() - t
-        # order: along the sum of the two injections (nested builds), warm starts stay local
-        order = np.lexsort((Pu[:, 1], Pu[:, 0] + Pu[:, 1]))
+        # order: Z-order (Morton) curve on a 16 MW grid, so warm starts stay local
+        order = _morton_order(Pu) if os.environ.get("ME_BATCH_ORDER", "morton") == "morton" \
+            else np.lexsort((Pu[:, 1], Pu[:, 0] + Pu[:, 1]))
         pos = 0
         failed = np.zeros(nU, bool)
         while True:
@@ -355,6 +400,7 @@ class QHEngine:
                 # take the point's own solve
                 Cv[i] = sol.obj
                 Xv[i] = sol.x[self.out_cols].copy()
+                MDv[i] = self._maxdual(sol)
                 reg_of[i] = -2
                 self.stats.n_self += 1
                 continue
@@ -369,6 +415,7 @@ class QHEngine:
             if reg_of[i] < 0:
                 Cv[i] = sol.obj
                 Xv[i] = sol.x[self.out_cols].copy()
+                MDv[i] = self._maxdual(sol)
                 reg_of[i] = -2
                 self.stats.n_self += 1
         self.stats.n_regions = len(self.regions)
@@ -383,20 +430,24 @@ class QHEngine:
         # outputs at the query points (offset 0)
         q = inv.reshape(N, 5)[:, 0]
         X = np.full((N, len(self.out_cols)), np.nan)
+        MD = np.full(N, np.nan)
         rq = reg_of[q]
         for k in np.unique(rq[rq >= 0]):
             sel = np.flatnonzero(rq == k)
             reg = self.regions[k]
             X[sel] = reg.X0[None, :] + A[sel] @ reg.DX.T
+            MD[sel] = reg.maxdual
         for j in np.flatnonzero(rq == -2):
             X[j] = Xv[q[j]]
+            MD[j] = MDv[q[j]]
+        self._last_md = MD
         return C_pts, X
 
     def circulating(self, X: np.ndarray) -> np.ndarray:
         """Rows of X (outputs) whose solution has flow in both directions of a lossy pair."""
         out = np.zeros(len(X), bool)
         tol = self.model.prm.circulation_tol_mw
-        base = 6 + len(self.hub_cols)
+        base = self.o_pairs
         for k, (_, _, (f0ab, f0ba)) in enumerate(self.pairs):
             gp_ab, gm_ab, gp_ba, gm_ba = (X[:, base + 4 * k + j] for j in range(4))
             fab = f0ab + gp_ab - gm_ab
@@ -411,14 +462,15 @@ def _direct(p, a3: float, a4: float) -> dict:
     sol = p.model.solve(added)
     if sol.status != "ok":
         return {"status": f"infeasible:{sol.status}"}
+    md = float(np.abs(sol.row_dual[p.lp.fb_rows]).max()) if len(p.lp.fb_rows) else float("nan")
     pz = p.model.prices(added, sol.obj)
-    out = {"status": "ok", "x": sol.x}
+    out = {"status": "ok", "x": sol.x, "maxdual": md}
     for z in FREE_ZONES:
         out[z] = pz[z]
     return out
 
 
-def clear_points(ts_utc, a3, a4, *, curves: str = "auto", cap: float = math.inf,
+def clear_points(ts_utc, a3, a4, *, curves: str = "auto", cap: float | None = None,
                  variant: str = "curves", dr: bool = True, prm: ModelParams | None = None,
                  feas_tol: float = FEAS_TOL, engine: QHEngine | None = None,
                  return_engine: bool = False):
@@ -431,7 +483,7 @@ def clear_points(ts_utc, a3, a4, *, curves: str = "auto", cap: float = math.inf,
     a4 = np.asarray(a4, float)
     N = len(a3)
     prm = prm or ModelParams()
-    if cap != prm.cap_mw:
+    if cap is not None and cap != prm.cap_mw:   # review-2 L1: override prm only if given
         prm = replace(prm, cap_mw=cap)
     res = {c: np.full(N, np.nan) for c in OUT_FLOAT}
     res.update({c: np.zeros(N, bool) for c in OUT_BOOL})
@@ -451,6 +503,7 @@ def clear_points(ts_utc, a3, a4, *, curves: str = "auto", cap: float = math.inf,
     Au, inv = np.unique(A, axis=0, return_inverse=True)
     inv = inv.reshape(-1)
     C, X = engine.evaluate(Au)
+    MD = engine._last_md.copy()
     d = engine.model.prm.delta_mw
     nU = len(Au)
     pr = {}
@@ -472,6 +525,7 @@ def clear_points(ts_utc, a3, a4, *, curves: str = "auto", cap: float = math.inf,
         for z in engine.zones:
             pr[z][0][j], pr[z][1][j], pr[z][2][j] = r[z]["price"], r[z]["left"], r[z]["right"]
         X[j] = r["x"][engine.out_cols]
+        MD[j] = r["maxdual"]
     engine._restore_bounds()
     qh = p.qh
     nh = len(engine.hub_cols)
@@ -490,6 +544,15 @@ def clear_points(ts_utc, a3, a4, *, curves: str = "auto", cap: float = math.inf,
     for k, h in enumerate(HUBS_OF_INTEREST):
         res[f"np_{h.lower()}_mw"] = qh.np0[HUB_IDX[h]] + X[inv, 2 + k]
     res["direct_solve"] = direct[inv]
+    for k, z in enumerate(engine.zones):
+        res[f"curtailed_mw_{z.lower()}"] = (X[inv, engine.o_curt + k] if k < len(engine.curt)
+                                           else np.zeros(N))
+    for z in FAR:
+        res[f"far_absorbed_{z}_mw"] = (X[inv, engine.o_far + engine.far_names.index(z)]
+                                       if z in engine.far_names else np.zeros(N))
+    res["nordic_absorbed_total_mw"] = -X[inv, engine.o_abs:engine.o_abs + len(engine.absorber)].sum(axis=1)
+    res["max_fb_dual"] = MD[inv]
+    res["dual_flag"] = res["max_fb_dual"] > DUAL_FLAG
     status[:] = stu[inv]
     res["status"] = status
     return (res, engine) if return_engine else res
@@ -565,7 +628,8 @@ def main(argv=None):
     ap.add_argument("--curves", default="auto", help="curve source: auto | 15b | standin (api default auto)")
     ap.add_argument("--variant", default="curves", help="15B variant file (curves, curves_slope_x0.5, ...)")
     ap.add_argument("--no-dr", action="store_true", help="15B demand_mw fixed (default: DR bids)")
-    ap.add_argument("--cap", type=float, default=math.inf, help="absorption cap MW (default inf)")
+    ap.add_argument("--cap", type=float, default=None,
+                    help="absorption cap MW (default: ModelParams.cap_mw, i.e. inf or --param)")
     ap.add_argument("--workers", "-j", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--feas-tol", type=float, default=FEAS_TOL)
     ap.add_argument("--param", action="append", default=[], metavar="KEY=VALUE",

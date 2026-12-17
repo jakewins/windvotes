@@ -13,7 +13,7 @@ from micro_euphemia.fbdata import (AREA_MASK, EXTERNAL, HUB_IDX, HUBS, INTERNAL_
                                    INTERNAL_PAIRS, QH, UTC, load_qh)
 from micro_euphemia.model import ModelParams, QHModel, build_lp
 
-FIXED = ModelParams(neighbour_response="fixed")   # round-0 model (absorb-only, flat values)
+FIXED = ModelParams(neighbour_response="fixed", hourly_blocks="fixed")   # round-0 model
 
 QHS = [datetime(2026, 12, 4, 15, 45, tzinfo=UTC), datetime(2026, 11, 9, 16, 15, tzinfo=UTC),
        datetime(2026, 11, 10, 7, 30, tzinfo=UTC), datetime(2026, 12, 12, 8, 0, tzinfo=UTC),
@@ -157,8 +157,8 @@ def test_price_midpoint_rule_on_toy_lp():
 
 @pytest.mark.parametrize("ts", QHS[:3])
 def test_linear_neighbours_k0_equals_fixed_and_k_lowers_export(ts):
-    lin0 = ModelParams(neighbour_response="linear", nr_k=0.0)
-    link = ModelParams(neighbour_response="linear", nr_k=3500.0)
+    lin0 = ModelParams(neighbour_response="linear", nr_k=0.0, hourly_blocks="fixed")
+    link = ModelParams(neighbour_response="linear", nr_k=3500.0, hourly_blocks="fixed")
     for a in (0.0, 500.0, 1500.0):
         rf = clear_qh(ts, {"SE4": a}, curves="standin", prm=FIXED)
         r0 = clear_qh(ts, {"SE4": a}, curves="standin", prm=lin0)
@@ -249,3 +249,48 @@ def test_cap_override_only_when_given():
                  prm=ModelParams(neighbour_response="fixed", cap_mw=250.0))
     assert r["cap_mw"] == 250.0
     assert max(abs(v) for v in r["absorbed_mw"].values()) <= 250.0 + 1e-6
+
+
+# ---------------------------------------------------------------- review-2
+def test_outage_and_realised_caps():
+    from micro_euphemia.links import is_out, realised_caps
+    ts = datetime(2026, 11, 10, 7, 30, tzinfo=UTC)          # NorNed out 10-16 .. 11-18
+    assert is_out("NO2_ND", ts) and not is_out("SE4_BC", ts)
+    assert realised_caps("SE4_BC") == pytest.approx((419.7, 431.0), abs=0.5)
+    p = prepare(ts, curves="standin")
+    gpi, gmi, gpe, gme = p.lp.far_arcs["NO2_ND"]
+    assert max(p.lp.col_hi[[gpi, gmi, gpe, gme]]) == 0.0
+    gpi, gmi, gpe, gme = p.lp.far_arcs["SE4_BC"]
+    v = p.lp.values["SE4_BC"]
+    assert p.lp.col_hi[gpe] <= 431.0 - v["export0_mw"] + 1e-6
+    r = clear_qh(ts, {"SE4": 3000}, curves="standin")
+    assert abs(r["absorbed_mw"]["NO2_ND"]) < 1e-6
+    assert -r["hub_np"]["SE4_BC"] <= 431.0 + 1e-6
+
+
+@pytest.mark.parametrize("ts", QHS[:4])
+def test_stuck_rule_closes_both_columns(ts):
+    p = prepare(ts, curves="standin")
+    for h, v in p.lp.values.items():
+        if not isinstance(v, dict) or "closed" not in v or not isinstance(v["closed"], list):
+            continue
+        gpi, gmi, gpe, gme = p.lp.far_arcs[h]
+        if "more export" in v["closed"] or "less import" in v["closed"]:
+            assert p.lp.col_hi[gpe] == 0.0 and p.lp.col_hi[gmi] == 0.0
+        if "more import" in v["closed"] or "less export" in v["closed"]:
+            assert p.lp.col_hi[gpi] == 0.0 and p.lp.col_hi[gme] == 0.0
+
+
+def test_batch_cap_override_and_columns():
+    from micro_euphemia.batch import clear_points
+    ts = QHS[1]
+    res = clear_points(ts, [0.0, 1500.0], [2000.0, 3000.0], curves="standin",
+                       prm=ModelParams(cap_mw=0.0))
+    assert np.all(np.abs(res["nordic_absorbed_total_mw"]) < 1e-6)
+    for z in ("de_lu", "nl", "lt", "pl", "ee"):
+        assert np.all(np.abs(res[f"far_absorbed_{z}_mw"]) < 1e-6)
+    for c in ("curtailed_mw_se3", "curtailed_mw_se4", "max_fb_dual", "dual_flag"):
+        assert c in res
+    r = clear_qh(ts, {"SE3": 1500.0, "SE4": 3000.0}, curves="standin", prm=ModelParams(cap_mw=0.0))
+    assert abs(r["price_se4"] - res["price_se4_eur_mwh"][1]) < 1e-5
+    assert abs(r["curtailed_mw_se4"] - res["curtailed_mw_se4"][1]) < 1e-5

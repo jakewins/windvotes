@@ -1979,3 +1979,18 @@ NEEDS SIGN-OFF:
   within-hour; added wind hits all four QHs), fixed as named sensitivity; stuck external
   directions closed above a ~2 € gap, realised-flow caps, outage detection; DK/continental
   elasticities from the flow split. Round-2 fixes dispatched.
+
+## 2026-12-17 — 15C: round-2 fixes (unreviewed)
+
+- Central: Konti-Skan/SwePol free per QH; external arcs `stuck` (gap ≤ 2 € = wedge, larger gap
+  closes that direction when the Nordic rows have slack); realised-flow caps per link and
+  direction (BC 420/431, SwePol 490, NorNed 599/619, Estlink 267); outage rule (|NP| < 1 MW
+  for ≥ 24 h; NorNed 10-16…11-18 and 12-01…12-04, COBRA, Storebælt, SwePol runs);
+  elasticities depth-scaled and labelled assumptions (hydro 175, DK 21.7, DE/NL 446,
+  small 14 MW per €/MWh; DK and continental fitted to the Oct–Nov flow split, which barely
+  identifies them). Lossy-pair circulation 4 % → 0.02 % of points.
+- Central results (300 expensive QHs, SE4 wind only): median 3.26 GW to spread ≤ 10 (β step 14:
+  6.4 GW); SE4 −15/−31/−65/−102 €/MWh at +0.5/1/2/3 GW; expensive QHs removed 13/28/46 % at
+  +1/2/3 GW. Band: elasticities ×0.25…×4 → 2.9–3.4 GW, 41–52 % removed at +3 GW; KS/SP fixed
+  2.75 GW / 55 %. Kontek pass-through still too low vs December data (0.14 vs 0.82).
+- Batch: exact to 4e-7 €/MWh on 1200 points; ~1000 points/s on 16 workers (≈ 5 h per 18 M).

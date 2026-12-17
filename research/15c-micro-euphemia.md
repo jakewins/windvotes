@@ -1,6 +1,32 @@
 # 15C — micro-Euphemia: SE3 + SE4 clearing under the Nordic flow-based domain
 
-Status: **design v0 (lieutenant, 2026-12-17)**; **implementation v1 + validation below** (core builder, 2026-12-17). Builders extend this file; reviewers attack it.
+Status: **round 2 (2026-12-17)** — see "Current model" below and §J. Builders extend this file; reviewers attack it.
+
+## Current model (for 15D readers; round 2, 2026-12-17)
+
+`micro_euphemia.clear_qh(ts_utc, {"SE3": a3, "SE4": a4})`, or `micro_euphemia.batch` for many
+points (exact, same numbers). Per QH it solves a welfare-maximising LP:
+
+- **SE3 and SE4 clear on 15B's curves** (`data/supply-curves`, price-responsive demand on).
+  Added wind is a price-taking supply step that curtails at −2 €/MWh (`curtailed_mw_*`).
+- **Network:** the published JAO Nordic flow-based domain of that QH (all rows, published
+  RAM/PTDF), one balance per synchronous area (Nordic, DK1). The duals are Euphemia's published
+  shadow prices, so the observed point is reproduced exactly (NPs, hub flows, prices up to 15B's
+  step grid).
+- **Neighbours:** every other Nordic zone, and one node per external zone (DE-LU, NL, LT, PL,
+  EE), responds two-sidedly around its observed price. Elasticities are by group, scaled by zone
+  depth, and are **assumptions** (hydro 175, DK 21.7, continental 446, small 14 MW per €/MWh,
+  group means). 15D band: joint ×0.25 / ×4.
+- **Links:**
+  - HVDC losses are applied.
+  - Konti-Skan and SwePol re-clear per QH (**sign-off pending**; "fixed" is the sensitivity).
+  - External links carry the observed hub-vs-far price gap as a wedge only within 2 €.
+    Larger gaps with spare Nordic capacity close that direction.
+  - Per-direction caps are the realised maxima; links idle ≥ 24 h are out.
+- **Prices** are the ±1 MW midpoint of the welfare derivative.
+
+Key results and their range are in §J3; earlier sections (§3–§I) document the history. They
+are superseded where marked.
 
 ## 1. Question
 
@@ -464,7 +490,7 @@ some Norwegian zones.
 ## Batch engine (batch builder, 2026-12-17; `micro_euphemia/batch.py`, CLI `micro-euphemia-batch`)
 
 For 15D's ~18 M (QH, a_SE3, a_SE4) points. Same numbers as `clear_qh` (prices to solver
-noise), about 5× fewer core-seconds per point.
+noise), 3–5× fewer core-seconds per point (3× with the responsive default).
 
 **Method (parametric RHS/bounds, critical-region cache).** Per QH, the LP depends on
 a = (a_SE3, a_SE4) only through bounds that are affine in a. `LPMatrices.param_bounds`
@@ -540,13 +566,30 @@ jobs.
 |---|---|---|---|---|
 | pre-review model, day-grouped tasks | 92 s | 6 540 | 104 k | 0 |
 | review-1 model (curtailment, HVDC wedge) | 199 s | 3 010 | 102 k | 9 151 (1.5 %, circulation) |
+| **responsive default** (resp_e calibrated), 64 QH = 192 k points, Morton order | 178 s | 1 080 | 101 k | 7 836 (4.1 %) |
+| same, 8 workers | 235 s | 816 | | |
 
-- About 0.17 solves per point. A QH needs 200–1300 regions for ~3000 points: the 15B step
-  curves make the C(a) facets small.
-- Single process on one QH: 0.45–0.5 ms per point, against 2.5 ms for `clear_qh`.
-- **Extrapolated for 18 M points on 16 threads: 46 min (best observed) to 1.7 h (at the
-  current model and machine load).**
-- Parent RSS 1.1 GB for 600 k points. Output is streamed per QH to a zstd parquet
+- **Responsive default** (core builder, after this section was first written). It adds
+  ~1800 segment columns (LP 151 × ~3700), and every 50 MW segment boundary is a facet of
+  C(a). So a QH needs ~1500 regions per ~3000 points (0.5 solves per point, against 0.17
+  before).
+- Exactness re-checked on it (60 QHs, 1200 comparisons): prices max 4.4e-7 €/MWh (p99 2e-8),
+  derivatives ≤ 4.3e-7, no NP/hub differences > 1e-3 MW, 0 status mismatches.
+- Single process: 0.8–1.3 ms per HiGHS solve, ~1–2.4 ms per point in total, against ~3.4 ms
+  (12-process pool: 34 ms) for `clear_qh`, so about 3× fewer core-seconds.
+- In the 16-worker pool a solve costs ~7 ms (P/E cores, memory bandwidth, other jobs), so
+  wall time scales poorly beyond 8 workers on this laptop.
+- **Extrapolated for 18 M points on this 16-thread machine with the responsive default:
+  ≈ 4.6 h** (direct `clear_qh`: ≈ 14 h on 12 processes). For the earlier fixed-neighbour
+  default: 46 min to 1.7 h.
+- Solve order: a Morton (Z-order) curve on a 16 MW grid keeps warm starts local, 10–30 %
+  faster than ordering by a_SE3 + a_SE4 (`ME_BATCH_ORDER=sum` restores that order).
+- Biggest remaining levers:
+  - circulating points (4 % here, each ~6 full solves, ≈ 25–30 % of the solve time). They
+    could be cached as their own engine per circulation-fix pattern;
+  - new regions are found by a full HiGHS re-solve, where a numpy dual-simplex pivot across
+    the violated facet would do.
+- Memory: parent RSS 1.1 GB for 600 k points. Output is streamed per QH to a zstd parquet
   (33 MB per 600 k rows, so ~1 GB for 18 M). The input stays in memory (~0.7 GB at 18 M rows).
 
 **How to run**
@@ -578,10 +621,10 @@ network.)
 **Known limits**
 - Exact up to the region feasibility tolerance (`--feas-tol`, 1e-7 MW) and HiGHS' own
   tolerances. Flows at dual-degenerate points are one of several optima (above).
-- Circulating points cost a full direct clear (~6 solves). They are 1.5 % of points under the
-  review-1 HVDC wedge default.
-- Speed depends on region size. A model with many more small steps (e.g. finer responsive
-  segments) means more regions. "linear" neighbours had ~2.7× the regions of the default.
+- Circulating points cost a full direct clear (~6 solves). They are 1.5–4 % of points under
+  the HVDC wedge default.
+- Speed depends on region size. The responsive neighbour segments triple the regions per
+  point compared with fixed neighbours, and finer segments would add more.
 - The pyproject script entry needs a re-sync to appear in `.venv/bin`; until then use
   `python -m micro_euphemia.batch`.
 
@@ -787,3 +830,110 @@ network/neighbour treatment, not SE3/SE4's own curves, sets the response.
    removing them changes nothing (§I3).
 5. **Wedges.** An NP0 price gap on an external arc persists in the counterfactual (`wedge`).
    `cap` (close) is the alternative and gives similar headline numbers.
+
+---
+
+## J. Round 2 (review-15c-2): link realism, KS/SP free, assumed elasticities, batch — current central
+
+### J1. Changes (code: `model.py`, `links.py` (new), `respcal.py`, `validate.py`, `batch.py`, `api.py`)
+
+| review item | change | evidence |
+|---|---|---|
+| H1 KS/SP fixed | **`hourly_blocks="free"` (central).** Konti-Skan and SwePol re-clear per QH. QPRE freezes them only *within* the hour, and the added wind persists over all four QHs, so the hourly level moves. A joint 4-QH solve would break the 2-parameter batch engine. `"fixed"` = named sensitivity, reported side by side (J3). **NEEDS SIGN-OFF (lieutenant).** | fb-conventions §5; review-2 H1 |
+| H2 wedge on stuck links | **`ext_gap="stuck"` (central).** An NP0 hub-vs-far gap ≤ `ext_wedge_max` = 2 €/MWh (loss/rounding band) stays a wedge. A larger gap closes that direction **if the Nordic allocation rows have slack** > 10 MW, because the link was then capped outside the Nordic file. Otherwise the gap stays a wedge (the Nordic rows bind anyway). Closing closes both columns that move NP_h that way (more export ≡ less import), so the LP cannot run import and export together. `"wedge"` (round 1) and `"cap"` (close if gap > 1 €) are sensitivities. | 200 QHs: extra export closed SwePol 42 %, Kontek 28 %, DK1–DE 27 %, Baltic Cable 25 %, NordLink 14 %, NorNed 8 %; wedges (gap ≤ 2 €) mostly NordLink, NordBalt, Estlink |
+| H2 caps | **`link_caps="realised"`.** Per-direction cap = the maximum observed hub NP over the period (`links.py`). Binding cases: Baltic Cable import 420 / export 431 MW (the FB rows allow 600/615), SwePol 490/490, NorNed 599/619, Estlink import 267. The rest equal the FB limits. **Outage rule:** a link with \|NP\| < 1 MW for ≥ 24 h (96 consecutive QHs) is out for those QHs, external and internal alike. | NorNed 10-16 22:00 – 11-18 22:45 UTC (3 140 QH) and 12-01 – 12-04; COBRA 10-26 – 10-30; Storebælt 10-30 – 11-01; SwePol 11-14/15 and 11-20 – 11-22; SWL (already RAM 0). In the 200-QH sample NorNed is out in 66 % of QHs, COBRA 10 %. |
+| M7 | **`resp_depth_scale`**: e_z = e_group × depth_z / mean group depth (`DEPTH_GW`), for Nordic and far zones. NO5 (2.0 GW) responds at 57 % of the hydro mean; FI (9.5) at 270 %; DE-LU vs NL 1.63 / 0.37 of the continental mean. | review-2 M7 |
+| M1/M3 | **Elasticities are labelled assumptions.** e_dk / e_cont fitted to the Oct–Nov **flow split** (set F: Kontek +0.285, Öresund +0.174, Baltic Cable +0.026 per MW, OLS). Hydro and small stay at the depth prior. Result e = hydro 174.9, **dk 21.7, cont 446.2**, small 14.0 (group means). | J2 |
+| M6 | The NP moment is dropped from the calibration. dNP/da is set by 15B's SE4 curve (0.94 model vs IV 0.86, OLS 0.69). | |
+| L4 + circulation | **Circulation:** two gate artefacts and genuine negative-price burning. (i) Closing a direction now closes its equivalent column. In round 1, "less a→b" closed but "start b→a" stayed open, so the LP emulated the reduction by circulating (Storebælt at 120–145 €). (ii) Starting the opposite direction of a *lossy* link costs `circ_cost` = 0.15 €/MWh (both directions when idle). With prices ≥ −2 (floor / curtailment bid), burning on a loop pays ≤ ℓ·(\|P_a\|+\|P_b\|) ≤ 0.12. The guard now covers external arcs too. | Circulating points: 4.1 % → **0.25 %** (800-point sample); batch 32 of 192 000 (0.02 %) |
+| H3 tie | Curtailing added wind costs ε more than backing down 15B's existing −2 €/MWh block, so `curtailed_mw_*` is unique (was an exact tie and an alternative optimum). | batch vs clear_qh curtailment diff 3 770 MW → 1e-10 |
+| L1/L2 batch | `clear_points(cap=None)` and CLI `--cap` default None, so `--param cap_mw=…` is honoured. New output columns: `curtailed_mw_se3/se4`, `far_absorbed_<de_lu,nl,lt,pl,ee>_mw`, `nordic_absorbed_total_mw`, `max_fb_dual`, `dual_flag`. The dual is constant on a region (same basis) and stored per region. | tests |
+| M5 | Validation reports how often SE4 rises > 1 € when +2 GW of SE3 is added on top of +1 / +2 GW of SE4. A per-point batch flag would need extra solves per point, so it is not in the batch output (15D can difference two batch runs). | J3 |
+
+### J2. Elasticities: what the data can and cannot say (`validation_resp_calibration_Fp_dk-cont.json`, `FIVp_dk-cont.json`)
+
+The flow split **does not identify e_dk / e_cont either.** Across the explored range (e_dk 7 → 135, e_cont 144 → 1 590):
+- Kontek export moves only 0.12–0.16 per MW;
+- Baltic Cable moves 0.11–0.13;
+- Öresund moves 0.33 → 0.50, falling with smaller e_dk.
+
+Set F ends at e_dk 21.7, e_cont 446, with a data loss only about 0.3 below the prior centre. FIV (IV flows) stays at the prior.
+
+The flow mismatch is **structural**. Power reaches DE through Øresund/DK2 and Baltic Cable more than through Kontek, because route choice is a near-tie (review-2 M4). Per-link flows are therefore **indicative only** in 15D.
+
+| per MW of SE4 wind | central model Oct–Nov | data Oct–Nov OLS [95 % CI] | model Dec | data Dec OLS [95 % CI] |
+|---|---|---|---|---|
+| Kontek export | 0.155 | 0.285 [−0.01, 0.45] ✓ | 0.140 | 0.82 [0.33, 1.05] ✗ |
+| Öresund SE4→DK2 | 0.379 | 0.174 [0.00, 0.29] ✗ | 0.298 | 0.30 ✓ |
+| Baltic Cable export | 0.125 | 0.026 [−0.04, 0.11] ✗ (just) | 0.087 | 0.10 [−0.00, 0.20] ✓ |
+| NordBalt export | 0.048 | 0.092 | 0.031 | −0.12 |
+| SWL SE3→SE4 | −0.022 | 0.102 | 0.090 | 0.16 |
+| NP_SE4 | 0.944 | 0.69 (IV 0.86 [0.71, 1.00]) | 0.961 | 0.80 (IV 0.84) |
+| SE4 price | −0.029 | −0.029 [−0.046, −0.009] ✓ | −0.019 | −0.006 [−0.067, 0.052] (uninformative) |
+| SE3 price | −0.012 | −0.015 [−0.033, 0.002] ✓ | −0.010 | −0.009 |
+
+Oct–Nov prices were *not* targets and now match the OLS point estimates. In Oct–Nov, inside the NorNed outage (133 QHs) Öresund is 0.42, outside (67 QHs) 0.29; Kontek 0.17 vs 0.12.
+
+**Headline neighbour band (review-2 M1):** joint ×0.25 / ×4 on all four groups (outer), ×0.5 / ×2 (inner). The ×0.25 / ×4 band is about ±10 % on the median MW and ±30 % on the price drop at +1 GW. It is narrower than the KS/SP and wedge choices.
+
+### J3. Validation of the round-2 central (`validation_15b-dr-r2*_*.pqt`; round-2 block of `validation_summary.md`)
+
+**Baseline** (6 116 QHs):
+- NPs, hub flows and neighbours exact (≤ 3 MW, typically 1e-10).
+- Prices +0.12 / +0.16 €/MWh mean (max 0.84 / 0.77; 15B step grid).
+- 0 QHs with an FB row dual > 1e4.
+- 0.18 s per new QH.
+
+**15D headline metrics** (300 expensive QHs, `headroom.pqt` expensive, seed 2; added SE4 only):
+
+| spec | MW to spread ≤ 10, p10 / **p50** / p90 | mean dSE4 at +0.5 / 1 / 2 / 3 GW (€/MWh) | mean dSE3 at +1 / 3 GW | expensive QHs removed at +1 / 2 / 3 GW |
+|---|---|---|---|---|
+| **central (r2)** | 859 / **3 257** / 5 449 | −15.3 / **−30.7** / −65.0 / −102.0 | −12.2 / −45.2 | **13 / 28 / 46 %** |
+| e ×0.25 | 635 / 2 876 / 5 254 | −23.1 / −40.5 / −78.5 / −117.6 | −17.1 / −53.9 | 15 / 34 / 52 % |
+| e ×0.5 | 723 / 3 062 / 5 264 | −19.1 / −35.5 / −71.5 / −109.9 | −14.5 / −49.5 | 14 / 31 / 49 % |
+| e ×2 | 977 / 3 379 / 5 674 | −12.1 / −26.6 / −57.9 / −93.9 | −10.2 / −40.8 | 11 / 26 / 44 % |
+| e ×4 | 1 016 / 3 433 / 5 869 | −9.6 / −23.1 / −50.8 / −86.6 | −8.4 / −36.7 | 10 / 22 / 41 % |
+| KS/SP fixed (round-1 rule) | 654 / 2 754 / 4 736 | −18.5 / −38.5 / −76.3 / −120.4 | −14.5 / −54.3 | 16 / 36 / 55 % |
+| ext "cap" | 781 / 3 237 / 5 449 | −16.7 / −32.2 / −66.2 / −102.4 | −12.4 / −45.4 | 15 / 28 / 46 % |
+| ext "wedge", no link caps (round-1 rule) | 1 660 / 3 823 / 5 820 | −5.5 / −14.3 / −44.5 / −82.6 | −7.6 / −36.5 | 2 / 16 / 36 % |
+| round-1 central | 1 309 / 3 281 / 5 322 | — | — | 6 / 24 / 43 % (by MW) |
+| step-14 β (spread−10)/0.011 | 1 535 / 6 423 / 11 049 | | | |
+
+**Reading the table:**
+- The wedge-vs-stuck choice (H2) is the largest single effect at +0.5–1 GW. The stuck rule doubles the SE4 drop at +1 GW (−14 → −31 €/MWh).
+- KS/SP fixed vs free moves the median by 500 MW. This agrees in direction with the reviewer's H1.
+- The elasticity band is moderate.
+- Compared with step-14 β, the model removes expensive QHs with about half the MW.
+
+**Response and flags** (300 random QHs):
+- **Cross effect:** SE3 rises > 1 € at +1 GW of SE4 wind in 8 / 300 QHs, and in 0 of the 45 peak QHs. All variants: 4–10 / 300 and 0 / 45.
+- **NP response:** dNP_SE4/da (0→200) is 0.94.
+- **Floors:** SE4 ≤ 0 at +1 / 2 / 3 GW SE4 in 2.3 / 4.0 / 10.0 % of QHs. Added wind is curtailed (> 1 MW) at +3 GW in 2.3 %. No −500 spill.
+- **M5:** SE4 rises > 1 € when +2 GW SE3 is added on top of +1 / +2 GW SE4 in 5.3 / 2.3 % of QHs (variants 0.7–5.3 %). It is FB-legitimate (shared CNEs) and is flagged, not "fixed".
+
+**Fact QHs** (central; SE3 / SE4 at +0 / 1 / 2 / 3 GW):
+
+| QH | SE3 / SE4 |
+|---|---|
+| 12-04 15:45 | 408/746, 393/714, 387/696, 322/526 |
+| 11-09 16:15 | 434/681, 429/672, 410/642, 381/596 |
+| 11-10 07:30 | 384/596, 368/570, 332/513, 285/449 |
+
+### J4. Batch engine (now owned by the core builder)
+
+- **Exactness** against `clear_qh` (1 200 points, 60 random QHs, a3 ≤ 5.5 GW, a4 ≤ 3.8 GW):
+  - prices max 3.9e-7 €/MWh (p99 2e-8);
+  - NPs 9e-10 MW; curtailment 1e-10; far-zone absorption 7e-10;
+  - 0 status / dual-flag mismatches; 7 direct-path points.
+- **Throughput:** 192 000 points (64 QHs × 100 draws × 30 build levels, 15D-like nested lines) in 191 s on 16 workers.
+  - That is **1 003 points/s**, so about **5 h for 18 M points** on this laptop.
+  - Lookups 928 k, regions/HiGHS solves 134 k (0.7 per point); direct path 32 (0.02 %, was 4 %).
+  - The responsive segments create many small regions. Further speed would need a dual-simplex step between neighbouring regions (batch-builder note), not fewer circulation fallbacks.
+
+### J5. Remaining limitations (round 2)
+
+1. **KS/SP per QH** (sign-off). A joint 4-QH solve with ramp rows is the principled treatment, and it does not fit the 2-parameter engine. "Fixed" vs "free" is about ±500 MW on the median and about 8 € at +1 GW.
+2. **Flow split** is wrong in detail: Öresund and Baltic Cable over, Kontek under in December. Flows are near-ties (M4), so per-link flows are not evidence. Prices in Oct–Nov match OLS.
+3. **Elasticities are assumptions**, not identified by prices or flows. Report the ×0.25 / ×4 band.
+4. **Realised caps are period maxima.** Direction-specific capacity reductions shorter than 24 h (other than full outages) are not detected. The ±7-day-window variant suggested by the reviewer is not implemented.
+5. Single-QH ramping (review-2 M4): counterfactual flow steps between QHs can exceed HVDC ramp limits. Prices are robust to it, flows are not.
