@@ -592,3 +592,13 @@ Day-ahead **commercial (scheduled) flows** of SE3 per border and the SE3 net pos
   energy-charts equals Nord Pool exactly in all 6148 overlapping QH (max |diff| 0.0). **Licence:
   the energy-charts SE3 licence string says "for private and internal use only" (see the
   market-history README); do not republish these 1056 QH.**
+
+## `nuclear_capacity_se3.json` (hand-entered, 2026-12-17)
+
+Installed nuclear capacity in SE3, **7 012 MW** on 2026-01-01 (all Swedish nuclear is in SE3),
+from Svenska kraftnät, *Kraftbalansen på den svenska elmarknaden, rapport vår 2026*, Tabell 3
+(installerad effekt per elområde), p. 16, row Kärnkraft
+(https://www.svk.se/49aa58/siteassets/om-oss/rapporter/2026/kraftbalansen-pa-den-svenska-elmarknaden-rapport-var-2026.pdf;
+local copy in `data/raw/svk/`). Not fetched by any tool. `tools/export-site-data` reads it for
+`site/data/market.json` `nuclear_se3`, next to the mean SE3 nuclear production over the page's
+period from `se3_prodcons.pqt` `prod_nuclear_mw`.

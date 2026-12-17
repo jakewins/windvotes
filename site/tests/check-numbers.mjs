@@ -115,7 +115,10 @@ for (const page of PAGES) {
   for (const m of html.matchAll(/<svg[\s\S]*?<\/svg>|<script type="application\/json" id="page-cfg">[\s\S]*?<\/script>/g)) {
     if (/€|EUR/.test(m[0])) fail(`${page}: EUR in the chart or its client labels`);
   }
-  for (const f of FORBIDDEN) if (f.test(text)) fail(`${page}: forbidden wording ${f}`);
+  // the method's "Hösten" paragraph (user-approved 2026-12-17) says the parks would have
+  // lowered the bill "med färre kronor": no figure, so it is the one allowed "kronor"
+  { const t = text.replace(/hade parkerna sänkt elräkningen med färre kronor\./g, " ");
+    for (const f of FORBIDDEN) if (f.test(t)) fail(`${page}: forbidden wording ${f}`); }
   if (/varje dag/i.test(text) && data.market.n_days_without_expensive !== 0) {
     fail(`${page}: says "varje dag" but ${data.market.n_days_without_expensive} day(s) had no expensive QH`);
   }
@@ -151,6 +154,13 @@ for (const page of PAGES) {
 if (data.household.year !== Number(data.household.month.slice(0, 4))) fail("household.year is not the bill month's year");
 
 // data sanity
+// SE3 nuclear (the method's "Hösten" paragraph): mean eSett production over the model's period,
+// installed capacity hand-entered from SvK Kraftbalansen with its source
+{ const nu = data.market.nuclear_se3 || {};
+  if (nu.n_qh !== data.sim.period.n_qh) fail(`market.nuclear_se3 covers ${nu.n_qh} QH, the model ${data.sim.period.n_qh}`);
+  if (!(nu.mean_gw > 0 && nu.mean_gw < nu.installed_gw)) fail(`market.nuclear_se3 mean ${nu.mean_gw} GW is not between 0 and the installed ${nu.installed_gw} GW`);
+  if (!(nu.installed_gw > 5 && nu.installed_gw < 9) || Math.abs(nu.installed_mw / 1000 - nu.installed_gw) > 0.005) fail(`market.nuclear_se3 installed ${nu.installed_mw} MW / ${nu.installed_gw} GW is implausible or inconsistent`);
+  if (!/Svenska kraftnät/.test(nu.installed_source || "") || !/^https:\/\/www\.svk\.se\//.test(nu.installed_url || "")) fail("market.nuclear_se3 lacks its SvK source or URL"); }
 const c = data.market.classes;
 const sum = c.both_equal + c.continent_only + c.se3_only + c.between;
 if (Math.abs(sum - 1) > 0.001) fail(`market classes sum to ${sum}`);

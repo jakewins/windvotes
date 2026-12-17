@@ -7,7 +7,8 @@ Step 15E (user 2026-12-17): the page shows the micro-Euphemia model, data/sim-mm
 central_combined, through data/sim-mm-site/site.json (tools/sim-mm-site: the page-facing
 extract plus one run per refuser group). The beta model (data/sim) is no longer read.
 
-Reads data/sim-mm-site/site.json, data/market/*.pqt (step 5), data/wind-parks/*.toml and
+Reads data/sim-mm-site/site.json, data/market/*.pqt (step 5; se3_prodcons.pqt and
+nuclear_capacity_se3.json for the SE3 nuclear numbers), data/wind-parks/*.toml and
 INDEX.md (step 2), data/wind-parks-se3/*.toml (15A), data/vetoed-production-parks.csv and
 data/vetoed-production-se3-parks.csv (step 4, 15A), data/household/site.json (step 12: the
 model heat-pump villa; its bill per pct now comes from data/sim-mm-site).
@@ -62,6 +63,9 @@ PCT_STEP = 5                       # the model's pct grid (the slider's step)
 EXPENSIVE_EUR_MWH = 10.0           # TASK.md: SE4 - SE3 > 10 EUR/MWh
 PRICES = ROOT / "data" / "market" / "prices.pqt"
 HEADROOM = ROOT / "data" / "market" / "headroom.pqt"
+# the method's "Hösten" paragraph: SE3 nuclear (eSett production; installed MW from SvK, sourced)
+SE3_PRODCONS = ROOT / "data" / "market" / "se3_prodcons.pqt"
+NUCLEAR_CAPACITY = ROOT / "data" / "market" / "nuclear_capacity_se3.json"
 PARKS_DIR = ROOT / "data" / "wind-parks"
 INDEX_MD = PARKS_DIR / "INDEX.md"
 # step 15E: the parks table lists both zones (TOMLs are the source of truth for SE3)
@@ -517,6 +521,34 @@ def build_market() -> dict:
     }
 
 
+def build_nuclear_se3(period: dict) -> dict:
+    """SE3 nuclear for the method's "Hösten" paragraph: the mean eSett production over the
+    page's (the model's) period, and the installed capacity from SvK Kraftbalansen (hand-entered,
+    sourced, in data/market/nuclear_capacity_se3.json)."""
+    w = "data/market/nuclear_capacity_se3.json"
+    cap = json.loads(NUCLEAR_CAPACITY.read_text())
+    mw = req(cap, "installed_mw", src=w)
+    for k in ("source", "url", "as_of"):
+        req(cap, k, src=w)
+    if not isinstance(mw, (int, float)) or not 5000 < mw < 9000:
+        die(f"{w}: installed_mw {mw!r} is implausible for Swedish nuclear")
+    t0, t1 = parse_utc(period["start_utc"]), parse_utc(period["end_utc"])
+    d = (pl.read_parquet(SE3_PRODCONS, columns=["ts_utc", "prod_nuclear_mw"])
+         .filter((pl.col("ts_utc") >= t0) & (pl.col("ts_utc") < t1)))
+    n_null = d["prod_nuclear_mw"].null_count()
+    if d.height != period["n_qh"] or n_null:
+        die(f"data/market/se3_prodcons.pqt: {d.height} QH ({n_null} without nuclear) in the page "
+            f"period, expected {period['n_qh']} complete")
+    mean_mw = d["prod_nuclear_mw"].mean()
+    if not 0 < mean_mw < mw:
+        die(f"SE3 nuclear mean {mean_mw:.0f} MW is not between 0 and the installed {mw} MW")
+    return {"mean_gw": r(mean_mw / 1000, 2), "n_qh": d.height,
+            "source_production": "data/market/se3_prodcons.pqt prod_nuclear_mw (eSett EXP16)",
+            "installed_mw": mw, "installed_gw": r(mw / 1000, 2),
+            "installed_as_of": cap["as_of"], "installed_source": cap["source"],
+            "installed_url": cap["url"]}
+
+
 # ---- parks.json ---------------------------------------------------------------------------
 INDEX_COLS = ["n", "slug", "name", "kind", "kommun", "lan", "latlon", "turbines", "mw",
               "refused_by", "year", "stage", "confidence", "site_group", "counted", "source"]
@@ -808,6 +840,7 @@ def main() -> None:
     if market["period"]["n_qh"] != sim["period"]["n_qh"]:
         warn(f"market ({market['period']['n_qh']} QH) and the model ({sim['period']['n_qh']} QH) "
              "cover different periods")
+    market["nuclear_se3"] = build_nuclear_se3(sim["period"])
     parks, park_inputs = build_parks(mm, repo_url)
     t = parks["totals"]
     b = sim["build"]
@@ -835,7 +868,7 @@ def main() -> None:
     (OUT / "wind-spread.json").unlink(missing_ok=True)
     write_downloads(sim, mm, household, parks)
 
-    inputs = [MM_SITE_JSON, PRICES, HEADROOM, *PRODUCTIONS, HOUSEHOLD_JSON, HOUSEHOLD_PARAMS,
+    inputs = [MM_SITE_JSON, PRICES, HEADROOM, SE3_PRODCONS, NUCLEAR_CAPACITY, *PRODUCTIONS, HOUSEHOLD_JSON, HOUSEHOLD_PARAMS,
               *park_inputs]
     tracked = set(git("ls-files", "--", *[str(p.relative_to(ROOT)) for p in inputs]).splitlines())
     dirty = set(git("status", "--porcelain", "--", *[str(p.relative_to(ROOT)) for p in inputs])

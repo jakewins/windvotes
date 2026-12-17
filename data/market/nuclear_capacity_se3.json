@@ -1,0 +1,9 @@
+{
+ "installed_mw": 7012,
+ "zone": "SE3",
+ "as_of": "2026-01-01",
+ "note": "All Swedish nuclear is in SE3 (Forsmark 1-3, Ringhals 3-4, Oskarshamn 3); the national total in the same table is 7 000 MW (rounded). SE1, SE2 and SE4 are 0.",
+ "source": "Svenska kraftnät, Kraftbalansen på den svenska elmarknaden, rapport vår 2026, Tabell 3 (installerad effekt per elområde, januari 2026), p. 16 (39), row Kärnkraft, column SE3. Table source: Energiföretagen Sverige and Svenska kraftnät.",
+ "url": "https://www.svk.se/49aa58/siteassets/om-oss/rapporter/2026/kraftbalansen-pa-den-svenska-elmarknaden-rapport-var-2026.pdf",
+ "local_copy": "data/raw/svk/kraftbalansen-pa-den-svenska-elmarknaden-rapport-var-2026.pdf"
+}
