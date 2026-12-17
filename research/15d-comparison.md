@@ -11,10 +11,10 @@ convention), tool `tools/sim-mm/`. Generated tables: `data/sim-mm/tables.md`,
 |---|---|---|---|---|---|
 | `central_combined` | SE3 + SE4, one nested order over 146 parks | 50 | 0, 5, …, 100 | 6.15 M | 92 min |
 | `central_se4_only` | SE4 only, data/sim's own first 50 orders | 50 | 0, 5, …, 100 | 6.15 M | 48 min |
-| `se3_only` | SE3 only | 20 | 0, 10, 25, 50, 75, 100 | 0.62 M | **not run** (machine paused) |
-| `se3fit_combined` | combined, SE3 production at the SE3-fitted level (× 1.257) | 20 | same | 0.62 M | **not run** (machine paused) |
-| `resp_x0.25_*`, `resp_x4_*` | combined and SE4-only, neighbour elasticities × 0.25 / × 4 | 20 | same | 0.62 M each | ×0.25 combined: 13 min; the others **not run** |
-| `ksfixed_*` | combined and SE4-only, Konti-Skan + SwePol fixed at observed | 20 | same | 0.62 M each | **not run** |
+| `se3_only` | SE3 only | 20 | 0, 10, 25, 50, 75, 100 | 0.62 M | 14 min |
+| `se3fit_combined` | combined, SE3 production at the SE3-fitted level (× 1.257) | 20 | same | 0.62 M | 12 min |
+| `resp_x0.25_*`, `resp_x4_*` | combined and SE4-only, neighbour elasticities × 0.25 / × 4 | 20 | same | 0.62 M each | 12–18 min each |
+| `ksfixed_*` | combined and SE4-only, Konti-Skan + SwePol fixed at observed | 20 | same | 0.62 M each | 12–13 min each |
 
 Fewer draws than data/sim's K = 2000, as allowed by the brief: p50 over 50 draws for the central
 runs, over 20 for the bands. To make the comparison fair, the β rule (0.011, uncapped, SE3 fixed)
@@ -148,28 +148,48 @@ artefact of the floor regime: in-range points alone give 45–51 % at 10–50 %.
   0.1 % of QH in at least one draw; largest rise +57.5 EUR/MWh at 25 %); never with SE4 parks only.
   These are FB-legitimate (SE3 injections load a flow-based row that SE4's imports also use) and
   are washed out as % rises and SE4 wind is added. With elasticities × 0.25: 0.72 / 0.30 / 0.13 %,
-  max +81.6.
+  max +81.6. With SE3 parks only: 3.3–3.8 %, max +77 (§5).
 - **Curtailment.** Added SE4 wind is curtailed (> 1 MW) in 1 % (25 %), 4 % (50 %) and 38 % (100 %)
   of SE4-only QH-draws; combined 5 / 18 / 47 %. Existing floor-price supply is displaced first
   (15B turndown block) in 4 / 12 / 46 % (SE4-only).
 
 ## 5. Sensitivities (K = 20)
 
-Only `resp_x0.25_combined` finished before the lead paused the machine (resp_x4_combined was
-stopped at ~35 %; the rest never started). To complete: `bash data/sim-mm/work/run_rest.sh`
-(about 1.2 h on 16 cores), then `sim-mm aggregate` and `sim-mm analyse`.
+All bands ran (the first 20 of the same build orders; 12–18 min each, every run exit 0, after the
+machine pause). β on the same 20 draws is in the last column; it differs from the K = 50 β by
+≤ 3 EUR/MWh, so compare each band with its own β column. EUR/MWh; bill kr; 25 / 50 / 100 %.
 
-| run | % | K | SE4 mean | SE3 mean | SE4 daily max | Nov bill kr | β same draws SE4 |
-|---|---|---|---|---|---|---|---|
-| central_combined | 25 / 50 / 100 | 50 | 147.9 / 106.1 / 56.9 | 95.1 / 66.4 / 34.9 | 241.6 / 193.3 / 126.1 | 4 359 / 3 578 / 2 424 | 197.3 / 187.3 / 171.6 |
-| resp_x0.25_combined | 25 / 50 / 100 | 20 | 140.7 / 101.3 / 48.1 | 86.1 / 58.1 / 23.1 | 233.9 / 180.3 / 109.9 | 4 183 / 3 483 / 2 153 | 199.0 / 190.3 / 171.6 |
+| run | SE4 mean | SE3 mean | SE4 daily max | Nov bill kr | β same draws SE4 |
+|---|---|---|---|---|---|
+| **central_se4_only** (K 50) | 178.3 / 149.2 / 97.4 | 125.3 / 111.0 / 87.2 | 278.6 / 246.0 / 185.9 | 5 140 / 4 530 / 3 434 | 198.2 / 188.3 / 171.6 |
+| resp × 0.25, SE4-only | 167.5 / 138.0 / 90.8 | 119.5 / 103.9 / 80.0 | 267.0 / 233.3 / 173.8 | 4 882 / 4 346 / 3 266 | 197.5 / 188.0 / 171.6 |
+| resp × 4, SE4-only | 181.7 / 153.6 / 100.6 | 127.4 / 114.2 / 91.3 | 282.6 / 257.6 / 191.2 | 5 233 / 4 688 / 3 517 | 197.5 / 188.0 / 171.6 |
+| KS/SP fixed, SE4-only | 167.8 / 137.4 / 87.2 | 120.7 / 104.8 / 80.5 | 267.5 / 234.2 / 174.1 | 4 907 / 4 324 / 3 109 | 197.5 / 188.0 / 171.6 |
+| **central_combined** (K 50) | 147.9 / 106.1 / 56.9 | 95.1 / 66.4 / 34.9 | 241.6 / 193.3 / 126.1 | 4 359 / 3 578 / 2 424 | 197.3 / 187.3 / 171.6 |
+| resp × 0.25, combined | 140.7 / 101.3 / 48.1 | 86.1 / 58.1 / 23.1 | 233.9 / 180.3 / 109.9 | 4 183 / 3 483 / 2 153 | 199.0 / 190.3 / 171.6 |
+| resp × 4, combined | 157.7 / 120.8 / 62.7 | 101.2 / 76.4 / 42.1 | 254.9 / 212.4 / 134.4 | 4 521 / 3 834 / 2 589 | 199.0 / 190.3 / 171.6 |
+| KS/SP fixed, combined | 140.0 / 99.7 / 48.7 | 89.8 / 62.7 / 31.3 | 232.9 / 188.0 / 113.6 | 4 166 / 3 393 / 2 184 | 199.0 / 190.3 / 171.6 |
+| SE3 production SE3-fitted (× 1.257), combined | 145.5 / 107.1 / 53.6 | 88.9 / 62.1 / 29.8 | 238.6 / 193.6 / 119.4 | 4 273 / 3 551 / 2 344 | 199.0 / 190.3 / 171.6 |
+| SE3 parks only | 191.4 / 167.1 / 144.8 | 113.6 / 82.6 / 49.0 | 287.7 / 267.1 / 234.8 | 5 202 / 4 860 / 4 611 | 211.2 (no SE4 MW) |
 
-Less responsive neighbours (× 0.25) absorb less, so prices fall *further* (−5 EUR/MWh SE4 at 50 %).
-The conservative side of the band (× 4, more absorption) and KS/SP fixed are the important
-missing runs. 15C's 300-expensive-QH check (§K2, SE4 wind only) has × 4 shrinking the SE4 drop by
-10–25 % (−19.4 vs −26 EUR/MWh at +1 GW, −78 vs −87 at +3 GW), while KS/SP fixed enlarges it (median
-MW to close 3.5 → 3.0 GW). So even the conservative edge stays well above β (2–3× gap).
-**That is an inference from 15C, not a 15D run.**
+- **The conservative edge is elasticities × 4** (more neighbour absorption): it shrinks the
+  SE4-only drop at 50 % from 62 to 58 EUR/MWh (SE4 153.6 vs 149.2) and the combined drop from 105
+  to 90 (120.8 vs 106.1). Even there mm is far below β: 153.6 vs 188.0 (SE4-only, 50 %), bill
+  4 688 vs 5 172 kr. This replaces the earlier inference from 15C; the run confirms it.
+- **× 0.25 and KS/SP fixed both push the other way** (SE4-only 50 %: 138.0 and 137.4). The full
+  SE4-only band at 50 % is 137–154 EUR/MWh (central 149), daily max 233–258 (β 278), bill
+  4 324–4 688 kr (β 5 172). Combined at 50 %: 100–121 EUR/MWh, bill 3 393–3 834 kr.
+- **SE3 production level** (15A sign-off 1): the SE3-fitted level barely moves SE4 (107.1 vs
+  106.1 at 50 %, within K = 20 noise; 53.6 vs 56.9 at 100 %) but lowers SE3 by ~4–6 EUR/MWh. SE4 is
+  already near the floor in many of the QH where extra SE3 MW would matter.
+- **SE3 parks alone** lower SE4 by 20 / 44 / 66 EUR/MWh at 25 / 50 / 100 % (SE3 by 26 / 57 / 90).
+  This is an unpaired, order-independent check on §3: the SE3 parks have a large SE4 effect on
+  their own, not only after the SE4 parks are in. They also raise SE4 by more than 1 EUR/MWh in
+  3.3–3.8 % of QH-draws (3.6–6.9 % of QH in at least one draw, max +77 EUR/MWh): this is the 15C
+  "8/300" effect, and it is larger without SE4 wind to offset it. Note 71 % (50 %) and 96 % (100 %)
+  of the SE3-only drop sits outside the validated range (SE3 added > 5.5 GW).
+- None of the bands closes the gap to β: the smallest SE4-only effect in the band (× 4) is still
+  about 2.5× β's drop at 50 % (58 vs 23 EUR/MWh).
 
 ## 6. Bottom line for the lead
 
@@ -187,5 +207,7 @@ MW to close 3.5 → 3.0 GW). So even the conservative edge stays well above β (
   β model, not of the network. Combined at 50 %: SE4 106, SE3 66 EUR/MWh, bill 3 578 kr.
 - **Peaks:** the highest-price days (11-09, 11-10, 12-04) barely move with SE4 parks alone under
   either model (congested link / continental coupling); they fall only with SE3 parks.
-- **Not recommended for the page as is**: the bands are incomplete, the result is dominated by
+- **Bands (§5):** no sensitivity closes the gap; the conservative edge (elasticities × 4) still
+  gives SE4 153.6 vs β 188.0 at 50 % (SE4-only).
+- **Not recommended for the page as is** (research view, written before step 15E moved the site to central_combined): the result is dominated by
   floor/extrapolation at high build, and the combined set rests on pending 15A/15B/15C sign-offs.

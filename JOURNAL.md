@@ -2102,3 +2102,17 @@ NEEDS SIGN-OFF (15E):
 3. The copy has new text that needs proofreading (method "Marknaden"/"Mycket vind", s3_model, Vems intro, chart note).
 4. On some days, SE4 daily max bars rise slightly with pct, by up to 0.7 €/MWh above the actual (SE3 wind under flow-based coupling, plus median noise). The test now allows rises of up to 2 €/MWh per day; the mean over days must not rise.
 5. data/sim-mm/README.md still says "research track only; does not change the page". It was not edited because a run was in progress.
+
+## 2026-12-17 — 15D: sensitivity bands done (data/sim-mm regenerated)
+
+- **Runs:** all seven remaining K = 20 runs finished with exit 0 (run_rest.sh, 12–18 min each).
+  `aggregate` and `analyse` were re-run; the central numbers are unchanged. Report §5 is updated.
+- **SE4-only at 50 % (mm vs β on the same draws):** the elasticity ×4 / ×0.25 / KS/SP-fixed band
+  gives SE4 137–154 EUR/MWh (central 149, β 188). The bill is 4 324–4 688 kr (β 5 172).
+- **Combined at 50 %:** SE4 100–121 EUR/MWh, bill 3 393–3 834 kr.
+- **Conservative edge:** elasticities × 4 give SE4-only 153.6 vs β 188.0. That is still about 2.5× β's drop,
+  so the band does not close the gap. This replaces the earlier inference from 15C.
+- **SE3-fitted production level** (×1.257): SE4 barely moves (107 vs 106 at 50 %); SE3 is 4–6 lower.
+- **SE3 parks alone:** SE4 falls 20 / 44 / 66 EUR/MWh at 25 / 50 / 100 %, with no pairing and no
+  ordering. This confirms the §3 SE3 add-on. SE4 rises > 1 € in 3.3–3.8 % of QH-draws (max +77)
+  without SE4 wind to offset it. Most of the SE3-only drop at ≥ 50 % is outside the validated range.

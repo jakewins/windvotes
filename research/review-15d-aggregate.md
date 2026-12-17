@@ -124,9 +124,9 @@ The planned `se3_only` run does not give a paired SE3-alone term: it uses differ
 The 2–3 % vs ~38–41 % contrast with step 13 survives any of these choices.
 
 (I tried a sample check of the SE3-alone term: 1 500 points, 300 QH × 5 combined draws at 50 %,
-A4 = 0, `-j 2`. The batch did not finish during the review: its output parquet stayed
-incomplete, apparently paused together with the background batch. So there is no Shapley number
-here.)
+A4 = 0, `-j 2`. The batch stalled at 210 of 300 QH. It was apparently paused together with the
+background batch, and after 53 min it ended without writing a valid parquet. So there is no
+Shapley number here.)
 
 ### M2. "Expensive removed" mm vs β is not like for like, even in the "apples to apples" se4_only table
 
