@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
  "generated_by": "tools/export-site-data",
- "git_head": "3250a33847316378953e7efccf188922dfaa6b7f",
+ "git_head": "7a578d58f35a1cd0e7cf6960aa12aaf2794aa3f3",
  "model": {
   "name": "micro-Euphemia",
   "run": "central_combined",
