@@ -2023,3 +2023,45 @@ NEEDS SIGN-OFF:
    outage.
 4. 15B's price-responsive demand used as the central curve (inherits 15B's pending sign-off).
 5. The 32 QHs of 2026-11-06 (no JAO net positions) are excluded from 15D.
+
+## 2026-12-17 — 15D: micro-Euphemia Monte Carlo (data/sim-mm) and comparison with β
+
+- **Tool** `tools/sim-mm` (points / run / aggregate / analyse). It uses data/sim's QH grid and SE4 park
+  set (Aurora excluded) plus the 96 counted SE3 parks, at central production. Builds: nested build
+  orders over all 146 parks (`combined`), and data/sim's own orders (`se4_only`, the first 50 of 2000).
+  Every point is cleared with `micro-euphemia-batch`. Prices are anchored (actual + model change).
+  β 0.011 is re-applied on the same draws and QH. The 32 `no_fb_data` QHs of 2026-11-06 are
+  excluded, and the bill keeps the actual price there. The November bill reuses household_bill.
+- **Runs:** central_combined and central_se4_only, K = 50 at 0, 5, …, 100 % (6.15 M points each;
+  92 and 48 min). resp_x0.25_combined, K = 20 (13 min). The other sensitivity runs (×4,
+  KS/SP fixed, SE3-fit, se3_only, ×0.25 SE4-only) **did not run**: the lead paused the machine. To
+  finish: `bash data/sim-mm/work/run_rest.sh`, then `sim-mm aggregate` and `sim-mm analyse`.
+- **SE4 only, same draws (mm vs β):** mean SE4 178 / 149 / 97 vs 198 / 188 / 172 EUR/MWh at
+  25 / 50 / 100 %. Daily max 279 / 246 / 186 vs 288 / 278 / 259. November bill 5 140 / 4 530 / 3 434
+  vs 5 391 / 5 172 / 4 846 kr (page 5 141 at 50 %).
+- **SE3 + SE4 combined:** SE4 148 / 106 / 57, SE3 95 / 66 / 35 EUR/MWh. Bill 4 359 / 3 578 / 2 424 kr.
+- **SE3 add-on:** SE3 parks give 38 % of the combined SE4 drop at 50 % (matched SE4 MW). In-range
+  points give about 50 %. Step 13 (β) said 2–3 %.
+- **Caveats:**
+  - Part of the mm drop happens in QH-draws where SE4 ends at the −2 floor: 13 / 25 / 63 % of the
+    drop (SE4-only).
+  - Part is outside the 15C validated range: 18 / 39 / 86 % of the drop (SE4-only); 68 % for
+    combined at 50 %.
+  - In-range, mm is still about 2.4× β per MW.
+  - Peak days 11-09, 11-10 and 12-04 barely move with SE4 parks alone under either model.
+  - SE3 wind raises SE4 by more than 1 € in at most 0.55 % of QH-draws.
+- **Reviews:** research/review-15d-points.md (no High; 4 Medium, handled) and
+  research/review-15d-aggregate.md (no High; every headline reproduced; M1 matched decomposition,
+  M2 expensive-QH definition, M3 wording, and Lows fixed).
+
+NEEDS SIGN-OFF (15D):
+1. **What to do with the gap.** On the same parks, the structural model gives a 2–3× larger SE4
+   effect than the page's β. Is the page conservative and fine as is, or should the page say so? Or
+   should β move toward 0.022? Most of the extra effect at ≥ 50 % rests on floor and extrapolation.
+2. **SE3 parks matter for SE4 under mm** (about 40 %). This reopens the step-13 decision (no SE3
+   slider), which rested on the β model.
+3. **Few draws:** K = 50 (central) and K = 20 (bands) instead of 2000. The standard error is about
+   2 EUR/MWh.
+4. **Incomplete sensitivity band:** run run_rest.sh when the machine is free.
+5. **Inherited sign-offs:** 15A SE3 production level, Sylen/Gävle Öst, 15B demand response, 15C
+   KS/SP free and elasticities.
