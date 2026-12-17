@@ -27,7 +27,7 @@ Things get a bit more complex once you involve "Bidding Zones", what the media c
 
 Our model is kind of simple:
 
-- We take the actual "bid ladder" for each quarter hour in Q4 2026
+- We estimate the actual "bid ladder" for each quarter hour in Q4 2026
 - We look at the weather for that quarter hour and calculate how much wind would have been produced by the rejected wind parks 
 - We edit the "bid ladder" so it includes that "what if" wind production
 - We run a "micro euphemia" to find what the price would have been
