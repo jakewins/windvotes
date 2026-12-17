@@ -44,6 +44,18 @@ from .fbdata import (ABSORBERS, AREA_MASK, AREAS, EXTERNAL, EXTERNAL_LOSS, FREE_
                      HUB_IDX, HUBS, INTERNAL_LOSS, INTERNAL_PAIRS, QH)
 
 
+# Market-depth proxy (GW) per absorber / external hub for neighbour_response="linear".
+# Sourced from repo data where available (Q4 2026 means): DK1 3.22, DK2 1.92 (data/market/dk.pqt
+# load estimates), DE-LU 57.6 (data/market-history/q4_2026.pqt de_load_mw), Sweden 16.2 total
+# (same file) minus SE3 10.2 / SE4 2.66 -> SE1 1.2, SE2 2.1 (split ASSUMED).  NO1..NO5 and FI:
+# APPROXIMATE typical Q4 loads (no repo data): 4.5, 4.0, 3.0, 2.2, 2.0, 9.5.  PL 20, NL 13,
+# LT 1.5, EE 1.0: approximate average loads.  External hubs use their far zone's depth.  Coupled
+# zones share depth only loosely (DK2 and DE often clear together), so this is a scale proxy.
+DEPTH_GW = {"SE1": 1.2, "SE2": 2.1, "NO1": 4.5, "NO2": 4.0, "NO3": 3.0, "NO4": 2.2, "NO5": 2.0,
+            "FI": 9.5, "DK1": 3.22, "DK2": 1.92,
+            "de_lu": 57.6, "pl": 20.0, "nl": 13.0, "lt": 1.5, "ee": 1.0}
+
+
 @dataclass
 class ModelParams:
     cap_mw: float = math.inf          # absorption cap per absorber / external hub (MW)
@@ -60,6 +72,14 @@ class ModelParams:
     internal_loss: dict = field(default_factory=lambda: dict(INTERNAL_LOSS))
     ext_loss: dict = field(default_factory=lambda: dict(EXTERNAL_LOSS))
     fit: DualFitParams = field(default_factory=DualFitParams)
+    # neighbour treatment: "fixed" (design v0: constant value per absorbed MW) or "linear":
+    # value declines as the neighbour absorbs, v(x) = v0 - (nr_k / depth_GW) * x[GW], in
+    # nr_seg_mw segments up to nr_max_mw, then flat at the last value (LP stays an LP).
+    neighbour_response: str = "fixed"
+    nr_k: float = 0.0                 # EUR/MWh per GW absorbed per GW of depth
+    nr_seg_mw: float = 50.0
+    nr_max_mw: float = 3000.0
+    nr_depth_gw: dict = field(default_factory=lambda: dict(DEPTH_GW))
 
 
 @dataclass
@@ -83,6 +103,7 @@ class LPMatrices:
     ext_cols: dict                    # hub -> (r, e)
     values: dict                      # absorber/external values and gates used
     f0: dict                          # pair -> (f0_ab, f0_ba)
+    seg_cols: dict = field(default_factory=dict)  # hub -> absorption-segment columns ("linear")
 
 
 def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
@@ -99,6 +120,10 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
     cap = prm.cap_mw
     eps = prm.eps
     values: dict = {}
+    linear = prm.neighbour_response == "linear"
+    if prm.neighbour_response not in ("fixed", "linear"):
+        raise ValueError(prm.neighbour_response)
+    pending_seg: dict = {}            # hub -> [(base intervals)], added after the rows exist
     delta = np.zeros(31, dtype=int)
     for h in HUBS:
         i = HUB_IDX[h]
@@ -114,7 +139,11 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
             else:
                 lo = -cap
             values[h] = {"v": float(v), "p_obs": p_obs, "P_hat": float(P_hat)}
-            delta[i] = col(f"D[{h}]", v - eps, lo, 0.0)
+            if linear and lo < 0:
+                delta[i] = col(f"D[{h}]", 0.0, lo, 0.0)
+                pending_seg[h] = ([(0.0, -lo, float(v))], prm.nr_depth_gw[h])
+            else:
+                delta[i] = col(f"D[{h}]", v - eps, lo, 0.0)
         else:
             delta[i] = col(f"D[{h}]", 0.0, -np.inf, np.inf)
 
@@ -188,6 +217,12 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
             r_ub = e_ub = 0.0
         values[h] = {"v_import_reduction": float(vr), "v_export": float(ve), "gate_open": bool(gate),
                      "p_ext": px, "P_hat": float(P_hat), "import0_mw": float(imp0)}
+        if linear and px is not None and r_ub + e_ub > 0:
+            ivs = [(0.0, r_ub, float(vr))] if r_ub > 0 else []
+            if e_ub > 0:
+                ivs.append((r_ub, r_ub + e_ub, float(ve)))
+            pending_seg[h] = (ivs, prm.nr_depth_gw[sfx])
+            r_ub = e_ub = 0.0
         rc = col(f"r[{h}]", -(vr - eps), 0.0, r_ub)
         ec = col(f"e[{h}]", -(ve - eps), 0.0, e_ub)
         ext_cols[h] = (rc, ec)
@@ -242,11 +277,33 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
         row(f"PAIR[{b}]", [(delta[ib], 1.0), (gp_ab, -k), (gm_ab, k), (gp_ba, 1.0), (gm_ba, -1.0)],
             0.0, 0.0)
 
+    # price-responsive neighbours: absorption segments, sum(seg) = -Delta_h
+    seg_cols: dict = {}
+    for h, (ivs, depth) in pending_seg.items():
+        slope = prm.nr_k / depth / 1000.0          # EUR/MWh per MW absorbed
+        cols_h = []
+        for x0, x1, base in ivs:
+            cuts = [x0] + [c for c in np.arange(0.0, prm.nr_max_mw + 1e-9, prm.nr_seg_mw)
+                           if x0 < c < x1] + [x1]
+            for a_, b_ in zip(cuts[:-1], cuts[1:]):
+                xm = min((a_ + b_) / 2, prm.nr_max_mw) if np.isfinite(b_) else prm.nr_max_mw
+                if a_ >= prm.nr_max_mw:
+                    xm = prm.nr_max_mw
+                v = max(base - slope * xm, P_FLOOR)
+                cols_h.append(col(f"seg[{h},{a_:g}]", -(v - eps), 0.0, b_ - a_))
+        seg_cols[h] = cols_h
+        r = rnames.index(f"EXT[{h}]") if h in EXTERNAL else row(f"LIN[{h}]", [(delta[HUB_IDX[h]], 1.0)], 0.0, 0.0)
+        for j in cols_h:
+            rows_i.append(r)
+            rows_j.append(j)
+            rows_v.append(1.0)
+        values[h]["nr_slope_eur_mwh_per_gw"] = slope * 1000.0
+
     A = coo_matrix((rows_v, (rows_i, rows_j)), shape=(len(rnames), len(names)))
     return LPMatrices(np.array(cols_c), A, np.array(rlo, float), np.array(rhi, float),
                       np.array(cols_lo, float), np.array(cols_hi, float), names, rnames, delta,
                       bal_rows, bal_base, np.array(fb_rows), sum_rows, pair_cols, ext_cols,
-                      values, f0)
+                      values, f0, seg_cols)
 
 
 @dataclass

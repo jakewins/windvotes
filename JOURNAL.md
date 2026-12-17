@@ -1916,3 +1916,23 @@ NEEDS SIGN-OFF:
   caps ∞→0 move results by hundreds of €/MWh. Median added SE4 MW to spread ≤ 10: 2.5 GW
   (step-5 300 MW; step-14 β 6.4 GW). Next: review round 1, price-responsive neighbours, batch
   engine.
+
+## 2026-12-17 — 15C: review round 1 (research/review-15c-1.md)
+
+- **Passed:** signs (JAO hub NPs vs Nord Pool commercial flows, 6116 QH, ≤ 0.2 MW), two area
+  balances, losses, sending-end capacities, DST day, no fictitious routes.
+- **High.** H1: *absorb-only* neighbours are wrong — added SE4 wind frees SE3-internal lines
+  (CL3, CL7) and cheap upstream zones (SE1/SE2/FI/NO3-4) must be able to inject more; blocked,
+  SE3 climbs its own curve (SE3 *rises* with SE4 wind) and duals explode (FI 71 857 €).
+  H2: flat neighbour values pin SE4 then let it crash; DE is counted as four independent
+  infinite sinks. H3: added wind is not curtailable → −500 €/MWh in 5–8 % of QHs at +2–3 GW.
+- **Medium.** Baseline exact by construction (gate), gate tolerance below price rounding,
+  PTDF-rounding sensitivity is a symptom of H1, data comparison not like-for-like
+  (one-sided 0→200 MW step vs averages), Kontek export gate closed in 42 % of QHs though data
+  show SE4 wind leaving via DK2→DE.
+- Builder's interim "declining-value, absorb-only" neighbour variant (no k fits dNP, SE3 and
+  spread targets together) is superseded by the reviewer's two-sided proposal.
+- **Round-1 fix plan:** two-sided price-responsive neighbours (slope groups: Nordic hydro, DK,
+  DE, small zones), one far-zone node per external zone fed by all its hubs with losses,
+  added wind curtailable at −2 €/MWh, gate threshold ≥ rounding, calibration on Oct–Nov
+  responses with December held out.

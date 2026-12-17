@@ -35,6 +35,7 @@ import polars as pl
 from . import curves as C
 from .api import HUBS_OF_INTEREST, clear_qh
 from .fbdata import ABSORBERS, EXTERNAL, ROOT, UTC, all_qh_timestamps, cet_day
+from .model import ModelParams
 from .prices import source_label
 
 
@@ -76,6 +77,15 @@ PLAN = {
     "15b-dr-x0.5": ["i", "ii"], "15b-dr-x2": ["i", "ii"],
     "15b-supply-x0.5": ["i", "ii"], "15b-supply-x2": ["i", "ii"],
 }
+# price-responsive neighbours (neighbour_response="linear"), k calibrated in nrcal.py on target
+# (a) mean dNP_SE4/da(0->200 MW) = 0.72 -> NR_K_CAL (research/15c-micro-euphemia.md §H)
+NR_K_CAL = 3500.0
+for _lab, _k in (("nr0", 0.0), ("nrcal", NR_K_CAL), ("nrhalf", NR_K_CAL / 2), ("nrx2", NR_K_CAL * 2)):
+    SPECS[f"15b-dr-{_lab}"] = dict(curves="15b", variant="curves", dr=True,
+                                   prm=ModelParams(neighbour_response="linear", nr_k=_k))
+    LABEL[f"15b-dr-{_lab}"] = f"15B curves + DR, price-responsive neighbours k = {_k:g}"
+    PLAN[f"15b-dr-{_lab}"] = ["ii", "iii", "iv"] + (["i"] if _lab == "nrcal" else [])
+
 HUB_ERR = ("SE4_BC", "SE4_NB", "SE4_SP", "SE3_SWL", "SE3_KS", "SE3_FS", "DK2_KO")
 
 
@@ -452,6 +462,16 @@ def summarize(spec, done: dict) -> list[str]:
                      f"{vc['ts_utc'].n_unique()} QHs (max {vc[cross].max() or 0:.3g}, median "
                      f"{vc[cross].median() or 0:.3g} EUR/MWh per grid step)")
         s4 = df.filter(pl.col("zone_added") == "SE4")
+        b0 = s4.filter(pl.col("added_mw") == 0).select("ts_utc", pl.col("price_se3").alias("q3"),
+                                                        pl.col("price_se4").alias("q4"))
+        for amw in (1000, 2000):
+            x = s4.filter(pl.col("added_mw") == amw).join(b0, on="ts_utc").with_columns(
+                d3=pl.col("price_se3") - pl.col("q3"))
+            pk = x.filter(pl.col("q4") > 300)
+            L.append(f"- SE3 change at added SE4 +{amw} MW: rises > 1 EUR/MWh in "
+                     f"{(x['d3'] > 1).sum()} of {x.height} QHs, falls > 1 in {(x['d3'] < -1).sum()}; "
+                     f"mean {x['d3'].mean():.1f}; peak QHs (SE4 > 300 at 0, n={pk.height}): mean "
+                     f"{pk['d3'].mean() if pk.height else float('nan'):.1f}, rises > 1 in {(pk['d3'] > 1).sum()}")
         a0 = s4.filter(pl.col("added_mw") == 0).select("ts_utc", "net_position_se4", "price_se4")
         a2 = s4.filter(pl.col("added_mw") == 200).select("ts_utc", pl.col("net_position_se4").alias("np200"))
         j = a0.join(a2, on="ts_utc").with_columns(

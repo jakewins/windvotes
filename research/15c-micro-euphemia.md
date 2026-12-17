@@ -338,3 +338,116 @@ result more than any curve variant. Slope ×0.5 / ×2 move the fact-QH responses
    supply runs out at +2–3 GW (spill at −500), so its "near floor" shares are not meaningful.
 8. 15b-dr-x0.5 baseline: 1 QH (2026-12-01 14:15) failed in the saved run (HiGHS kUnknown);
    fixed afterwards by the solver fallback (D14) and not re-run.
+
+## H. Price-responsive neighbours (optional, `neighbour_response="linear"`; default stays "fixed")
+
+**Formulation.** For each absorber (Nordic zone, or external hub with a far-side price), the
+value of absorbing x MW declines linearly, `v_h(x) = v_h0 − s_h·x`, where v_h0 is the
+fixed-mode value (for external hubs, the import-reduction / gated-export segment value, so loss
+and gate logic stay as before). It is implemented as 50 MW segments up to 3 GW, valued at the
+segment midpoint, then one unbounded segment at the 3 GW value; values are floored at −500.
+The value is concave, so the LP fills segments in order and stays an LP. In the LP, Δ_h of an
+absorber is tied to its segments by a row `LIN[h]`: Δ_h + Σ seg = 0. External segments enter
+the existing `EXT[h]` row, with r/e bounded to 0. The balance rows and `lp_matrices` are
+unchanged; `LPMatrices.seg_cols` lists the new columns. With k = 0 it reproduces "fixed"
+exactly (tested).
+
+`s_h = k / depth_h` (k in €/MWh per GW absorbed per GW of depth). Depth proxies in GW
+(`model.DEPTH_GW`):
+- From repo data (Q4 2026 means): DK1 3.22, DK2 1.92 (`data/market/dk.pqt` load estimates),
+  DE-LU 57.6 (`data/market-history/q4_2026.pqt`). SE1 1.2 / SE2 2.1 come from the Swedish
+  total of 16.2 minus SE3/SE4; the split between them is assumed.
+- Approximate, with no repo data: NO1–NO5 4.5 / 4.0 / 3.0 / 2.2 / 2.0, FI 9.5, PL 20, NL 13,
+  LT 1.5, EE 1.0. External hubs use their far zone's depth.
+- Coupled zones share depth only loosely (DK2 clears with DE most of the time), so the
+  per-zone depth is a scale proxy, not a market model.
+
+**Calibration** (`micro_euphemia/nrcal.py`; 150 random QHs, 115 of them lag24_spread_gt30;
+15b-dr; secants over added SE4 MW; `validation_15b-dr-nr_calibration.pqt`):
+
+| k | (a) dNP_SE4/da 0→200 | (b) dSE3/da 0→500 (lag24) | (c) d(spread)/da 0→500 (lag24) | dSE4/da 0→500 (lag24) |
+|---|---|---|---|---|
+| 0 (= fixed) | 0.90 | −0.001 | −0.026 | −0.027 |
+| 200 | 0.87 | −0.005 | −0.039 | −0.044 |
+| 800 | 0.82 | −0.007 | −0.060 | −0.067 |
+| 1600 | 0.78 | −0.008 | −0.072 | −0.081 |
+| **3500** (≈ 3200–3600 interpolated) | **0.72** | −0.011 | −0.087 | −0.098 |
+| 7200 | 0.63 | −0.014 | −0.103 | −0.117 |
+| data | 0.63–0.81 (0.74) | −0.03 (pooled lag24 c 0.032; 2026 0.049; c13 controls 0.012 [−0.006, 0.030]) | −0.011 (page β) … −0.016 (pooled lag24 c, CI 0.004–0.028) | −0.049 (pooled lag24 c) |
+
+**k_cal = 3500 hits (a) only.**
+- (b) SE3 barely responds at any k: −0.011 at k_cal against −0.03 in the data, or −0.012 with
+  the c13 controls, where the model is inside the CI.
+- (c) The spread response is already 1.6–2.3× the data at k = 0, and it grows with k: −0.087,
+  5–8× the data, at k_cal.
+- The model's SE4 level response (−0.098 at k_cal, −0.027 at k = 0) brackets the data's
+  −0.049 at around k ≈ 400.
+
+So no single k fits (a)–(c). A model whose SE3 hardly moves cannot match the data's SE4 level
+and spread together.
+
+The implied slopes at k_cal are large: **DK2 1 823 €/MWh per GW** (18 € per 10 MW absorbed),
+NO2 875, DE-LU 61, LT 2 333. The fit gets
+its 0.72 from the small, steep DK2/LT outlets, not from a plausible merit order. With k_cal,
+absorption moves from DK2's own load to transit to DE via Kontek (`DK2_KO`), which is
+physically sensible.
+
+**Validation with k = 0 / 1750 / 3500 / 7000** (specs `15b-dr-nr0`, `-nrhalf`, `-nrcal`,
+`-nrx2`; same 300-QH monotonicity sample and 300 expensive QHs as §F; parquet
+`validation_15b-dr-nr*_*.pqt`, sections appended to `validation_summary.md`). `nr0` reproduces
+`15b-dr` exactly. The baseline with k_cal is unchanged (prices +0.23 / +0.32 €/MWh mean, NPs
+exact), since the duals hold the observed point whatever k is.
+
+| | k = 0 | 1750 | **3500** | 7000 |
+|---|---|---|---|---|
+| dNP_SE4/da 0→200, mean (p10/50/90) | 0.89 (0.62/0.99/1.00) | 0.75 (0.37/0.86/0.94) | **0.70** (0.29/0.81/0.91) | 0.63 (0.16/0.74/0.87) |
+| QHs where SE3 rises with SE4 MW at some grid step | 231 / 300 | 149 | **127** | 103 |
+| SE3 change at +1 GW SE4: rises > 1 € / falls > 1 € (QHs) | 93 / 75 | 45 / 195 | **34 / 224** | 24 / 240 |
+| mean SE3 change at +1 / +2 GW | −0.6 / −9.5 | −14.0 / −38.4 | **−18.1 / −45.7** | −23.2 / −54.0 |
+| peak QHs (SE4 > 300 €, n = 45): mean SE3 change at +1 GW; QHs rising > 1 € | +2.9; 16 | −10.5; 10 | **−16.7; 8** | −22.6; 8 |
+| SE4 ≤ 0 at +0.5 / 1 / 2 / 3 GW SE4 | 5 / 7 / 10 / 14 % | 10 / 15 / 23 / 35 % | **12 / 16 / 25 / 38 %** | 12 / 18 / 25 / 44 % |
+| SE3 ≤ 0 at the same SE4 additions | 2 / 2 / 1 / 1 % | 6 / 9 / 17 / 26 % | **8 / 10 / 19 / 30 %** | 8 / 11 / 21 / 38 % |
+| MW to spread ≤ 10, p10/p50/p90 | 469 / 2500 / 5156 | 107 / 1484 / 5322 | **68 / 1250 / 4541** | 68 / 1025 / 4082 |
+| MW to SE4 ≤ SE3 + 1, p50 | 3350 | 2754 | **2393** | 1885 |
+| reached with a zone near its floor | 2 | 68 | **67** | 62 |
+| implied (spread − 10)/MW, median | 0.028 | 0.045 | **0.054** | 0.071 |
+| corr(model MW, β-14 MW) | 0.19 | 0.04 | **−0.01** | −0.06 |
+
+Step-14 β for comparison: (spread − 10)/0.011 has p10/50/90 1535 / 6423 / 11049 MW.
+
+**Fact QHs, SE3 / SE4 €/MWh at added SE4 0 / 200 / 1000 / 2000 MW, k_cal:**
+- 12-04 15:45: 409/748, 410/730, 450/590, 322/353. Fixed: 409/748, 420/744, 450/640, 463/632.
+- 11-09 16:15: 435/683, 450/666, 494/617, 450/450 (coupled). Fixed: …, 510/640, 455/604.
+- 11-10 07:30: 385/597, 385/508, 385/480, 385/438. Fixed: …, 385/569, 385/485.
+
+What changes: Øresund absorption into DK2's own load stops after 50–100 MW. The power transits
+DK2 to DE via Kontek (`DK2_KO` 184–550 MW) instead, together with Baltic Cable, NordBalt and
+some Norwegian zones.
+
+**Reading.**
+1. With k_cal, the SE3 cross-effect mostly turns negative: SE3 falls in 224 of 300 QHs at +1 GW
+   (mean −18 €). 34 QHs still rise > 1 €, 8 of them among the 45 peak QHs. At 11-09 SE3 still
+   rises 435 → 494 at +1 GW, through the same FB mechanism as §F3.
+2. **But k_cal over-shoots everything else.**
+   - The spread falls about 5× faster than the β regressions say (implied 0.054 vs 0.011–0.016
+     per MW).
+   - The model needs a median 1.25 GW for spread ≤ 10, against 6.4 GW from β-14.
+   - SE4 and SE3 hit the price floor in 12–38 % / 8–30 % of QHs, so many "removed" expensive
+     QHs (67 of 300) are floor-driven (15B curve-floor caveat).
+   - Across QHs the model's MW and β's MW are uncorrelated.
+3. No k fits (a), (b) and (c) together. Matching dNP (a) needs neighbour slopes that are
+   implausible for DE/Nordic merit orders (DK2 1.8 k€/MWh per GW). The spread and SE4-level
+   responses (c) point to k ≈ 0–400. The SE3 response (b) is −0.011 at k_cal and −0.001 at
+   k = 0, against −0.03 in the data, or −0.012 with controls.
+   The likely cause is structural:
+   - SE3 is too isolated in the model, because the FB-separating rows stay binding.
+   - SE3's own neighbours (NO1, SE2) are fixed or only weakly responsive.
+   - The observed dNP/dW of 0.74 also contains confounding: SE4 wind co-moves with DK2/DE wind,
+     which lowers continental prices and SE4 exports.
+
+   So the k from (a) should not be read as a structural market depth.
+4. **Recommendation:** keep "fixed" as the default. Report k ∈ {0, 1750, 3500} as a
+   neighbour-response sensitivity band next to the cap band (§F5). Together they span the
+   step-5/β gap: the median MW to spread ≤ 10 runs from 2.5 GW (fixed) to 1.25 GW (k_cal),
+   against 6.4 GW from β-14. A better treatment would make DK2 + DE (and NO1/SE2 for SE3)
+   free zones with their own curves, rather than tuning one k.

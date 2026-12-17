@@ -148,3 +148,34 @@ def test_price_midpoint_rule_on_toy_lp():
     pz = m.prices({"SE4": 50.0}, s.obj)
     assert pz["SE4"]["price"] == pytest.approx(10.0)
     assert pz["SE3"]["price"] == pytest.approx(5.0)
+
+
+@pytest.mark.parametrize("ts", QHS[:3])
+def test_linear_neighbours_k0_equals_fixed_and_k_lowers_export(ts):
+    lin0 = ModelParams(neighbour_response="linear", nr_k=0.0)
+    link = ModelParams(neighbour_response="linear", nr_k=3500.0)
+    for a in (0.0, 500.0, 1500.0):
+        rf = clear_qh(ts, {"SE4": a}, curves="standin")
+        r0 = clear_qh(ts, {"SE4": a}, curves="standin", prm=lin0)
+        rk = clear_qh(ts, {"SE4": a}, curves="standin", prm=link)
+        assert abs(rf["price_se4"] - r0["price_se4"]) < 1e-6
+        assert abs(rf["net_position_se4"] - r0["net_position_se4"]) < 1e-6
+        # declining neighbour values: no more export, no higher SE4 price than fixed
+        assert rk["net_position_se4"] <= rf["net_position_se4"] + 1e-6
+        assert rk["price_se4"] <= rf["price_se4"] + 1e-6
+        for v in rk["absorbed_mw"].values():
+            assert v >= -1e-6
+    # baseline unchanged by k
+    rb = clear_qh(ts, {}, curves="standin", prm=link)
+    assert abs(rb["price_se4"] - rb["p_obs_se4"]) < 0.05
+
+
+def test_linear_segments_decline():
+    ts = QHS[0]
+    p = prepare(ts, curves="standin", prm=ModelParams(neighbour_response="linear", nr_k=1000.0))
+    assert p.lp.seg_cols
+    for h, cols in p.lp.seg_cols.items():
+        vals = [-p.lp.c[j] for j in cols]
+        assert all(b <= a + 1e-9 for a, b in zip(vals, vals[1:])), h  # concave value
+        assert vals[0] <= p.lp.values[h].get("v", max(p.lp.values[h].get("v_import_reduction", -1e9),
+                                                       p.lp.values[h].get("v_export", -1e9)))
