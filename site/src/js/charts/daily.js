@@ -1,7 +1,7 @@
 // Centrepiece chart (step 7e, user decision 2026-12-14): one bar per local day, the bar is
 // that day's highest SE4 price if pct % of the refused parks had been built (p50 across the
 // draws of each draw's daily max); the dotted step line is the real daily max, the thin line
-// the real SE3 daily max. Pure: (sim, opts) -> SVG string; the y axis is fixed across pct so
+// the SE3 daily max at the same pct (step 15E: SE3 moves with the slider; p50 across draws). Pure: (sim, opts) -> SVG string; the y axis is fixed across pct so
 // the bars move against a stable scale. Text is laid out in real px at opts.width.
 // Editorial pass 4/5: the data are EUR/MWh excl. VAT; the axis, tooltips and description are
 // kr/kWh incl. VAT at opts.priceFactor (eur_sek x (1 + vat) from site/data/display.json, see
@@ -47,7 +47,8 @@ export function dailyChart(sim, opts) {
   // the axis in kr/kWh; `max` is the same top in EUR/MWh for the scale
   // fixed 0–12 kr/kWh axis in steps of 2 (user, editorial pass 2026-12-16); it grows only if
   // the data ever go above it, so no bar is cut off
-  const topKr = (dm.max_actual_se4 * pf) / 1000;
+  // the highest value drawn at any pct (step 15E: a bar may rise slightly above the actual)
+  const topKr = (dm.axis_max_eur_mwh * pf) / 1000;
   const { max: maxKr, step } = topKr <= AXIS_MAX_KR ? { max: AXIS_MAX_KR, step: AXIS_STEP_KR } : niceMax(topKr);
   const max = (maxKr * 1000) / pf;
   const bw = w / D;
@@ -55,6 +56,8 @@ export function dailyChart(sim, opts) {
   const sx = (i) => M.left + i * bw;
   const sy = (v) => M.top + (1 - Math.max(0, v) / max) * h;
   const bars = dm.p50[pct];
+  const se3 = dm.se3_p50[pct];
+  if (!bars || !se3) throw new Error(`dailyChart: no data at pct ${pct} (grid ${Object.keys(dm.p50)})`);
 
   const parts = [];
   for (let i = 0; i * step <= maxKr + 1e-9; i++) {
@@ -76,14 +79,14 @@ export function dailyChart(sim, opts) {
     const y = sy(v);
     const tip = fill(labels.bar, {
       day: dayLabel(dm.days[i], lang), v: kr(v),
-      actual: kr(dm.actual_se4[i]), se3: kr(dm.actual_se3[i]),
+      actual: kr(dm.actual_se4[i]), se3: kr(se3[i]),
     });
     parts.push(`<rect class="bar" x="${(sx(i) + gap / 2).toFixed(2)}" y="${y.toFixed(1)}" width="${Math.max(0.5, bw - gap).toFixed(2)}" height="${(M.top + h - y).toFixed(1)}"><title>${escapeHtml(tip)}</title></rect>`);
   });
   const stepPath = (ys) => ys.map((v, i) => `${i ? "V" : "M" + sx(0).toFixed(1) + ","}${sy(v).toFixed(1)}H${sx(i + 1).toFixed(1)}`).join("");
   if (showSe3) {
     // a background-coloured halo keeps the thin SE3 line visible over the bars (dark mode)
-    const d = stepPath(dm.actual_se3);
+    const d = stepPath(se3);
     parts.push(`<path class="se3-halo" d="${d}"/><path class="se3" d="${d}"/>`);
   }
   parts.push(`<path class="actual" d="${stepPath(dm.actual_se4)}"/>`);
@@ -108,7 +111,7 @@ export function dailyTable(data, state, labels, lang = "sv", captionHtml = escap
     `<tr><th scope="row">${numberSpan(data, `sim#daily_max/days/${i}`, "date_dm", state, lang)}</th>` +
     `<td class="num">${numberSpan(data, `sim#daily_max/actual_se4/${i}`, "krkwh", state, lang)}</td>` +
     `<td class="num">${numberSpan(data, `sim#daily_max/p50/{P}/${i}`, "krkwh", state, lang)}</td>` +
-    `<td class="num">${numberSpan(data, `sim#daily_max/actual_se3/${i}`, "krkwh", state, lang)}</td></tr>`);
+    `<td class="num">${numberSpan(data, `sim#daily_max/se3_p50/{P}/${i}`, "krkwh", state, lang)}</td></tr>`);
   const th = labels.th.map((c, i) => `<th scope="col"${i ? ' class="num"' : ""}>${escapeHtml(c)}</th>`).join("");
   return `<table class="daily"><caption>${captionHtml}</caption><thead><tr>${th}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
 }

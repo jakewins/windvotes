@@ -6,7 +6,7 @@ import { expand, numberSpan, escapeHtml, format, priceFactorOf } from "./src/js/
 import { dailyChart, dailyTable } from "./src/js/charts/daily.js";
 
 // display.json (editorial pass 4/5): the EUR/SEK rate and the VAT for showing prices in kr/kWh incl. VAT
-const DATA_FILES = ["sim", "market", "wind-spread", "parks", "household", "manifest", "display"];
+const DATA_FILES = ["sim", "market", "parks", "household", "manifest", "display"];
 const LANGS = ["sv"]; // en comes in 7d-2
 
 function readJson(p) {
@@ -17,12 +17,12 @@ export function loadData() {
   return Object.fromEntries(DATA_FILES.map((f) => [f, readJson(`./data/${f}.json`)]));
 }
 
-// Step 7e (user decision 2026-12-14): the page shows one model, sim.hero_central (the
-// "optimistic" setup); only the slider (P) changes. The prerendered state is 100 % (user,
-// editorial pass 2026-12-16; was 50 %).
+// Step 15E: the page shows one model (micro-Euphemia, sim.model); only the slider (P, the %
+// of all refused parks in SE3 and SE4 built, on sim.pct_grid) changes. The prerendered state is
+// 100 % (user, editorial pass 2026-12-16).
 export function initialState(sim) {
-  const m = sim.hero_central;
-  return { V: m.variant, C: m.case, B: m.beta, P: 100 };
+  if (!sim.pct_grid.includes(100)) throw new Error("sim.pct_grid lacks 100");
+  return { P: 100 };
 }
 
 export function dailyLabels(str) {

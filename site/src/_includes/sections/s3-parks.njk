@@ -18,14 +18,15 @@
     <tbody>
     {%- for p in d.parks.parks %}
       {%- set i = loop.index0 %}
-      <tr{% if loop.index0 >= 10 %} class="extra"{% endif %} data-search="{{ (p.name + ' ' + p.kommun + ' ' + p.lan) | lower }}">
+      <tr{% if loop.index0 >= 10 %} class="extra"{% endif %} data-search="{{ (p.name + ' ' + p.kommun + ' ' + p.lan + ' ' + p.bidding_zone) | lower }}">
         <th scope="row">{{ p.name }}</th>
         <td>{{ p.kommun }}</td>
+        <td>{{ p.bidding_zone }}</td>
         <td>{{ str.kind[p.kind] }}</td>
         <td class="num" data-sort="{{ p.mw_sim if p.mw_sim != null else -1 }}">{% if p.mw_is_estimate %}≈{% endif %}{% num "parks#parks/" + i + "/mw_sim", "mw" %}</td>
         <td>{{ str.refuser[p.refused_by] if p.refused_by else str.refuser["null"] }}</td>
         <td class="num">{% num "parks#parks/" + i + "/year", "year" %}</td>
-        <td>{% if p.in_sim and p.uncertain_zone %}{{ str.in_sim.uz }}{% elif p.in_sim %}{{ str.in_sim.yes }}{% elif not p.counted %}{{ str.in_sim.not_counted }}{% else %}{{ str.in_sim.no_data }}{% endif %}</td>
+        <td>{{ str.in_sim[p.model_status] }}</td>
         <td>{% if p.source_url %}<a href="{{ p.source_url }}" rel="noopener">{{ str.source_link }}</a> · {% endif %}<a href="{{ p.toml_url }}" rel="noopener">{{ str.data_link }}</a></td>
       </tr>
     {%- endfor %}

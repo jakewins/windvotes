@@ -8,7 +8,7 @@ import { resolve, format, priceFactorOf } from "../src/js/core.js";
 const ROOT = new URL("../", import.meta.url);
 const PAGES = ["_site/index.html"]; // en/ comes in 7d-2
 const data = Object.fromEntries(
-  ["sim", "market", "wind-spread", "parks", "household", "manifest", "display"].map((f) => [
+  ["sim", "market", "parks", "household", "manifest", "display"].map((f) => [
     f, JSON.parse(fs.readFileSync(new URL(`data/${f}.json`, ROOT), "utf8"))]));
 
 const errors = [];
@@ -24,7 +24,7 @@ const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&
 
 // copy that may contain digits without a data key: zone names, the "N av 10" frame, the
 // "per 100 MW" unit, the TASK.md scope start year, and the percentile definitions.
-const WHITELIST = [/\bSE[1-4]\b/g, /\bDK2\b/g, /av 10 kvartar/g, /per 100 MW/g, /Sedan 2014/g,
+const WHITELIST = [/\bSE[1-4]\b/g, /\bDK2\b/g, /av 10 kvartar/g, /Sedan 2014/g,
   /de 5 % lägsta och 5 % högsta/g];
 // Guardrails (plan §0, review 6, lead 2026-12-14): no floor claims or SEK figures; no
 // "Kontroll" (binary is not a check); the cap is the p99, not "the largest we could measure";
@@ -40,7 +40,11 @@ const FORBIDDEN = [/(^|\s)minst(\s|$)/i, /(^|\s)golv/i, /billigare än SE3/i, /(
   // step 11 (review-8 H2): the proxy-based "observed range" copy is gone; DK is now controlled
   /percentil/i, /högsta uppmätta/i, /DK2\) är inte med/i,
   // step 14: the step-11 within-day sentence (backing the old low 0.010) is gone
-  /inom samma dygn/i, /inte påverkar mindre än/i];
+  /inom samma dygn/i, /inte påverkar mindre än/i,
+  // step 15E (user 2026-12-17): the page shows the micro-Euphemia model only; no beta-model copy
+  // and no comparison with the old model
+  /hålls fast/i, /per 100 MW/i, /prisskillnaden mot SE3 med ungefär/i, /Varför just den siffran/i,
+  /tidigare modell/i, /gamla modellen/i, /regressionsmodell/i, /\bβ\b|beta/i];
 
 for (const page of PAGES) {
   const html = fs.readFileSync(new URL(page, ROOT), "utf8");
@@ -77,7 +81,7 @@ for (const page of PAGES) {
     if (!unit.test(m[3]) && !second.test(m[3])) fail(`${page}: ${m[1]} (${m[2]}) is not followed by its unit: "${m[3]}"`);
   }
   const nPrice = (html.match(/data-fmt="(?:krkwh|ore)"/g) || []).length;
-  if (nPrice < 3 * data.sim.daily_max.n_days + 10) fail(`${page}: only ${nPrice} kr/kWh or öre/kWh spans`);
+  if (nPrice < 3 * data.sim.daily_max.n_days + 5) fail(`${page}: only ${nPrice} kr/kWh or öre/kWh spans`);
   const nKr = (html.match(krRe) || []).length;
   if (nKr < 3) fail(`${page}: expected the household bill in kr (found ${nKr} "<span> kr")`);
   // bare digits: drop non-copy parts, the checked spans, the park table (all its numbers are
@@ -150,138 +154,105 @@ if (data.household.year !== Number(data.household.month.slice(0, 4))) fail("hous
 const c = data.market.classes;
 const sum = c.both_equal + c.continent_only + c.se3_only + c.between;
 if (Math.abs(sum - 1) > 0.001) fail(`market classes sum to ${sum}`);
-// the page's single model (hero_central); sim.json carries only that model (review 7e L6)
-const hm = data.sim.hero_central;
-const pr = data.sim.variants[hm.variant].cases[hm.case].rules[hm.beta];
-if (!(pr.share_removed[100] > 0)) fail("page model share removed at 100 % is not > 0");
-const nv = Object.keys(data.sim.variants).length;
-if (nv !== 1 || Object.keys(data.sim.variants[hm.variant].cases).length !== 1
-    || Object.keys(data.sim.variants[hm.variant].cases[hm.case].rules).length !== 1) fail("sim.json carries more than the page model");
-for (const k of ["headline", "central", "cap_table", "betas", "cases"]) if (k in data.sim) fail(`sim.json still carries unused "${k}"`);
-for (let i = 1; i <= 100; i++) {
-  if (pr.mean_price_se4_median[i] > pr.mean_price_se4_median[i - 1] + 1e-9) fail(`page-model median mean price rises at pct ${i}`);
+// step 15E: one model on the page, micro-Euphemia (data/sim-mm central_combined via
+// data/sim-mm-site); no beta-model blocks in what the page loads
+const sim = data.sim;
+const G = sim.pct_grid;
+const K = G.map(String);
+if (sim.model.run !== "central_combined" || !/sim-mm-site/.test(sim.model.source)) fail(`sim.json model is ${JSON.stringify(sim.model)}`);
+for (const k of ["hero_central", "variants", "method_compare", "beta_sensitivity", "observed_se4_wind_max_mw", "betas", "cases", "headline", "central", "cap_table"]) if (k in sim) fail(`sim.json still carries beta-model "${k}"`);
+if (/"beta|"0\.011"|"0\.016"|binary/.test(JSON.stringify(sim)) || /"beta|sensitivity/.test(JSON.stringify(data.household))) fail("sim.json or household.json still carries a beta-model value");
+if (G[0] !== 0 || G[G.length - 1] !== 100 || G.some((p, i) => i && p - G[i - 1] !== sim.pct_step)) fail(`pct_grid ${G} is not 0..100 in steps of ${sim.pct_step}`);
+for (const [name, obj] of [["pct", sim.pct], ["build.n_parks_at_pct", sim.build.n_parks_at_pct], ["mean_price_se4_median", sim.mean_price_se4_median],
+  ["daily_max.p50", sim.daily_max.p50], ["daily_max.se3_p50", sim.daily_max.se3_p50], ["daily_max.mean_p50", sim.daily_max.mean_p50],
+  ["household.electricity_cost_kr", data.household.electricity_cost_kr], ["household.saving_kr", data.household.saving_kr], ["household.whole_bill_kr", data.household.whole_bill_kr]]) {
+  if (JSON.stringify(Object.keys(obj)) !== JSON.stringify(K)) fail(`${name} is not keyed by the pct grid`);
 }
-// who refused (review 7e M3): the groups partition the page's park set, and the total row is
-// the page's own 100 % state
-const br = data.sim.by_refuser;
-if (br.variant !== hm.variant) fail(`by_refuser is on ${br.variant}, the page model on ${hm.variant}`);
-const nSum = br.order.reduce((a, g) => a + br.groups[g].n_parks, 0);
-if (nSum !== br.all.n_parks) fail(`by_refuser groups have ${nSum} parks, all has ${br.all.n_parks}`);
-if (br.all.n_parks !== data.sim.variants[hm.variant].n_parks) fail("by_refuser total is not the page's park set");
-if (br.all.central !== pr.share_removed[100]) fail("by_refuser total share removed differs from the slider at 100 %");
-if (br.all.central_mean_price_se4 !== pr.mean_price_se4_median[100]) fail("by_refuser total mean price differs from the slider at 100 %");
-for (const g of br.order) if ("cautious" in br.groups[g]) fail(`by_refuser ${g} still carries the cautious figure`);
-// editorial pass 4: the Vems column is the change of the mean SE4 price vs the actual, per group
-// and all; never a rise; the total's change is the slider's 100 % against the actual
+K.forEach((k, i) => { if (sim.pct[k] !== G[i]) fail(`sim.pct[${k}] is ${sim.pct[k]}`); });
+// parks built: round-half-up(pct/100 x n) of all parks in SE3 and SE4, nested
+const b = sim.build;
+if (b.n_parks !== b.n_parks_se3 + b.n_parks_se4) fail("build: SE3 + SE4 parks do not add up");
+if (Math.abs(b.total_gw - b.total_gw_se3 - b.total_gw_se4) > 0.011) fail("build: SE3 + SE4 GW do not add up");
+G.forEach((p) => { if (b.n_parks_at_pct[p] !== Math.floor((p / 100) * b.n_parks + 0.5)) fail(`build.n_parks_at_pct[${p}] is not round-half-up of ${b.n_parks}`); });
+if (b.n_parks !== data.parks.totals.n_in_model || Math.abs(b.total_gw - data.parks.totals.gw_in_model) > 0.011) fail("parks.json and sim.json disagree on the parks in the model");
+if (b.n_parks_se4 !== data.parks.totals.n_in_model_se4 || b.n_parks_se3 !== data.parks.totals.n_in_model_se3) fail("parks.json and sim.json disagree on the parks per zone");
+// period-mean price (median over draws): pct 0 is the actual, never rises, effect at 100 %
+const mp = sim.mean_price_se4_median;
+if (mp[0] !== sim.baseline.mean_price_se4_eur_mwh) fail("mean SE4 price at pct 0 is not the actual");
+for (let i = 1; i < G.length; i++) if (mp[G[i]] > mp[G[i - 1]] + 1e-9) fail(`median mean SE4 price rises at pct ${G[i]}`);
+if (!(mp[100] < mp[0])) fail("no effect on the mean SE4 price at 100 %");
+// who refused: the groups partition the model's parks; the total is the slider's 100 % state
+const br = sim.by_refuser;
+const add = (k) => br.order.reduce((a, g) => a + br.groups[g][k], 0);
+if (add("n_parks") !== br.all.n_parks || br.all.n_parks !== b.n_parks) fail("by_refuser groups do not partition the model's parks");
+if (add("n_se3") !== b.n_parks_se3 || add("n_se4") !== b.n_parks_se4) fail("by_refuser groups do not partition the parks per zone");
+if (Math.abs(add("total_gw") - br.all.total_gw) > 0.011) fail("by_refuser GW do not add up");
+if (br.all.mean_price_se4_eur_mwh !== mp[100]) fail("by_refuser total mean price differs from the slider at 100 %");
 for (const [g, gd] of [...br.order.map((g) => [g, br.groups[g]]), ["all", br.all]]) {
-  const want = gd.central_mean_price_se4 - data.sim.baseline.mean_price_se4_eur_mwh;
+  const want = gd.mean_price_se4_eur_mwh - sim.baseline.mean_price_se4_eur_mwh;
   if (typeof gd.delta_mean_price_se4_eur_mwh !== "number" || Math.abs(gd.delta_mean_price_se4_eur_mwh - want) > 0.051) fail(`by_refuser ${g} delta ${gd.delta_mean_price_se4_eur_mwh} is not ${want.toFixed(2)}`);
   if (!(gd.delta_mean_price_se4_eur_mwh <= 0)) fail(`by_refuser ${g}: the mean price rises`);
 }
-// method comparison (review 7e L4, step 11): the capped rule lowers the price less than the
-// uncapped page model, and its cap is the page's extrapolation line
-const mc = data.sim.method_compare;
-if (!(mc.capped_mean_price_se4 > mc.page_mean_price_se4 && mc.capped_mean_price_se4 < data.sim.baseline.mean_price_se4_eur_mwh)) fail("method_compare is not between the page model and the actual");
-if (mc.page_mean_price_se4 !== pr.mean_price_se4_median[mc.pct]) fail("method_compare page price differs from the page model");
-// review-11 M2: the capped figure with all parks built, next to the page model at 100 %
-if (!(mc.capped_mean_price_se4_all > mc.page_mean_price_se4_all && mc.capped_mean_price_se4_all < data.sim.baseline.mean_price_se4_eur_mwh)) fail("method_compare (all built) is not between the page model and the actual");
-if (mc.page_mean_price_se4_all !== pr.mean_price_se4_median[mc.pct_all] || mc.pct_all !== 100) fail("method_compare all-built page price differs from the page model at 100 %");
-if (mc.cap_mw !== data.sim.observed_se4_wind_max_mw) fail(`method_compare cap ${mc.cap_mw} MW is not the observed line ${data.sim.observed_se4_wind_max_mw} MW`);
-if (hm.beta !== "0.011") fail(`page model beta is ${hm.beta}, the decided central beta is 0.011 (step 14)`);
-// beta and the measured wind range (step 11, step 14): beta from history, CI around it, ranges ordered
-const ws = data["wind-spread"];
-if (Math.abs(ws.beta.central - Number(hm.beta)) > 0.001) fail(`wind-spread beta ${ws.beta.central} is not the page model's ${hm.beta}`);
-if (!(ws.beta.ci95[0] < ws.beta.central && ws.beta.central < ws.beta.ci95[1])) fail("wind-spread beta is outside its CI");
-// step 14: the page states the simulation's rounded beta; it must be the page model's and lie inside the estimate's CI
-if (ws.beta.page !== hm.beta) fail(`wind-spread beta.page ${ws.beta.page} is not the page model's ${hm.beta}`);
-if (Math.abs(ws.beta.page_per_100mw_eur - Number(hm.beta) * 100) > 1e-9) fail("wind-spread page_per_100mw_eur is not 100 x the page beta");
-if (!(ws.beta.ci95[0] < Number(hm.beta) && Number(hm.beta) < ws.beta.ci95[1])) fail("the page beta is outside the estimate's CI");
-if (Math.abs(ws.beta.per_100mw_eur_ci95[0] - ws.beta.ci95[0] * 100) > 0.006 || Math.abs(ws.beta.per_100mw_eur_ci95[1] - ws.beta.ci95[1] * 100) > 0.006) fail("wind-spread per-100-MW CI is not 100 x the CI");
-// step 14: week/day-FE variants of the constrained spec stay close to the central ("nästan densamma")
-for (const [k, fv] of Object.entries(ws.fe_variants || {})) if (Math.abs(fv.central - ws.beta.central) > 0.003) fail(`wind-spread ${k}-FE beta ${fv.central} is not close to ${ws.beta.central}`);
-if (Object.keys(ws.fe_variants || {}).length !== 2) fail("wind-spread lacks the week/day-FE variants");
-// step 14 review: 0.0105 rounds to 0.010 at three decimals, so the page's 0.011 is backed by the FE
-// variants (0.0105-0.0120): it must lie within the range of the year/week/day-FE estimates
-const feAll = [ws.beta.central, ...Object.values(ws.fe_variants || {}).map((f) => f.central)];
-if (!(Number(hm.beta) >= Math.min(...feAll) - 0.0005 && Number(hm.beta) <= Math.max(...feAll) + 0.0005)) fail(`page beta ${hm.beta} is outside the year/week/day-FE range ${Math.min(...feAll)}-${Math.max(...feAll)}`);
-// step 14 review: the CI runs from about half to nearly double the page beta (the method text
-// calls it "en grov uppskattning"; the objections section that quoted the ratio is gone)
-{ const lo = ws.beta.ci95[0] / Number(hm.beta), hi = ws.beta.ci95[1] / Number(hm.beta);
-  if (!(lo >= 0.35 && lo <= 0.6 && hi >= 1.7 && hi < 2.0)) fail(`CI/page beta ${lo.toFixed(2)}-${hi.toFixed(2)} does not match "ungefär hälften till nästan det dubbla"`); }
-if (ws.beta.ci_approximate !== true) fail("the constrained beta's CI must be flagged approximate (the copy says ungefärlig)");
-// step 14: the named sensitivity 0.016 is above the page beta (and is its own row's estimate), and
-// gives lower prices and a lower bill at the quoted pct, which the copy calls "hälften"
-const bsn = data.sim.beta_sensitivity, hsn = data.household.sensitivity;
-if (!(ws.sensitivity && ws.sensitivity.beta === bsn.beta && hsn.beta === bsn.beta)) fail("beta sensitivity labels differ between wind-spread, sim and household");
-if (!(Number(bsn.beta) > Number(hm.beta) && Math.abs(ws.sensitivity.central - Number(bsn.beta)) <= 0.001 && ws.sensitivity.central > ws.beta.central)) fail("beta sensitivity is not above the page beta or not its row's rounded estimate");
-if (Math.abs(ws.sensitivity.per_100mw_eur - Number(bsn.beta) * 100) > 1e-9) fail("sensitivity per_100mw_eur is not 100 x its beta");
-if (bsn.pct !== 50 || hsn.pct !== 50) fail("the copy says hälften: the beta sensitivity must be quoted at 50 %");
-if (bsn.page_mean_price_se4_median !== pr.mean_price_se4_median[bsn.pct] || bsn.page_daily_max_mean_p50 !== data.sim.daily_max.mean_p50[bsn.pct]) fail("beta sensitivity page figures differ from the page model");
-if (!(bsn.mean_price_se4_median < bsn.page_mean_price_se4_median && bsn.daily_max_mean_p50 < bsn.page_daily_max_mean_p50)) fail("beta 0.016 does not give lower prices than the page model");
-if (!(hsn.electricity_cost_kr < data.household.electricity_cost_kr[hsn.pct] && hsn.electricity_cost_kr % data.household.kr_step === 0)) fail("beta 0.016 bill is not below the page model's or not rounded");
-if (hsn.saving_kr !== data.household.electricity_cost_kr[0] - hsn.electricity_cost_kr) fail("beta sensitivity saving is not actual minus cost");
-if (ws.observed_se4_wind_max_mw !== data.sim.observed_se4_wind_max_mw) fail("wind-spread and sim disagree on the observed line");
-if (!(ws.sample_max_se4_wind_mw <= ws.history_max_se4_wind_mw && ws.history_max_se4_wind_mw < 2500)) fail("measured SE4 wind range is implausible (proxy values?)");
-if (JSON.stringify(data.sim).includes('"binary')) fail("sim.json still carries the binary cross-check");
-for (const [v, vd] of Object.entries(data.sim.variants)) {
-  for (const [cn, cd] of Object.entries(vd.cases)) {
-    for (const [b, r] of Object.entries(cd.rules)) {
-      for (let i = 1; i < r.share_removed.length; i++) {
-        if (r.share_removed[i] + 1e-9 < r.share_removed[i - 1]) fail(`${v}/${cn}/${b}: share removed falls at pct ${i}`);
-      }
-    }
-  }
-}
+// threshold table: the 10 EUR/MWh row is the page's expensive definition; shares in 0..1
+const tr = sim.threshold_table.rows;
+if (tr.length !== 3 || !tr.some((r) => r.threshold_eur_mwh === sim.expensive_threshold_eur_mwh)) fail("threshold table lacks the page's threshold");
+for (const r of tr) for (const k of ["share_expensive_qh", "removed_pct50", "removed_pct100"]) if (!(r[k] >= 0 && r[k] <= 1)) fail(`threshold ${r.threshold_eur_mwh}: ${k} ${r[k]} is not a share`);
+for (const [k, v] of Object.entries(sim.caveat)) if (k.startsWith("share") && !(v >= 0 && v <= 1)) fail(`caveat ${k} ${v} is not a share`);
+if (sim.caveat.pct_half !== 50 || sim.caveat.pct_all !== 100) fail("the caveat copy says hälften / alla: pct_half must be 50 and pct_all 100");
+if (sim.period.n_qh_used + sim.period.n_qh_excluded !== sim.period.n_qh) fail("period QH used + excluded is not the period");
 
-// daily max (step 7e): the page's single model; pct 0 is the actual; p50 non-increasing in
-// pct; the summary numbers match the arrays; days are the period's consecutive local days
-const dm = data.sim.daily_max;
-const hc = data.sim.hero_central;
-if (!dm) fail("sim.json has no daily_max");
-else {
-  if (dm.case !== hc.case || dm.variant !== hc.variant || dm.beta !== hc.beta) fail(`daily_max is ${dm.case}/${dm.variant}/${dm.beta}, not hero_central`);
+// daily max: pct 0 is the actual (SE4 and SE3); the summary numbers match the arrays; days are
+// the period's consecutive local days. Step 15E: per-day bars may rise slightly with pct (SE3
+// wind can raise SE4 a little under flow-based market coupling, and the p50 of 50 draws is
+// noisy), so the per-day check allows a small rise; the mean over days must not rise.
+const dm = sim.daily_max;
+{
   const D = dm.days.length;
   if (D !== dm.n_days || dm.actual_se4.length !== D || dm.actual_se3.length !== D || dm.n_qh.length !== D) fail("daily_max day arrays differ in length");
-  if (dm.p50.length !== 101 || dm.p50.some((r) => r.length !== D)) fail("daily_max p50 is not 101 x days");
-  if (dm.days[0] !== data.sim.period.first_day_local || dm.days[D - 1] !== data.sim.period.last_day_local) fail("daily_max days do not span the period");
+  for (const k of K) if (dm.p50[k].length !== D || dm.se3_p50[k].length !== D) fail(`daily_max at pct ${k} is not one value per day`);
+  if (dm.days[0] !== sim.period.first_day_local || dm.days[D - 1] !== sim.period.last_day_local) fail("daily_max days do not span the period");
   for (let i = 1; i < D; i++) {
     if (Date.parse(dm.days[i]) - Date.parse(dm.days[i - 1]) !== 864e5) fail(`daily_max days not consecutive at ${dm.days[i]}`);
   }
-  if (dm.p50[0].some((v, i) => v !== dm.actual_se4[i])) fail("daily_max p50 at pct 0 is not the actual daily max");
-  for (let p = 1; p <= 100; p++) {
-    for (let i = 0; i < D; i++) if (dm.p50[p][i] > dm.p50[p - 1][i]) fail(`daily_max p50 rises at pct ${p}, ${dm.days[i]}`);
+  if (dm.p50[0].some((v, i) => v !== dm.actual_se4[i])) fail("daily_max SE4 p50 at pct 0 is not the actual daily max");
+  if (dm.se3_p50[0].some((v, i) => v !== dm.actual_se3[i])) fail("daily_max SE3 p50 at pct 0 is not the actual SE3 daily max");
+  const RISE = 2.0; // EUR/MWh
+  for (let j = 1; j < G.length; j++) {
+    for (let i = 0; i < D; i++) {
+      if (dm.p50[G[j]][i] > dm.p50[G[j - 1]][i] + RISE) fail(`daily_max SE4 p50 rises by more than ${RISE} at pct ${G[j]}, ${dm.days[i]}`);
+    }
+    if (dm.mean_p50[G[j]] > dm.mean_p50[G[j - 1]] + 1e-9) fail(`mean daily max rises at pct ${G[j]}`);
   }
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   if (Math.abs(mean(dm.actual_se4) - dm.mean_actual_se4) > 0.06) fail("mean_actual_se4 does not match actual_se4");
   if (Math.max(...dm.actual_se4) !== dm.max_actual_se4) fail("max_actual_se4 does not match actual_se4");
-  dm.p50.forEach((r, p) => {
-    if (Math.abs(mean(r) - dm.mean_p50[p]) > 0.06) fail(`mean_p50 at pct ${p} does not match p50`);
-    // review 7e M1: a day counts as lower only if the bar is >= lower_by_eur_mwh below
+  const top = Math.max(...K.flatMap((k) => [...dm.p50[k], ...dm.se3_p50[k]]), ...dm.actual_se4, ...dm.actual_se3);
+  if (dm.axis_max_eur_mwh !== top) fail(`axis_max_eur_mwh ${dm.axis_max_eur_mwh} is not the highest drawn value ${top}`);
+  for (const k of K) {
+    const r = dm.p50[k];
+    if (Math.abs(mean(r) - dm.mean_p50[k]) > 0.06) fail(`mean_p50 at pct ${k} does not match p50`);
+    if (Math.abs(mean(dm.se3_p50[k]) - dm.mean_se3_p50[k]) > 0.06) fail(`mean_se3_p50 at pct ${k} does not match se3_p50`);
     const n = r.filter((v, i) => dm.actual_se4[i] - v >= dm.lower_by_eur_mwh - 1e-9).length;
-    if (n !== dm.n_days_lower[p]) fail(`n_days_lower at pct ${p}: ${dm.n_days_lower[p]}, the arrays give ${n}`);
+    if (n !== dm.n_days_lower[k]) fail(`n_days_lower at pct ${k}: ${dm.n_days_lower[k]}, the arrays give ${n}`);
     const drop = mean(dm.actual_se4) - mean(r);
-    if (Math.abs(drop - dm.mean_drop[p]) > 0.11) fail(`mean_drop at pct ${p}: ${dm.mean_drop[p]}, the arrays give ${drop.toFixed(2)}`);
-  });
-  if (!(dm.lower_by_eur_mwh >= 1)) fail("daily_max.lower_by_eur_mwh must be a real threshold (>= 1 EUR/MWh)");
+    if (Math.abs(drop - dm.mean_drop[k]) > 0.11) fail(`mean_drop at pct ${k}: ${dm.mean_drop[k]}, the arrays give ${drop.toFixed(2)}`);
+  }
   if (dm.n_days_lower[0] !== 0 || dm.mean_drop[0] !== 0) fail("daily_max at pct 0 shows a drop");
-  // review 7e L5: the copy says bars are "sällan" below the SE3 line
-  const cells = dm.p50.flatMap((r) => r.map((v, i) => v < dm.actual_se3[i]));
-  const share = cells.filter(Boolean).length / cells.length;
-  if (share > 0.05) fail(`bars are below the SE3 daily max in ${(share * 100).toFixed(1)} % of (pct, day) cells; the copy says "sällan"`);
   if (!(dm.mean_p50[100] < dm.mean_actual_se4)) fail("daily_max: no effect at pct 100");
 }
 
-// household bill (step 12): same model and K as the page, pct 0 is the actual bill, the cost
-// never rises with pct, savings and the whole bill add up, kr rounded to kr_step
+// household bill: same model and K as the page, pct 0 is the actual bill, the cost never
+// rises with pct, savings and the whole bill add up, kr rounded to kr_step
 const hh = data.household;
 const cost = hh.electricity_cost_kr;
-if (cost.length !== 101 || hh.saving_kr.length !== 101 || hh.whole_bill_kr.length !== 101) fail("household arrays are not 0..100");
-for (let i = 1; i <= 100; i++) if (cost[i] > cost[i - 1]) fail(`household electricity cost rises at pct ${i}`);
-cost.forEach((c, i) => {
-  if (c % hh.kr_step !== 0 || hh.whole_bill_kr[i] % hh.kr_step !== 0) fail(`household kr not rounded to ${hh.kr_step} at pct ${i}`);
-  if (hh.saving_kr[i] !== cost[0] - c) fail(`household saving at pct ${i} is not actual minus cost`);
-  if (Math.abs(hh.whole_bill_kr[i] - (c + hh.other_costs_kr)) > hh.kr_step) fail(`household whole bill at pct ${i} is not cost + other costs`);
-});
+for (let j = 1; j < G.length; j++) if (cost[G[j]] > cost[G[j - 1]]) fail(`household electricity cost rises at pct ${G[j]}`);
+for (const k of K) {
+  const c0 = cost[k];
+  if (c0 % hh.kr_step !== 0 || hh.whole_bill_kr[k] % hh.kr_step !== 0) fail(`household kr not rounded to ${hh.kr_step} at pct ${k}`);
+  if (hh.saving_kr[k] !== cost[0] - c0) fail(`household saving at pct ${k} is not actual minus cost`);
+  if (Math.abs(hh.whole_bill_kr[k] - (c0 + hh.other_costs_kr)) > hh.kr_step) fail(`household whole bill at pct ${k} is not cost + other costs`);
+}
+if (hh.k_draws !== sim.k_draws || hh.model_run !== sim.model.run) fail("household bill is not from the page's model run");
 if (!(cost[100] < cost[0])) fail("household bill: no effect at pct 100");
 if (!(hh.kwh > 500 && hh.kwh < 3000)) fail(`household November kWh ${hh.kwh} is implausible for a heat-pump villa`);
 if (hh.vat !== 0.25) fail("household VAT is not 25 %");

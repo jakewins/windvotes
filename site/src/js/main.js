@@ -1,6 +1,7 @@
 // Client: slider, chart re-render at real width, parks table.
-// The page is fully prerendered; this only makes it interactive. Step 7e: one model, so the
-// slider (P) is the only reader state.
+// The page is fully prerendered; this only makes it interactive. One model (step 15E:
+// micro-Euphemia), so the slider (P, % of all refused parks in SE3 and SE4, on sim.pct_grid) is
+// the only reader state.
 import { resolve, fillKey, format, priceFactorOf } from "./core.js";
 import { dailyChart } from "./charts/daily.js";
 
@@ -25,8 +26,8 @@ function renderChart() {
 }
 
 function valueText() {
-  const v = data.sim.variants[state.V];
-  return `${format(state.P, "pctpt", lang)} – ${v.n_parks_at_pct[state.P]} av ${v.n_parks} parker`;
+  const b = data.sim.build;
+  return `${format(state.P, "pctpt", lang)} – ${b.n_parks_at_pct[state.P]} av ${b.n_parks} parker`;
 }
 
 let raf = 0;
@@ -61,7 +62,12 @@ async function initSlider() {
   }));
   data = { sim, household, display };
   slider.setAttribute("aria-valuetext", valueText());
-  slider.addEventListener("input", () => { state.P = Number(slider.value); update(); });
+  // the model grid is in steps of sim.pct_step; snap in case a browser yields an off-grid value
+  const snap = (v) => {
+    const g = data.sim.pct_grid;
+    return g.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a), g[0]);
+  };
+  slider.addEventListener("input", () => { state.P = snap(Number(slider.value)); update(); });
   // re-render at the container width (plan H6)
   let t = 0;
   new ResizeObserver(() => { clearTimeout(t); t = setTimeout(renderChart, 150); })

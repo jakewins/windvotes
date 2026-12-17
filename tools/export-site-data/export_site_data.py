@@ -3,20 +3,22 @@
 Usage:
     uv run --package export-site-data export-site-data [--final]
 
-Reads data/sim/site.json (step 6), data/market/*.pqt (step 5), data/market/beta_history.csv
-and data/market-history/q4_*.pqt (steps 8/9/11: beta and measured SE4 wind range),
-data/wind-parks/*.toml and INDEX.md (step 2), data/vetoed-production-parks.csv (step 4),
-data/household/site.json (step 12: the November bill of a model heat-pump villa).
+Step 15E (user 2026-12-17): the page shows the micro-Euphemia model, data/sim-mm run
+central_combined, through data/sim-mm-site/site.json (tools/sim-mm-site: the page-facing
+extract plus one run per refuser group). The beta model (data/sim) is no longer read.
+
+Reads data/sim-mm-site/site.json, data/market/*.pqt (step 5), data/wind-parks/*.toml and
+INDEX.md (step 2), data/wind-parks-se3/*.toml (15A), data/vetoed-production-parks.csv and
+data/vetoed-production-se3-parks.csv (step 4, 15A), data/household/site.json (step 12: the
+model heat-pump villa; its bill per pct now comes from data/sim-mm-site).
 Writes into site/data/:
 
-    sim.json  market.json  wind-spread.json  parks.json  household.json  display.json
-    manifest.json
+    sim.json  market.json  parks.json  household.json  display.json  manifest.json
     downloads/parks.csv  downloads/sim-summary.csv  downloads/daily-max.csv
 
-The site-facing shapes are defined in research/7c-site-plan.md section 2 (with the 7d
-additions documented in tools/export-site-data/README.md). Every key read from step 6 goes
-through `req()`, which stops the export with the full key path when it is missing: if step 6
-changes its output, fix the mapping here, never in the site JS.
+Every key read from data/sim-mm-site goes through `req()`, which stops the export with the full
+key path when it is missing: if the model output changes, fix the mapping here, never in the
+site JS.
 
 Provisional inputs are exported (marked `provisional: true`, and the page shows a banner).
 `--final` refuses to export when anything is provisional, for a release build.
@@ -52,19 +54,23 @@ SITE = ROOT / "site"
 OUT = SITE / "data"
 SITE_CONFIG = SITE / "site.config.json"
 
-SIM_JSON = ROOT / "data" / "sim" / "site.json"
+# step 15E: the page's model (micro-Euphemia, data/sim-mm central_combined, page extract)
+MM_SITE_JSON = ROOT / "data" / "sim-mm-site" / "site.json"
+MM_RUN = "central_combined"
+PCT_STEP = 5                       # the model's pct grid (the slider's step)
+EXPENSIVE_EUR_MWH = 10.0           # TASK.md: SE4 - SE3 > 10 EUR/MWh
 PRICES = ROOT / "data" / "market" / "prices.pqt"
 HEADROOM = ROOT / "data" / "market" / "headroom.pqt"
-# beta source (step 14, user decision 2026-12-16): tools/calibrate-headroom/history_beta.py
-BETA_HISTORY = ROOT / "data" / "market" / "beta_history.csv"
-# step 14: the constrained central spec with week FE and day FE instead of year FE (robustness
-# line in the method text); "<spec>" is replaced by the central row's spec prefix
-FE_VARIANT_SPECS = {"week": "c13_cons_weekfe:se4_wind", "day": "c13_cons_dayfe:se4_wind"}
-HISTORY_DIR = ROOT / "data" / "market-history"     # q4_<YYYY>.pqt, eSett actual SE4 wind
 PARKS_DIR = ROOT / "data" / "wind-parks"
 INDEX_MD = PARKS_DIR / "INDEX.md"
-PROD_PARKS_CSV = ROOT / "data" / "vetoed-production-parks.csv"
-PRODUCTION = ROOT / "data" / "vetoed-production.pqt"
+# step 15E: the parks table lists both zones (TOMLs are the source of truth for SE3)
+PARKS_DIRS = {"SE4": PARKS_DIR, "SE3": ROOT / "data" / "wind-parks-se3"}
+PROD_PARKS_CSVS = {"SE4": ROOT / "data" / "vetoed-production-parks.csv",
+                   "SE3": ROOT / "data" / "vetoed-production-se3-parks.csv"}
+PRODUCTIONS = [ROOT / "data" / "vetoed-production.pqt", ROOT / "data" / "vetoed-production-se3.pqt"]
+# SE3 parks left out of the model because their zone is uncertain (leaning SE2; 15A lead
+# decision, in_scope = false in their TOMLs, pending user sign-off)
+UNCERTAIN_ZONE_SE3 = ("sylen", "gavle-ost")
 HOUSEHOLD_JSON = ROOT / "data" / "household" / "site.json"     # step 12
 HOUSEHOLD_PARAMS = ROOT / "data" / "household" / "params.toml"
 # Editorial pass 4: the display rate for kr/kWh (presentation only; the model is in EUR/MWh)
@@ -84,24 +90,11 @@ KR_STEP = 10
 KWH_STEP = 10
 
 TZ = ZoneInfo("Europe/Stockholm")
-# Export config (plan 2.1): the beta sweep in ascending order (step 14, user decision
-# 2026-12-16): central 0.011, 0.016 a named sensitivity (the step-11 central, SE3 wind pooled
-# with the rest of Sweden). The export stops if step 6 ran another sweep.
-BETAS = ("0.005", "0.011", "0.016", "0.022")
-BETA_CENTRAL = "0.011"
-BETA_SENSITIVITY = "0.016"
-# the page quotes the sensitivity at this pct
-SENS_PCT = 50
-CASES = ("low", "central", "high")
-THRESHOLDS = ("5", "10", "20")
-# A day counts as "lower" on the page only if its bar is at least this much below the actual
-# daily max (step 7e review M1: at low pct, drops of cents would otherwise count).
+# A day counts as "lower" only if its bar is at least this much below the actual daily max
+# (step 7e review M1: at low pct, drops of cents would otherwise count).
 DAY_LOWER_BY_EUR_MWH = 5.0
-# "Vems nej?" groups (step 7e review M3): the refuser groups without the uncertain-zone park,
-# so they partition the page's park set (excl_uncertain_zone); key -> step 6 variant.
-VEMS_GROUPS = (("municipality_only", ["municipality"]),
-               ("courts_and_county", ["county_board", "court"]),
-               ("government_only_excl_uncertain_zone", ["government"]))
+# "Vems nej?" groups (step 15E): TOML rejection.decided_by, over the parks of both zones
+VEMS_GROUPS = ("municipality", "courts_and_county", "government")
 
 WARNINGS: list[str] = []
 
@@ -115,7 +108,7 @@ def die(msg: str) -> None:
     sys.exit(f"export-site-data: {msg}")
 
 
-def req(d, *path, src="data/sim/site.json"):
+def req(d, *path, src="data/sim-mm-site/site.json"):
     """d[path[0]][path[1]]... or stop with the full key path (plan review B2)."""
     cur = d
     for i, k in enumerate(path):
@@ -162,327 +155,192 @@ def period_block(start_utc: str, end_utc: str, n_qh: int) -> dict:
             "last_day_local": (e - dt.timedelta(minutes=15)).astimezone(TZ).date().isoformat()}
 
 
-# ---- sim.json -----------------------------------------------------------------------------
+# ---- sim.json (step 15E: the micro-Euphemia model) ----------------------------------------
+def pkeys(grid):
+    return [str(p) for p in grid]
+
+
 def build_sim(src: dict) -> dict:
-    """Map step 6's data/sim/site.json onto the site-facing shape (plan 2.1)."""
-    if (tuple(req(src, "betas")) != BETAS or req(src, "beta_central") != BETA_CENTRAL
-            or req(src, "beta_sensitivity") != BETA_SENSITIVITY):
-        die(f"step 6 betas {req(src, 'betas')} / central {req(src, 'beta_central')} / sensitivity "
-            f"{src.get('beta_sensitivity')} are not the export's {BETAS} / {BETA_CENTRAL} / "
-            f"{BETA_SENSITIVITY}")
-
-    def head(name):
-        return {"case": req(src, "headlines", name, "production_case"),
-                "variant": req(src, "headlines", name, "variant"),
-                "beta": req(src, "headlines", name, "rule")}
-    central = head("central")
-    # the page's single model (step 7e): central beta and production, without Aurora, uncapped
-    hero_central = head("central_excl")
-    if hero_central["beta"] != BETA_CENTRAL:
-        die(f"headlines.central_excl rule {hero_central['beta']!r} is not {BETA_CENTRAL}")
-    # the method section's one capped comparison (step 11): same setup, cap on total SE4 wind
-    capped = head("capped")
-    cap_rule = capped["beta"]
-    if (capped["case"], capped["variant"]) != (hero_central["case"], hero_central["variant"]):
-        die(f"headlines.capped {capped} is not the page's setup {hero_central}")
-    capped["cap_mw"] = r(req(src, "cap_levels", cap_rule), 0)
-
-    pct = req(src, "pct")
-    P = len(pct)
-    if pct != list(range(P)) or P != 101:
-        die(f"site.json pct axis is not 0..100 (len {P})")
-
-    base = req(src, "baseline")
-    n_qh = req(src, "baseline", "n_qh")
+    """The page's single model (step 15E, user 2026-12-17): data/sim-mm run central_combined
+    (SE3 + SE4 cleared per QH with micro-Euphemia, one nested build order over all parks of both
+    zones), as extracted for the page by tools/sim-mm-site. Per-pct blocks are objects keyed by
+    the pct (the slider's value) on the model's grid."""
+    w = "data/sim-mm-site/site.json"
+    if req(src, "run", src=w) != MM_RUN:
+        die(f"{w} is for run {src.get('run')}, the page shows {MM_RUN}")
+    grid = req(src, "pct_grid", src=w)
+    if grid != list(range(0, 101, PCT_STEP)):
+        die(f"{w} pct grid {grid} is not 0..100 in steps of {PCT_STEP}")
+    K = pkeys(grid)
+    bp = req(src, "by_pct", src=w)
+    if sorted(bp, key=int) != K:
+        die(f"{w} by_pct keys {list(bp)} are not the pct grid")
+    pk = req(src, "parks", src=w)
+    base = req(src, "baseline", src=w)
+    t0, t1 = req(base, "period_utc", src=w)
+    n_used, n_excl = req(base, "n_qh_used", src=w), req(base, "n_qh_excluded", src=w)
     out = {
-        "schema_version": 1,
-        "provisional": bool(req(src, "provisional")),
-        "period": period_block(req(src, "baseline", "period_start_utc"),
-                               req(src, "baseline", "period_end_utc"), n_qh),
-        "expensive_threshold_eur_mwh": r(req(src, "expensive_spread_eur_mwh"), 1),
-        "k_draws": req(src, "k_draws"),
-        "observed_se4_wind_max_mw": r(req(src, "observed_se4_wind_max_mw"), 0),
-        "pct": pct,
-        "betas": list(BETAS),
-        "beta_central": BETA_CENTRAL,
-        "cases": list(CASES),
-        "production_cases": req(src, "production_cases"),
-        "capped": capped,
-        "central": central,
-        "hero_central": hero_central,
-        "baseline": {
-            "n_qh": n_qh,
-            "n_expensive_qh": req(src, "baseline", "n_expensive"),
-            "share_expensive_qh": r(req(src, "baseline", "share_expensive"), 3),
-            "mean_price_se4_eur_mwh": r(req(src, "baseline", "mean_price_se4"), 1),
-            "mean_price_se3_eur_mwh": r(req(src, "baseline", "mean_price_se3"), 1),
-            "mean_spread_eur_mwh": r(req(src, "baseline", "mean_spread"), 1),
-            "max_base_wind_mw": r(req(src, "baseline", "max_base_wind_mw"), 0),
-            "p99_base_wind_mw": r(req(src, "baseline", "p99_base_wind_mw"), 0),
+        "schema_version": 2,
+        "provisional": False,
+        "model": {"name": "micro-Euphemia", "run": MM_RUN, "source": w,
+                  "research": "research/15d-comparison.md, data/sim-mm/README.md"},
+        "period": {**period_block(t0, t1, req(base, "full_grid_n_qh", src=w)),
+                   "n_qh_used": n_used, "n_qh_excluded": n_excl},
+        "expensive_threshold_eur_mwh": r(EXPENSIVE_EUR_MWH, 1),
+        "k_draws": req(src, "provenance", "k_draws", src=w),
+        "pct_grid": grid, "pct_step": PCT_STEP, "pct": {k: int(k) for k in K},
+        "build": {
+            "n_parks": req(pk, "n_parks", src=w), "n_parks_se3": req(pk, "n_se3", src=w),
+            "n_parks_se4": req(pk, "n_se4", src=w), "total_gw": r(req(pk, "gw_total", src=w), 2),
+            "total_gw_se3": r(req(pk, "gw_se3", src=w), 2), "total_gw_se4": r(req(pk, "gw_se4", src=w), 2),
+            "n_parks_at_pct": {k: req(bp, k, "n_parks", src=w) for k in K},
+            "n_parks_se3_at_pct_mean": {k: r(req(bp, k, "n_parks_se3_mean", src=w), 1) for k in K},
+            "n_parks_se4_at_pct_mean": {k: r(req(bp, k, "n_parks_se4_mean", src=w), 1) for k in K},
+            "mean_gw_at_pct": {k: r(req(bp, k, "built_gw_se3_mean", src=w)
+                                    + req(bp, k, "built_gw_se4_mean", src=w), 2) for k in K},
         },
-        "variants": {},
+        "baseline": {
+            "n_qh": n_used,
+            "mean_price_se4_eur_mwh": r(req(base, "mean_price_se4_eur_mwh", src=w), 1),
+            "mean_price_se3_eur_mwh": r(req(base, "mean_price_se3_eur_mwh", src=w), 1),
+        },
+        # median over draws of each draw's period mean (the page's statistic)
+        "mean_price_se4_median": {k: r(req(bp, k, "mean_price_se4_median_eur_mwh", src=w), 1) for k in K},
+        "mean_price_se3_median": {k: r(req(bp, k, "mean_price_se3_median_eur_mwh", src=w), 1) for k in K},
     }
-    del base
+    if out["build"]["n_parks"] != out["build"]["n_parks_se3"] + out["build"]["n_parks_se4"]:
+        die(f"{w}: SE3 + SE4 parks do not add up")
+    for k in K:
+        if out["build"]["n_parks_at_pct"][k] != int(int(k) / 100 * out["build"]["n_parks"] + 0.5):
+            die(f"{w}: n_parks at {k} % is not round-half-up of {out['build']['n_parks']}")
+    mp = out["mean_price_se4_median"]
+    if mp["0"] != out["baseline"]["mean_price_se4_eur_mwh"]:
+        die("mean SE4 price at pct 0 is not the actual")
+    if any(mp[b] > mp[a] for a, b in zip(K, K[1:])):
+        die("the median mean SE4 price rises with pct")
 
-    variants = req(src, "variants")
-    for v in ("all", "excl_uncertain_zone"):
-        vs = req(src, "variants", v)
-        vd = out["variants"][v] = {
-            "n_parks": req(vs, "n_parks", src=f"site.json variants.{v}"),
-            "total_gw": r(req(vs, "total_gw", src=f"site.json variants.{v}"), 2),
-            "n_parks_at_pct": req(vs, "n_parks_at_pct", src=f"site.json variants.{v}"),
-            "mean_gw": rl(req(vs, "mean_gw", src=f"site.json variants.{v}"), 2),
-            "cases": {},
-        }
-        for c in CASES:
-            cs = req(src, "variants", v, "cases", c)
-            where = f"site.json variants.{v}.cases.{c}"
-            cd = vd["cases"][c] = {
-                "mean_added_mw": rl(req(cs, "mean_added_mw", src=where), 0),
-                "share_qh_beyond_observed": rl(req(cs, "share_qh_beyond_observed", src=where), 3),
-                "share_qh_total_beyond_observed":
-                    rl(req(cs, "share_qh_total_beyond_observed", src=where), 3),
-                "rules": {},
-            }
-            rules = list(BETAS) + [cap_rule]
-            # binary / binary_step5 and the previous-estimate 0.0285 rule are not exported:
-            # "binary" is algebraically the 0.0285 rule, so it is no check (review 6 H2).
-            for b in rules:
-                rs = req(src, "variants", v, "cases", c, "rules", b)
-                w = f"{where}.rules.{b}"
-                cd["rules"][b] = {
-                    "share_removed": rl(req(rs, "share_removed", src=w), 3),
-                    "share_removed_median": rl(req(rs, "share_removed_median", src=w), 3),
-                    "share_removed_p5": rl(req(rs, "share_removed_p5", src=w), 3),
-                    "share_removed_p95": rl(req(rs, "share_removed_p95", src=w), 3),
-                    "mean_price_se4": rl(req(rs, "mean_price_se4", src=w), 1),
-                    "mean_price_se4_median": rl(req(rs, "mean_price_se4_median", src=w), 1),
-                    "mean_price_se4_p5": rl(req(rs, "mean_price_se4_p5", src=w), 1),
-                    "mean_price_se4_p95": rl(req(rs, "mean_price_se4_p95", src=w), 1),
-                }
-                for k, arr in cd["rules"][b].items():
-                    if len(arr) != P:
-                        die(f"{w}.{k} has length {len(arr)}, expected {P}")
-            for k in ("mean_added_mw", "share_qh_beyond_observed",
-                      "share_qh_total_beyond_observed"):
-                if len(cd[k]) != P:
-                    die(f"{where}.{k} has length {len(cd[k])}, expected {P}")
-    del variants
-    for h in (capped, central, hero_central):
-        if h["variant"] not in out["variants"] or h["case"] not in CASES:
-            die(f"headline {h} names a variant/case that is not exported")
+    # threshold table (method section): both prices from the model (SE3 moves too)
+    rows = []
+    for row in req(src, "thresholds", src=w):
+        rows.append({"threshold_eur_mwh": r(row["threshold_eur_mwh"], 0),
+                     "n_expensive_qh": row["n_expensive_before"],
+                     "share_expensive_qh": r(row["share_expensive_qh"], 3),
+                     "removed_pct50": r(row["removed_pct50"], 3),
+                     "removed_pct100": r(row["removed_pct100"], 3)})
+    if [x["threshold_eur_mwh"] for x in rows] != [5, 10, 20]:
+        die(f"{w} threshold_table is not for 5/10/20 EUR/MWh")
+    t10 = rows[1]
+    out["baseline"]["n_expensive_qh"] = t10["n_expensive_qh"]
+    out["baseline"]["share_expensive_qh"] = t10["share_expensive_qh"]
+    out["threshold_table"] = {"definition": "SE4 - SE3 > threshold, both from the model; share "
+                              "removed = 1 - after/before, mean over draws", "rows": rows}
 
-    # threshold table (plan 2.1, review M7). Since step 7e (user 2026-12-14: one model on the
-    # page) it uses the page's model, hero_central. Step 6 only runs thresholds for the central
-    # production case.
-    tv, tb = hero_central["variant"], hero_central["beta"]
-    if hero_central["case"] != "central":
-        die(f"threshold_sensitivity is central-case only, hero_central is {hero_central}")
-    table = []
-    for thr in THRESHOLDS:
-        ts = req(src, "threshold_sensitivity", tv, thr)
-        arr = req(ts, tb, src=f"site.json threshold_sensitivity.{tv}.{thr}")
-        n_before = req(ts, "n_expensive_before", src=f"site.json threshold_sensitivity.{tv}.{thr}")
-        table.append({"threshold_eur_mwh": int(thr), "n_expensive_qh": n_before,
-                      "share_expensive_qh": r(n_before / n_qh, 3),
-                      "removed_pct50": r(arr[50], 3), "removed_pct100": r(arr[100], 3)})
-    out["threshold_table"] = {"variant": tv, "beta": tb, "case": "central",
-                              "rows": table}
-
-    # cap-level sensitivity (step 11): the page's setup with each cap level (not on the page)
-    hc, hv = capped["case"], capped["variant"]
-    if not any(x.get("production_case") == hc and x.get("variant") == hv
-               for x in req(src, "cap_sensitivity_for")):
-        die(f"cap_sensitivity_for lacks the capped setup ({hc}, {hv})")
-    crows = []
-    for lbl, mw in sorted(req(src, "cap_levels").items(), key=lambda kv: kv[1]):
-        w = f"site.json variants.{hv}.cases.{hc}.rules.{lbl}"
-        rs = req(src, "variants", hv, "cases", hc, "rules", lbl)
-        sr, mp = req(rs, "share_removed", src=w), req(rs, "mean_price_se4_median", src=w)
-        crows.append({"rule": lbl, "cap_mw": r(mw, 0), "is_method": lbl == cap_rule,
-                      "removed_pct25": r(sr[25], 3), "removed_pct50": r(sr[50], 3),
-                      "removed_pct100": r(sr[100], 3), "mean_price_se4_median_pct50": r(mp[50], 1)})
-    out["cap_table"] = {"case": hc, "variant": hv, "rows": crows}
-
-    # who refused (review 6 H1; step 7e review M3): pct = 100 of each refuser group without
-    # the uncertain-zone park, under the page's model; the total is the page's own 100 % row
-    hcv, hcc, hcb = hero_central["variant"], hero_central["case"], hero_central["beta"]
-    setups = req(src, "built_all_setups")
-    got = (req(setups, "central", "production_case", src="site.json built_all_setups"),
-           req(setups, "central", "rule", src="site.json built_all_setups"))
-    if got != (hcc, hcb):
-        die(f"built_all_setups.central is {got}, the page's model is {(hcc, hcb)}")
-    groups = []
-    for key, refusers in VEMS_GROUPS:
-        vs = req(src, "variants", key)
-        if vs.get("decided_by") != refusers:
-            die(f"variants.{key}.decided_by is {vs.get('decided_by')}, expected {refusers}")
-        ba = req(src, "built_all", key)
-        w = f"site.json built_all.{key}"
-        groups.append({
-            "key": key, "n_parks": req(ba, "n_parks", src=w),
-            "total_gw": r(req(ba, "total_gw", src=w), 2),
-            "n_offshore": req(vs, "n_offshore", src=f"site.json variants.{key}"),
-            "n_defence": req(vs, "grounds", src=f"site.json variants.{key}").get("defence", 0),
-            "central": r(req(ba, "central", "share_removed", src=w), 3),
-            "central_mean_price_se4": r(req(ba, "central", "mean_price_se4", src=w), 1)})
-        # editorial pass 4: the change of the period-mean SE4 price vs the actual (the page's
-        # Vems column), from the rounded values so the table's arithmetic adds up
-        groups[-1]["delta_mean_price_se4_eur_mwh"] = r(
-            groups[-1]["central_mean_price_se4"] - out["baseline"]["mean_price_se4_eur_mwh"], 1)
-    ba_all = req(src, "built_all", hcv)
-    if sum(g["n_parks"] for g in groups) != req(ba_all, "n_parks", src=f"site.json built_all.{hcv}"):
-        die(f"refuser groups do not add up to variant {hcv}")
-    out["by_refuser"] = {
-        "variant": hcv, "groups": {g["key"]: g for g in groups},
-        "order": [g["key"] for g in groups],
-        "all": {"n_parks": ba_all["n_parks"], "total_gw": r(ba_all["total_gw"], 2),
-                "central": r(req(ba_all, "central", "share_removed", src=f"site.json built_all.{hcv}"), 3),
-                "central_mean_price_se4":
-                    r(req(ba_all, "central", "mean_price_se4", src=f"site.json built_all.{hcv}"), 1)},
-    }
-    bra = out["by_refuser"]["all"]
-    bra["delta_mean_price_se4_eur_mwh"] = r(
-        bra["central_mean_price_se4"] - out["baseline"]["mean_price_se4_eur_mwh"], 1)
-    for g in [*groups, bra]:
+    # who refused: one micro-Euphemia run per group (all of the group's parks in SE3 and SE4)
+    rf = req(src, "refusers", src=w)
+    groups = {}
+    for g in VEMS_GROUPS:
+        gs = req(rf, g, src=w)
+        groups[g] = {"decided_by": gs["decided_by"], "n_parks": gs["n_parks"],
+                     "n_se3": gs["n_se3"], "n_se4": gs["n_se4"], "total_gw": r(gs["total_gw"], 2),
+                     "mean_price_se4_eur_mwh": r(gs["mean_price_se4_eur_mwh"], 1)}
+    ga = req(rf, "all", src=w)
+    al = {"n_parks": ga["n_parks"], "n_se3": ga["n_se3"], "n_se4": ga["n_se4"],
+          "total_gw": r(ga["total_gw"], 2), "mean_price_se4_eur_mwh": r(ga["mean_price_se4_eur_mwh"], 1)}
+    for g in [*groups.values(), al]:
+        # from the rounded values, so the table's arithmetic adds up (editorial pass 4)
+        g["delta_mean_price_se4_eur_mwh"] = r(g["mean_price_se4_eur_mwh"]
+                                              - out["baseline"]["mean_price_se4_eur_mwh"], 1)
         if g["delta_mean_price_se4_eur_mwh"] > 0:
             die(f"Vems nej?: building parks raises the mean SE4 price ({g})")
-    # the page's 100 % (the slider's last state) must be the "Vems nej?" total (M3)
-    page = out["variants"][hcv]["cases"][hcc]["rules"][hcb]
-    if (page["share_removed"][100] != out["by_refuser"]["all"]["central"]
-            or page["mean_price_se4_median"][100] != out["by_refuser"]["all"]["central_mean_price_se4"]):
-        die("Vems nej? total differs from the page's model at 100 %")
-    # one-sentence comparison in the method section (step 7e review L4, step 11): the capped
-    # rule's period-mean price at 50 % (median over draws), next to the page model's
-    cc, cv = capped["case"], capped["variant"]
-    out["method_compare"] = {
-        "pct": 50, "case": cc, "variant": cv, "rule": cap_rule, "cap_mw": capped["cap_mw"],
-        "capped_mean_price_se4": out["variants"][cv]["cases"][cc]["rules"][cap_rule]["mean_price_se4_median"][50],
-        "page_mean_price_se4": page["mean_price_se4_median"][50],
-        # all parks built (review-11 M2: at 100 % the uncapped result is mostly extrapolation)
+    if sum(g["n_parks"] for g in groups.values()) != al["n_parks"]:
+        die("refuser groups do not partition the model's parks")
+    if al["n_parks"] != out["build"]["n_parks"] or al["mean_price_se4_eur_mwh"] != mp["100"]:
+        die("Vems nej? total differs from the slider at 100 %")
+    out["by_refuser"] = {"order": list(VEMS_GROUPS), "groups": groups, "all": al}
+
+    # the method's extrapolation caveat (two numbers)
+    out["caveat"] = {
+        "pct_half": 50,
+        "share_outside_validated_half": r(req(bp, "50", "share_points_outside_validated", src=w), 3),
         "pct_all": 100,
-        "capped_mean_price_se4_all": out["variants"][cv]["cases"][cc]["rules"][cap_rule]["mean_price_se4_median"][100],
-        "page_mean_price_se4_all": page["mean_price_se4_median"][100]}
-    out["daily_max"] = build_daily_max(src, hero_central, out["period"])
-    # step 14: the named sensitivity beta (the step-11 central) at SENS_PCT, page setup otherwise
-    sens = out["variants"][hcv]["cases"][hcc]["rules"][BETA_SENSITIVITY]
-    dms = req(src, "daily_max", "sensitivity")
-    if dms.get("rule") != BETA_SENSITIVITY:
-        die(f"site.json daily_max.sensitivity is for {dms.get('rule')}, not {BETA_SENSITIVITY}")
-    D = out["daily_max"]["n_days"]
-    se4_d = req(src, "daily_max", "actual_se4")
-    sp50 = dms["p50"][SENS_PCT]
-    if len(sp50) != D or any(a > b + 1e-9 for a, b in zip(sp50, req(src, "daily_max", "p50")[SENS_PCT])):
-        die("daily_max.sensitivity p50 has the wrong length or lies above the page model")
-    out["beta_sensitivity"] = {
-        "beta": BETA_SENSITIVITY, "pct": SENS_PCT,
-        "mean_price_se4_median": sens["mean_price_se4_median"][SENS_PCT],
-        "page_mean_price_se4_median": page["mean_price_se4_median"][SENS_PCT],
-        "daily_max_mean_p50": r(sum(sp50) / D, 1),
-        "page_daily_max_mean_p50": out["daily_max"]["mean_p50"][SENS_PCT],
-        "daily_max_mean_drop": r(sum(a - b for a, b in zip(se4_d, sp50)) / D, 1),
-        "page_daily_max_mean_drop": out["daily_max"]["mean_drop"][SENS_PCT]}
-    bsn = out["beta_sensitivity"]
-    if not (bsn["mean_price_se4_median"] <= bsn["page_mean_price_se4_median"]
-            and bsn["daily_max_mean_p50"] <= bsn["page_daily_max_mean_p50"]):
-        die(f"beta {BETA_SENSITIVITY} does not lower the price at least as much as {BETA_CENTRAL}")
+        # price within 0.5 EUR/MWh of the -2 EUR/MWh lowest supply step ("strax under noll")
+        "share_near_zero_se4_all": r(req(bp, "100", "share_qhdraw_near_floor_se4", src=w), 3),
+    }
+    out["daily_max"] = build_daily_max(src, out["period"], K)
+    dm = out["daily_max"]
+    if any(abs(dm["mean_p50"][k] - r(req(bp, k, "mean_daily_max_se4_p50_eur_mwh", src=w), 1)) > 0.051
+           for k in K):
+        die("daily_max mean_p50 differs from the sim-mm summary")
     return out
 
 
-def build_daily_max(src: dict, hero_central: dict, period: dict) -> dict:
-    """The page's centrepiece (step 7e): per local day, the actual SE4 daily max and the p50
-    across draws of each draw's daily max, for pct 0..100, for the page's single model."""
-    w = "site.json daily_max"
+def build_daily_max(src: dict, period: dict, K: list[str]) -> dict:
+    """The centrepiece chart: per local day the actual SE4/SE3 daily max, and per pct the p50
+    across draws of each draw's daily max, for SE4 (bars) and SE3 (line, moves with the slider)."""
+    w = "data/sim-mm-site/site.json daily_max"
     dm = req(src, "daily_max")
-    got = {"case": req(dm, "production_case", src=w), "variant": req(dm, "variant", src=w),
-           "beta": req(dm, "rule", src=w)}
-    if got != hero_central:
-        die(f"daily_max is for {got}, the page's model (hero_central) is {hero_central}")
     days = req(dm, "days", src=w)
     D = len(days)
     if days[0] != period["first_day_local"] or days[-1] != period["last_day_local"]:
         die(f"daily_max days {days[0]}..{days[-1]} do not match the period {period}")
-    se4, se3 = req(dm, "actual_se4", src=w), req(dm, "actual_se3", src=w)
-    p50 = req(dm, "p50", src=w)
-    if len(p50) != 101 or any(len(row) != D for row in p50) or len(se4) != D or len(se3) != D:
+    se4, se3 = rl(req(dm, "actual_se4", src=w), 1), rl(req(dm, "actual_se3", src=w), 1)
+    p50 = {k: rl(req(dm, "p50_se4", k, src=w), 1) for k in K}
+    s3 = {k: rl(req(dm, "p50_se3", k, src=w), 1) for k in K}
+    if any(len(p50[k]) != D or len(s3[k]) != D for k in K) or len(se4) != D or len(se3) != D:
         die("daily_max arrays have the wrong shape")
-    if p50[0] != se4:
-        die("daily_max p50 at pct=0 is not the actual daily max")
-    if any(b > a for lo, hi in zip(p50, p50[1:]) for a, b in zip(lo, hi)):
-        die("daily_max p50 rises with pct")
-    se4_r, p50_r = rl(se4, 1), [rl(row, 1) for row in p50]
-    return {"case": got["case"], "variant": got["variant"], "beta": got["beta"],
-            "tz": req(dm, "tz", src=w), "statistic": req(dm, "statistic", src=w),
+    if p50["0"] != se4 or s3["0"] != se3:
+        die("daily_max p50 at pct 0 is not the actual daily max")
+    mean = lambda a: sum(a) / len(a)   # noqa: E731
+    return {"tz": req(dm, "tz", src=w), "statistic": req(dm, "statistic", src=w),
             "n_days": D, "days": days, "n_qh": req(dm, "n_qh", src=w),
-            "actual_se4": se4_r, "actual_se3": rl(se3, 1),
-            "mean_actual_se4": r(sum(se4) / D, 1), "mean_actual_se3": r(sum(se3) / D, 1),
-            "max_actual_se4": max(se4_r),
-            "mean_p50": [r(sum(row) / D, 1) for row in p50],
-            # mean over days of (actual - bar): the mean drop of the daily max
-            "mean_drop": [r(sum(a - b for a, b in zip(se4, row)) / D, 1) for row in p50],
-            # days where the (displayed, rounded) bar is at least DAY_LOWER_BY below the actual
+            "actual_se4": se4, "actual_se3": se3,
+            "mean_actual_se4": r(mean(se4), 1), "mean_actual_se3": r(mean(se3), 1),
+            "max_actual_se4": max(se4),
+            # the chart's fixed y axis covers every value drawn at any pct
+            "axis_max_eur_mwh": max([*se4, *se3, *(v for k in K for v in p50[k] + s3[k])]),
+            "mean_p50": {k: r(mean(p50[k]), 1) for k in K},
+            "mean_se3_p50": {k: r(mean(s3[k]), 1) for k in K},
+            "mean_drop": {k: r(mean(se4) - mean(p50[k]), 1) for k in K},
             "lower_by_eur_mwh": DAY_LOWER_BY_EUR_MWH,
-            "n_days_lower": [sum(a - b >= DAY_LOWER_BY_EUR_MWH - 1e-9 for a, b in zip(se4_r, row))
-                             for row in p50_r],
-            "p50": p50_r}
+            "n_days_lower": {k: sum(a - b >= DAY_LOWER_BY_EUR_MWH - 1e-9 for a, b in zip(se4, p50[k]))
+                             for k in K},
+            "p50": p50, "se3_p50": s3}
 
 
-def page_sim(full: dict) -> dict:
-    """sim.json as the page loads it (step 7e review L6): only the page's model and the blocks
-    the page uses. The full grid stays in data/sim and downloads/sim-summary.csv."""
-    hc = full["hero_central"]
-    v = full["variants"][hc["variant"]]
-    keep = ("schema_version", "provisional", "period", "expensive_threshold_eur_mwh", "k_draws",
-            "observed_se4_wind_max_mw", "pct", "hero_central", "baseline", "threshold_table",
-            "by_refuser", "method_compare", "daily_max", "beta_sensitivity")
-    out = {k: full[k] for k in keep}
-    cs = v["cases"][hc["case"]]
-    out["variants"] = {hc["variant"]: {
-        "n_parks": v["n_parks"], "total_gw": v["total_gw"], "n_parks_at_pct": v["n_parks_at_pct"],
-        "mean_gw": v["mean_gw"],
-        "cases": {hc["case"]: {
-            "share_qh_total_beyond_observed": cs["share_qh_total_beyond_observed"],
-            "rules": {hc["beta"]: cs["rules"][hc["beta"]]}}}}}
-    return out
-
-
-# ---- household.json (step 12) -------------------------------------------------------------
+# ---- household.json (step 12; step 15E: the bill from the micro-Euphemia run) --------------
 def rnd(x: float, step: int) -> int:
     return int(step * round(float(x) / step))
 
 
-def build_household(sim: dict) -> dict:
-    """The November bill of the model villa (data/household/site.json), rounded for the page:
-    kr to KR_STEP, kWh to KWH_STEP. Same model as the page (hero_central) and the same K."""
+def build_household(sim: dict, mm: dict) -> dict:
+    """The November bill of the model villa: the median over draws of each draw's November
+    electricity cost from the page's model run (data/sim-mm-site bill, computed with
+    tools/household-bill's electricity_cost_sek), rounded to KR_STEP. The house, its load and the
+    other costs come from data/household/site.json (step 12)."""
     w = "data/household/site.json"
     if not HOUSEHOLD_JSON.exists():
         die(f"{w} not found: run step 12 (household-bill) first")
     src = json.loads(HOUSEHOLD_JSON.read_text())
-    hc = sim["hero_central"]
-    st = req(src, "setup", src=w)
-    if (st["production_case"], st["variant"], st["rule"]) != (hc["case"], hc["variant"], hc["beta"]):
-        die(f"{w} setup {st} is not the page's model {hc}")
-    if req(src, "k_draws", src=w) != sim["k_draws"]:
-        die(f"{w} k_draws differs from sim.json")
-    cost = req(src, "electricity_cost_sek", src=w)
-    if req(src, "pct", src=w) != sim["pct"] or len(cost) != 101:
-        die(f"{w} pct axis is not sim.json's")
-    if any(b > a + 1e-9 for a, b in zip(cost, cost[1:])):
-        die(f"{w}: the electricity cost rises with pct")
+    wm = "data/sim-mm-site/site.json bill"
+    bill = req(mm, "bill", src=wm)
+    K = pkeys(sim["pct_grid"])
+    cost = {k: req(mm, "by_pct", k, "nov_bill_sek_median", src=wm) for k in K}
+    if abs(cost["0"] - req(src, "electricity_cost_sek", src=w)[0]) > 0.01 \
+            or abs(req(bill, "actual_sek", src=wm) - cost["0"]) > 0.01:
+        die(f"{wm}: the bill at pct 0 is not the actual bill of {w}")
+    if abs(req(bill, "kwh", src=wm) - req(src, "kwh", src=w)) > 1e-3 \
+            or req(bill, "month", src=wm) != req(src, "month", src=w):
+        die(f"{wm}: kWh or month differ from {w}")
+    if any(cost[b] > cost[a] + 1e-9 for a, b in zip(K, K[1:])):
+        die(f"{wm}: the electricity cost rises with pct")
     other = req(src, "other_costs", "total_sek", src=w)
     par = req(src, "params", src=w)
-    cost_kr = [rnd(c, KR_STEP) for c in cost]
-    # step 14: the named sensitivity beta, page setup otherwise
-    ss = req(src, "sensitivity_setup", src=w)
-    if (ss["production_case"], ss["variant"], ss["rule"]) != (hc["case"], hc["variant"], BETA_SENSITIVITY):
-        die(f"{w} sensitivity_setup {ss} is not the page model with beta {BETA_SENSITIVITY}")
-    scost = req(src, "sensitivity_electricity_cost_sek", src=w)
-    if len(scost) != 101 or any(a > b + 1e-9 for a, b in zip(scost, cost)):
-        die(f"{w}: the sensitivity bill is not 0..100 or lies above the page model's")
-    s_kr = rnd(scost[SENS_PCT], KR_STEP)
-    whole_kr = [rnd(c + other, KR_STEP) for c in cost]
+    if abs(req(bill, "eur_sek", src=wm) - par["eur_sek"]) > 1e-9:
+        die(f"{wm}: EUR/SEK differs from {w}")
+    cost_kr = {k: rnd(c, KR_STEP) for k, c in cost.items()}
     return {
-        "schema_version": 1,
+        "schema_version": 2,
+        "model_run": sim["model"]["run"], "k_draws": sim["k_draws"],
         "month": req(src, "month", src=w), "days": req(src, "days", src=w),
         # the bill's year, for the copy ("novemberräkning 2026"); month is "YYYY-MM"
         "year": int(req(src, "month", src=w)[:4]),
@@ -490,10 +348,8 @@ def build_household(sim: dict) -> dict:
         "kwh": rnd(req(src, "kwh", src=w), KWH_STEP),
         "electricity_cost_kr": cost_kr,
         # change vs the actual bill, kr (rounded values, so the page's arithmetic adds up)
-        "saving_kr": [cost_kr[0] - c for c in cost_kr],
-        "whole_bill_kr": whole_kr,
-        "sensitivity": {"beta": BETA_SENSITIVITY, "pct": SENS_PCT, "electricity_cost_kr": s_kr,
-                        "saving_kr": cost_kr[0] - s_kr},
+        "saving_kr": {k: cost_kr["0"] - c for k, c in cost_kr.items()},
+        "whole_bill_kr": {k: rnd(c + other, KR_STEP) for k, c in cost.items()},
         "other_costs_kr": rnd(other, KR_STEP),
         "actual_load_weighted_price_eur_mwh": r(req(src, "actual_load_weighted_price_eur_mwh", src=w), 1),
         "actual_mean_price_eur_mwh": r(req(src, "actual_mean_price_eur_mwh", src=w), 1),
@@ -643,91 +499,6 @@ def build_market() -> dict:
     }
 
 
-# ---- wind-spread.json (step 14: constrained beta with SE3 wind controlled) ------------------
-def bh_row(bh: pl.DataFrame, sample: str, filt: str, spec: str) -> dict:
-    rows = bh.filter((pl.col("sample") == sample) & (pl.col("filter") == filt)
-                     & (pl.col("spec") == spec))
-    if rows.height != 1:
-        die(f"data/market/beta_history.csv: {rows.height} rows for {(sample, filt, spec)} "
-            "(run dk-history-beta)")
-    return rows.row(0, named=True)
-
-
-def build_wind_spread(sim: dict, src: dict) -> dict:
-    """The page's beta and its CI: the beta_history.csv row named by step 6's beta_source
-    (step 14: c13_cons:se4_wind, SE3 wind controlled, beta_SE4 >= beta_DK2 >= 0 and
-    beta_SE3 <= 0, QHs whose spread 24 h earlier was > 30 EUR, pooled Q4 2021-2026 with year
-    FE), its week/day-FE variants, and the named sensitivity row (step 6's
-    beta_sensitivity_source). Plus the measured SE4 wind range: on that sample, and over all Q4
-    2021-2026 in data/market-history (eSett actuals; measured quantities only, review-8 H2)."""
-    bs = req(src, "beta_source")
-    w = "data/market/beta_history.csv"
-    bh = pl.read_csv(BETA_HISTORY)
-    if "outcome" in bh.columns:   # step 10 added price-level rows (outcome se3 / se4)
-        bh = bh.filter(pl.col("outcome") == "spread")
-    row = bh_row(bh, req(bs, "sample"), req(bs, "filter"), req(bs, "spec"))
-    m = re.fullmatch(r"lag24_spread_gt(\d+)", row["filter"])
-    if not m:   # review-11 L4: the page's "> N €/MWh" comes from the filter, not a constant
-        die(f"{w}: filter {row['filter']!r} is not lag24_spread_gt<N>; update the copy and export")
-    lag_thr = int(m.group(1))
-    c, lo, hi = (row["beta_eur_mwh_per_mw"], row["beta_lo_eur_mwh_per_mw"],
-                 row["beta_hi_eur_mwh_per_mw"])
-    lo3, hi3 = row["beta_lo_3day_eur_mwh_per_mw"], row["beta_hi_3day_eur_mwh_per_mw"]
-    # 0.001, as data/sim's own check: 0.0105 rounds to the page's 0.011 (step 14)
-    if abs(float(BETA_CENTRAL) - c) > 0.001:
-        warn(f"sim beta {BETA_CENTRAL} differs from the {w} estimate {c:.5f}")
-    if not lo < float(BETA_CENTRAL) < hi:
-        warn(f"sim beta {BETA_CENTRAL} is outside the {w} CI [{lo:.4f}, {hi:.4f}]")
-    # sweep ends: about the CI ends (low: 1-day low end; high: 3-day high end)
-    if not (min(lo, lo3) <= float(BETAS[0]) < c < float(BETAS[-1]) <= max(hi, hi3)):
-        warn(f"beta sweep {BETAS} is not inside the {w} CI [{min(lo, lo3):.4f}, {max(hi, hi3):.4f}]")
-    # step 14: the same constrained spec with week FE and day FE (robustness line on the page)
-    fe = {k: bh_row(bh, row["sample"], row["filter"], spec) for k, spec in FE_VARIANT_SPECS.items()}
-    for k, fr in fe.items():
-        if abs(fr["beta_eur_mwh_per_mw"] - c) > 0.003:
-            warn(f"{k}-FE constrained beta {fr['beta_eur_mwh_per_mw']:.4f} is far from {c:.4f}")
-    # step 14: the named sensitivity (the step-11 central, spec c)
-    ss = req(src, "beta_sensitivity_source")
-    sr = bh_row(bh, req(ss, "sample"), req(ss, "filter"), req(ss, "spec"))
-    sc_, slo, shi = (sr["beta_eur_mwh_per_mw"], sr["beta_lo_eur_mwh_per_mw"],
-                     sr["beta_hi_eur_mwh_per_mw"])
-    if abs(float(BETA_SENSITIVITY) - sc_) > 0.001 or not sc_ > c:
-        warn(f"sensitivity beta {BETA_SENSITIVITY} differs from {w} {ss} {sc_:.5f}, or is not "
-             f"above the central {c:.5f}")
-    hist = [pl.read_parquet(f, columns=["se4_wind_mw"])["se4_wind_mw"]
-            for f in sorted(HISTORY_DIR.glob("q4_*.pqt"))]
-    years = sorted(f.stem[3:] for f in HISTORY_DIR.glob("q4_*.pqt"))
-    if not hist:
-        die(f"no {HISTORY_DIR.relative_to(ROOT)}/q4_*.pqt")
-    hmax = max(float(h.max()) for h in hist if h.drop_nulls().len())
-    return {
-        "schema_version": 1,
-        "beta": {"central": r(c, 5), "ci95": [r(lo, 5), r(hi, 5)],
-                 "ci95_3day": [r(lo3, 5), r(hi3, 5)],
-                 # CI is approximate: the constrained estimate sits on a boundary (review-13a L4)
-                 "ci_approximate": True,
-                 "per_100mw_eur": r(c * 100, 2),
-                 "per_100mw_eur_ci95": [r(lo * 100, 2), r(hi * 100, 2)],
-                 # the rounded value the simulation uses (data/sim BETA_CENTRAL)
-                 "page": BETA_CENTRAL, "page_per_100mw_eur": r(float(BETA_CENTRAL) * 100, 2)},
-        "source": {"file": w, "sample": row["sample"], "filter": row["filter"], "spec": row["spec"],
-                   "n_qh": row["n_qh"], "n_days": row["n_days"],
-                   "first_year": int(years[0]), "last_year": int(years[-1])},
-        "fe_variants": {k: {"spec": FE_VARIANT_SPECS[k], "central": r(fr["beta_eur_mwh_per_mw"], 5),
-                            "per_100mw_eur": r(fr["beta_eur_mwh_per_mw"] * 100, 2)}
-                        for k, fr in fe.items()},
-        "sensitivity": {"beta": BETA_SENSITIVITY, "spec": sr["spec"], "central": r(sc_, 5),
-                        "ci95": [r(slo, 5), r(shi, 5)],
-                        "per_100mw_eur": r(float(BETA_SENSITIVITY) * 100, 2),
-                        "n_qh": sr["n_qh"], "n_days": sr["n_days"]},
-        "lag24_spread_gt_eur_mwh": lag_thr,
-        "sample_max_se4_wind_mw": r(row["max_se4_wind_mw"], 0),
-        "sample_p99_se4_wind_mw": r(row["p99_se4_wind_mw"], 0),
-        "history_max_se4_wind_mw": r(hmax, 0),
-        "observed_se4_wind_max_mw": sim["observed_se4_wind_max_mw"],   # one constant (M11)
-    }
-
-
 # ---- parks.json ---------------------------------------------------------------------------
 INDEX_COLS = ["n", "slug", "name", "kind", "kommun", "lan", "latlon", "turbines", "mw",
               "refused_by", "year", "stage", "confidence", "site_group", "counted", "source"]
@@ -825,58 +596,88 @@ def park_from_toml(t: dict) -> dict:
     }
 
 
-def build_parks(sim: dict, repo_url: str) -> tuple[dict, list[Path]]:
+def build_parks(mm: dict, repo_url: str) -> tuple[dict, list[Path]]:
+    """Every refused project in SE4 (data/wind-parks) and SE3 (data/wind-parks-se3), one row per
+    slug. Step 15E: `model_status` says whether the park is in the page's model (the parks of
+    data/sim-mm-site, i.e. sim-mm's combined set) and, if not, why."""
     from simulate_parks_built import UNCERTAIN_ZONE  # single source of truth (step 6)
 
     index = read_index()
-    prod = {row["slug"]: row for row in csv.DictReader(PROD_PARKS_CSV.open())}
-    inputs = [INDEX_MD, PROD_PARKS_CSV]
-    tomls = {}
-    for f in sorted(PARKS_DIR.glob("*.toml")):
-        try:
-            tomls[f.stem] = tomllib.loads(f.read_text())
-            inputs.append(f)
-        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
-            warn(f"{f.name} does not parse ({e}); using INDEX.md for it")
+    prod = {}
+    for zone, f in PROD_PARKS_CSVS.items():
+        for row in csv.DictReader(f.open()):
+            prod[(zone, row["slug"])] = row
+    inputs = [INDEX_MD, *PROD_PARKS_CSVS.values()]
+    model = {}
+    for zone in ("SE3", "SE4"):
+        for p in req(mm, "parks", f"slugs_{zone.lower()}", src="data/sim-mm-site/site.json"):
+            model[p["slug"]] = (zone, p["nameplate_mw"])
     parks = []
-    for slug in sorted(set(index) | set(tomls)):
-        if slug in tomls:
+    for zone, pdir in PARKS_DIRS.items():
+        tomls = {}
+        for f in sorted(pdir.glob("*.toml")):
             try:
-                p = park_from_toml(tomls[slug])
-            except KeyError as e:
-                warn(f"{slug}.toml lacks {e}; using INDEX.md for it")
-                if slug not in index:
-                    continue
+                tomls[f.stem] = tomllib.loads(f.read_text())
+                inputs.append(f)
+            except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
+                warn(f"{f.relative_to(ROOT)} does not parse ({e}); using INDEX.md for it" if zone == "SE4"
+                     else f"{f.relative_to(ROOT)} does not parse ({e}); left out")
+        slugs = sorted(set(index) | set(tomls)) if zone == "SE4" else sorted(tomls)
+        for slug in slugs:
+            if slug in tomls:
+                try:
+                    p = park_from_toml(tomls[slug])
+                except KeyError as e:
+                    warn(f"{slug}.toml lacks {e}")
+                    if zone != "SE4" or slug not in index:
+                        continue
+                    p = park_from_index(index[slug])
+            else:
                 p = park_from_index(index[slug])
-        else:
-            p = park_from_index(index[slug])
-        pr = prod.get(slug)
-        p["slug"] = slug
-        p["mw_sim"] = r(float(pr["nameplate_mw"]), 1) if pr else None
-        p["mw_sim_basis"] = pr["nameplate_basis"] if pr else None
-        p["mean_mw_q4"] = r(float(pr["mean_mw"]), 0) if pr else None
-        if pr and p["mw_is_estimate"] is None:
-            p["mw_is_estimate"] = " x " in pr["nameplate_basis"]
-        if pr and p["data_source"] == "toml" and p["mw"] is not None \
-                and abs(float(p["mw"]) - float(pr["nameplate_mw"])) > 0.05:
-            warn(f"{slug}: TOML nameplate {p['mw']} MW != production run "
-                 f"{pr['nameplate_mw']} MW (step 4 not re-run yet)")
-        p["uncertain_zone"] = slug in UNCERTAIN_ZONE
-        p["in_sim"] = bool(p["counted"] and pr is not None and p["bidding_zone"] == "SE4")
-        p["refuser_group"] = REFUSER_GROUP.get(p["refused_by"], "unknown")
-        p["provisional"] = (p["data_source"] == "index" or p["review_verdict"] is None
-                            or (p["review_verdict"] == "disputed" and not p.get("lead_decision")))
-        p["toml_url"] = (f"{repo_url}/blob/main/data/wind-parks/{slug}.toml"
-                         if p["data_source"] == "toml"
-                         else f"{repo_url}/blob/main/data/wind-parks/INDEX.md")
-        parks.append(p)
+            if p["bidding_zone"] != zone:
+                die(f"{slug}: bidding_zone {p['bidding_zone']} in {pdir.relative_to(ROOT)}")
+            pr = prod.get((zone, slug))
+            p["slug"] = slug
+            p["mw_sim"] = r(float(pr["nameplate_mw"]), 1) if pr else None
+            p["mw_sim_basis"] = pr["nameplate_basis"] if pr else None
+            p["mean_mw_q4"] = r(float(pr["mean_mw"]), 0) if pr else None
+            if pr and p["mw_is_estimate"] is None:
+                p["mw_is_estimate"] = " x " in pr["nameplate_basis"]
+            if pr and p["data_source"] == "toml" and p["mw"] is not None \
+                    and abs(float(p["mw"]) - float(pr["nameplate_mw"])) > 0.05:
+                warn(f"{slug}: TOML nameplate {p['mw']} MW != production run "
+                     f"{pr['nameplate_mw']} MW (step 4 not re-run yet)")
+            p["uncertain_zone"] = slug in UNCERTAIN_ZONE or slug in UNCERTAIN_ZONE_SE3
+            p["in_sim"] = slug in model
+            if p["in_sim"]:
+                mz, mmw = model[slug]
+                if mz != zone or p["mw_sim"] is None or abs(mmw - p["mw_sim"]) > 0.05:
+                    die(f"{slug}: model has it in {mz} at {mmw} MW, the park data say {zone} / {p['mw_sim']} MW")
+                p["model_status"] = "yes"
+            elif p["uncertain_zone"]:
+                p["model_status"] = "uz"
+            elif not p.get("in_scope", True):
+                p["model_status"] = "out_of_scope"
+            elif not p["counted"]:
+                p["model_status"] = "not_counted"
+            else:
+                p["model_status"] = "no_data"
+            p["refuser_group"] = REFUSER_GROUP.get(p["refused_by"], "unknown")
+            p["provisional"] = (p["data_source"] == "index" or p["review_verdict"] is None
+                                or (p["review_verdict"] == "disputed" and not p.get("lead_decision")))
+            p["toml_url"] = (f"{repo_url}/blob/main/{pdir.relative_to(ROOT)}/{slug}.toml"
+                             if p["data_source"] == "toml"
+                             else f"{repo_url}/blob/main/data/wind-parks/INDEX.md")
+            parks.append(p)
+    missing = set(model) - {p["slug"] for p in parks if p["in_sim"]}
+    if missing:
+        die(f"parks in the model without a park row: {sorted(missing)}")
 
-    # sort: counted first, then by model MW desc, then name
-    parks.sort(key=lambda p: (not p["counted"], -(p["mw_sim"] or p["mw"] or 0), p["name"]))
+    # sort: in the model first, then counted, then by model MW desc, then name
+    parks.sort(key=lambda p: (not p["in_sim"], not p["counted"], -(p["mw_sim"] or p["mw"] or 0), p["name"]))
 
     counted = [p for p in parks if p["counted"]]
-    in_sim = [p for p in parks if p["in_sim"]]
-    in_sim_x = [p for p in in_sim if not p["uncertain_zone"]]
+    in_model = [p for p in parks if p["in_sim"]]
 
     def gw(ps):
         return r(sum(p["mw_sim"] or 0 for p in ps) / 1000, 2)
@@ -886,72 +687,76 @@ def build_parks(sim: dict, repo_url: str) -> tuple[dict, list[Path]]:
         ps = [p for p in counted if p["refuser_group"] == g]
         by_ref[g] = {"n": len(ps), "turbines": sum(p["turbines"] or 0 for p in ps),
                      "gw": gw([p for p in ps if p["in_sim"]])}
+    z = lambda ps, zone: [p for p in ps if p["bidding_zone"] == zone]   # noqa: E731
     totals = {
         "rows": len(parks), "counted": len(counted),
+        "counted_se4": len(z(counted, "SE4")), "counted_se3": len(z(counted, "SE3")),
         "turbines_counted": sum(p["turbines"] or 0 for p in counted),
         "n_counted_turbines_unknown": sum(p["turbines"] is None for p in counted),
-        "n_counted_not_in_sim": len(counted) - len(in_sim),
-        "n_in_sim": len(in_sim), "n_in_sim_excl_uncertain_zone": len(in_sim_x),
-        "gw_in_sim": gw(in_sim), "gw_in_sim_excl_uncertain_zone": gw(in_sim_x),
+        "n_counted_not_in_model": len(counted) - len(in_model),
+        "n_in_model": len(in_model), "gw_in_model": gw(in_model),
+        "n_in_model_se4": len(z(in_model, "SE4")), "gw_in_model_se4": gw(z(in_model, "SE4")),
+        "n_in_model_se3": len(z(in_model, "SE3")), "gw_in_model_se3": gw(z(in_model, "SE3")),
         "n_from_toml": sum(p["data_source"] == "toml" for p in parks),
         "n_provisional": sum(p["provisional"] for p in parks),
         "by_refuser": by_ref,
     }
-    # consistency with the simulation (inputs are produced at different times)
-    for v, ps in (("all", in_sim), ("excl_uncertain_zone", in_sim_x)):
-        sv = sim["variants"][v]
-        if sv["n_parks"] != len(ps) or abs(sv["total_gw"] - gw(ps)) > 0.011:
-            warn(f"parks vs sim ({v}): parks.json has {len(ps)} parks / {gw(ps)} GW in the "
-                 f"model, sim has {sv['n_parks']} / {sv['total_gw']} GW (re-run step 4/6)")
-    out = {"schema_version": 1,
+    if any(not p["counted"] for p in in_model):
+        die("a park in the model is not counted")
+    out = {"schema_version": 2,
            "provisional": any(p["provisional"] for p in parks),
            "totals": totals, "parks": parks}
     return out, inputs
 
 
 # ---- downloads ----------------------------------------------------------------------------
-PARK_CSV_COLS = ["slug", "name", "kind", "kommun", "lan", "lat", "lon", "mw", "mw_sim",
-                 "mw_is_estimate", "turbines", "refused_by", "decision_body", "year", "grounds",
-                 "stage", "counted", "site_group", "uncertain_zone", "in_sim", "mean_mw_q4",
-                 "provisional", "data_source", "source_url", "toml_url"]
+PARK_CSV_COLS = ["slug", "name", "bidding_zone", "kind", "kommun", "lan", "lat", "lon", "mw",
+                 "mw_sim", "mw_is_estimate", "turbines", "refused_by", "decision_body", "year",
+                 "grounds", "stage", "counted", "in_scope", "site_group", "uncertain_zone",
+                 "in_sim", "model_status", "mean_mw_q4", "provisional", "data_source",
+                 "source_url", "toml_url"]
 
 
-def write_downloads(sim: dict, parks: dict) -> None:
+def write_downloads(sim: dict, mm: dict, household: dict, parks: dict) -> None:
+    """Derived data only, in EUR/MWh excl. VAT (the bill in SEK incl. VAT, unrounded)."""
     d = OUT / "downloads"
     d.mkdir(parents=True, exist_ok=True)
     with (d / "parks.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=PARK_CSV_COLS, extrasaction="ignore")
         w.writeheader()
         w.writerows(parks["parks"])
+    K = pkeys(sim["pct_grid"])
+    bp = mm["by_pct"]
     with (d / "sim-summary.csv").open("w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["variant", "production_case", "rule", "pct", "n_parks", "mean_gw",
-                    "share_removed_mean", "share_removed_median", "share_removed_p5",
-                    "share_removed_p95", "mean_price_se4_eur_mwh",
-                    "mean_price_se4_median_eur_mwh", "mean_added_mw",
-                    "share_qh_beyond_observed", "share_qh_total_beyond_observed"])
-        for v, vd in sim["variants"].items():
-            for c, cd in vd["cases"].items():
-                for b, rd in cd["rules"].items():
-                    for i in sim["pct"]:
-                        w.writerow([v, c, b, i, vd["n_parks_at_pct"][i], vd["mean_gw"][i],
-                                    rd["share_removed"][i], rd["share_removed_median"][i],
-                                    rd["share_removed_p5"][i], rd["share_removed_p95"][i],
-                                    rd["mean_price_se4"][i], rd["mean_price_se4_median"][i],
-                                    cd["mean_added_mw"][i],
-                                    cd["share_qh_beyond_observed"][i],
-                                    cd["share_qh_total_beyond_observed"][i]])
-    dm = sim["daily_max"]
-    src = json.loads(SIM_JSON.read_text())["daily_max"]     # p5/p95 are not in sim.json
+        w.writerow(["model", "run", "pct", "n_parks", "n_parks_se3_mean", "n_parks_se4_mean",
+                    "built_gw_se3_mean", "built_gw_se4_mean", "mean_price_se4_eur_mwh",
+                    "mean_price_se4_median_eur_mwh", "mean_price_se3_eur_mwh",
+                    "mean_price_se3_median_eur_mwh", "mean_daily_max_se4_p50_eur_mwh",
+                    "mean_daily_max_se3_p50_eur_mwh", "nov_electricity_cost_sek_median"])
+        for k in K:
+            b = bp[k]
+            w.writerow(["micro-Euphemia", MM_RUN, int(k), b["n_parks"],
+                        *(round(b[c], 4) for c in (
+                            "n_parks_se3_mean", "n_parks_se4_mean", "built_gw_se3_mean",
+                            "built_gw_se4_mean", "mean_price_se4_eur_mwh",
+                            "mean_price_se4_median_eur_mwh", "mean_price_se3_eur_mwh",
+                            "mean_price_se3_median_eur_mwh", "mean_daily_max_se4_p50_eur_mwh",
+                            "mean_daily_max_se3_p50_eur_mwh")),
+                        round(b["nov_bill_sek_median"], 2)])
+    dm = mm["daily_max"]
     with (d / "daily-max.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["pct", "day_local", "price_se4_actual_max_eur_mwh",
                     "price_se3_actual_max_eur_mwh", "price_se4_max_p50_eur_mwh",
-                    "price_se4_max_p5_eur_mwh", "price_se4_max_p95_eur_mwh"])
-        for i in sim["pct"]:
+                    "price_se4_max_p5_eur_mwh", "price_se4_max_p95_eur_mwh",
+                    "price_se3_max_p50_eur_mwh"])
+        for k in K:
             for j, day in enumerate(dm["days"]):
-                w.writerow([i, day, src["actual_se4"][j], src["actual_se3"][j],
-                            src["p50"][i][j], src["p5"][i][j], src["p95"][i][j]])
+                w.writerow([int(k), day, *(round(x, 2) for x in (
+                    dm["actual_se4"][j], dm["actual_se3"][j], dm["p50_se4"][k][j],
+                    dm["p5_se4"][k][j], dm["p95_se4"][k][j], dm["p50_se3"][k][j]))])
+    del household
 
 
 def dump(name: str, obj) -> None:
@@ -975,45 +780,51 @@ def main() -> None:
     repo_url = cfg["repo_url"].rstrip("/")
     OUT.mkdir(parents=True, exist_ok=True)
 
-    if not SIM_JSON.exists():
-        die(f"{SIM_JSON.relative_to(ROOT)} not found: run step 6 (simulate-parks-built) first")
-    sim_full = build_sim(json.loads(SIM_JSON.read_text()))
-    sim = page_sim(sim_full)
+    if not MM_SITE_JSON.exists():
+        die(f"{MM_SITE_JSON.relative_to(ROOT)} not found: run tools/sim-mm-site first")
+    mm = json.loads(MM_SITE_JSON.read_text())
+    sim = build_sim(mm)
     market = build_market()
-    if market["n_expensive_qh"] != sim["baseline"]["n_expensive_qh"] \
-            or market["period"]["n_qh"] != sim["period"]["n_qh"]:
-        warn(f"market ({market['n_expensive_qh']}/{market['period']['n_qh']} expensive QH) and "
-             f"sim ({sim['baseline']['n_expensive_qh']}/{sim['period']['n_qh']}) disagree: "
-             "re-run step 6 on the current market data")
-    wind = build_wind_spread(sim, json.loads(SIM_JSON.read_text()))
-    parks, park_inputs = build_parks(sim_full, repo_url)
-    household = build_household(sim)
+    if market["period"]["n_qh"] != sim["period"]["n_qh"]:
+        warn(f"market ({market['period']['n_qh']} QH) and the model ({sim['period']['n_qh']} QH) "
+             "cover different periods")
+    parks, park_inputs = build_parks(mm, repo_url)
+    t = parks["totals"]
+    b = sim["build"]
+    if (t["n_in_model"], t["n_in_model_se3"], t["n_in_model_se4"]) != (b["n_parks"], b["n_parks_se3"], b["n_parks_se4"]) \
+            or abs(t["gw_in_model"] - b["total_gw"]) > 0.011:
+        die(f"parks.json ({t['n_in_model']} parks, {t['gw_in_model']} GW) and the model "
+            f"({b['n_parks']}, {b['total_gw']} GW) disagree")
+    household = build_household(sim, mm)
     display = build_display(args.no_fetch)
 
-    prod_meta = pq.read_schema(PRODUCTION).metadata or {}
-    prod_prov = prod_meta.get(b"provisional", b"false").lower() in (b"true", b"1")
+    prod_prov = False
+    for f in PRODUCTIONS:
+        meta = pq.read_schema(f).metadata or {}
+        prod_prov |= meta.get(b"provisional", b"false").lower() in (b"true", b"1")
 
     provisional = {"sim": sim["provisional"], "parks": parks["provisional"],
                    "vetoed_production": prod_prov}
     if args.final and any(provisional.values()):
         die(f"--final: provisional inputs {provisional}; refusing to export")
 
-    for name, obj in (("sim.json", sim), ("market.json", market),
-                      ("wind-spread.json", wind), ("parks.json", parks),
+    for name, obj in (("sim.json", sim), ("market.json", market), ("parks.json", parks),
                       ("household.json", household), ("display.json", display)):
         dump(name, obj)
-    write_downloads(sim_full, parks)
+    # step 15E: wind-spread.json (the beta model's estimate) is no longer part of the page
+    (OUT / "wind-spread.json").unlink(missing_ok=True)
+    write_downloads(sim, mm, household, parks)
 
-    inputs = [SIM_JSON, PRICES, HEADROOM, BETA_HISTORY,
-              *sorted(HISTORY_DIR.glob("q4_*.pqt")), PRODUCTION, HOUSEHOLD_JSON, HOUSEHOLD_PARAMS,
+    inputs = [MM_SITE_JSON, PRICES, HEADROOM, *PRODUCTIONS, HOUSEHOLD_JSON, HOUSEHOLD_PARAMS,
               *park_inputs]
     tracked = set(git("ls-files", "--", *[str(p.relative_to(ROOT)) for p in inputs]).splitlines())
     dirty = set(git("status", "--porcelain", "--", *[str(p.relative_to(ROOT)) for p in inputs])
                 .replace("?? ", "   ").split())
     manifest = {
-        "schema_version": 1,
+        "schema_version": 2,
         "generated_by": "tools/export-site-data",
         "git_head": git("rev-parse", "HEAD"),
+        "model": sim["model"],
         "provisional": provisional,
         "any_provisional": any(provisional.values()),
         "warnings": WARNINGS,

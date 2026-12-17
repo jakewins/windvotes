@@ -47,6 +47,10 @@ if (/<desc[^>]*>[^<]*(öre\/kWh|dagar)[^<]*<\/desc>/.test(svg)) fail("daily char
 const table = (html.match(/<table class="daily">[\s\S]*?<\/table>/) || [""])[0];
 if ((table.match(/data-kt="sim#daily_max\/p50\/\{P\}\/\d+"/g) || []).length !== dm.n_days) fail("daily table lacks a live row per day");
 if ((table.match(/data-k="sim#daily_max\/actual_se4\/\d+"/g) || []).length !== dm.n_days) fail("daily table lacks the actual price per day");
+// step 15E: the SE3 column follows the slider too (SE3 parks are built and SE3 prices move)
+if ((table.match(/data-kt="sim#daily_max\/se3_p50\/\{P\}\/\d+"/g) || []).length !== dm.n_days) fail("daily table's SE3 column does not follow the slider");
+// and the chart's SE3 line is the SE3 p50 at the prerendered pct, not the actual SE3
+if (!svg.includes('<path class="se3"') || dm.se3_p50[P0].every((v, i) => v === dm.actual_se3[i])) fail("SE3 line is missing or does not move at the prerendered pct");
 if ((table.match(/data-fmt="krkwh"/g) || []).length !== 3 * dm.n_days) fail("daily table cells are not all in kr/kWh");
 if ((table.match(/<th scope="col" class="num">[^<]*\(kr\/kWh\)<\/th>/g) || []).length !== 3 || /€/.test(table)) fail("daily table headers are not in kr/kWh");
 // review 7e L3: the table says which pct and which statistic it shows
@@ -72,18 +76,13 @@ if (!detail.includes(`data-k="household#saving_kr/${P0}"`)) fail("bill detail la
 if (!/^Modellerad novemberräkning <span data-k="household#year" data-fmt="year">/.test(detail)) fail("bill detail does not open with the November bill and its year");
 if (!/luft\/vattenvärmepump/.test(detail) || !/utan elnät och energiskatt/.test(detail) || !detail.includes('href="#method"')) fail("bill detail lacks the house, the exclusions or the method link");
 if (!/html\.js \.no-js-only \{ display: none; \}/.test(css)) fail("no-JS line is shown with JS");
-const hc = sim.hero_central;
 // editorial pass 4: a visible h3 right above the chart, labelling the figure
 if (!/<h3 id="daily-h" class="fig-heading">Dygnets högsta elpris i SE4, dag för dag<\/h3>\s*<figure class="fig" aria-labelledby="daily-h">/.test(hero)) fail("the daily chart lacks its heading");
-// editorial pass 2026-12-16: the 2 GW assumption is one sentence at the end of the chart note
+// step 15E: the chart note says SE3 moves too and that many parks means extrapolation
 const note = (hero.match(/<p class="note">([\s\S]*?)<\/p>/) || [])[1] || "";
-if (!note.includes('data-k="sim#observed_se4_wind_max_mw"') || !/förutsätter/.test(note)) fail("chart note lacks the 2 GW assumption");
+if (!/SE3 sjunker också/.test(note) || !/utanför det vi har kunnat pröva/.test(note)) fail("chart note lacks the SE3 line or the extrapolation sentence");
 if (!/spotpriser i kr\/kWh, med moms/.test(note)) fail("chart note does not say the prices are spot prices in kr/kWh incl. VAT");
 if (!/kr\/kWh med moms/.test(table)) fail("daily table caption does not say kr/kWh med moms");
-if (hero.includes("/share_qh_beyond_observed/")) fail("hero uses the added-alone extrapolation share (review 6 M1)");
-for (const k of [...hero.matchAll(/data-k="sim#variants\/([^/]+)\/cases\/([^/]+)\/(?:rules\/([^/]+)\/)?/g)]) {
-  if (k[1] !== hc.variant || k[2] !== hc.case || (k[3] && k[3] !== hc.beta)) fail(`hero shows another model: ${k[0]}`);
-}
 if (/name="(beta|case|uz)"/.test(html)) fail("the assumptions panel is still on the page");
 // Vems nej? block
 const vems = html.slice(html.indexOf('<section id="vems"'), html.indexOf("</section>", html.indexOf('<section id="vems"')));
@@ -95,7 +94,8 @@ for (const g of [...sim.by_refuser.order.map((g) => `groups/${g}`), "all"]) {
   }
   if (!vems.includes(`data-k="sim#by_refuser/${g}/delta_mean_price_se4_eur_mwh" data-fmt="krkwh"`)) fail(`Vems nej? lacks the kr/kWh price change for ${g}`);
 }
-if (/by_refuser\/[^"]*\/(cautious|central|central_mean_price_se4)"/.test(vems)) fail("Vems nej? still shows a removed column");
+if (/by_refuser\/[^"]*\/(cautious|central|central_mean_price_se4|mean_price_se4_eur_mwh)"/.test(vems)) fail("Vems nej? still shows a removed column");
+if (!/i både SE3 och SE4/.test(vems)) fail("Vems nej? intro does not say the groups span SE3 and SE4");
 if (/<caption>|<ul|class="note"/.test(vems)) fail("Vems nej? still has its caption, notes or bullet list");
 if ((vems.match(/<th scope="col"/g) || []).length !== 4 || !/\(kr\/kWh med moms\)<\/th>/.test(vems)) fail("Vems nej? table does not have the four columns ending in kr/kWh med moms");
 // the price change is shown as a negative number (or zero)
@@ -104,18 +104,25 @@ for (const m of vems.matchAll(/data-fmt="krkwh">([^<]*)</g)) if (!/^(−|-)?0,\d
 const method = html.slice(html.indexOf('<section id="method"'), html.indexOf("</section>", html.indexOf('<section id="method"')));
 if (!method.includes('data-k="display#fx/date"') || !method.includes('data-k="display#fx/eur_sek"') || !/Filerna att ladda ner har priserna i €\/MWh, utan moms\./.test(method)) fail("method lacks the dated rate or the downloads-in-€/MWh line");
 if (!/priserna i kr\/kWh med <span data-k="display#vat\/rate" data-fmt="pct0">[^<]+<\/span> moms, omräknade med Riksbankens kurs den/.test(method)) fail("method does not say the kr/kWh prices include the VAT from display.json");
-if (!method.includes("<strong>Varför just den siffran.</strong>")) fail("method lacks the lead-in \"Varför just den siffran.\"");
-// review of pass 4: with the Vems note gone, the method's capped comparison at 100 % is the only
-// place left that says how much of the all-parks drop rests on the 2 GW extrapolation (review-11 M2)
-if (!method.includes('data-k="sim#method_compare/capped_mean_price_se4_all"') || !method.includes('data-k="sim#method_compare/page_mean_price_se4_all"')) fail("method lacks the capped all-parks comparison (the extrapolation caveat for Vems nej?'s total)");
+// step 15E: the method describes the market model (supply curves, published grid constraints,
+// responding neighbours) and keeps the extrapolation caveat with its numbers
+if (!/<strong>Marknaden\.<\/strong>/.test(method) || !/utbudskurva/.test(method) || !/nätgränser/.test(method) || !/svarar på ändringen/.test(method)) fail("method lacks the market-model paragraph");
+if (!method.includes('data-k="sim#caveat/share_outside_validated_half"') || !method.includes('data-k="sim#caveat/share_near_zero_se4_all"')) fail("method lacks the extrapolation caveat numbers");
+if (/<strong>(Effekten|Varför just den siffran)\.<\/strong>/.test(method)) fail("method still has the beta-model paragraphs");
 if (!/<table class="refusers" aria-labelledby="vems-h"/.test(vems)) fail("Vems nej? table has no accessible name");
 if (!/<svg class="chart daily-chart" role="img" aria-labelledby="daily-d"/.test(svg)) fail("daily chart image is not named by its description alone");
 if (!method.includes('data-k="household#eur_sek"') || !/snitt för november/.test(method)) fail("method lacks the November bill's own rate");
-if (/rules\/[^/]+\/mean_price_se4\//.test(html)) fail("the page shows a mean-over-draws price (use the median)");
+if (/data-k="sim#(variants|hero_central|method_compare|beta_sensitivity|observed_se4_wind_max_mw)|data-k="wind-spread#|data-k="household#sensitivity/.test(html)) fail("the page still shows a beta-model number");
 
 // parks table: all rows present in the HTML (hidden only by JS-dependent CSS)
 const rows = count(/<tr[^>]*data-search=/g);
 if (rows !== parks.parks.length) fail(`parks table has ${rows} rows, parks.json has ${parks.parks.length}`);
+// step 15E: parks of both zones, with a zone column; the "in the model" count matches the model
+for (const z of ["SE3", "SE4"]) if (!parks.parks.some((p) => p.bidding_zone === z)) fail(`parks table has no ${z} park`);
+if ((html.match(/<td>SE[34]<\/td>/g) || []).length !== parks.parks.length) fail("parks table lacks the zone column");
+const inModel = parks.parks.filter((p) => p.model_status === "yes").length;
+if (inModel !== sim.build.n_parks) fail(`parks table marks ${inModel} parks as in the model, the model has ${sim.build.n_parks}`);
+if (parks.parks.some((p) => p.slug === "aurora" && p.model_status !== "uz")) fail("Aurora must be marked as not in the model (uncertain zone)");
 if (!/html\.js table\.parks:not\(\.show-all\) tr\.extra/.test(css)) fail("extra rows are hidden without JS");
 if (!/html:not\(\.js\) \.js-only \{ display: none; \}/.test(css)) fail("JS-only controls are not hidden without JS");
 

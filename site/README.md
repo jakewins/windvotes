@@ -28,63 +28,55 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
 
 ## Data flow
 
-    data/sim/site.json ─┐
-    data/market/*.pqt ──┤
-    data/wind-parks/ ───┼─ tools/export-site-data ─> site/data/*.json ─> Eleventy ─> _site/
-    data/vetoed-production* ┘                         (committed)        (prerendered HTML)
+    data/sim-mm-site/site.json ─┐   (step 15E: the micro-Euphemia model, sim-mm central_combined)
+    data/market/*.pqt ──────────┤
+    data/wind-parks*/ ──────────┼─ tools/export-site-data ─> site/data/*.json ─> Eleventy ─> _site/
+    data/vetoed-production* ────┤                            (committed)        (prerendered HTML)
+    data/household/ ────────────┘
 
 - The page reads **only** `site/data/*.json`. See `tools/export-site-data/README.md` for the
   mapping from each input.
 - Every number in the copy is a token `[[file#path|fmt]]` in `src/strings/sv.json`. The build
   turns it into `<span data-k="file#path" data-fmt="fmt">…</span>`. Paths use `/` separators.
-  `{V}/{C}/{B}` in a path are the page's single model (fixed) and `{P}` the slider (the client
-  re-resolves spans with `{P}`).
+  `{P}` in a path is the slider (the client re-resolves spans with `{P}`). Per-pct blocks in
+  `sim.json` and `household.json` are objects keyed by the pct (`"0"`, `"5"`, …, `"100"`).
 - `src/js/core.js` (formatting, key lookup) and `src/js/charts/daily.js` (pure
   `(sim, opts) → SVG string`) run both at build time and in the browser.
-- **One model, prices (step 7e, user decision 2026-12-14).** The page shows only the
-  "optimistic" model, `sim.hero_central` (step 6 `headlines.central_excl`): central production,
-  without Aurora, β 0.016, uncapped (step 11, user decision 2026-12-14; was 0.0285). The
-  cautious-vs-central dual presentation, the
-  "Ändra antaganden" panel (β, production, Aurora), the share-removed band chart and the cap
-  table are gone from the page (the data stays in `sim.json`). The prerendered state is 50 %.
+- **One model (step 15E, user 2026-12-17).** The page shows the micro-Euphemia model
+  (`data/sim-mm`, run `central_combined`; `sim.model`): every quarter hour, SE3 and SE4 are
+  cleared on supply curves under the published Nordic flow-based grid constraints, with the
+  other Nordic zones and DE/NL/PL/LT/EE responding around their actual prices. The refused
+  parks of **both** zones are built along one nested random build order (K = 50 draws).
+  The slider is the % of all parks in the model (`sim.build`, 146 parks: 50 SE4 without
+  Aurora, 96 SE3) on the model's grid, 0–100 in steps of 5 (`sim.pct_grid`, `pct_step`). The
+  prerendered state is 100 %. The β regression model (`data/sim`) is no longer on the page;
+  its data stay in the repo.
 - **Centrepiece chart** (`charts/daily.js`, `sim.daily_max`): one bar per local
   (Europe/Stockholm) day; bar = that day's highest SE4 price if P % of the parks had been
-  built, as the **p50 across draws of each draw's daily max** (not the daily max of per-QH
-  medians; see `data/sim/README.md` method 7). Dotted step line = the real SE4 daily max; thin
-  blue line = the real SE3 daily max (the model lets SE4 at best reach SE3 per QH, so bars
-  rarely go below it). The y axis is fixed across P. Each bar has a `<title>` tooltip; the
-  `<details>` table under the chart ("Visa siffrorna per dag") is the accessible / no-JS
-  fallback and follows the slider. Hero: the mean over days of the bars at 50 % vs the real
-  mean daily max, one line on who refused, and one line (near the chart) saying the result
-  assumes the wind effect continues above ~2.0 GW of SE4 wind (`sim.observed_se4_wind_max_mw`;
-  measured SE4 wind has peaked at 2.15 GW in six Q4s, `wind-spread.history_max_se4_wind_mw`),
-  with the share of QH where actual + added wind exceeds it, linking to "Så räknade vi". A
-  fuller method section comes later.
-- **β and the observed range (step 11).** `wind-spread.json` carries β 0.0164 [0.004, 0.028]
-  from `data/market/beta_history.csv` (spec c with DK1/DK2 wind, eSett actual SE4 wind, QHs
-  whose spread 24 h earlier was > €30, pooled Q4 2021–2026) and the measured SE4 wind range.
-  The proxy-based 2.5 / 3.2 GW figures and the "99:e percentilen … högsta uppmätta" copy are
-  gone (review-8 H2); `check-numbers` bans them. "Så räknade vi" has one capped comparison:
-  the same model with the effect counted only up to 2.0 GW of total SE4 wind
-  (`sim.method_compare`).
+  built, as the **p50 across draws of each draw's daily max**. Dotted step line = the real SE4
+  daily max; thin blue line = the SE3 daily max at the same P (p50 across draws; it moves with
+  the slider and equals the real SE3 daily max at 0 %). The y axis is fixed across P
+  (`axis_max_eur_mwh`). Each bar has a `<title>` tooltip; the `<details>` table under the chart
+  is the accessible / no-JS fallback, and its SE4 and SE3 columns follow the slider. Daily
+  maxima are over the QH the model covers (2026-11-06 has 64; see data/sim-mm-site/README.md).
 - **Vems nej?** (`s0b-refusers.njk`): for municipalities, courts and county boards, and the
-  government, the number of parks, GW and the change of the mean SE4 price vs the actual
-  (`delta_mean_price_se4_eur_mwh`, shown in kr/kWh) if all of that group's parks had been
-  built, with the page's model, from `sim.by_refuser`. Editorial pass 4 removed the caption,
-  the "dyra kvartar" column, the bullet list and the closing note (user decision).
+  government, the number of parks (SE3 + SE4), GW and the change of the mean SE4 price vs the
+  actual if all of that group's parks had been built (one micro-Euphemia run per group,
+  `sim.by_refuser`). The total row is the slider's 100 %.
 - **Prices in kr/kWh (editorial pass 4, user 2026-12-16).** Presentation only: the model,
   `site/data` and the CSV downloads stay in EUR/MWh. `data/display.json` records the rate
   (`fx`: the latest Riksbank SEKEURPMI daily rate, its date, series, source and URL), fetched by
   the export; `--no-fetch` reuses the recorded rate. `core.js` formats `krkwh` (EUR/MWh ×
-  rate / 1000, two decimals) and `ore` (öre/kWh, for thresholds and the β per 100 MW) take the
-  rate as an explicit argument. The November bill keeps its own November-average rate.
+  rate / 1000, two decimals) and `ore` (öre/kWh, for thresholds) take the rate as an explicit
+  argument. The November bill keeps its own November-average rate.
 - **Prices include VAT (editorial pass 5, user 2026-12-16).** `data/display.json` also records
   `vat` (rate 0.25 from `data/household/params.toml`, Skatteverket [SKV-MOMS]). Every kr/kWh
   and öre/kWh number, differences and thresholds included, is EUR/MWh × `eur_sek` × (1 + vat).
   The formats take ONE explicit multiplier, the price factor: `numberSpan` reads it from the
   data object (`priceFactorOf(data)`), `dailyChart` from `opts.priceFactor`. Copy says "med
   moms"; the downloads stay in €/MWh without VAT.
-- "Så räknade vi" keeps the threshold table, now for the page's model.
+- "Så räknade vi" describes the model briefly, keeps the threshold table (both prices from the
+  model) and one extrapolation caveat (`sim.caveat`).
 
 ## Files
 
@@ -95,7 +87,9 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
     src/strings/sv.json       all Swedish copy
     src/js/main.js            client: slider, chart re-render, table sort/filter
     src/css/site.css          palette tokens (plan §4), dark mode, layout
-    tests/check-numbers.mjs   every data-k matches its data (price spans at the display rate);
+    tests/check-numbers.mjs   (step 15E: model sanity rewritten for the micro-Euphemia data; no
+                              beta-model keys or copy)
+                              every data-k matches its data (price spans at the display rate);
                               every price span in copy carries its unit; no € in reader copy
                               except the method's unit sentence and the model β; the rate is
                               recorded with date/series/source; no bare digits in copy; banned words

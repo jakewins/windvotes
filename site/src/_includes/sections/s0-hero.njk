@@ -1,16 +1,16 @@
 <header class="hero" id="top">
   <h1>{{ "h1" | t | safe }}</h1>
   <p class="lede">{{ str.lede }}</p>
-  {#- Step 7e (user decision 2026-12-14): the page is about prices and shows one model, the
-      "optimistic" one (sim.hero_central: central production, without Aurora, beta 0.011 since
-      step 14, 0.016 in steps 11-13, uncapped), at p50 across the draws. #}
+  {#- Step 15E (user 2026-12-17): the page shows one model, the micro-Euphemia Monte Carlo
+      (data/sim-mm run central_combined via data/sim-mm-site): SE3 and SE4 cleared per QH, the
+      slider is the % of all refused parks in SE3 and SE4 built (steps of 5), p50 across draws. #}
   <section class="slider-block" aria-labelledby="slider-label">
     {#- Editorial pass 2026-12-16 (user): the model villa's November bill is the headline;
         same model and statistic as the chart (data/household). #}
     <p id="reactive" class="bill-hero" aria-live="polite">{{ "hero_bill" | t | safe }}</p>
     <div class="js-only">
       <label id="slider-label" for="pct">{{ "slider_label" | t | safe }}</label>
-      <input id="pct" type="range" min="0" max="100" step="1" value="{{ state0.P }}"
+      <input id="pct" type="range" min="0" max="100" step="{{ d.sim.pct_step }}" value="{{ state0.P }}"
              aria-valuetext="">
       <div class="ticks" aria-hidden="true">{% for p in [0, 25, 50, 75, 100] %}<span>{% num "sim#pct/" + p, "pctpt" %}</span>{% endfor %}</div>
     </div>

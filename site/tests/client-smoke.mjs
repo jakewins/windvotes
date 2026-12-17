@@ -19,9 +19,11 @@ const fx = priceFactorOf(data);
 const D = sim.daily_max.n_days;
 let n = 0;
 const errors = [];
-for (const k of ["V", "C", "B", "P"]) if (cfg.state[k] === undefined) errors.push(`page-cfg state lacks ${k}`);
+if (cfg.state.P === undefined) errors.push("page-cfg state lacks P");
 let prevMean = Infinity;
-for (let P = 0; P <= 100; P++) {
+// step 15E: the slider moves on the model's grid (sim.pct_grid, steps of 5)
+if (!html.includes(`step="${sim.pct_step}"`)) errors.push(`slider step is not ${sim.pct_step}`);
+for (const P of sim.pct_grid) {
   const state = { ...cfg.state, P };
   try {
     for (const [t, fmt] of tpls) { format(resolve(data, fillKey(t, state)), fmt, "sv", fx); n++; }
@@ -45,5 +47,6 @@ if (!tpls.some(([t, f]) => t.startsWith("sim#daily_max/p50/{P}/") && f === "krkw
 if (!tpls.some(([t]) => t === "household#electricity_cost_kr/{P}")) errors.push("the bill headline does not follow the slider");
 if (!tpls.some(([t]) => t === "household#saving_kr/{P}")) errors.push("the bill saving does not follow the slider");
 if (!tpls.some(([t]) => t === "sim#pct/{P}")) errors.push("the slider label does not show the pct");
+if (!tpls.some(([t]) => t.startsWith("sim#daily_max/se3_p50/{P}/"))) errors.push("the daily table's SE3 column does not follow the slider");
 if (errors.length) { console.error("client-smoke:\n  " + errors.slice(0, 20).join("\n  ")); process.exit(1); }
 console.log(`client-smoke: ok (${tpls.length} reactive keys, ${n} resolutions/renders)`);

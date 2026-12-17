@@ -2,9 +2,9 @@
 // resolution and copy-token expansion. Pure functions only, no DOM.
 //
 // A data key is "file#path/to/value": `file` is a JSON file in site/data without ".json",
-// the path is "/"-separated (keys such as "0.020" contain dots). A key template may hold
-// {V} variant, {C} production case, {B} beta rule (the page's single model, fixed) and {P}
-// pct; the client substitutes {P} when the reader moves the slider.
+// the path is "/"-separated (keys such as "0.020" contain dots). A key template may hold {P},
+// the slider's pct (a key of the per-pct objects in sim.json/household.json); the client
+// substitutes it when the reader moves the slider.
 
 const LOCALE = { sv: "sv-SE", en: "en-GB" };
 
@@ -22,7 +22,7 @@ export function resolve(data, key) {
 }
 
 export function fillKey(tpl, state) {
-  return tpl.replace(/\{(V|C|B|P)\}/g, (_, k) => {
+  return tpl.replace(/\{(P)\}/g, (_, k) => {
     const v = state[k];
     if (v === undefined || v === null) throw new Error(`key template ${tpl} needs state.${k}`);
     return String(v);
