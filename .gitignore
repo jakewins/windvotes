@@ -19,3 +19,4 @@ node_modules/
 # site build output
 site/_site/
 data/sim/pct_*.pqt
+data/sim-mm/work/

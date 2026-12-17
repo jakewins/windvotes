@@ -14,6 +14,7 @@ members = [
     "household-bill",
     "micro-euphemia",
     "se3-scoping",
+    "sim-mm",
     "simulate-parks-built",
     "supply-curves",
     "validate-parks",
@@ -645,6 +646,29 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "numpy", specifier = ">=2.0" },
+    { name = "polars", specifier = ">=1.0" },
+    { name = "pyarrow", specifier = ">=17" },
+    { name = "simulate-parks-built", editable = "tools/simulate-parks-built" },
+]
+
+[[package]]
+name = "sim-mm"
+version = "0.1.0"
+source = { editable = "tools/sim-mm" }
+dependencies = [
+    { name = "household-bill" },
+    { name = "micro-euphemia" },
+    { name = "numpy" },
+    { name = "polars" },
+    { name = "pyarrow" },
+    { name = "simulate-parks-built" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "household-bill", editable = "tools/household-bill" },
+    { name = "micro-euphemia", editable = "tools/micro-euphemia" },
     { name = "numpy", specifier = ">=2.0" },
     { name = "polars", specifier = ">=1.0" },
     { name = "pyarrow", specifier = ">=17" },
