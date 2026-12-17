@@ -1960,3 +1960,22 @@ NEEDS SIGN-OFF:
   workers → 18 M points in ~0.8–1.7 h. 2.5 % of points have alternative-optimum flows (same
   prices and cost).
 - Next: review round 2.
+
+## 2026-12-17 — 15C: review round 2 (research/review-15c-2.md)
+
+- **Passed:** batch = clear_qh to 2e-7 €/MWh (1200 points), own-price monotonicity (220 QH),
+  no spill, no exploding duals, losses once at the far end, no profitable circulation, import
+  QHs cut imports in the right order.
+- **High.** H1: Konti-Skan + SwePol fixed at NP0 is the biggest single driver and not
+  conservative (median MW to spread ≤ 10: 3.4 GW fixed vs 4.1 GW free; SE4 at +1 GW −15 vs −9
+  €/MWh). H2: the arc wedge turns stuck external links into flat sinks (NorNed out 17 Oct–18 Nov
+  but open in the Nordic rows; Baltic Cable never above ±431 MW realised vs 600/615 allowed) —
+  mutes the SE4 response 30–45 % and causes the BC over-use.
+- **Medium.** Elasticities are the prior, not a calibration (relabel as assumptions, ×0.25/×4
+  band); December hold-out rejects the flow split (Kontek 0.16 vs 0.82); DK2 absorbs too much;
+  per-link flows flip between near-tie routes (prices robust); SE4 price can rise locally
+  with added SE3 wind (legitimate FB, small end to end: flag in 15D).
+- **Decisions (lieutenant):** central Konti-Skan/SwePol **free** per QH (the hourly freeze is
+  within-hour; added wind hits all four QHs), fixed as named sensitivity; stuck external
+  directions closed above a ~2 € gap, realised-flow caps, outage detection; DK/continental
+  elasticities from the flow split. Round-2 fixes dispatched.
