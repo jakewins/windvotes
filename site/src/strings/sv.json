@@ -57,7 +57,7 @@
   "legend_bars": "om parkerna hade byggts (medianen av de slumpade urvalen)",
   "legend_actual": "i verkligheten",
   "legend_se3": "SE3, dygnets högsta pris om parkerna hade byggts",
-  "daily_se3_note": "Priserna är spotpriser i kr/kWh, med moms. Priset i SE3 sjunker också när parkerna byggs. Många ansökningar kom troligen just för att så många fick nej. Hade fler fått ja hade färre parker sökts, och alla hade inte lönat sig: ju fler parker som byggs, desto lägre pris får de för sin el. De högsta andelarna på reglaget är därför mindre sannolika än de lägre, och där räknar modellen också långt utanför det vi har kunnat pröva den mot.",
+  "daily_se3_note": "Priserna är spotpriser i kr/kWh, med moms. Många ansökningar kom troligen just för att så många fick nej. Hade fler fått ja hade färre parker sökts, och alla hade inte lönat sig: ju fler parker som byggs, desto lägre pris får de för sin el. De högsta andelarna på reglaget är därför mindre sannolika än de lägre.",
   "source_sim": "Källa: egen beräkning, [[sim#k_draws|int]] slumpade urval av parker per läge, på Nord Pool day-ahead-priser och nordiska nätdata [[sim#period/first_day_local|date_dm]]–[[sim#period/last_day_local|date]].",
   "download": "Ladda ner",
   "how_link": "Så räknade vi ↓",
