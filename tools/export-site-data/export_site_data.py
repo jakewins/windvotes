@@ -87,6 +87,7 @@ DISPLAY_JSON = OUT / "display.json"
 HOUSEHOLD_README = ROOT / "data" / "household" / "README.md"
 VAT_SOURCE_ID = "SKV-MOMS"
 # Step 12: kr on the page are rounded to this step (no false precision), kWh to KWH_STEP.
+NB_PCT = 50          # the method's neighbour-response sentence (household.json neighbour_band)
 KR_STEP = 10
 KWH_STEP = 10
 
@@ -270,6 +271,9 @@ def build_sim(src: dict) -> dict:
         # price within 0.5 EUR/MWh of the -2 EUR/MWh lowest supply step ("strax under noll")
         "share_near_zero_se4_all": r(req(bp, "100", "share_qhdraw_near_floor_se4", src=w), 3),
     }
+    # the method's neighbour-response sentence (15C-2 sign-off): elasticities x0.25 and x4 at
+    # 50 % built; the bill numbers are in household.json (neighbour_band)
+    out["neighbour_band"] = {"pct": NB_PCT, "k_draws": req(src, "neighbour_band", "k_draws_x4", src=w)}
     out["daily_max"] = build_daily_max(src, out["period"], K)
     dm = out["daily_max"]
     if any(abs(dm["mean_p50"][k] - r(req(bp, k, "mean_daily_max_se4_p50_eur_mwh", src=w), 1)) > 0.051
@@ -342,9 +346,19 @@ def build_household(sim: dict, mm: dict) -> dict:
     if abs(req(bill, "eur_sek", src=wm) - par["eur_sek"]) > 1e-9:
         die(f"{wm}: EUR/SEK differs from {w}")
     cost_kr = {k: rnd(c, KR_STEP) for k, c in cost.items()}
+    # neighbour-response band (15C-2 sign-off, method sentence): the November bill at NB_PCT with
+    # neighbour elasticities x0.25 / x4 vs the central run on the same draws, rounded to KR_STEP.
+    # The copy says "lower ... higher", so the signs are checked.
+    wn = "data/sim-mm-site/site.json neighbour_band"
+    nb = req(mm, "neighbour_band", "by_pct", str(NB_PCT), src=wn)
+    lo, hi = req(nb, "bill_delta_sek_x0.25", src=wn), req(nb, "bill_delta_sek_x4", src=wn)
+    if not (lo <= -KR_STEP / 2 and hi >= KR_STEP / 2):    # also: never "ungefär 0 kr"
+        die(f"{wn} at {NB_PCT} %: x0.25 {lo} / x4 {hi}; the copy assumes lower / higher")
     return {
         "schema_version": 2,
         "model_run": sim["model"]["run"], "k_draws": sim["k_draws"],
+        "neighbour_band": {"pct": NB_PCT, "bill_lower_kr_x0_25": rnd(-lo, KR_STEP),
+                           "bill_higher_kr_x4": rnd(hi, KR_STEP)},
         "month": req(src, "month", src=w), "days": req(src, "days", src=w),
         # the bill's year, for the copy ("novemberräkning 2026"); month is "YYYY-MM"
         "year": int(req(src, "month", src=w)[:4]),

@@ -597,6 +597,38 @@
    "removed_pct100": 0.7922
   }
  ],
+ "neighbour_band": {
+  "source": "data/sim-mm/summary.pqt runs resp_x0.25_combined, resp_x4_combined",
+  "definition": "band run's nov_bill_sek_median minus the central run's median over the same first k_draws draws (same build orders); SEK incl. VAT",
+  "by_pct": {
+   "25": {
+    "central_same_draws_sek_x0.25": 4397.942,
+    "bill_sek_x0.25": 4183.2435,
+    "bill_delta_sek_x0.25": -214.6985,
+    "central_same_draws_sek_x4": 4397.942,
+    "bill_sek_x4": 4520.7216,
+    "bill_delta_sek_x4": 122.7796
+   },
+   "50": {
+    "central_same_draws_sek_x0.25": 3696.8551,
+    "bill_sek_x0.25": 3482.8141,
+    "bill_delta_sek_x0.25": -214.041,
+    "central_same_draws_sek_x4": 3696.8551,
+    "bill_sek_x4": 3834.2946,
+    "bill_delta_sek_x4": 137.4395
+   },
+   "100": {
+    "central_same_draws_sek_x0.25": 2423.7989,
+    "bill_sek_x0.25": 2152.5847,
+    "bill_delta_sek_x0.25": -271.2142,
+    "central_same_draws_sek_x4": 2423.7989,
+    "bill_sek_x4": 2589.4929,
+    "bill_delta_sek_x4": 165.6939
+   }
+  },
+  "k_draws_x0.25": 20,
+  "k_draws_x4": 20
+ },
  "daily_max": {
   "tz": "Europe/Stockholm",
   "statistic": "per draw, the max over the local day's used QH of the anchored price; then p5 / p50 / p95 over the draws (pct 0: the actual daily max)",
@@ -7316,16 +7348,16 @@
  "provenance": {
   "run": "central_combined",
   "k_draws": 50,
-  "repo_commit": "cd85933689e051b911f1719498f9f4e4ab0ebe02",
+  "repo_commit": "6ca7e90e734f5af137bfb3978f61b6112b9560e9",
   "micro_euphemia_commit": "fe5f64daf93877268094baf542fbed99efc13e4f",
   "sources": [
    {
     "file": "data/sim-mm/summary.pqt (working tree)",
-    "sha256": "8e8196423a21f9b8d1cce836e95362929f175845d961bde5ba8d9aa28524f0e3"
+    "sha256": "8cc2b6d32f5377740ecf183504dab9c1357ad8350dc0700b62242978ed15f96b"
    },
    {
     "file": "data/sim-mm/daily_max.pqt (working tree)",
-    "sha256": "b8c5f1b4410384d78e6e6c365ab67d09900438076d7680c850668d6b118c1fa4"
+    "sha256": "f6a5afb88fcb7cd8b0df4d04fcd279ada24c600e2956b8b80998779c321f02c9"
    },
    {
     "file": "data/sim-mm/work/out_central_combined.pqt",
@@ -7336,12 +7368,13 @@
     "sha256": "c4843f1462c1be26fae251b35a31db23bb2d42e964ccaf6b3f7fccc3ec988e1b"
    }
   ],
-  "generated": "2026-12-17T09:42:24+00:00",
+  "generated": "2026-12-17T11:54:46+00:00",
   "checks": [
    "QH: 6148 on the grid, 6116 used (status ok for every point), 32 excluded (no_fb_data, all on 2026-11-06 local); same QH set as central_combined",
    "SE3 model prices: refuser baseline = central_combined pct 0 (max |diff| 7.7e-10), refuser all = central_combined pct 100 draw 0 (max |diff| 2.3e-07) on the 6116 QH",
    "SE4 model prices: refuser baseline = central_combined pct 0 (max |diff| 1.5e-10), refuser all = central_combined pct 100 draw 0 (max |diff| 5.9e-07) on the 6116 QH",
    "threshold 10 EUR/MWh: removed at pct 50 / 100 equal summary.pqt share_expensive_qh_removed (1e-9): 0.552130 / 0.790631",
+   "neighbour band at pct 50: bill delta x0.25 -214.0 SEK, x4 +137.4 SEK (same draws)",
    "refuser all: anchored mean SE4 56.943316 = summary pct 100 mean_price_se4_eur_mwh (|diff| 2.7e-10)",
    "refuser groups partition the 146 parks by [rejection] decided_by; n 91 + 40 + 15 = 146, GW sum = 32.4348",
    "refuser municipality: delta mean SE4 -56.3664 EUR/MWh (lowers SE4)",

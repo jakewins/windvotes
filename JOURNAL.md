@@ -2138,3 +2138,90 @@ NEEDS SIGN-OFF (15E):
 - **15B-3 EPEX curves: NOT buying**; use the estimated curves.
 - **15B-4 licences: user accepts the risk** (non-commercial, journalistic use) for the UMM extracts, the EEX/THE averages and the raw daily fuel_prices_daily.csv. Committing and pushing the raw CSV is left to the user (my attempt was blocked by the permission classifier).
 - Superseded: 15D-1 (gap) and 15D-2 (SE3 slider) by the user's switch of the page to the mm model; 15D-4 done.
+
+## 2026-12-17 — rule-A clean-up (15A-3), Gästared/Stigared, neighbour-band sentence, K option
+
+Lead pass after the user sign-offs above (builder + SE4 checker + adversarial reviewer subagents).
+
+- **Rule A applied (15A-3, strict).** Every park TOML assessed under rule A carries a `lead_decision`
+  starting "2026-12-17 lead: rule A (user sign-off 2026-12-17)".
+  - **SE3:** counted 96 parks / 20 923 MW -> **82 / 19 700 MW (-1 222 MW, all onshore)**; in scope
+    108 -> 94. OUT now (were IN): stomne 90, borgvik 170, tretjarnsberget 170, stora-uvberget 39.6,
+    hogaberget 72.6, vasterlisa 42 (the known party-majority list), plus bjornetjarnsberget 115.6,
+    gravlingkullarna 54, kungbergen 90, gunnilstorp-tranhult 75.9, bjallhogen 47.6, lugnasberget 54,
+    rosberget 115, vrenninge 86 (Chalmers/Westander tallies or party statements only). Stay OUT:
+    hogsjon, styggtjarnsberget, stormyran, mortsjo, galleraberget. Kranshällarna stays IN under (b)
+    (developer quote to SVT: "Vi fick politisk majoritet emot oss"). Site group gnosjo-gunnilstorp now
+    has no counted member (Ingarp out under #5, Gunnilstorp under rule A).
+  - **SE4:** bivatrygg (133 MW) and grindtorpet (56 MW) OUT; counted 51 sites / 17 012 MW -> 49 /
+    16 823 MW. The page/sim-mm SE4 set (Aurora excluded) goes 50 -> 48 parks.
+  - Model park set after the re-run: 130 = 48 SE4 + 82 SE3 (was 146).
+  - **Borderline, for the user:** simpevarp-havsvindpark (800 MW, IN on (b): "inväntar bättre
+    kommunala förutsättningar", project not declared stopped), kranshallarna (190, IN on (b) for a
+    party majority named by the developer) vs tretjarnsberget (170, OUT: OX2's same kind of reason
+    only relayed in Köping's tjänsteskrivelse), lejmyran (163.2, IN on a Gagnef KS finding answered
+    to a motion; Mejdåsen = Lejmyran inferred), klinthogen (negative samrådsyttrande by Dals-Ed KS),
+    groninge (not counted), SE4 grashult (42) and sjollen (240). Could flip back IN with one record
+    each: tretjarnsberget, bjornetjarnsberget, rosberget.
+  - Files: data/wind-parks-se3/*.toml + INDEX.md (regenerated; Lead decisions / "Signed off
+    2026-12-17" rewritten), data/wind-parks/*.toml + INDEX.md (rule-A section, TOML-based totals),
+    data/vetoed-production-se3-parks.csv + README (compute-production --no-fetch --zone SE3; the pqt
+    is byte-identical, only `counted` flags changed). Sylen, Gävle Öst and Näsudden Öst lead
+    decisions now record the 2026-12-17 sign-off.
+- **Gästared/Stigared (15E-1):** `lead_decision` in both TOMLs: one site, counted once as Gästared.
+- **Method sentence (15C-2):** sv.json "Antagandena" gains one sentence: the neighbours' response is
+  an assumption; a quarter as strong lowers the November bill at 50 % by about 210 kr, four times as
+  strong raises it by about 140 kr. (Not symmetric ±250: these are the band runs' medians minus the
+  central run's median over the **same first 20 draws**, from the cube; the naive comparison with the
+  K = 50 central median gives -95 / +257 and mixes draw sets.) Data path: tools/sim-mm-site
+  `neighbour_band` (pct 25/50/100) -> export-site-data -> household.json `neighbour_band` (kr may only
+  follow household# spans) and sim.json `neighbour_band.pct`. site tests pass.
+- **data/sim-mm/README.md:** the stale "research track only" note is replaced (the page reads
+  central_combined via data/sim-mm-site).
+- **K is now a CLI option:** `sim-mm points --k K <run>...` (1..2000; needs explicit run names);
+  K is written to work/points_<run>.k.json and read by run/aggregate/analyse/sim-mm-site.
+  tools/sim-mm-site no longer hard-codes 146 parks.
+- **Stale until the overnight re-run (expected):** data/sim, data/household, data/sim-mm,
+  data/sim-mm-site and the page still use the old park list (146 parks). `export-site-data` now
+  stops with "a park in the model is not counted" until the re-run, so site/data was left from the
+  last good export (only the Gästared/Stigared lead decisions and the neighbour band are new) and
+  `npm run check:data` fails until then.
+
+### Overnight re-run (exact commands, from the repo root; uv run cannot lock its cache in the agent sandbox, so the venv python is used)
+
+    # 1. data/sim (beta model, K = 2000): the SE4 set drops to 48; sim-mm's beta_check compares against it
+    nice .venv/bin/python tools/simulate-parks-built/simulate_parks_built.py
+    # 2. data/household (step 12, reads data/sim)
+    nice .venv/bin/python tools/household-bill/household_bill.py --no-fetch
+    # 3. set aside the stale sim-mm runs that are NOT re-run, so aggregate/analyse skip them
+    #    (finished() looks for work/out_<run>.runtime.json; load_cube would die on their old park list)
+    mkdir -p data/sim-mm/work/stale-pre-ruleA
+    for r in central_se4_only se3_only se3fit_combined ksfixed_combined resp_x0.25_se4_only \
+             resp_x4_se4_only ksfixed_se4_only smoke_combined; do
+      [ -f data/sim-mm/work/out_$r.runtime.json ] && mv data/sim-mm/work/out_$r.runtime.json data/sim-mm/work/stale-pre-ruleA/
+    done
+    # 4. points: central K = 200; the two neighbour-band runs (needed by the page sentence) at their K = 20
+    export PYTHONPATH=tools/sim-mm
+    .venv/bin/python tools/sim-mm/sim_mm.py points --k 200 central_combined
+    .venv/bin/python tools/sim-mm/sim_mm.py points resp_x0.25_combined resp_x4_combined
+    # 5. clear (central K = 50 took 92 min at -j 16, so K = 200 is about 6 h; band runs about 18 min each)
+    .venv/bin/python tools/sim-mm/sim_mm.py run central_combined -j 16
+    .venv/bin/python tools/sim-mm/sim_mm.py run resp_x0.25_combined -j 16
+    .venv/bin/python tools/sim-mm/sim_mm.py run resp_x4_combined -j 16
+    # 6. aggregate + analyse (only finished runs; summary.pqt then holds these three runs)
+    .venv/bin/python tools/sim-mm/sim_mm.py aggregate central_combined resp_x0.25_combined resp_x4_combined
+    .venv/bin/python tools/sim-mm/sim_mm.py analyse
+    # 7. page extract incl. the refuser-group runs (--rerun forces re-clearing the 5 refuser points)
+    .venv/bin/python tools/sim-mm-site/sim_mm_site.py --rerun
+    # 8. page data, build, tests
+    .venv/bin/python tools/export-site-data/export_site_data.py --no-fetch
+    cd site && npm run build && npm test
+
+  Optional, for the full research set (data/sim-mm/analysis.md, research/15d-comparison.md): also
+  `points` + `run` the runs set aside in step 3 (central_se4_only K = 50 ~1.5 h; the six K = 20
+  runs ~18 min each) and move their runtime files back before step 6, then `aggregate` with no run
+  list. Memory: the K = 200 cube is ~0.2 GB per array (21 × 200 × 6148 float64); aggregate holds
+  about a dozen plus the 26 M-row parquet, so expect roughly 6–8 GB peak.
+  After the re-run: update the "146 / 96 SE3 / K = 50" figures in data/sim-mm/README.md (Inputs,
+  Runs), data/sim-mm-site/README.md, research/15d-comparison.md if regenerated, and remove the
+  "Preliminära siffror" banner only together with proofreading (user decision above).

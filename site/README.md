@@ -46,9 +46,9 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
   (`data/sim-mm`, run `central_combined`; `sim.model`): every quarter hour, SE3 and SE4 are
   cleared on supply curves under the published Nordic flow-based grid constraints, with the
   other Nordic zones and DE/NL/PL/LT/EE responding around their actual prices. The refused
-  parks of **both** zones are built along one nested random build order (K = 50 draws).
+  parks of **both** zones are built along one nested random build order (K = 50 draws; 200 after the planned re-run).
   The slider is the % of all parks in the model (`sim.build`, 146 parks: 50 SE4 without
-  Aurora, 96 SE3) on the model's grid, 0–100 in steps of 5 (`sim.pct_grid`, `pct_step`). The
+  Aurora, 96 SE3; after the 2026-12-17 rule-A clean-up and the re-run 130 = 48 SE4 + 82 SE3) on the model's grid, 0–100 in steps of 5 (`sim.pct_grid`, `pct_step`). The
   prerendered state is 100 %. The β regression model (`data/sim`) is no longer on the page;
   its data stay in the repo.
 - **Centrepiece chart** (`charts/daily.js`, `sim.daily_max`): one bar per local

@@ -279,6 +279,10 @@
   "pct_all": 100,
   "share_near_zero_se4_all": 0.57
  },
+ "neighbour_band": {
+  "pct": 50,
+  "k_draws": 20
+ },
  "daily_max": {
   "tz": "Europe/Stockholm",
   "statistic": "per draw, the max over the local day's used QH of the anchored price; then p5 / p50 / p95 over the draws (pct 0: the actual daily max)",

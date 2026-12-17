@@ -2,6 +2,11 @@
  "schema_version": 2,
  "model_run": "central_combined",
  "k_draws": 50,
+ "neighbour_band": {
+  "pct": 50,
+  "bill_lower_kr_x0_25": 210,
+  "bill_higher_kr_x4": 140
+ },
  "month": "2026-11",
  "days": 30,
  "year": 2026,

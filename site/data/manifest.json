@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
  "generated_by": "tools/export-site-data",
- "git_head": "7a578d58f35a1cd0e7cf6960aa12aaf2794aa3f3",
+ "git_head": "6ca7e90e734f5af137bfb3978f61b6112b9560e9",
  "model": {
   "name": "micro-Euphemia",
   "run": "central_combined",
@@ -29,8 +29,8 @@
  "inputs": [
   {
    "path": "data/sim-mm-site/site.json",
-   "sha256": "2bac7f1a4034772fda7efc4af30badf7de23d3bda6c756eeb0c699352b1b9c2e",
-   "committed": true
+   "sha256": "ee2bb06e8b7f546b3ad67d8a9a3e7f040d3d11ff1cb9d3ad2539ed7832708af3",
+   "committed": false
   },
   {
    "path": "data/market/prices.pqt",
@@ -539,8 +539,8 @@
   },
   {
    "path": "data/wind-parks-se3/gastared.toml",
-   "sha256": "66099108d4fbf22c81e1c542b66aa221df588827ecf3e2fa88af5c67e682e1fa",
-   "committed": true
+   "sha256": "84e74d334383a9490daf4401af8da8722c96c18e75f13795955d619ac8c4b94d",
+   "committed": false
   },
   {
    "path": "data/wind-parks-se3/gavle-ost.toml",
@@ -864,8 +864,8 @@
   },
   {
    "path": "data/wind-parks-se3/stigared.toml",
-   "sha256": "f64c24c0f954e59ddda52e4cf881520094b0d82bc865c8a7e5638b7237a180a3",
-   "committed": true
+   "sha256": "527eeb6985feb3e39e722741706526cc82af9f1dc0120b58ec0418b777219b84",
+   "committed": false
   },
   {
    "path": "data/wind-parks-se3/stomne.toml",

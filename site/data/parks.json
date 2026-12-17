@@ -16,7 +16,7 @@
   "n_in_model_se3": 96,
   "gw_in_model_se3": 20.92,
   "n_from_toml": 183,
-  "n_provisional": 9,
+  "n_provisional": 7,
   "by_refuser": {
    "municipality": {
     "n": 91,
@@ -4348,7 +4348,7 @@
    "source_title": "Ja till demokratiförslag och nej till vindkraft när kommunstyrelsen träffades (2026-04-30)",
    "data_source": "toml",
    "review_verdict": "disputed",
-   "lead_decision": null,
+   "lead_decision": "2026-12-17 lead: one site with Stigared (site_group ulricehamn-stigared-gastared; Gästared lies 96 % inside the Boarp/Stigared VBK area TIO1099), counted once as Gästared (user sign-off 2026-12-17, 15E-1). The review dispute is settled by this decision.",
    "in_scope": true,
    "slug": "gastared",
    "mw_sim": 18.0,
@@ -4358,7 +4358,7 @@
    "in_sim": true,
    "model_status": "yes",
    "refuser_group": "municipality",
-   "provisional": true,
+   "provisional": false,
    "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks-se3/gastared.toml"
   },
   {
@@ -6400,7 +6400,7 @@
    "source_title": "Ärendelista vindkraft (Darpö case list), p. 39, entry '2018 Tillstånd till vindkraftverk vid Stigared, Ulricehamn'",
    "data_source": "toml",
    "review_verdict": "disputed",
-   "lead_decision": null,
+   "lead_decision": "2026-12-17 lead: one site with Gästared (site_group ulricehamn-stigared-gastared; Gästared lies 96 % inside the Boarp/Stigared VBK area TIO1099), counted once as Gästared; Stigared is not counted (user sign-off 2026-12-17, 15E-1). The review dispute is settled by this decision.",
    "in_scope": true,
    "slug": "stigared",
    "mw_sim": 21.0,
@@ -6410,7 +6410,7 @@
    "in_sim": false,
    "model_status": "not_counted",
    "refuser_group": "municipality",
-   "provisional": true,
+   "provisional": false,
    "toml_url": "https://github.com/jakewins/windvotes/blob/main/data/wind-parks-se3/stigared.toml"
   },
   {

@@ -34,6 +34,9 @@ RUN = "central_combined"
 SE4_TOML = ROOT / "data" / "wind-parks"
 SE3_TOML = ROOT / "data" / "wind-parks-se3"
 THRESHOLDS = (5.0, 10.0, 20.0)
+# neighbour-response band (15C-2 sign-off: the page states it in one method sentence)
+BAND_RUNS = {"x0.25": "resp_x0.25_combined", "x4": "resp_x4_combined"}
+BAND_PCTS = (25, 50, 100)
 
 # group index = the `pct` column of the refuser points (int16)
 GROUPS = [
@@ -85,6 +88,11 @@ def decided_by(zone: str, slug: str) -> str:
     return rej["decided_by"]
 
 
+def n_parks(inp: sm.Inputs) -> int:
+    """Counted parks of the combined runs (SE4 + SE3; was 146 before the rule-A clean-up)."""
+    return len(inp.se4_slugs) + len(inp.se3_slugs)
+
+
 def classify(inp: sm.Inputs) -> tuple[dict, list[dict], list[dict]]:
     """group name -> (mask4, mask3); per-park lists for SE4 and SE3."""
     parks = {"SE4": [], "SE3": []}
@@ -106,8 +114,8 @@ def classify(inp: sm.Inputs) -> tuple[dict, list[dict], list[dict]]:
     m3 = sum(m[1].astype(int) for m in masks.values())
     if not ((m4 == 1).all() and (m3 == 1).all()):
         die("refuser groups do not partition the parks")
-    if len(parks["SE4"]) + len(parks["SE3"]) != 146:
-        die(f"expected 146 parks, got {len(parks['SE4'])} + {len(parks['SE3'])}")
+    if len(parks["SE4"]) + len(parks["SE3"]) != n_parks(inp):
+        die(f"expected {n_parks(inp)} parks, got {len(parks['SE4'])} + {len(parks['SE3'])}")
     return masks, parks["SE4"], parks["SE3"]
 
 
@@ -115,8 +123,8 @@ def refuser_points(inp: sm.Inputs, masks: dict) -> pl.DataFrame:
     T = len(inp.ts)
     orders, is3 = sm.orders_for("combined", inp, 1)
     A3all, A4all, m = sm.added(inp, "combined", orders, is3, 100)   # exactly the cube's pct 100
-    if m != 146:
-        die("pct 100 is not all 146 parks")
+    if m != n_parks(inp):
+        die(f"pct 100 is not all {n_parks(inp)} parks")
     cols = []
     for gi, (g, _) in enumerate(GROUPS):
         if g == "baseline":
@@ -238,7 +246,41 @@ def main() -> None:
                   f"{thr_rows[1]['removed_pct100']:.6f}")
     for row in thr_rows:
         row["removed_pct50"], row["removed_pct100"] = r4(row["removed_pct50"]), r4(row["removed_pct100"])
-    del c, p3, p4
+
+    # neighbour-response band: each band run's bill median (summary.pqt, K_band draws) minus the
+    # central run's median over the SAME first K_band draws (all combined runs share one seeded
+    # build order, so draw d is the same park order in every run). The band runs must have been
+    # made on the same park list as the central run (checked at pct 100, where every park is built).
+    bill_c = cost(p4 @ w)                                       # P x K
+    if abs(float(np.median(bill_c[i50])) - srow[50]["nov_bill_sek_median"]) > 1e-6:
+        die("central bill median at pct 50 from the cube != summary.pqt")
+    s100 = srow[100]
+    band = {"source": "data/sim-mm/summary.pqt runs " + ", ".join(BAND_RUNS.values()),
+            "definition": ("band run's nov_bill_sek_median minus the central run's median over the "
+                           "same first k_draws draws (same build orders); SEK incl. VAT"),
+            "by_pct": {}}
+    for lab, run in BAND_RUNS.items():
+        B = summ_all.filter(pl.col("run") == run).sort("pct")
+        if B.height == 0:
+            die(f"summary.pqt has no rows for {run}")
+        brow = {int(x["pct"]): x for x in B.iter_rows(named=True)}
+        kb = int(B["k_draws"][0])
+        if kb > c.run.k:
+            die(f"{run}: k_draws {kb} > central {c.run.k}")
+        for col in ("n_parks_se3_mean", "n_parks_se4_mean", "built_gw_se3_mean", "built_gw_se4_mean"):
+            if abs(brow[100][col] - s100[col]) > 1e-9:
+                die(f"{run} pct 100 {col} {brow[100][col]} != {RUN} {s100[col]}: the band run was made "
+                    f"on another park list; re-run it (sim-mm points/run/aggregate {run})")
+        band[f"k_draws_{lab}"] = kb
+        for pct in BAND_PCTS:
+            central_same = float(np.median(bill_c[r.pcts.index(pct), :kb]))
+            d = band["by_pct"].setdefault(str(pct), {})
+            d[f"central_same_draws_sek_{lab}"] = r4(central_same)
+            d[f"bill_sek_{lab}"] = r4(brow[pct]["nov_bill_sek_median"])
+            d[f"bill_delta_sek_{lab}"] = r4(brow[pct]["nov_bill_sek_median"] - central_same)
+    checks.append("neighbour band at pct 50: bill delta x0.25 {:+.1f} SEK, x4 {:+.1f} SEK (same draws)".format(
+        band["by_pct"]["50"]["bill_delta_sek_x0.25"], band["by_pct"]["50"]["bill_delta_sek_x4"]))
+    del c, p3, p4, bill_c
 
     # refuser anchored means
     a4m, a3m = float(se4[ok].mean()), float(se3[ok].mean())
@@ -277,10 +319,10 @@ def main() -> None:
     sub = [g for g in refusers if g != "all"]
     sn = sum(refusers[g]["n_parks"] for g in sub)
     sgw = sum((inp.se4_nameplate[masks[g][0]].sum() + inp.se3_nameplate[masks[g][1]].sum()) for g in sub) / 1000
-    if sn != 146 or abs(sgw - (gw4_tot + gw3_tot)) > 1e-9:
+    if sn != n_parks(inp) or abs(sgw - (gw4_tot + gw3_tot)) > 1e-9:
         die("group n / GW do not sum to the total")
-    checks.append(f"refuser groups partition the 146 parks by [rejection] decided_by; n "
-                  f"{' + '.join(str(refusers[g]['n_parks']) for g in sub)} = 146, GW sum = "
+    checks.append(f"refuser groups partition the {n_parks(inp)} parks by [rejection] decided_by; n "
+                  f"{' + '.join(str(refusers[g]['n_parks']) for g in sub)} = {n_parks(inp)}, GW sum = "
                   f"{gw4_tot + gw3_tot:.4f}")
     for g in refusers:
         dd = refusers[g]["delta_mean_price_se4_eur_mwh"]
@@ -307,7 +349,7 @@ def main() -> None:
     by_pct = {}
     for pct in r.pcts:
         x = srow[pct]
-        by_pct[str(pct)] = {"n_parks": sm.m_of(pct, 146), **{k_: r4(x[k_]) for k_ in keys}}
+        by_pct[str(pct)] = {"n_parks": sm.m_of(pct, n_parks(inp)), **{k_: r4(x[k_]) for k_ in keys}}
     if abs(srow[0]["nov_bill_sek_median"] - actual_bill) > 1e-6:
         die("pct 0 bill median != actual bill")
     checks.append(f"bill: pct 0 median {srow[0]['nov_bill_sek_median']:.4f} = actual {actual_bill:.4f} SEK")
@@ -363,6 +405,7 @@ def main() -> None:
         },
         "refusers": refusers,
         "thresholds": thr_rows,
+        "neighbour_band": band,
         "daily_max": {
             "tz": str(sm.TZ),
             "statistic": ("per draw, the max over the local day's used QH of the anchored price; then "

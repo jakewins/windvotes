@@ -31,8 +31,8 @@ Inputs (read only): `data/sim-mm/summary.pqt` and `daily_max.pqt` (rows `run ==
   bill these 32 QH keep the actual price.
 - **Anchoring**: counterfactual price = actual + (model(scenario) − model(baseline)) per QH and
   zone, so the baseline reproduces the actual prices exactly.
-- **Median over draws**: K = 50 random nested build orders over all 146 parks; at pct, the first
-  round-half-up(pct/100 × 146) parks of each order are built. Period means are means over draws of
+- **Median over draws**: K random nested build orders (`provenance.k_draws`; 50 in the current file, 200 after the planned re-run) over all N parks of the model (146 in the current file; the 2026-12-17 rule-A clean-up removes 16, see JOURNAL); at pct, the first
+  round-half-up(pct/100 × N) parks of each order are built. Period means are means over draws of
   each draw's mean over the 6116 QH (`_median` = median over draws).
 - **Daily max**: per draw, the max of the anchored price over the local day's used QH
   (Europe/Stockholm); then p5 / p50 / p95 over the draws. 2026-11-06 uses its 64 used QH; the
@@ -44,7 +44,7 @@ Inputs (read only): `data/sim-mm/summary.pqt` and `daily_max.pqt` (rows `run ==
 ## Keys of `site.json`
 
 - `run`: `"central_combined"`. `pct_grid`: [0, 5, …, 100].
-- `by_pct["<pct>"]` (from `summary.pqt`): `n_parks` (= round-half-up(pct/100 × 146)),
+- `by_pct["<pct>"]` (from `summary.pqt`): `n_parks` (= round-half-up(pct/100 × N)),
   `n_parks_se3_mean`, `n_parks_se4_mean`, `built_gw_se3_mean`, `built_gw_se4_mean` (nameplate GW,
   mean over draws), `added_mw_se3_mean`, `added_mw_se4_mean` (MW of production, mean over draws and
   QH), `mean_price_se4_eur_mwh`, `mean_price_se3_eur_mwh` (mean over draws),
@@ -59,12 +59,20 @@ Inputs (read only): `data/sim-mm/summary.pqt` and `daily_max.pqt` (rows `run ==
   `mean_price_se3_eur_mwh`, `n_qh_used`, `n_qh_excluded`), and over all 6148 QH
   (`full_grid_mean_price_se4/se3_eur_mwh`, `full_grid_n_qh`); `period_utc` [start, end exclusive].
 - `refusers.<group>` for `municipality` (decided_by municipality), `courts_and_county`
-  (county_board, court), `government` (government), `all` (all 146): each group's parks all built
+  (county_board, court), `government` (government), `all` (all N): each group's parks all built
   (one deterministic point per QH, no draws). `decided_by`, `n_parks`, `n_se3`, `n_se4`,
   `total_gw`, `gw_se3`, `gw_se4` (nameplate GW), `mean_price_se4/se3_eur_mwh` (anchored, mean over
   the 6116 QH), `delta_mean_price_se4/se3_eur_mwh` (that minus the actual mean over the same QH),
   `nov_bill_sek` and `nov_bill_delta_sek` (vs the actual bill). The group effects do not add up to
   `all` (the price response is not linear; the floor is hit sooner with more wind).
+- `neighbour_band` (15C-2 sign-off: the page's method sentence on the neighbours' price response):
+  `source`, `definition`, `k_draws_x0.25`, `k_draws_x4` (20 each), and `by_pct["25"|"50"|"100"]` with
+  `bill_sek_<x>` (the band run's `nov_bill_sek_median` from `summary.pqt`, runs
+  `resp_x0.25_combined` / `resp_x4_combined`), `central_same_draws_sek_<x>` (the central run's
+  bill median over the **same first k_draws draws**, from the cube: all combined runs share one
+  seeded build order) and `bill_delta_sek_<x>` (band minus central, same draws). The script stops
+  if a band run's pct-100 park counts / GW differ from the central run's (a band run made on an
+  older park list must be re-run first).
 - `thresholds`: list over thresholds 5, 10, 20 EUR/MWh: `n_expensive_before`,
   `share_expensive_qh` (n / 6116), `removed_pct50`, `removed_pct100`.
 - `daily_max`: `tz`, `statistic`, `days` (ISO local dates, 64), `n_qh` (QH used per day),
@@ -81,7 +89,10 @@ Inputs (read only): `data/sim-mm/summary.pqt` and `daily_max.pqt` (rows `run ==
 
 ## Checks (the script stops if one fails)
 
-- Refuser groups partition the 146 parks by `decided_by`; their n and GW sum to the total.
+- Refuser groups partition the model's parks (146 until the rule-A clean-up of 2026-12-17; now read
+  from the inputs) by `decided_by`; their n and GW sum to the total.
+- Neighbour band: the central bill median at pct 50 recomputed from the cube = `summary.pqt` (1e-6);
+  band runs on the same park list as the central run (pct-100 park counts and GW, 1e-9).
 - The refuser runs use the same 6116 QH as `central_combined` (all excluded QH on 2026-11-06).
 - Refuser baseline model prices = `central_combined` pct 0 (SE3 and SE4, 1e-6); refuser `all` =
   `central_combined` pct 100 draw 0 (1e-6); anchored `all` mean SE4 = `summary.pqt` pct 100 (1e-6).

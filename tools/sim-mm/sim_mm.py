@@ -10,9 +10,13 @@ Subcommands:
   run        clear one run's points with `micro-euphemia-batch` (work/out_<run>.pqt)
   aggregate  write data/sim-mm/ from the cleared points (+ the beta model on the same draws)
 
-    uv run --package sim-mm sim-mm points
+    uv run --package sim-mm sim-mm points [--k K] [runs...]
     uv run --package sim-mm sim-mm run central_combined
     uv run --package sim-mm sim-mm aggregate
+
+`points --k K` overrides the number of draws of the named runs (default: Run.k in RUNS). The K
+used is written next to the points (work/points_<run>.k.json) and every later step (run,
+aggregate, analyse, tools/sim-mm-site via load_cube) reads it from there, so K is set once.
 
 Work files (multi-GB) live in data/sim-mm/work/ (gitignored).
 """
@@ -25,7 +29,7 @@ import json
 import subprocess
 import sys
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -93,6 +97,17 @@ RUNS = {r.name: r for r in [
 
 def log(msg: str) -> None:
     print(msg, flush=True)
+
+
+def k_file(name: str) -> Path:
+    return WORK / f"points_{name}.k.json"
+
+
+def resolved(r: Run) -> Run:
+    """The run with the K its points were written with (work/points_<run>.k.json, written by
+    `points`); RUNS' default k when no such file exists (point sets made before the option)."""
+    f = k_file(r.name)
+    return replace(r, k=int(json.loads(f.read_text())["k"])) if f.exists() else r
 
 
 def die(msg: str) -> None:
@@ -219,7 +234,13 @@ def cmd_points(args) -> None:
     for n_ in inp.notes:
         log(n_)
     WORK.mkdir(parents=True, exist_ok=True)
+    if args.k is not None and not args.runs:
+        die("--k needs explicit run names (it would otherwise change every run's K)")
+    if args.k is not None and not 1 <= args.k <= sim.K:
+        die(f"--k must be in 1..{sim.K} (sim.build_orders makes {sim.K} orders)")
     runs = [RUNS[r] for r in (args.runs or RUNS)]
+    if args.k is not None:
+        runs = [replace(r, k=args.k) for r in runs]
     T = len(inp.ts)
     for r in runs:
         orders, is3 = orders_for(r.build, inp, r.k)
@@ -240,6 +261,7 @@ def cmd_points(args) -> None:
             pts = pts.filter(pl.col("ts_utc").is_in(keep))
         path = WORK / f"points_{r.name}.pqt"
         pts.sort("ts_utc", "pct", "draw").write_parquet(path, compression="zstd")
+        k_file(r.name).write_text(json.dumps({"run": r.name, "k": r.k}) + "\n")
         log(f"{r.name}: {pts.height} points ({r.k} draws, pcts {r.pcts[0]}..{r.pcts[-1]} "
             f"[{len(r.pcts)}], {pts['ts_utc'].n_unique()} QH) -> {path.relative_to(ROOT)}")
 
@@ -267,6 +289,8 @@ def main() -> None:
     a = sub.add_parser("points")
     a.add_argument("runs", nargs="*")
     a.add_argument("--limit-qh", type=int, default=None)
+    a.add_argument("--k", type=int, default=None,
+                   help="draws (build orders) for the named runs; default Run.k (central 50)")
     a.set_defaults(fn=cmd_points)
     b = sub.add_parser("run")
     b.add_argument("run", choices=list(RUNS))
@@ -318,6 +342,7 @@ class Cube:
 
 
 def load_cube(r: Run, inp: Inputs) -> Cube:
+    r = resolved(r)
     path = WORK / f"out_{r.name}.pqt"
     if not path.exists():
         die(f"{path} missing: run `sim-mm run {r.name}` first")
@@ -336,7 +361,9 @@ def load_cube(r: Run, inp: Inputs) -> Cube:
     exp_cnt = np.ones((P, K, T), np.int32)
     exp_cnt[0, 1:, :] = 0                       # pct 0: draw 0 only
     if r.pcts[0] != 0 or not (cnt == exp_cnt).all():
-        die(f"{r.name}: point set is not exactly one point per (pct, draw, QH)")
+        kd = int(d["draw"].max()) + 1
+        die(f"{r.name}: point set is not exactly one point per (pct, draw, QH)"
+            + (f"; out has {kd} draws, points say K = {K} (re-run `sim-mm run {r.name}`)" if kd != K else ""))
 
     def cube(col, dtype=float):
         a = np.zeros((P, K, T), dtype)
@@ -428,6 +455,7 @@ def cmd_aggregate(args) -> None:
     actual_bill = float(cost(se4 @ w))
     for r in runs:
         c = load_cube(r, inp)
+        r = c.run                          # K as written by `points`
         ok = c.ok
         n_ok = int(ok.sum())
         # anchored counterfactual: actual + (model at pct - model at 0); excluded QHs keep actual
@@ -577,6 +605,7 @@ def cmd_analyse(args) -> None:
         if not finished(name):
             continue
         c = load_cube(r, inp)
+        r = c.run                          # K as written by `points`
         ok = c.ok
         p4 = se4 + np.where(ok, c.M4 - c.M4[0:1], 0.0)
         p3 = se3 + np.where(ok, c.M3 - c.M3[0:1], 0.0)
