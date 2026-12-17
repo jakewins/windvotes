@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): IN, clause (a). Dals-Ed kommunstyrelse 2025-04-23 § 60 formally adopted the joint Bengtsfors/Dals-Ed samrådsyttrande stating the park 'bedöms inte ha stöd i gällande vindbruksplan' (an area where wind parks 'ej tillåts') (https://dalsed.se/media/imrf3ajc/protokoll-kommunstyrelsen-2025-04-23.pdf, re-read 2026-12-17). Dals-Ed is a host kommun (the park lies in Bengtsfors and Dals-Ed). Bengtsfors' own decision was not found. Borderline: a negative samrådsyttrande rather than a 16 kap. 4 § decision, and Fortum has not withdrawn."
 slug = "klinthogen"
 name = "Vindkraftpark Klinthögen (Klinthögen Vindkraft AB / Fortum)"
 kind = "onshore"

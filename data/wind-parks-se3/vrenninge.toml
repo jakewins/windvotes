@@ -1,4 +1,6 @@
 schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): OUT. Neither clause met. (a) no Sala KS/KF decision found (KS 2025-09-10 and KSLU 2025-08-27 checked earlier; searched again 2026-12-17); the only sources are Chalmers 2026 ('Nej', which also counts majority statements) and Westander. (b) Galileo's page still says 'I samrådsfas' with no mention of a veto. Was IN."
 slug = "vrenninge"
 name = "Vrenninge (Galileo Empower)"
 kind = "onshore"

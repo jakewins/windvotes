@@ -1,6 +1,6 @@
 schema_version = 1
 in_scope = false
-lead_decision = "2026-12-17 15A lieutenant: out of scope (LEAD-DECISIONS #3/#6). No formal kommun body decision was found (SR: a KS majority 'vill säga nej'); SVT 2026-08-16 says the plans stopped after a Försvarsmakten objection. Reviewer R13 disputed it. Upside risk: Westander H1 2026 probably counts it (Uppsala 1 veto / 30 turbines). NEEDS SIGN-OFF with the party-majority stops."
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): stays OUT. Neither clause met. (a) no Älvkarleby KS/KF decision on Galleråberget (KS/KF protocols checked; SR 2026-01-19: a KS majority 'vill dock säga nej'). (b) Zephyr's reason is 'en samlad bedömning av det som kommit fram i samrådet' (zephyrenergi.se), which does not name the kommun, and SVT 2026-08-16 reports the stop as following Försvarsmakten's objection. Replaces the 15A lieutenant decision (LEAD-DECISIONS #3/#6)."
 slug = "galleraberget"
 name = "Galleråberget energipark (Zephyr)"
 kind = "onshore"

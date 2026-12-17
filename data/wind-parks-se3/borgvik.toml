@@ -1,4 +1,6 @@
 schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): OUT. Neither clause met. (a) no Grums KS/KF decision found; the 'no' is Socialdemokraterna i Grums' member-meeting position (SR P4 Värmland 2025-06-10, VF 2025-06-16). (b) Fortum's project page (https://www.fortum.com/se/om-oss/elproduktion/vindkraft/borgvik, re-read 2026-12-17) says only that Fortum decided in June 2025 to withdraw, with no reason. Chalmers 2026 'Nej' covers majority positions as well as formal decisions, so it does not establish (a). Was IN."
 slug = "borgvik"
 name = "Vindkraftpark Borgvik (Fortum)"
 kind = "onshore"

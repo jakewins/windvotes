@@ -97,6 +97,23 @@ In these applications the project was granted, but some turbines were refused. W
 
 Total: 36 turbines refused.
 
+## Lead decisions (in the table but out of scope)
+
+These rows keep their TOML and their table row, but the TOML has top-level `in_scope = false` and a `lead_decision` that gives the reason. They are in no simulation total. The table and the Totals section below predate these decisions and still include them.
+
+- `liasjon` (2026-12-14): no municipal body voted. The official text gives the developer's pause a different reason.
+- `taggen` (2026-12-14): abandoned over a Försvarsmakten objection while the 2011 permit stayed valid. Not refused.
+- `bivatrygg` (2026-12-17, rule A): only the KS majority's stated position (no KS/KF decision found, no application filed). Vattenfall gives "förutsättningarna ... inte tillräckliga" as its reason for the pause, not the kommun.
+- `grindtorpet` (2026-12-17, rule A): only party positions (S, Blå union, C, SD motion) before Eolus withdrew on 2025-04-22. No KF/KS decision found, and no Eolus statement links the withdrawal to the kommun.
+
+**Rule A** (user sign-off 2026-12-17): a refusal counts only if (a) a municipal body (KF, KS or a nämnd) formally decided no, or (b) the developer itself publicly attributed the stop to the municipality's no. A party or coalition position alone does not count, and a journalist's inference does not satisfy (b). Refusals by the MPD, a court or the government stay in scope, and an MPD avslag "pga kommunalt veto" counts under (a). The 2026-12-17 sweep also recorded the decision in these TOMLs, which stay in scope:
+- `fallnaveka`: (b). Eurowind says Ljungby KS "använt sitt veto".
+- `grashult`: (a), borderline. It went to KS in the same round as Fallnaveka, but no protocol was found and no developer statement exists. It goes out if Ljungby's August 2025 KS protocol has no Gräshult item.
+- `sjollen`: (a), borderline. A formal Kävlinge KS decision (2021-09-22) to be negative to offshore wind, in answer to Eolus's request. It is a general stance taken at the samråd stage.
+- `sallebraten` and `trollestorp`: (a). SVT reports these as Ljungby KS decisions.
+
+With Liasjön and BivaTrygg out, the in-scope Skåne 2025 subtotal is 0, not Westander's 29, and Nybro 2025 (Grindtorpet) is gone too. Westander and Chalmers 2026 both count majority positions and pre-vote withdrawals as vetoes, so their totals are expected to be higher than ours.
+
 ## Excluded / uncertain
 
 ### Uncertain: probably out of scope, but a reviewer should decide
@@ -199,6 +216,8 @@ In each case the MPD *dismissed* the application because the developer's EIA or 
 6. **VBK coordinates** for Högehult, Kånna, Skäckarp and Gräsgärde were missing or broken at turbine level, so the area centroid was used. Some areas, e.g. Kalmar/Nybro Ebbegärde, span two kommuner.
 
 ## Totals
+
+**TOML-based totals after rule A (2026-12-17; these supersede the index-era tables below for anything the simulation uses):** counted and in scope, from `data/wind-parks/*.toml` (`overlap.counted` and `in_scope`, nameplate as in the TOMLs): **49 sites, 16 823.1 MW** (before rule A: 51 sites, 17 012.1 MW; BivaTrygg 133 MW and Grindtorpet 56 MW went out). Liasjön and Taggen were already out. The page's SE4 set additionally leaves out Aurora (uncertain zone).
 
 All figures are recomputed by the reviewer from the corrected table. "Gross" sums every row. "Counted" sums only rows with `counted = yes`, one per site_group. Turbines and MW are as applied for. MW sums cover only rows where MW is known.
 

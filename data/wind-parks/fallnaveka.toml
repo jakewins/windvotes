@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): IN under clause (b), and (a) by the developer's account. Eurowind (which took over EnBW Sverige) states on its project page: 'Kommunstyrelsen i Ljungby kommun har tidigare använt sitt veto för att stoppa vindparken' (https://www.eurowindenergyprojekt.se/vaara-parker/vindpark-fallnaveka/, re-fetched 2026-12-17). The Ljungby KS protocol for August 2025 was still not found online."
 slug = "fallnaveka"
 name = "Fallnaveka Vindpark"
 kind = "onshore"

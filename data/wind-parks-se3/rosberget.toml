@@ -1,4 +1,6 @@
 schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): OUT (borderline). Neither clause shown. (a) no formal Gagnef decision found: KS protocols 2025-04-15, 05-27 and 06-24 do not mention Rosberget, and the kommun's energy-plan samrådsredogörelse says only that the kommun 'haft den formella möjligheten att lämna sitt veto'; press names the KS chair. (b) Galileo's page (re-read 2026-12-17) does not mention the withdrawal or its reason ('Omarbetning pågår'); the Falukuriren headline 'efter kommunens nej drar tillbaka' is a journalist's account (403). Was IN."
 slug = "rosberget"
 name = "Rosberget Vind (Galileo Empower)"
 kind = "onshore"

@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): IN under clause (a), thin. The only source, SVT (2022-05-05), lists Trollestorp/Bäckaryd/Berghem 2019 as NEJ among the decisions Ljungby kommunstyrelsen 'fattat beslut om' and among its 'tre veton', so it is reported as a formal KS decision. No developer is known, so (b) cannot apply. The 2019 KS protocol was not found."
 slug = "trollestorp"
 name = "Trollestorp/Bäckaryd/Berghem (along the E4 south-west of Ljungby)"
 kind = "onshore"

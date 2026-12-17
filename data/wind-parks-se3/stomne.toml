@@ -1,4 +1,6 @@
 schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): OUT. Neither clause met. (a) no KS/KF/nämnd decision: the only 'no' is Socialdemokraterna i Arvika's party decision of 2020-02-18 to back a veto (SVT 2020-02-20 describes a party decision and says the kommun had only discussed the veto); SR Energy withdrew (VBK ANS_ATER 2020-06-11) before any vote. (b) no developer statement giving the reason was found (searched 2026-12-17). Chalmers 2023 counts it, but its appendix also includes withdrawals with no kommun decision. Was IN under LEAD-DECISIONS #6."
 slug = "stomne"
 name = "Stömne (SR Energy / Stena Renewable)"
 kind = "onshore"

@@ -1,4 +1,6 @@
 schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): OUT. Neither clause met. (a) no Filipstad KS/KF decision on the project found; the KF protocol of 2015-02-12 § 2 only referred a motion to revise the wind plan to KS, and the reported 'no' is the S group's stated position (Vindkraftsnyheter, per fragment). (b) no SR Energy statement found. Chalmers 2023's '18 pga veto' includes withdrawals without a kommun decision (its method section: 13 cases where 'inget kommunalt beslut' was taken because the application was withdrawn). Was IN."
 slug = "gravlingkullarna"
 name = "Grävlingkullarna (SR Energy)"
 kind = "onshore"

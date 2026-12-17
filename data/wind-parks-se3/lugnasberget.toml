@@ -1,4 +1,6 @@
 schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): OUT. Neither clause met. (a) the deciding body was not identified; the only source is Chalmers 2026 ('Nej'), which also counts majority statements, and Westander's unnamed 'Före samråd Veto'. (b) no Cloudberry statement found (searched 2026-12-17). Was IN."
 slug = "lugnasberget"
 name = "Lugnåsberget (Cloudberry)"
 kind = "onshore"

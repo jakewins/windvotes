@@ -1,4 +1,6 @@
 schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): OUT. Neither clause met. (a) no KS/KF decision: the 2024-03-01 press release is the ruling coalition's (M, SD, L, KD) statement that it 'kommer säga nej om en ansökan hamnar på kommunens bord'; no application was filed. (b) no developer stop or statement (VBK still shows samråd). Was IN."
 slug = "vasterlisa"
 name = "Västerlisa / Länna (VKS Vindkraft, later Aneo)"
 kind = "onshore"

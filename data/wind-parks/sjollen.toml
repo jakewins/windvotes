@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): IN under clause (a), borderline. Kävlinge kommunstyrelsen formally decided on 2021-09-22 that the kommun 'ställer sig negativ till havsbaserad vindkraft i kommunen', in answer to Eolus's request for the kommun's view on Sjollen ahead of an application (Kävlinge kommun press release 2021-09-23, https://www.mynewsdesk.com/se/kavlinge/pressreleases/kaevlinge-kommun-staeller-sig-negativ-till-vindkraft-i-oeresund-3130526). That is a decision of a municipal body, not a party position. Borderline because it is a general stance taken at the samråd stage rather than a decision on tillstyrkan of a filed application, and because Eolus attributes its current pause to market conditions, so (b) is not met. The KS protocol itself was not found; the kommun's own press release is the source."
 slug = "sjollen"
 name = "Sjollen vindkraftspark"
 kind = "offshore"

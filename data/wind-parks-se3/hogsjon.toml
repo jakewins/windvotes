@@ -1,6 +1,6 @@
 schema_version = 1
 in_scope = false
-lead_decision = "2026-12-17 15A lieutenant: out of scope (conservative; LEAD-DECISIONS #6, SE4 Liasjön precedent). No municipal body voted; the developer's stated reason was to let the kommun make its wind plan (SVT, SR 2022-05-06), though Chalmers and Westander count it as a veto. Reviewer R10 disputed it. NEEDS SIGN-OFF together with the other party-majority stops."
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): stays OUT. Neither clause met. (a) no municipal body decided: the 'no' is the S party decision plus KS chair Jeansson's (S) statement that the kommun would use its veto (SVT 2021-11-12). (b) Holmen's own stated reason was to let the kommun make its wind plan ('vi avvaktar så kommunen får ta fram sin plan', SVT 2022-05-06), not the kommun's no. Replaces the 15A lieutenant decision (LEAD-DECISIONS #6)."
 slug = "hogsjon"
 name = "Högsjön (Holmen)"
 kind = "onshore"

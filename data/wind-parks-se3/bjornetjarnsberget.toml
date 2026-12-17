@@ -1,4 +1,6 @@
 schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): OUT (borderline). Neither clause shown. (a) the developer withdrew before kommunfullmäktige voted (eda.se 2025-10-07: KF 'behöver ... inte längre fatta något beslut om tillstyrkan eller avstyrkan'); no KS proposal to avstyrka was found (eda.se KS papers 404; searched 2026-12-17). (b) Cloudberry gave no public reason. Westander counts it as a veto. If a KS proposal to avstyrka is found, this flips to IN under (a). Was IN."
 slug = "bjornetjarnsberget"
 name = "Vindkraftpark Björnetjärnsberget (Cloudberry)"
 kind = "onshore"

@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): stays in scope (not counted: site_group kinda-horn counts hycklinge-2019, so no MW effect), borderline (a). The kommun decision was not found; the evidence is Chalmers 2023 (18 of 18 not granted because of the veto), SVT 2025-10-05 ('Kinda kommun har tidigare använt sitt veto mot två andra vindparker', i.e. a reported formal use of the veto) and the withdrawal of a filed application (VBK ANS_ATER 2014-09-29). Weaker than an MPD 'pga veto' row; would go OUT under the Chalmers-only standard used for kungbergen and gunnilstorp-tranhult if SVT's report is discounted."
 slug = "groninge"
 name = "Gröninge (E.ON / RWE)"
 kind = "onshore"

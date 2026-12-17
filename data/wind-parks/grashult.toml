@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): IN under clause (a), borderline. No developer statement exists (Hydro REIN/IOWN's page does not mention Gräshult), so (b) is not met. For (a): Smålänningen reports both Ljungby samråd-stage projects, Fallnaveka and Gräshult, as stopped by 'beslutet' (August 2025); Eurowind confirms that kommunstyrelsen used its veto on Fallnaveka in that same round; Chalmers 2026 App. 3 and Westander both list Gräshult with Fallnaveka (2025-08, Nej). Against: Chalmers/Westander also count majority positions, and a later Smålänningen piece (2025-09-27, snippet only) says Ljungby had 'meddelat att man ämnar lägga in sitt veto' against the Lidhult area, which reads like an announced intention. Kept in because the Fallnaveka statement shows KS acted formally on these projects in August 2025, but the Ljungby KS protocol for August 2025 must be checked; if it has no Gräshult item, this park goes out."
 slug = "grashult"
 name = "Gräshult (Hydro REIN/IOWN)"
 kind = "onshore"

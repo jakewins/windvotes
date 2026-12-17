@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): IN, clause (b). Tekniska verken's own page: 'Under handläggningstiden har det dock framkommit att Falköpings kommun inte anser att projektets lokalisering är lämplig' and 'Vi har därför, den 6 november 2026, valt att återkalla ansökan' (https://www.tekniskaverken.se/om-oss/vad-vi-gor/vindkraft/hovero, re-read 2026-12-17). No formal KS/KF decision was seen."
 slug = "hovero"
 name = "Höverö (Tekniska verken)"
 kind = "onshore"

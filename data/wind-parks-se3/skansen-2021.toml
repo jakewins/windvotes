@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): IN, clauses (a) and (b). Avesta's Ks PNU (a KS committee) decided to recommend KF not to tillstyrka (Avesta KS SPU 2024-10-28), and the developer's own 2024 MKB says the application was withdrawn because it lacked local political support 'och därmed saknade förutsättningarna för en kommunal tillstyrkan'. Not counted (site group avesta-skansen; Skansen II is counted)."
 slug = "skansen-2021"
 name = "Skansen, 1st application (Tekniska verken)"
 kind = "onshore"

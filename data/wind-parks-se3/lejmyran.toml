@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): IN, clause (a), borderline. Gagnef kommunstyrelsen 2025-12-16 § 201 found that there are no conditions ('inte finns förutsättningar') for wind on Mejdåsen, Annsjöberget and Långsberget; kommunfullmäktige 2026-03-09 § 16 then only declared the SD motion answered ('Anse motionen besvarad') on that basis. So the formal act is a KS finding adopted as the answer to a motion, not a 16:4 veto on an application, and 'Mejdåsen' = Lejmyran is our inference (see notes). Galileo's page still says samrådsfas. Flagged for the user: goes OUT if the KS finding is not read as a formal no on this project (-163.2 MW)."
 slug = "lejmyran"
 name = "Lejmyran (Galileo Empower)"
 kind = "onshore"

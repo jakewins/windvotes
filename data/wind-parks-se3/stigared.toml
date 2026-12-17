@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead: one site with Gästared (site_group ulricehamn-stigared-gastared; Gästared lies 96 % inside the Boarp/Stigared VBK area TIO1099), counted once as Gästared; Stigared is not counted (user sign-off 2026-12-17, 15E-1). The review dispute is settled by this decision."
 slug = "stigared"
 name = "Stigared (Vattenfall)"
 kind = "onshore"

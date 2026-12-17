@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): IN, clauses (a) and (b). Oskarshamns kommunstyrelsens arbetsutskott formally decided to propose that KS avstyrka, and Fred. Olsen's own page gives that as the reason for withdrawing: 'Eftersom kommunstyrelsens arbetsutskott under våren beslutade föreslå kommunstyrelsen att avstyrka ansökan ... har ansökan återkallat' (https://fredolsenrenewables.com/all-projects/stora-vaedern, re-read 2026-12-17)."
 slug = "stora-vadern"
 name = "Stora Vädern / Bråbo (Fred. Olsen)"
 kind = "onshore"

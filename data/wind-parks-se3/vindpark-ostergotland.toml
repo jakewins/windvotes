@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): IN, clause (a). Valdemarsviks kommunstyrelse 2025-08-18 § 108 formally proposed that KF avstyrka under 16 kap. 4 § MB; the developer withdrew on 2025-09-03 before the KF meeting. Not counted (site group valdemarsvik-fifalla; Häljelöt is counted)."
 slug = "vindpark-ostergotland"
 name = "Vindpark Östergötland (Fifalla)"
 kind = "onshore"

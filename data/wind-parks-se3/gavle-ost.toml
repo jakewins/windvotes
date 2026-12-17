@@ -1,6 +1,6 @@
 schema_version = 1
 in_scope = false
-lead_decision = "2026-12-17 15A lieutenant: out of scope pending user sign-off. No stated connection point; geography (80 km E of Söderhamn) leans SE2, though it partly overlaps the granted Fyrskeppet, which Svenska kraftnät connects at Mehedeby (SE3). research/13b had it in 'high' only. NEEDS SIGN-OFF."
+lead_decision = "2026-12-17 15A lieutenant: out of scope (user sign-off 2026-12-17: stays out). No stated connection point; geography (80 km E of Söderhamn) leans SE2, though it partly overlaps the granted Fyrskeppet, which Svenska kraftnät connects at Mehedeby (SE3). research/13b had it in 'high' only."
 slug = "gavle-ost"
 name = "Gävle Öst Havsvindpark"
 kind = "offshore"

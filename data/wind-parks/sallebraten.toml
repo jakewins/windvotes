@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): IN under clause (a). SVT (2022-05-05) lists the KS decisions on wind projects that Ljungby kommunstyrelsen 'fattat beslut om' in 2017 to April 2022, with Sällebroten 2022 as NEJ and counted among 'tre veton'. That reports a formal KS decision, not a party position, taken before Arise withdrew on 2022-04-14. The KS protocol itself was not found."
 slug = "sallebraten"
 name = "Vindkraftspark Sällebråten (Arise)"
 kind = "onshore"

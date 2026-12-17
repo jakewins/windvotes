@@ -1,4 +1,6 @@
 schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): OUT. Neither clause met. (a) no Flen KS/KF decision found (searched 2026-12-17). (b) the only source for the reason, Sveriges Radio 2025-08-15 ('har valt att dra sig ur projektet då det saknas politiskt stöd'), states it in the journalist's own words with no SR Energy quote or statement (re-read 2026-12-17); a journalist's account does not suffice. Was IN."
 slug = "hogaberget"
 name = "Högaberget (SR Energy)"
 kind = "onshore"
@@ -29,7 +31,7 @@ stage = "withdrawn"
 grounds = "municipal_veto"
 appealed = false
 final = true
-notes = "SR Energy filed samråd for Högaberget on 2025-01-21 (VBK dnr 667-2025; Länsstyrelsen Södermanland BMP decision 2025-03-25) for 11 turbines of up to 270 m. Sveriges Radio reported on 2025-08-15 that SR Energy had pulled out of the planned park in Flens kommun 'då det saknas politiskt stöd', and the local association Högaberget welcomed it. decision_date is the SR publication date; the exact withdrawal date was not found. VBK now shows status 'Inte aktuellt eller återkallad'. Westander's 'Kommunala vetot 2021-2025' lists a 2025 veto in Södermanland / Flen at the 'Före samråd' stage with 11 turbines (Södermanland 2025: 1 (11)), which we match to this project (stage label differs from VBK, which shows a samråd filed). Refusal confidence is medium: no formal kommun vote was found, and the veto rests on the developer's stated reason plus Westander's classification."
+notes = "SR Energy filed samråd for Högaberget on 2025-01-21 (VBK dnr 667-2025; Länsstyrelsen Södermanland BMP decision 2025-03-25) for 11 turbines of up to 270 m. Sveriges Radio reported on 2025-08-15 that SR Energy had pulled out of the planned park in Flens kommun 'då det saknas politiskt stöd', and the local association Högaberget welcomed it. decision_date is the SR publication date; the exact withdrawal date was not found. VBK now shows status 'Inte aktuellt eller återkallad'. Westander's 'Kommunala vetot 2021-2025' lists a 2025 veto in Södermanland / Flen at the 'Före samråd' stage with 11 turbines (Södermanland 2025: 1 (11)), which we match to this project (stage label differs from VBK, which shows a samråd filed). Refusal confidence is medium: no formal kommun vote was found, and the veto rests on Sveriges Radio's account plus Westander's classification. Correction 2026-12-17 (lead, rule A): the SR sentence 'har valt att dra sig ur projektet ... då det saknas politiskt stöd' is in the journalist's own words; SR quotes no SR Energy statement, so it is not the developer's stated reason."
 
 [[sources]]
 url = "https://www.sverigesradio.se/artikel/forening-jublar-over-stoppad-vindkraftspark"

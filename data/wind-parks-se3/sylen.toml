@@ -1,6 +1,6 @@
 schema_version = 1
 in_scope = false
-lead_decision = "2026-12-17 15A lieutenant: out of scope pending user sign-off. Zone unknown and leans SE2: the MKB places it 'i höjd med elområde 2' and every export-cable corridor lands on the SE2 coast; only the Fyrskeppet/Mehedeby connection point argues for SE3. Same treatment as research/13b (excluded). NEEDS SIGN-OFF."
+lead_decision = "2026-12-17 15A lieutenant: out of scope (user sign-off 2026-12-17: stays out). Zone unknown and leans SE2: the MKB places it 'i höjd med elområde 2' and every export-cable corridor lands on the SE2 coast; only the Fyrskeppet/Mehedeby connection point argues for SE3. Same treatment as research/13b (excluded)."
 slug = "sylen"
 name = "Vindpark Sylen"
 kind = "offshore"

@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): IN, clause (b), borderline (largest single exposure, 800 MW). Cloudberry's own project page: 'Projektet inväntar just nu bättre kommunala förutsättningar för att kunna gå vidare med en tillståndsansökan' (https://www.cloudberry.no/sv/project/simpevarp-havsvindpark, re-read 2026-12-17); its news list carries the Oskarshamn and Borgholm 'no' items ('Efter Oskarshamns nej: Vi ser fram emot fortsatt dialog'). The developer ties the halt to the kommuner but does not say the project has stopped; the page status is still 'Samråd inom tillståndsprocessen'. Borgholm KSAU 2023-05-30 § 113 formally avstyrkte (3 of 98 turbines, clause (a)); no formal Oskarshamn KS/KF decision was found (the 95-turbine part rests on the S+M majority statement). Flagged for the user: OUT if (b) requires the developer to say the project stopped."
 slug = "simpevarp-havsvindpark"
 name = "Simpevarp havsvindpark"
 kind = "offshore"

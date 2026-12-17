@@ -1,4 +1,6 @@
 schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): OUT. Neither clause met. (a) no decision by the host kommun Bengtsfors was found; Chalmers 2026 quotes a kommunalråd statement ('Vi står fast vid den nuvarande vindbruksplanen ...'). Dals-Ed KS 2024-12-18 § 210 adopted a samråd yttrande, but Dals-Ed is a neighbour, not the host kommun with the veto. (b) no RES statement found. Was IN."
 slug = "bjallhogen"
 name = "Bjällhögen vindkraftspark (RES Renewable Norden)"
 kind = "onshore"

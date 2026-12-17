@@ -1,4 +1,6 @@
 schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): OUT. Neither clause met. (a) no Filipstad KS/KF decision on Kungbergen found (KF 2015-02-12 § 2 only referred a motion to revise the wind plan; searched 2026-12-17). (b) no Eolus statement found. The veto link rests on Chalmers 2023 alone, whose appendix includes withdrawals without a kommun decision. Was IN."
 slug = "kungbergen"
 name = "Kungbergen (Eolus)"
 kind = "onshore"

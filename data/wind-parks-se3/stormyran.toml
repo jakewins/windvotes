@@ -1,6 +1,6 @@
 schema_version = 1
 in_scope = false
-lead_decision = "2026-12-17 15A lieutenant: out of scope (conservative; LEAD-DECISIONS #5/#6). The only source is a governing-coalition statement reported by Branschaktuellt; no protocol was found, the developer has not stopped and VBK still shows samråd. Reviewer R08 disputed it. NEEDS SIGN-OFF with the other party-majority stops."
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): stays OUT. Neither clause met. (a) the Sandviken 'veto' of 2026-03-30 is a statement by the governing S/C/L/V parties (Branschaktuellt 2026-03-31); no KS/KF decision found (searched 2026-12-17). (b) Vindr has not stopped (VBK still samråd) and made no statement. Replaces the 15A lieutenant decision."
 slug = "stormyran"
 name = "Stormyran (Vindr)"
 kind = "onshore"

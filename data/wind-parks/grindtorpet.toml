@@ -1,4 +1,6 @@
 schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): OUT. Neither clause is met. (a) No formal decision by KF, KS or a nämnd on Grindtorpet was found: the sources show S, Blå union, C and SD (motion) publicly calling for a veto, i.e. party positions, before Eolus withdrew on 2025-04-22 (VBK ANS_ATER) with no tillstyrkan vote. The SD motion KF handled on 2025-02-24 was a general wind-free policy sent for referral, not a decision on this application. (b) No Eolus statement attributing the withdrawal to the kommun's no was found: the Eolus project page still shows 'Planning' and gives no reason, and Eolus's 2025-03-03 reply only said 'Kommunen beslutar inte om en vindkraftspark kan byggas'. The link rests on Barometern headlines ('Politiken rörande överens - projektet Grindtorpet begravs'), which are journalist reports and paywalled (403). Chalmers 2026 App. 3 lists it as 'Nej', but that dataset explicitly includes majority-party positions. Re-checked 2026-12-17; Nybro's 2025 KF/KS protocols were not reachable (pol.nybro.se needs login for 2025)."
 slug = "grindtorpet"
 name = "Grindtorpet (Eolus)"
 kind = "onshore"

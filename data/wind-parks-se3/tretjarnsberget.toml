@@ -1,4 +1,6 @@
 schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): OUT (borderline). Neither clause shown. (a) the Köping KS 2022-04-14 protocol was not found; the kallelse's proposal was only that OX2's 'ärende ... är avslutat' (the avstyrkan wording is the administration's alternative), so a formal no is not confirmed. (b) OX2's reason ('uppfattat att majoriteten av politikerna ... avser att säga nej') is reported second-hand in the kommun's tjänsteskrivelse 2022-03-21, not in a statement by OX2 itself; no OX2 statement found. If the KS protocol shows an avstyrkan, this flips to IN under (a). Was IN."
 slug = "tretjarnsberget"
 name = "Tretjärnsberget (OX2)"
 kind = "onshore"

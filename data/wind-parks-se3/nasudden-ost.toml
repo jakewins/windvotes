@@ -1,5 +1,5 @@
 schema_version = 1
-lead_decision = "2026-12-17 15A lieutenant: nameplate set to the NET estimate, 24 MW (= 33.6 MW gross x 118/163 GWh net/gross energy ratio from the application), because the 19 existing turbines it would have replaced keep running and are already in actual SE3 wind. Gross 33.6 MW stays in capacity.basis."
+lead_decision = "2026-12-17 15A lieutenant: nameplate set to the NET estimate, 24 MW (= 33.6 MW gross x 118/163 GWh net/gross energy ratio from the application), because the 19 existing turbines it would have replaced keep running and are already in actual SE3 wind. Gross 33.6 MW stays in capacity.basis. Net approach confirmed by user sign-off 2026-12-17."
 slug = "nasudden-ost"
 name = "Näsudden Öst repowering (Vattenfall)"
 kind = "onshore"

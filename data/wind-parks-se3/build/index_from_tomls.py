@@ -243,7 +243,7 @@ def totals(rows):
     L.append("")
     L.append(f"Onshore counted is {100 * gw / lo:.0f} % of 13b's low and {100 * gw / hi:.0f} % of its high; in-scope gross onshore is "
              f"{on_g[2] / 1000:.2f} GW. Putting the onshore out-of-scope rows back would add {fmt_num(round(agg(on_o)[2]))} MW "
-             f"(not all of it counted: Ekesbo and Ingarp share counted sites).")
+             f"(not all of it counted: Ekesbo shares a counted site; Ingarp and Gunnilstorp share one site, now with no counted member).")
     return "\n".join(L)
 
 

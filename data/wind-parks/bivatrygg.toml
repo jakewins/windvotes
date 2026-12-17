@@ -1,4 +1,6 @@
 schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): OUT. Neither clause is met. (a) No formal decision by KS, KF or a nämnd was found: the sources report the KS majority's stated position (chair Patric Åberg, M) that the kommun will use its veto, with S, V and C refusing to say no (NSk 'Splittring om vindkraften'), and no tillstyrkan question ever arose because no application was filed. Westander/Chalmers count majority positions as vetoes, which rule A does not. (b) Vattenfall's own statement gives a different reason: it paused BivaTrygg 'tillsvidare' because 'förutsättningarna för närvarande inte är tillräckliga'; it does not mention the kommun. Re-checked 2026-12-17: Kristianstadsbladet/NSk and Vattenfall pages still return 403; Östra Göinge's diarium (sok-og.unikom.se) needs JavaScript. Would come back in only if a 2025 KS protocol shows a formal samrådsyttrande saying no."
 slug = "bivatrygg"
 name = "BivaTrygg (Tryggaröd & Bivaröd)"
 kind = "onshore"

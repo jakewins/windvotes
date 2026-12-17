@@ -1,4 +1,6 @@
 schema_version = 1
+in_scope = false
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): OUT. Neither clause met. (a) no KS/KF vote: the 'no' was announced by the political majority through KS chair Jimmy Jansson (S) (SVT 2024-03-01); RES's spokesperson regretted not getting a formal process. (b) RES withdrew on 2024-03-13 (VBK) without a published reason (searched 2026-12-17). Was IN."
 slug = "stora-uvberget"
 name = "Stora Uvberget, Näshulta (RES)"
 kind = "onshore"

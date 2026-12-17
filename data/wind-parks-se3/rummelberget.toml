@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): IN, clauses (a) and (b). Hofors kommunstyrelse 2024-04-29 § 87 proposed the veto and kommunfullmäktige decided on 2024-05-21; Vasa Vind's own pages: 'Den 21 maj 2024 beslutade kommunfullmäktige i Hofors kommun att inte tillstyrka projektet' (https://www.vasavind.se/projekt/pingstaberget/)."
 slug = "rummelberget"
 name = "Rummelberget (Vasa Vind)"
 kind = "onshore"

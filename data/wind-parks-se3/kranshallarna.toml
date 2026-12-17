@@ -1,4 +1,5 @@
 schema_version = 1
+lead_decision = "2026-12-17 lead: rule A (user sign-off 2026-12-17): IN, clause (b). No formal Västerås decision (the 'no' was the M, SD, L and KD parties' stated position), but the developer publicly attributed the stop to it: Rabbalshede Kraft's Tobias Nylander to SVT 2026-03-02, 'Vi fick politisk majoritet emot oss redan i samrådsfasen', and an application was not worth it without political support (https://www.svt.se/nyheter/lokalt/vastmanland/politiskt-motstand-stoppar-vindkraftspark-i-skultuna-foretaget-inte-vart). Borderline: the developer cites a party majority, which counts under (b) only because the developer itself names it as the cause."
 slug = "kranshallarna"
 name = "Kranshällarna energipark, Skultuna (Rabbalshede Kraft)"
 kind = "onshore"
