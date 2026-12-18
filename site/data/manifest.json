@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
  "generated_by": "tools/export-site-data",
- "git_head": "6f0e5bb3296a65da64e44bef90a3c5aecb5b4e29",
+ "git_head": "4c54d8cecfd3a7303afcf2a36b3393ed05380828",
  "model": {
   "name": "micro-Euphemia",
   "run": "central_combined",
@@ -9,11 +9,11 @@
   "readme": "data/sim-mm/README.md, data/sim-mm-site/README.md"
  },
  "provisional": {
-  "sim": true,
+  "sim": false,
   "parks": false,
   "vetoed_production": false
  },
- "any_provisional": true,
+ "any_provisional": false,
  "warnings": [],
  "fx": {
   "eur_sek": 11.3685,
@@ -30,7 +30,7 @@
   {
    "path": "data/sim-mm-site/site.json",
    "sha256": "4c7ab14add2b80e007e139360cc9a5cd000fe47e194ac397ff5c3f6d7f3a4e95",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/market/prices.pqt",
@@ -70,7 +70,7 @@
   {
    "path": "data/household/site.json",
    "sha256": "4512ea15b3c3b6b084e7a0fea4abfa8237bd85b4bf562a1f118593e634587306",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/household/params.toml",

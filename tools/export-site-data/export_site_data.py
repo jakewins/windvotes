@@ -59,7 +59,7 @@ SITE_CONFIG = SITE / "site.config.json"
 # step 15E: the page's model (micro-Euphemia, data/sim-mm central_combined, page extract)
 MM_SITE_JSON = ROOT / "data" / "sim-mm-site" / "site.json"
 MM_RUN = "central_combined"
-MODEL_PROVISIONAL = True           # pending 15A-15D sign-offs (JOURNAL.md); set False when signed off
+MODEL_PROVISIONAL = False          # signed off by the user 2026-12-18; True shows the "Preliminära siffror" banner
 PCT_STEP = 5                       # the model's pct grid (the slider's step)
 EXPENSIVE_EUR_MWH = 10.0           # TASK.md: SE4 - SE3 > 10 EUR/MWh
 PRICES = ROOT / "data" / "market" / "prices.pqt"

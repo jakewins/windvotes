@@ -229,7 +229,8 @@ if (sim.period.n_qh_used + sim.period.n_qh_excluded !== sim.period.n_qh) fail("p
     if (data.household.electricity_cost_kr[k] !== want) fail(`bill at ${k} % is not data/sim-mm-site's ${want}`);
     if (Math.abs(sim.daily_max.mean_p50[k] - r1(mm.by_pct[k].mean_daily_max_se4_p50_eur_mwh)) > 0.101) fail(`mean daily max at ${k} % differs from data/sim-mm-site`);
   }
-  if (!sim.provisional || !data.manifest.any_provisional) fail("the model has pending sign-offs: sim.provisional and the banner must stay on"); }
+  // the user signed the model off on 2026-12-18; the banner follows sim.provisional
+  if (sim.provisional !== data.manifest.any_provisional) fail("sim.provisional and manifest.any_provisional disagree"); }
 
 // daily max: pct 0 is the actual (SE4 and SE3); the summary numbers match the arrays; days are
 // the period's consecutive local days. Step 15E: per-day bars may rise slightly with pct (SE3

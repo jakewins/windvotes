@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "provisional": true,
+ "provisional": false,
  "model": {
   "name": "micro-Euphemia",
   "run": "central_combined",

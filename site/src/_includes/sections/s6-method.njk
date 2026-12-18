@@ -22,6 +22,8 @@
     </table>
     </div>
     <h3>{{ str.caveats_h }}</h3>
-    <ul>{% for c in str.caveats %}<li>{{ c }}</li>{% endfor %}</ul>
+    {%- for u in str.uncertainties %}
+    <p>{{ u | tx | safe }}</p>
+    {%- endfor %}
   </details>
 </section>
