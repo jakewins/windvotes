@@ -1,5 +1,5 @@
 {
-  "_comment": "Swedish copy. Numbers only as [[file#path|fmt]] tokens (see src/js/core.js). {P} = the slider (% of all refused parks in SE3 and SE4 built, steps of 5); {S} = the plant toggles (steps 16/17), a key prefix \"\", \"barseback/\", \"ringhals/\" or \"barseback_ringhals/\". <span data-show-s=\"barseback/\" hidden>…</span> is a phrase shown only with the toggle on (dropped when the data have no Barsebäck block; no tags inside). Step 15E: the page shows the micro-Euphemia model (data/sim-mm, run central_combined). Keys listed in _todo_proofread need a native speaker's check before publishing.",
+  "_comment": "Swedish copy. Numbers only as [[file#path|fmt]] tokens (see src/js/core.js). {P} = the slider (% of all refused parks in SE3 and SE4 built, steps of 5); {S} = the plant toggles (steps 16/17), a key prefix \"\", \"barseback/\", \"ringhals/\" or \"barseback_ringhals/\". <span data-show-s=\"<S>\" hidden>…</span> is a phrase shown only in scenario S (dropped when the data have no block for it; no tags inside). The chart phrase for S is daily_ + its switch ids (daily_bb, daily_rh, daily_bbrh). Step 15E: the page shows the micro-Euphemia model (data/sim-mm, run central_combined). Keys listed in _todo_proofread need a native speaker's check before publishing.",
   "_todo_proofread": [
     "barseback_toggle",
     "bill_detail",

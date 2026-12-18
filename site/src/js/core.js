@@ -137,3 +137,23 @@ export function expand(str, data, state, lang = "sv") {
   return str.replace(/\[\[([a-z-]+#[^|\]]+)\|([a-z0-9_]+)\]\]/g, (_, tpl, fmt) =>
     numberSpan(data, tpl, fmt, state, lang));
 }
+
+// steps 16/17: the plant toggles, [switch id, plant]. A scenario is the set of plants switched on;
+// its block in sim.json / household.json is keyed by the plants joined with "_" in this order
+// ("barseback_ringhals"), and S, the template prefix, is that key + "/" ("" = wind only).
+export const PLANT_TOGGLES = [["bb", "barseback"], ["rh", "ringhals"]];
+export const scenarioS = (plants) => (plants.length ? plants.join("_") + "/" : "");
+export const scenarioKey = (S) => S.replace(/\/$/, "");
+// every scenario, as [S, its switch ids], in PLANT_TOGGLES order
+export const SCENARIOS = PLANT_TOGGLES.reduce((acc, t) => [...acc, ...acc.map((x) => [...x, t])], [[]]).slice(1)
+  .map((ts) => [scenarioS(ts.map(([, p]) => p)), ts.map(([id]) => id)]);
+// the plants whose switch can be shown, in PLANT_TOGGLES order: a plant joins when every scenario
+// it can lead to with the switches already shown has a block (so a new plant's runs never hide an
+// earlier switch); has(key) says whether the data have that scenario's block
+export function usablePlants(has) {
+  return PLANT_TOGGLES.map(([, p]) => p).reduce((shown, p) => (SCENARIOS.every(([S]) => {
+    const on = scenarioKey(S).split("_");
+    return !on.includes(p) || !on.every((q) => q === p || shown.includes(q)) || has(scenarioKey(S));
+  }) ? [...shown, p] : shown), []);
+}
+

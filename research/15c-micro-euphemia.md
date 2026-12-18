@@ -62,10 +62,10 @@ observed point (added wind = 0) is reproduced exactly: net positions, hub flows,
   `central_combined_barseback`). Default `()`: the LP is unchanged (batch output bit-identical to
   the previous commit on a 650-point sample). Tests: `test_extra_supply_*`, batch spec `barseback`.
 - **Where an extra block sits in the grid** (`ModelParams.extra_supply_ptdf`, CLI
-  `--param "extra_supply_ptdf=NAME@ZONE[;…]"`; step 17, Ringhals 1–2): on every FB row whose CNEC
-  name is listed, each `extra_supply` block's column gets the entry PTDF[ZONE] − PTDF[its zone],
-  so its output loads that CNEC like an injection in ZONE while the market still clears it in its
-  own zone. Exact in the LP (it follows the block's dispatch, also when it backs down at the floor);
+  `--param "extra_supply_ptdf=ZONE:NAME@LIKE[;…]"`; step 17, Ringhals 1–2): on every FB row whose
+  CNEC name is listed, each of ZONE's `extra_supply` block columns gets the entry
+  PTDF[LIKE] − PTDF[ZONE], so its output loads that CNEC like an injection in LIKE while the market
+  still clears it in ZONE; other zones' blocks are untouched. Exact in the LP (it follows the block's dispatch, also when it backs down at the floor);
   added wind keeps the zonal PTDF. Off by default and an identity when the block's zone is ZONE.
   Tests: `test_extra_supply_ptdf_*`. Under flow-based coupling single QHs can move either way
   (on a 102-QH November sample with Ringhals 1–2 at SE4's PTDF on the two Snitt 3 CNECs: SE4 −7.5

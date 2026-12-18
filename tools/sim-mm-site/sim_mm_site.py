@@ -21,13 +21,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "sim-mm-site"
 WORK = OUT / "work"
 RUN = "central_combined"
-BARSEBACK_RUN = "central_combined_barseback"   # page toggle; optional (absent -> no toggle)
-# step 17: the page's scenario blocks (key -> run, plants); each optional (absent -> no block)
-SCENARIOS = {
-    "barseback": (BARSEBACK_RUN, ("barseback",)),
-    "ringhals": ("central_combined_ringhals", ("ringhals",)),
-    "barseback_ringhals": ("central_combined_barseback_ringhals", ("barseback", "ringhals")),
-}
+# the page's toggle scenarios: sm.SCENARIOS, run RUN + "_" + key; each block optional (no run ->
+# no block)
 SE4_TOML = ROOT / "data" / "wind-parks"
 SE3_TOML = ROOT / "data" / "wind-parks-se3"
 PROFU_JSON = sm.OUT / "profu_se4_offshore.json"   # sim-mm compare; optional (Energiforsk comparison)
@@ -163,20 +158,16 @@ def run_refusers(pts: pl.DataFrame, rerun: bool) -> pl.DataFrame:
 
 
 def plant_facts(plant: str) -> dict:
-    f = {"barseback": sm.BARSEBACK, "ringhals": sm.RINGHALS}[plant]
-    x = json.loads(f.read_text())
-    out = {"plant": plant, "zone": x["zone"], "net_mw_total": x["net_mw_total"],
-           "source": str(f.relative_to(ROOT))}
-    if "grid" in x:
-        out["extra_supply_ptdf"] = x["grid"]["extra_supply_ptdf"]
-    return out
+    x = sm.plant_json(plant)
+    return {"plant": plant, "zone": x["zone"], "net_mw_total": x["net_mw_total"],
+            "source": str(sm.PLANTS[plant].relative_to(ROOT))}
 
 
 def scenario_block(key, summ_all, dm_all, srow, days, keys, checks) -> dict | None:
     """A page toggle scenario (step 16 Barsebäck, step 17 Ringhals 1-2 and both): its run on RUN's
     build orders (the same K, or the first K of them), anchored on RUN's pct 0 (the actual
     system), so pct 0 is the plant(s) alone. None if the run is not in summary.pqt."""
-    run, plants = SCENARIOS[key]
+    run, plants = f"{RUN}_{key}", sm.SCENARIOS[key]
     rb = sm.RUNS[run]
     S = summ_all.filter(pl.col("run") == run).sort("pct")
     if S.height == 0:
@@ -188,7 +179,7 @@ def scenario_block(key, summ_all, dm_all, srow, days, keys, checks) -> dict | No
         die(f"{run}: not anchored on {RUN} (re-run sim-mm aggregate)")
     if set(S["params"]) != {" ".join(rb.params)}:
         die(f"{run}: summary params {set(S['params'])} != current {rb.params} "
-            f"(data/market/{{barseback,ringhals12}}.json changed after the run?)")
+            f"({', '.join(str(sm.PLANTS[p_].relative_to(ROOT)) for p_ in plants)} changed after the run?)")
     b = {int(x["pct"]): x for x in S.iter_rows(named=True)}
     ks = {int(x["k_draws"]) for p_, x in b.items() if p_ > 0}
     if len(ks) != 1:
@@ -231,15 +222,12 @@ def scenario_block(key, summ_all, dm_all, srow, days, keys, checks) -> dict | No
                   f"(without: {srow[0]['mean_price_se4_eur_mwh']:.2f} / {srow[50]['mean_price_se4_eur_mwh']:.2f} / "
                   f"{srow[100]['mean_price_se4_eur_mwh']:.2f}); bill median pct 0 / 50 "
                   f"{b[0]['nov_bill_sek_median']:.0f} / {b[50]['nov_bill_sek_median']:.0f} SEK")
-    out = {
+    return {
         "run": run, "anchor": RUN, "params": list(rb.params), "k_draws": k,
         "plants": facts,
         "by_pct": {str(p_): {k_: r4(b[p_][k_]) for k_ in keys} for p_ in rb.pcts},
         "daily_max": dmx,
     }
-    if plants == ("barseback",):     # step 16 fields, read by tools/export-site-data
-        out.update(zone=facts[0]["zone"], net_mw_total=facts[0]["net_mw_total"], source=facts[0]["source"])
-    return out
 
 
 def profu_block(a4m: float, n_ok: int, checks: list) -> dict | None:
@@ -450,7 +438,7 @@ def main() -> None:
     checks.append(f"2026-11-06: actual daily max over all 96 QH (SE4 {full4:.2f}, SE3 {full3:.2f}) equals "
                   f"the max over the {int(d0['n_qh'][di])} QH used")
 
-    scen = {k_: scenario_block(k_, summ_all, dm_all, srow, days, keys, checks) for k_ in SCENARIOS}
+    scen = {k_: scenario_block(k_, summ_all, dm_all, srow, days, keys, checks) for k_ in sm.SCENARIOS}
     energiforsk = profu_block(a4m, n_ok, checks)
 
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()

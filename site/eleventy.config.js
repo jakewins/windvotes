@@ -4,13 +4,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { expand, numberSpan, escapeHtml, format, priceFactorOf } from "./src/js/core.js";
+import { expand, numberSpan, escapeHtml, format, priceFactorOf, SCENARIOS, scenarioKey, usablePlants } from "./src/js/core.js";
 import { dailyChart, dailyTable } from "./src/js/charts/daily.js";
 
 // display.json (editorial pass 4/5): the EUR/SEK rate and the VAT for showing prices in kr/kWh incl. VAT
 const DATA_FILES = ["sim", "market", "parks", "household", "manifest", "display"];
 const LANGS = ["sv"]; // en comes in 7d-2
-// tests/barseback-fixture.mjs builds from a temporary data dir into a temporary output dir
+// tests/scenario-fixture.mjs builds from a temporary data dir into a temporary output dir
 // (synthetic data must never reach site/data or site/_site)
 const SITE_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = path.resolve(SITE_DIR, process.env.SITE_DATA_DIR || "data");
@@ -33,16 +33,20 @@ export function initialState(sim) {
   return { P: 50, S: "" };
 }
 
-export function dailyLabels(str) {
-  return { title: str.daily_title, y: str.daily_y, desc: str.daily_desc, bar: str.daily_bar, th: str.daily_th, bb: str.daily_bb,
-    sc: { "barseback/": str.daily_bb, "ringhals/": str.daily_rh, "barseback_ringhals/": str.daily_bbrh } };
+// the chart's phrase per scenario the data have (copy key "daily_" + its switch ids, e.g. daily_bbrh)
+export function dailyLabels(str, sim) {
+  return { title: str.daily_title, y: str.daily_y, desc: str.daily_desc, bar: str.daily_bar, th: str.daily_th,
+    sc: Object.fromEntries(SCENARIOS.filter(([S]) => sim[scenarioKey(S)]).map(([S, ids]) => [S, str[`daily_${ids.join("")}`]])) };
 }
+
+// the plant switches the page shows (core.js usablePlants on the data's blocks)
+export const toggles = (data) => usablePlants((k) => Boolean(data.sim[k] && data.household[k]));
 
 // scenario phrases (<span data-show-s="barseback/" hidden>…</span> in copy) are dropped when the
 // data have no block for their scenario, so the page carries no text for a missing toggle
 export function dropScenarioPhrases(html, data) {
   return html.replace(/<span data-show-s="([^"]*)" hidden[^>]*>[^<]*<\/span>/g,
-    (m, S) => (data.sim[S.replace(/\/$/, "")] ? m : ""));
+    (m, S) => (data.sim[scenarioKey(S)] ? m : ""));
 }
 
 export default function (eleventyConfig) {
@@ -55,6 +59,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addGlobalData("cfg", config);
   eleventyConfig.addGlobalData("str", strings.sv);
   eleventyConfig.addGlobalData("state0", state0);
+  eleventyConfig.addGlobalData("labels0", dailyLabels(strings.sv, data.sim));
+  eleventyConfig.addGlobalData("toggles", toggles(data));
 
   // {{ "key" | t }}: a copy string with its number tokens expanded to checkable spans.
   eleventyConfig.addFilter("t", (key, lang = "sv") => {
@@ -72,12 +78,12 @@ export default function (eleventyConfig) {
   const langOf = (arg) => (typeof arg === "string" && arg in strings ? arg : "sv");
   eleventyConfig.addShortcode("daily", (arg) => {
     const lang = langOf(arg);
-    const svg = dailyChart(data.sim, { pct: state0.P, width: 360, lang, labels: dailyLabels(strings[lang]), priceFactor: priceFactorOf(data) });
+    const svg = dailyChart(data.sim, { pct: state0.P, width: 360, lang, labels: dailyLabels(strings[lang], data.sim), priceFactor: priceFactorOf(data) });
     return `<div class="chart-box" id="daily-box">${svg}</div>`;
   });
   eleventyConfig.addShortcode("dailytable", (arg) => {
     const lang = langOf(arg);
-    return dailyTable(data, state0, dailyLabels(strings[lang]), lang,
+    return dailyTable(data, state0, dailyLabels(strings[lang], data.sim), lang,
       dropScenarioPhrases(expand(strings[lang].daily_table_caption, data, state0, lang), data));
   });
 

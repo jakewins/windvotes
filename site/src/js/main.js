@@ -3,7 +3,7 @@
 // micro-Euphemia), so the slider (P, % of all refused parks in SE3 and SE4, on sim.pct_grid) and
 // the plant toggles (S, steps 16/17: "", "barseback/", "ringhals/" or "barseback_ringhals/", each
 // only when sim.json has that block) are the reader state.
-import { resolve, fillKey, format, priceFactorOf } from "./core.js";
+import { resolve, fillKey, format, priceFactorOf, PLANT_TOGGLES, scenarioS, usablePlants } from "./core.js";
 import { dailyChart } from "./charts/daily.js";
 
 const cfg = JSON.parse(document.getElementById("page-cfg").textContent);
@@ -76,20 +76,16 @@ async function initSlider() {
   };
   slider.addEventListener("input", () => { state.P = snap(Number(slider.value)); update(); });
   // step 16/17: the plant toggles (Barsebäck, Ringhals 1-2); the prerender is the OFF state.
-  // S is the scenario key of the switches that are on ("barseback_ringhals/" for both); a
-  // switch is usable only when every scenario it can lead to is in the data
-  const sw = [["bb", "barseback"], ["rh", "ringhals"]]
-    .map(([id, plant]) => [document.getElementById(id), plant]).filter(([el]) => el);
-  const keyOf = (plants) => (plants.length ? plants.join("_") + "/" : "");
-  const has = (S) => !S || Boolean(data.sim[S.slice(0, -1)] && data.household[S.slice(0, -1)]);
-  const reachable = (plant) => sw.every(([, other]) => other === plant
-    || (has(keyOf([plant])) && has(keyOf(sw.map(([, p]) => p).filter((p) => p === plant || p === other)))));
+  // S is the scenario prefix of the switches that are on (core.js); a switch is usable only when
+  // every scenario it can lead to is in the fetched data
+  const sw = PLANT_TOGGLES.map(([id, plant]) => [document.getElementById(id), plant]).filter(([el]) => el);
+  const usable = usablePlants((k) => Boolean(data.sim[k] && data.household[k]));
   const onToggle = () => {
-    state.S = keyOf(sw.filter(([el]) => el.checked && !el.disabled).map(([, plant]) => plant));
+    state.S = scenarioS(sw.filter(([el]) => el.checked && !el.disabled).map(([, plant]) => plant));
     update();
   };
   for (const [el, plant] of sw) {
-    if (!reachable(plant)) {
+    if (!usable.includes(plant)) {
       el.closest(".toggle").hidden = true;
       el.checked = false;
       continue;

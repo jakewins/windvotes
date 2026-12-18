@@ -74,7 +74,9 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
   when every scenario it can lead to is in the data (Ringhals with Barsebäck on the page needs
   `barseback_ringhals`). Copy phrases have one `<span data-show-s="…/" hidden>` per scenario,
   dropped at build time when that block is missing. Method paragraph "Ringhals 1 och 2." The
-  chart phrase per scenario is `labels.sc` in page-cfg (`labels.bb` stays for Barsebäck).
+  chart phrase per scenario is `labels.sc` in page-cfg. The switches, the scenario keys and the
+  rule for which switches show live in `src/js/core.js` (`PLANT_TOGGLES`, `SCENARIOS`,
+  `usablePlants`), used by the template, main.js and the tests.
 - **Vems nej?** (`s0b-refusers.njk`): for municipalities, courts and county boards, and the
   government, the number of parks (SE3 + SE4), GW and the change of the mean SE4 price vs the
   actual if all of that group's parks had been built (one micro-Euphemia run per group,
@@ -121,7 +123,7 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
     tests/client-smoke.mjs    every slider state 0..100 resolves and renders at 280–720 px, at
                               both toggle states when sim.json has `barseback` (bill with
                               Barsebäck <= wind-only, same y axis); else no toggle on the page
-    tests/barseback-fixture.mjs  until the real runs exist: copies site/data to a temp dir, adds
+    tests/scenario-fixture.mjs   until the real runs exist: copies site/data to a temp dir, adds
                               a synthetic block for each missing scenario (barseback, ringhals,
                               barseback_ringhals; wind-only minus a constant), builds
                               into a temp dir (SITE_DATA_DIR / SITE_OUT_DIR, read by

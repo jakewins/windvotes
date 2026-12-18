@@ -5,7 +5,7 @@
 // states of the Barsebäck toggle (S) when sim.json has the run; otherwise the toggle is absent.
 import fs from "node:fs";
 import path from "node:path";
-import { resolve, fillKey, format, priceFactorOf } from "../src/js/core.js";
+import { resolve, fillKey, format, priceFactorOf, PLANT_TOGGLES, SCENARIOS, scenarioKey, usablePlants } from "../src/js/core.js";
 import { dailyChart } from "../src/js/charts/daily.js";
 import { OUT_DIR } from "./paths.mjs";
 
@@ -25,19 +25,17 @@ let n = 0;
 const errors = [];
 if (cfg.state.P === undefined) errors.push("page-cfg state lacks P");
 if (cfg.state.S !== "") errors.push("page-cfg state S is not the wind-only scenario");
-// step 16: the toggle is on the page exactly when the data have the run (main.js also hides it
-// if the fetched data lack it)
-// step 17: likewise the Ringhals 1-2 toggle (and, with Barsebäck, the both-on block)
-const blk = (S) => (S ? sim[S.slice(0, -1)] : sim);
+// steps 16/17: a plant switch is on the page exactly when the data have every scenario it can
+// lead to (core.js usablePlants; main.js also hides it if the fetched data lack them)
+const blk = (S) => (S ? sim[scenarioKey(S)] : sim);
 const hasS = (k) => Boolean(sim[k] && household[k]);
-const hasBB = hasS("barseback");
-const hasRH = hasS("ringhals") && (hasS("barseback_ringhals") || !sim.barseback);
-if (/id="bb"/.test(html) !== hasBB) errors.push(`Barsebäck toggle ${hasBB ? "missing" : "shown without the run's data"}`);
-if (/id="rh"/.test(html) !== hasRH) errors.push(`Ringhals toggle ${hasRH ? "missing" : "shown without the runs' data"}`);
-const scenarios = ["", ...["barseback", "ringhals", "barseback_ringhals"].filter(hasS).map((k) => k + "/")];
-for (const m of html.matchAll(/data-show-s="([^"]*)"/g)) if (!scenarios.includes(m[1])) errors.push(`scenario phrase for unknown scenario "${m[1]}"`);
-for (const S of scenarios.slice(1)) if (!cfg.labels.sc || !cfg.labels.sc[S]) errors.push(`page-cfg labels lack the chart phrase for ${S}`);
-if (hasBB && !cfg.labels.bb) errors.push("page-cfg labels lack the Barsebäck chart phrase");
+const shown = usablePlants(hasS);
+for (const [id, plant] of PLANT_TOGGLES) {
+  if (new RegExp(`id="${id}"`).test(html) !== shown.includes(plant)) errors.push(`${plant} toggle ${shown.includes(plant) ? "missing" : "shown without its scenarios' data"}`);
+}
+const scenarios = ["", ...SCENARIOS.map(([S]) => S).filter((S) => scenarioKey(S).split("_").every((p) => shown.includes(p)))];
+for (const m of html.matchAll(/data-show-s="([^"]*)"/g)) if (!hasS(scenarioKey(m[1]))) errors.push(`scenario phrase for unknown scenario "${m[1]}"`);
+for (const S of scenarios.slice(1)) if (!cfg.labels.sc[S]) errors.push(`page-cfg labels lack the chart phrase for ${S}`);
 // step 15E: the slider moves on the model's grid (sim.pct_grid, steps of 5)
 if (!html.includes(`step="${sim.pct_step}"`)) errors.push(`slider step is not ${sim.pct_step}`);
 for (const S of scenarios) {
@@ -68,7 +66,7 @@ for (const P of sim.pct_grid) {
     if (S) {
       const bill = (pre) => resolve(data, fillKey(`household#${pre}electricity_cost_kr/{P}`, state));
       // a scenario with fewer draws than the page's run (step 17) may sit above wind-only at pct > 0
-      const sameK = (blk(S).k_draws ?? sim.k_draws) === sim.k_draws;
+      const sameK = blk(S).k_draws === sim.k_draws;
       if ((sameK || P === 0) && !(bill("{S}") <= bill(""))) throw new Error(`bill with ${S} ${bill("{S}")} kr is above the wind-only ${bill("")} kr`);
       if (resolve(data, fillKey("household#{S}saving_kr/{P}", state)) !== household.electricity_cost_kr[0] - bill("{S}")) throw new Error(`${S} saving is not against the actual bill`);
     }

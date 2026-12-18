@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import hashlib
 import json
 import subprocess
@@ -56,35 +57,27 @@ class Run:
     capacities_mw: tuple[int, ...] = ()   # generic_se4_offshore runs only: nameplate MW per case
 
 
-def barseback_param() -> str:
-    """Both Barsebäck reactors at full net output in every QH, SE4, bid at the 15B price-taking
-    floor like existing nuclear (data/supply-curves/README.md)."""
-    mw = json.loads(BARSEBACK.read_text())["net_mw_total"]
-    return f"extra_supply=SE4:{mw:g}:{FLOOR_EUR_MWH:g}"
+# closed reactors the page can switch back on (data/market/*.json: zone, net_mw_total, optional
+# `grid` placement); each scenario key is its plants joined with "_", its run MM_RUN + "_" + key
+PLANTS = {"barseback": BARSEBACK, "ringhals": RINGHALS}
+SCENARIOS = {"barseback": ("barseback",), "ringhals": ("ringhals",),
+             "barseback_ringhals": ("barseback", "ringhals")}
 
 
-def ringhals_grid_param() -> str:
-    """Where Ringhals 1-2 sit in the grid: on the CNECs in data/market/ringhals12.json
-    `grid.extra_supply_ptdf` their output loads the line like an injection in the named zone (SE4's
-    side of Snitt 3), not like the SE3 average (sourced there)."""
-    g = json.loads(RINGHALS.read_text())["grid"]["extra_supply_ptdf"]
-    return "extra_supply_ptdf=" + ";".join(f"{x['cnec']}@{x['like_zone']}" for x in g)
+@functools.cache
+def plant_json(plant: str) -> dict:
+    return json.loads(PLANTS[plant].read_text())
 
 
 def plants_params(*plants: str) -> tuple[str, ...]:
-    """Closed reactors back at full net output in every QH, bid at the 15B price-taking floor:
-    "barseback" (SE4, data/market/barseback.json) and/or "ringhals" (Ringhals 1-2, SE3, with their place in
-    the grid, data/market/ringhals12.json)."""
-    blocks, extra = [], []
-    for pl_ in plants:
-        if pl_ == "barseback":
-            blocks.append(f"SE4:{json.loads(BARSEBACK.read_text())['net_mw_total']:g}:{FLOOR_EUR_MWH:g}")
-        elif pl_ == "ringhals":
-            blocks.append(f"SE3:{json.loads(RINGHALS.read_text())['net_mw_total']:g}:{FLOOR_EUR_MWH:g}")
-            extra.append(ringhals_grid_param())
-        else:
-            raise ValueError(pl_)
-    return ("extra_supply=" + ";".join(blocks), *extra)
+    """The plants back at full net output in every QH, in their zone, bid at the 15B price-taking
+    floor like existing nuclear (data/supply-curves/README.md), placed in the grid as their file's
+    `grid.extra_supply_ptdf` says (Ringhals 1-2: on SE4's side of Snitt 3)."""
+    xs = [plant_json(p_) for p_ in plants]
+    blocks = [f"{x['zone']}:{x['net_mw_total']:g}:{FLOOR_EUR_MWH:g}" for x in xs]
+    place = [f"{x['zone']}:{g['cnec']}@{g['like_zone']}" for x in xs
+             for g in x.get("grid", {}).get("extra_supply_ptdf", [])]
+    return ("extra_supply=" + ";".join(blocks), *(["extra_supply_ptdf=" + ";".join(place)] if place else []))
 
 
 PCTS_MAIN = tuple(range(0, 101, 5))
@@ -92,7 +85,7 @@ PCTS_BAND = (0, 10, 25, 50, 75, 100)
 RUNS = {r.name: r for r in [
     Run("central_combined", "combined", 50, PCTS_MAIN,
         note="central: SE3+SE4 counted parks, one nested build order over both"),
-    Run("central_combined_barseback", "combined", 50, PCTS_MAIN, (barseback_param(),),
+    Run("central_combined_barseback", "combined", 50, PCTS_MAIN, plants_params("barseback"),
         note="central_combined's build orders plus Barsebäck 1+2 at full net output (page toggle)",
         anchor="central_combined"),
     # step 17: Ringhals 1-2 back (with their place in the grid), alone and with Barsebäck;

@@ -1,5 +1,5 @@
-// Where the tests read site/data and the built page. tests/barseback-fixture.mjs points them at a
-// temporary copy with a synthetic Barsebäck block (SITE_DATA_DIR, SITE_OUT_DIR, WINDVOTES_SYNTHETIC).
+// Where the tests read site/data and the built page. tests/scenario-fixture.mjs points them at a
+// temporary copy with synthetic scenario blocks (SITE_DATA_DIR, SITE_OUT_DIR, WINDVOTES_SYNTHETIC).
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 

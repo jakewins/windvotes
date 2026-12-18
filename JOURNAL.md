@@ -2479,7 +2479,7 @@ NEEDS SIGN-OFF (16):
     - Svk's SE3 GSK gives nuclear no weight, so the zonal PTDF the model uses for added SE3 supply does not know where Ringhals is.
   - Sources and quotes are in the data file.
 - **Model.**
-  - New `ModelParams.extra_supply_ptdf` ("NAME@ZONE"): on the named CNECs, an extra block's output loads the line with ZONE's PTDF.
+  - New `ModelParams.extra_supply_ptdf` ("ZONE:NAME@LIKE"): on the named CNECs, the output of ZONE's extra blocks loads the line with LIKE's PTDF. Other zones' blocks (Barsebäck in SE4) are untouched.
   - Ringhals lies south-west of Snitt 3, so ZONE is SE4 on both Snitt 3 CNECs. SE4's PTDF there is about −0.006; SE3's is about 0.39.
   - It is exact in the LP and follows the block's dispatch. Off by default, so existing runs are unchanged apart from the code hash.
   - Tests: `test_extra_supply_ptdf_*`. 96 pass.

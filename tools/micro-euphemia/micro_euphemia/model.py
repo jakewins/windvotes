@@ -104,11 +104,12 @@ class ModelParams:
     # constant supply blocks ((zone, MW, EUR/MWh), ...), e.g. Barsebäck (data/market/barseback.json);
     # CLI form "SE4:1200:-2[;...]"
     extra_supply: tuple = ()
-    # where the extra_supply blocks sit in the grid, per named CNEC ((cnecName, zone), ...): on
-    # every row with that name a block's output loads the CNEC with `zone`'s PTDF instead of its
-    # own zone's (a plant at the edge of its bidding zone, e.g. Ringhals 1-2 in SE3 on SE4's side
-    # of Snitt 3, data/market/ringhals12.json). Exact in the LP (it follows the block's dispatch);
-    # added wind keeps the zonal PTDF. CLI form "NAME@ZONE[;...]"
+    # where the extra_supply blocks of one zone sit in the grid, per named CNEC
+    # ((blockZone, cnecName, likeZone), ...): on every row with that name the output of blockZone's
+    # extra blocks loads the CNEC with likeZone's PTDF instead of blockZone's (a plant at the edge
+    # of its bidding zone, e.g. Ringhals 1-2 in SE3 on SE4's side of Snitt 3,
+    # data/market/ringhals12.json). Exact in the LP (it follows the block's dispatch); other zones'
+    # blocks and added wind keep the zonal PTDF. CLI form "ZONE:NAME@ZONE[;...]"
     extra_supply_ptdf: tuple = ()
 
     def __post_init__(self):
@@ -125,12 +126,13 @@ class ModelParams:
         self.extra_supply = es
         xp = self.extra_supply_ptdf
         if isinstance(xp, str):
-            xp = [x.rsplit("@", 1) for x in xp.split(";") if x]
-        if any(len(x) != 2 for x in xp):
-            raise ValueError(f"extra_supply_ptdf {self.extra_supply_ptdf!r}: want NAME@ZONE[;...]")
-        xp = tuple((str(n), str(z)) for n, z in xp)
-        if any(not n.strip() or z not in HUB_IDX for n, z in xp) or len({n for n, _ in xp}) != len(xp):
-            raise ValueError(f"extra_supply_ptdf {xp!r}: empty name, unknown zone or a name twice")
+            xp = [(x.split(":", 1)[0], *x.split(":", 1)[-1].rsplit("@", 1)) for x in xp.split(";") if x]
+        if any(len(x) != 3 for x in xp):
+            raise ValueError(f"extra_supply_ptdf {self.extra_supply_ptdf!r}: want ZONE:NAME@ZONE[;...]")
+        xp = tuple((str(z), str(n), str(lz)) for z, n, lz in xp)
+        if (any(z not in FREE_ZONES or not n.strip() or lz not in HUB_IDX for z, n, lz in xp)
+                or len({(z, n) for z, n, _ in xp}) != len(xp)):
+            raise ValueError(f"extra_supply_ptdf {xp!r}: unknown zone, empty name or a (zone, name) twice")
         self.extra_supply_ptdf = xp
 
 
@@ -243,8 +245,9 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
     param_bounds: list = []
     curt_cols: dict = {}
     floor_cols: dict = {}
-    like = dict(prm.extra_supply_ptdf)
-    reloc = [(k, HUB_IDX[like[n]]) for k, n in enumerate(qh.names) if n in like]
+    reloc = {}   # zone -> [(FB row, like-zone hub)] for its extra blocks (extra_supply_ptdf)
+    for z, n, lz in prm.extra_supply_ptdf:
+        reloc.setdefault(z, []).extend((k, HUB_IDX[lz]) for k, nk in enumerate(qh.names) if nk == n)
     for z in FREE_ZONES:
         cv = curves[z]
         ent = [(delta[HUB_IDX[z]], -1.0)]
@@ -253,15 +256,16 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
         xs = [(eur, mw) for zz, mw, eur in prm.extra_supply if zz == z]
         sp = np.concatenate([cv.supply_price, [e for e, _ in xs]])
         sq = np.concatenate([cv.supply_qty, [m for _, m in xs]])
+        n_curve, zreloc = len(cv.supply_price), reloc.get(z, ())
         for s_, (p, q) in enumerate(zip(sp, sq)):
             cq = col(f"q[{z},{s_}]", float(p), 0.0, float(q))
             ent.append((cq, 1.0))
             if p <= fb_:
                 floor_cols[z].append(cq)
-            if s_ >= len(cv.supply_price):
+            if s_ >= n_curve:
                 # an extra_supply block: on the relocated CNECs its flow is PTDF[like] * q, so
                 # the zonal PTDF[z] * q (via dNP[z]) is corrected by (PTDF[like] - PTDF[z]) * q
-                for k, il in reloc:
+                for k, il in zreloc:
                     v = float(qh.ptdf[k, il] - qh.ptdf[k, HUB_IDX[z]])
                     if v != 0.0:
                         rows_i.append(fb_rows[k])

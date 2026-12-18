@@ -5,7 +5,7 @@
   "scripts": {
     "build": "eleventy",
     "serve": "eleventy --serve",
-    "test": "node tests/check-numbers.mjs && node tests/no-js.mjs && node tests/client-smoke.mjs && node tests/barseback-fixture.mjs",
+    "test": "node tests/check-numbers.mjs && node tests/no-js.mjs && node tests/client-smoke.mjs && node tests/scenario-fixture.mjs",
     "check:data": "cd .. && uv run --package export-site-data export-site-data --no-fetch && git diff --exit-code site/data"
   },
   "devDependencies": {

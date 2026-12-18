@@ -69,15 +69,15 @@ NUCLEAR_CAPACITY = ROOT / "data" / "market" / "nuclear_capacity_se3.json"
 # step 16: the "Om Barsebäck hade varit igång" toggle (facts always; the run's block in
 # data/sim-mm-site/site.json `barseback` only after sim-mm run central_combined_barseback)
 BARSEBACK = ROOT / "data" / "market" / "barseback.json"
-BB_RUN = "central_combined_barseback"
-# step 17: Ringhals 1-2 (placed in the grid), alone and with Barsebäck; each
-# toggle scenario is a site.json block with the same shape, read on the page with the key prefix
-# "<key>/" (sim.json / household.json)
+# step 17: Ringhals 1-2 (placed in the grid), alone and with Barsebäck. Each toggle scenario is
+# a site.json block of sim-mm run MM_RUN + "_" + key with the same shape, read on the page with the
+# key prefix "<key>/" (sim.json / household.json); the same table as tools/sim-mm SCENARIOS
 RINGHALS = ROOT / "data" / "market" / "ringhals12.json"
-SCEN_RUNS = {"barseback": BB_RUN, "ringhals": "central_combined_ringhals",
-             "barseback_ringhals": "central_combined_barseback_ringhals"}
-SCEN_PLANTS = {"barseback": ("barseback",), "ringhals": ("ringhals",),
-               "barseback_ringhals": ("barseback", "ringhals")}
+SCENARIOS = {"barseback": ("barseback",), "ringhals": ("ringhals",),
+             "barseback_ringhals": ("barseback", "ringhals")}
+# plant -> (file, plausible unit MW range, shut down before)
+PLANTS = {"barseback": (BARSEBACK, (400, 800), dt.date(2010, 1, 1)),
+          "ringhals": (RINGHALS, (700, 1000), dt.date(2021, 1, 1))}
 # the method's Energiforsk/Profu paragraph: their figures (hand-entered, sourced) and our model's
 # number for the same build (data/sim-mm-site/site.json `energiforsk`, sim-mm run profu_se4_offshore)
 ENERGIFORSK = ROOT / "data" / "market" / "energiforsk_2026_1213.json"
@@ -282,7 +282,7 @@ def build_sim(src: dict) -> dict:
     if any(abs(dm["mean_p50"][k] - r(req(bp, k, "mean_daily_max_se4_p50_eur_mwh", src=w), 1)) > 0.101
            for k in K):
         die("daily_max mean_p50 differs from the sim-mm summary")
-    for key in SCEN_RUNS:
+    for key in SCENARIOS:
         if key not in src:
             continue
         out[key] = build_sim_scenario(key, src[key], out, K)
@@ -338,10 +338,9 @@ def build_energiforsk(src: dict, sim: dict) -> dict | None:
     }
 
 
-# daily max per day may rise slightly with Barsebäck under flow-based coupling (cf. 15E); same
+# daily max per day may rise slightly with a plant under flow-based coupling (cf. 15E); same
 # tolerance as site/tests/check-numbers.mjs RISE for the wind-only bars
-BB_DAY_RISE_EUR_MWH = 2.0
-SCEN_ZONE = {"barseback": "SE4", "ringhals": "SE3"}   # build_plant_facts checks the files say the same
+DAY_RISE_EUR_MWH = 2.0
 
 
 def build_sim_scenario(key: str, bb: dict, sim: dict, K: list[str]) -> dict:
@@ -351,10 +350,15 @@ def build_sim_scenario(key: str, bb: dict, sim: dict, K: list[str]) -> dict:
     wind-only blocks, so the page reads it with the key prefix "<key>/". With fewer draws than the
     page's run the medians come from other draws, so the wind-only comparisons only warn."""
     w = f"data/sim-mm-site/site.json {key}"
-    run = SCEN_RUNS[key]
+    run = f"{MM_RUN}_{key}"
+    if key == "barseback" and "plants" not in bb:
+        # a site.json written before step 17: the Barsebäck block had the plant's fields at the
+        # top and the page's K; the next sim-mm-site run writes `plants` and `k_draws`
+        bb = {**bb, "k_draws": sim["k_draws"], "plants": [
+            {"plant": "barseback", "zone": req(bb, "zone", src=w), "net_mw_total": req(bb, "net_mw_total", src=w)}]}
     if req(bb, "run", src=w) != run or req(bb, "anchor", src=w) != MM_RUN:
         die(f"{w}: run {bb.get('run')} anchored on {bb.get('anchor')}, expected {run} on {MM_RUN}")
-    k_draws = bb.get("k_draws", sim["k_draws"])
+    k_draws = req(bb, "k_draws", src=w)
     if k_draws > sim["k_draws"]:
         die(f"{w}: {k_draws} draws, more than the page's {sim['k_draws']}")
     strict = k_draws == sim["k_draws"]
@@ -375,26 +379,21 @@ def build_sim_scenario(key: str, bb: dict, sim: dict, K: list[str]) -> dict:
         die(f"{w}: the mean SE4 price with the plant(s) alone is above the actual one")
     if any(mp[k] > sim["mean_price_se4_median"][k] for k in K):
         check(f"{w}: the median mean SE4 price is above the wind-only one")
+    plants = req(bb, "plants", src=w)
+    if tuple(x["plant"] for x in plants) != SCENARIOS[key]:
+        die(f"{w}: plants {[x['plant'] for x in plants]} != {SCENARIOS[key]}")
     # a plant outside SE4 (Ringhals, SE3) can raise SE4's price in single QHs under flow-based
     # coupling (step 17: on 2026-11-12 with Ringhals as plain SE3 supply too), so a day above the
     # wind-only one only warns; Barsebäck sits in SE4 itself and keeps the strict check
-    day_check = check if all(SCEN_ZONE[p_] == "SE4" for p_ in SCEN_PLANTS[key]) else warn
+    day_check = check if all(x["zone"] == "SE4" for x in plants) else warn
     for k in K:
         for i in range(D):
-            if p50[k][i] > wdm["p50"][k][i] + BB_DAY_RISE_EUR_MWH:
+            if p50[k][i] > wdm["p50"][k][i] + DAY_RISE_EUR_MWH:
                 day_check(f"{w}: SE4 daily max at {k} %, {wdm['days'][i]} is more than "
-                      f"{BB_DAY_RISE_EUR_MWH} EUR/MWh above the wind-only one")
+                          f"{DAY_RISE_EUR_MWH} EUR/MWh above the wind-only one")
     mean = lambda a: sum(a) / len(a)   # noqa: E731
-    plants = req(bb, "plants", src=w) if key != "barseback" else [
-        {"plant": "barseback", "zone": req(bb, "zone", src=w), "net_mw_total": req(bb, "net_mw_total", src=w),
-         "source": req(bb, "source", src=w)}]
-    if tuple(x["plant"] for x in plants) != SCEN_PLANTS[key]:
-        die(f"{w}: plants {[x['plant'] for x in plants]} != {SCEN_PLANTS[key]}")
     out = {"run": run, "anchor": MM_RUN, "k_draws": k_draws,
-           "plants": [{"plant": x["plant"], "zone": x["zone"], "net_mw_total": x["net_mw_total"],
-                       **({"extra_supply_ptdf": x["extra_supply_ptdf"]} if "extra_supply_ptdf" in x else {})} for x in plants],
-           **({"zone": plants[0]["zone"], "net_mw_total": plants[0]["net_mw_total"],
-               "source": plants[0]["source"]} if key == "barseback" else {}),
+           "plants": [{"plant": x["plant"], "zone": x["zone"], "net_mw_total": x["net_mw_total"]} for x in plants],
            "mean_price_se4_median": mp,
            "daily_max": {"p50": p50, "se3_p50": s3,
                          "mean_p50": {k: r(mean(p50[k]), 1) for k in K},
@@ -472,7 +471,7 @@ def build_household(sim: dict, mm: dict) -> dict:
         die(f"{wm}: EUR/SEK differs from {w}")
     cost_kr = {k: rnd(c, KR_STEP) for k, c in cost.items()}
     scen = {}
-    for key in SCEN_RUNS:
+    for key in SCENARIOS:
         if key not in sim:
             continue
         # step 16/17: the bill with the plant(s); the saving is against the actual bill
@@ -678,35 +677,22 @@ def build_nuclear_se3(period: dict) -> dict:
             "installed_url": cap["url"]}
 
 
-def build_barseback_facts() -> dict:
-    """Step 16: Barsebäck 1 and 2 for the method paragraph (IAEA PRIS, SSM; hand-entered,
-    sourced, in data/market/barseback.json)."""
-    return build_plant_facts(BARSEBACK, SCEN_ZONE["barseback"], (400, 800), dt.date(2010, 1, 1))
+def https_sources(srcs, w: str) -> list[dict]:
+    if not srcs or any(not str(x.get("url", "")).startswith("https://") for x in srcs):
+        die(f"{w}: every source needs an https URL")
+    return [{"source": x["source"], "url": x["url"]} for x in srcs]
 
 
-def build_ringhals_facts() -> dict:
-    """Step 17: Ringhals 1 and 2 for the method paragraph (IAEA PRIS; hand-entered, sourced, in
-    data/market/ringhals12.json), with their place in the grid (`grid`)."""
-    out = build_plant_facts(RINGHALS, SCEN_ZONE["ringhals"], (700, 1000), dt.date(2021, 1, 1))
-    w = "data/market/ringhals12.json"
-    g = req(json.loads(RINGHALS.read_text()), "grid", src=w)
-    xp = req(g, "extra_supply_ptdf", src=w)
-    if not xp or any(not str(req(x, "cnec", src=w)).strip() or req(x, "like_zone", src=w) not in ("SE3", "SE4")
-                     for x in xp):
-        die(f"{w}: grid.extra_supply_ptdf needs CNEC names and a like_zone SE3/SE4")
-    if not req(g, "sources", src=w) or any(not str(x.get("url", "")).startswith("https://") for x in g["sources"]):
-        die(f"{w}: every grid source needs an https URL")
-    out["grid"] = {"extra_supply_ptdf": [{"cnec": x["cnec"], "like_zone": x["like_zone"]} for x in xp],
-                   "n_cnecs": len(xp), "like_zone": xp[0]["like_zone"],
-                   "sources": [{"source": x["source"], "url": x["url"]} for x in g["sources"]]}
-    return out
-
-
-def build_plant_facts(path: Path, zone: str, mw_range: tuple, shut_before: dt.date) -> dict:
+def build_plant_facts(plant: str) -> dict:
+    """Steps 16/17: a closed plant the page can switch back on (Barsebäck 1-2, Ringhals 1-2), for
+    the method paragraph (IAEA PRIS, SSM; hand-entered, sourced, in data/market/<plant>.json),
+    with its place in the grid when the file has a `grid` (Ringhals)."""
+    path, mw_range, shut_before = PLANTS[plant]
     w = str(path.relative_to(ROOT))
     bb = json.loads(path.read_text())
-    if req(bb, "zone", src=w) != zone:
-        die(f"{w}: zone {bb['zone']!r} is not {zone}")
+    zone = req(bb, "zone", src=w)
+    if zone not in ("SE3", "SE4"):
+        die(f"{w}: zone {zone!r} is not SE3 or SE4")
     total, units = req(bb, "net_mw_total", src=w), req(bb, "units", src=w)
     if not isinstance(units, list) or len(units) != 2:
         die(f"{w}: expected two units")
@@ -726,11 +712,17 @@ def build_plant_facts(path: Path, zone: str, mw_range: tuple, shut_before: dt.da
                           "shutdown_year": c1.year, "commercial_operation_year": c0.year})
     if sum(u["net_mw"] for u in units) != total:
         die(f"{w}: units do not add up to net_mw_total {total}")
-    srcs = req(bb, "sources", src=w)
-    if not srcs or any(not str(x.get("url", "")).startswith("https://") for x in srcs):
-        die(f"{w}: every source needs an https URL")
-    return {"zone": zone, "net_mw_total": total, "units": out_units, "source": w,
-            "sources": [{"source": x["source"], "url": x["url"]} for x in srcs]}
+    out = {"zone": zone, "net_mw_total": total, "units": out_units, "source": w,
+           "sources": https_sources(req(bb, "sources", src=w), w)}
+    if "grid" in bb:
+        g = bb["grid"]
+        xp = req(g, "extra_supply_ptdf", src=w)
+        if not xp or any(not str(req(x, "cnec", src=w)).strip() or req(x, "like_zone", src=w) not in ("SE3", "SE4")
+                         for x in xp):
+            die(f"{w}: grid.extra_supply_ptdf needs CNEC names and a like_zone SE3/SE4")
+        out["grid"] = {"extra_supply_ptdf": [{"cnec": x["cnec"], "like_zone": x["like_zone"]} for x in xp],
+                       "sources": https_sources(req(g, "sources", src=w), f"{w} grid")}
+    return out
 
 
 # ---- parks.json ---------------------------------------------------------------------------
@@ -980,10 +972,10 @@ def write_downloads(sim: dict, mm: dict, household: dict, parks: dict) -> None:
                             "mean_price_se3_median_eur_mwh", "mean_daily_max_se4_p50_eur_mwh",
                             "mean_daily_max_se3_p50_eur_mwh")),
                         round(b["nov_bill_sek_median"], 2)])
-        for key in (k_ for k_ in SCEN_RUNS if k_ in mm):   # step 16/17: the toggles' runs
+        for key in (k_ for k_ in SCENARIOS if k_ in mm):   # step 16/17: the toggles' runs
             for k in K:
                 b = mm[key]["by_pct"][k]
-                w.writerow(["micro-Euphemia", SCEN_RUNS[key], int(k), bp[k]["n_parks"],
+                w.writerow(["micro-Euphemia", mm[key]["run"], int(k), bp[k]["n_parks"],
                             *(round(b[c], 4) for c in (
                                 "n_parks_se3_mean", "n_parks_se4_mean", "built_gw_se3_mean",
                                 "built_gw_se4_mean", "mean_price_se4_eur_mwh",
@@ -993,7 +985,7 @@ def write_downloads(sim: dict, mm: dict, household: dict, parks: dict) -> None:
                             round(b["nov_bill_sek_median"], 2)])
     dm = mm["daily_max"]
     # step 16/17: each toggle run's p50 series as extra columns, only when its block exists
-    sdm = {key: mm[key]["daily_max"] for key in SCEN_RUNS if key in mm}
+    sdm = {key: mm[key]["daily_max"] for key in SCENARIOS if key in mm}
     with (d / "daily-max.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["pct", "day_local", "price_se4_actual_max_eur_mwh",
@@ -1041,17 +1033,17 @@ def main() -> None:
         warn(f"market ({market['period']['n_qh']} QH) and the model ({sim['period']['n_qh']} QH) "
              "cover different periods")
     market["nuclear_se3"] = build_nuclear_se3(sim["period"])
-    market["barseback"] = build_barseback_facts()
-    market["ringhals"] = build_ringhals_facts()
+    for plant in PLANTS:
+        market[plant] = build_plant_facts(plant)
     ef = build_energiforsk(mm, sim)
     if ef:
         sim["energiforsk"] = ef
-    for key in (k_ for k_ in SCEN_RUNS if k_ in sim):
+    # the grid placement is checked by sim-mm-site (the run's params against the plant files)
+    for key in (k_ for k_ in SCENARIOS if k_ in sim):
         for x in sim[key]["plants"]:
             f = market[x["plant"]]
-            if (x["net_mw_total"], x["zone"]) != (f["net_mw_total"], f["zone"]) or \
-                    x.get("extra_supply_ptdf", f.get("grid", {}).get("extra_supply_ptdf")) != f.get("grid", {}).get("extra_supply_ptdf"):
-                die(f"data/sim-mm-site/site.json {key} and {f['source']} differ in MW, zone or grid")
+            if (x["net_mw_total"], x["zone"]) != (f["net_mw_total"], f["zone"]):
+                die(f"data/sim-mm-site/site.json {key} and {f['source']} differ in MW or zone")
     parks, park_inputs = build_parks(mm, repo_url)
     t = parks["totals"]
     b = sim["build"]

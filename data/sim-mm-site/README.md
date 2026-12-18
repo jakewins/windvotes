@@ -83,7 +83,9 @@ Inputs (read only): `data/sim-mm/summary.pqt` and `daily_max.pqt` (rows `run ==
 - `ringhals`, `barseback_ringhals` (optional; step 17, the page's Ringhals toggle alone and with
   Barsebäck; runs `central_combined_ringhals` / `central_combined_barseback_ringhals`): the same
   shape as `barseback`, plus `k_draws` and `plants` (per plant `plant`, `zone`, `net_mw_total`,
-  `source`, and for Ringhals `extra_supply_ptdf`); every scenario block now has these two. A run
+  `source`); every scenario block now has these two (a site.json written before step 17 has
+  the Barsebäck plant's `zone`, `net_mw_total`, `source` at the top instead, which
+  tools/export-site-data still reads). A run
   with fewer draws than `central_combined` uses its first `k_draws` build orders: the build-order
   means and the "at or below `central_combined`" check then apply at pct 0 only (other pcts are
   medians over other draws).

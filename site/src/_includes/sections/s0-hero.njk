@@ -15,13 +15,12 @@
       <div class="ticks" aria-hidden="true">{% for p in [0, 25, 50, 75, 100] %}<span>{% num "sim#pct/" + p, "pctpt" %}</span>{% endfor %}</div>
       {#- Step 16 (lead 2026-12-17): "what if Barsebäck were still running", only when the data
           have the run (sim.barseback); the prerender is OFF. #}
-      {%- if d.sim.barseback %}
+      {#- Steps 16/17: the plant switches (`toggles`: eleventy.config.js, from core.js usablePlants),
+          each only when the data have every scenario it can lead to; the prerender is OFF. #}
+      {%- if "barseback" in toggles %}
       <p class="toggle"><input id="bb" type="checkbox" role="switch" autocomplete="off" disabled aria-controls="reactive daily-box daily-table"> <label for="bb">{{ str.barseback_toggle }}</label></p>
       {%- endif %}
-      {#- Step 17: "what if Ringhals 1-2 were still running" (placed in the grid, data/market/ringhals12.json),
-          only when the data have its runs (sim.ringhals, and with Barsebäck also
-          sim.barseback_ringhals for both switches on); the prerender is OFF. #}
-      {%- if d.sim.ringhals and (d.sim.barseback_ringhals or not d.sim.barseback) %}
+      {%- if "ringhals" in toggles %}
       <p class="toggle"><input id="rh" type="checkbox" role="switch" autocomplete="off" disabled aria-controls="reactive daily-box daily-table"> <label for="rh">{{ str.ringhals_toggle }}</label></p>
       {%- endif %}
     </div>
