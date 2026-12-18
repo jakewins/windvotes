@@ -129,11 +129,24 @@ if (/data-k="sim#(variants|hero_central|method_compare|beta_sensitivity|observed
     if (!/type="checkbox"/.test(inp) || !/role="switch"/.test(inp) || /\schecked\b/.test(inp) || !/\sdisabled\b/.test(inp)) fail(`the Barsebäck toggle is not an unchecked switch, disabled until the data load: ${inp}`);
     if (!/<label for="bb">Om Barsebäck hade varit igång<\/label>/.test(block)) fail("the Barsebäck toggle lacks its visible label");
     if (!billHero.includes('data-kt="household#{S}electricity_cost_kr/{P}"') || !detail.includes('data-kt="household#{S}saving_kr/{P}"')) fail("the bill does not follow the toggle");
-    if (!phrases.length || phrases.some((m) => m[1] !== "barseback/" || !m[2])) fail("scenario phrases are missing or not hidden in the prerender");
+    if (!phrases.some((m) => m[1] === "barseback/") || phrases.some((m) => !sim[m[1].replace(/\/$/, "")] || !m[2])) fail("scenario phrases are missing, for a scenario without data, or not hidden in the prerender");
     if (!/<strong>Barsebäck\.<\/strong>[^<]*<span data-k="sim#pct\/0"[\s\S]*?<span data-k="market#barseback\/net_mw_total"/.test(method)) fail("method lacks the Barsebäck paragraph with its MW");
     for (const i of [0, 1]) for (const k of ["commercial_operation_year", "shutdown_year"]) if (!method.includes(`data-k="market#barseback/units/${i}/${k}"`)) fail(`method lacks Barsebäck ${i + 1}'s ${k}`);
   } else {
-    if (/id="bb"|Barsebäck/.test(html) || phrases.length) fail("the page mentions Barsebäck or carries scenario phrases, but sim.json has no barseback block");
+    if (/id="bb"|Barsebäck/.test(html) || phrases.some((m) => /barseback/.test(m[1]))) fail("the page mentions Barsebäck or carries its scenario phrases, but sim.json has no barseback block");
+  }
+  // step 17: the Ringhals 1-2 toggle, the same way (with Barsebäck it needs the both-on block too)
+  if (sim.ringhals && (sim.barseback_ringhals || !sim.barseback)) {
+    const inp = (block.match(/<input id="rh"[^>]*>/) || [""])[0];
+    if (!inp) fail("the Ringhals toggle is not inside the slider's js-only block");
+    if (!/type="checkbox"/.test(inp) || !/role="switch"/.test(inp) || /\schecked\b/.test(inp) || !/\sdisabled\b/.test(inp)) fail(`the Ringhals toggle is not an unchecked switch, disabled until the data load: ${inp}`);
+    if (!/<label for="rh">Om Ringhals 1 och 2 hade varit igång<\/label>/.test(block)) fail("the Ringhals toggle lacks its visible label");
+    if (!phrases.some((m) => m[1] === "ringhals/") || phrases.some((m) => !m[2])) fail("Ringhals scenario phrases are missing or not hidden in the prerender");
+    if (!/<strong>Ringhals 1 och 2\.<\/strong>[\s\S]*?<span data-k="market#ringhals\/net_mw_total"/.test(method)) fail("method lacks the Ringhals paragraph with its MW");
+    for (const i of [0, 1]) for (const k of ["commercial_operation_year", "shutdown_year"]) if (!method.includes(`data-k="market#ringhals/units/${i}/${k}"`)) fail(`method lacks Ringhals ${i + 1}'s ${k}`);
+    if (/GRID_TODO/.test(method)) fail("the Ringhals method paragraph still has a placeholder");
+  } else {
+    if (/id="rh"|Ringhals 1 och 2/.test(html) || phrases.some((m) => /ringhals/.test(m[1]))) fail("the page mentions Ringhals 1-2 or carries its scenario phrases, but sim.json has no usable ringhals block");
   } }
 
 // parks table: all rows present in the HTML (hidden only by JS-dependent CSS)

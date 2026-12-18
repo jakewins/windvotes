@@ -61,6 +61,15 @@ observed point (added wind = 0) is reproduced exactly: net positions, hub flows,
   Used for Barsebäck 1+2 (1 200 MW net, `data/market/barseback.json`; sim-mm run
   `central_combined_barseback`). Default `()`: the LP is unchanged (batch output bit-identical to
   the previous commit on a 650-point sample). Tests: `test_extra_supply_*`, batch spec `barseback`.
+- **Where an extra block sits in the grid** (`ModelParams.extra_supply_ptdf`, CLI
+  `--param "extra_supply_ptdf=NAME@ZONE[;…]"`; step 17, Ringhals 1–2): on every FB row whose CNEC
+  name is listed, each `extra_supply` block's column gets the entry PTDF[ZONE] − PTDF[its zone],
+  so its output loads that CNEC like an injection in ZONE while the market still clears it in its
+  own zone. Exact in the LP (it follows the block's dispatch, also when it backs down at the floor);
+  added wind keeps the zonal PTDF. Off by default and an identity when the block's zone is ZONE.
+  Tests: `test_extra_supply_ptdf_*`. Under flow-based coupling single QHs can move either way
+  (on a 102-QH November sample with Ringhals 1–2 at SE4's PTDF on the two Snitt 3 CNECs: SE4 −7.5
+  EUR/MWh on average, 49 QHs lower and 14 higher by more than 0.5).
 - **Neighbours.** Every other Nordic zone, and one node per external zone (DE-LU, NL, PL, LT, EE),
   answers two-sidedly around its dual-consistent price. Elasticity is in MW per €/MWh, by group,
   scaled by zone depth. These are **assumptions consistent with the data, not estimates**:

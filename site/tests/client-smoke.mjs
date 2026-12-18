@@ -27,10 +27,16 @@ if (cfg.state.P === undefined) errors.push("page-cfg state lacks P");
 if (cfg.state.S !== "") errors.push("page-cfg state S is not the wind-only scenario");
 // step 16: the toggle is on the page exactly when the data have the run (main.js also hides it
 // if the fetched data lack it)
-const hasBB = Boolean(sim.barseback && household.barseback);
+// step 17: likewise the Ringhals 1-2 toggle (and, with Barsebäck, the both-on block)
+const blk = (S) => (S ? sim[S.slice(0, -1)] : sim);
+const hasS = (k) => Boolean(sim[k] && household[k]);
+const hasBB = hasS("barseback");
+const hasRH = hasS("ringhals") && (hasS("barseback_ringhals") || !sim.barseback);
 if (/id="bb"/.test(html) !== hasBB) errors.push(`Barsebäck toggle ${hasBB ? "missing" : "shown without the run's data"}`);
-const scenarios = hasBB ? ["", "barseback/"] : [""];
+if (/id="rh"/.test(html) !== hasRH) errors.push(`Ringhals toggle ${hasRH ? "missing" : "shown without the runs' data"}`);
+const scenarios = ["", ...["barseback", "ringhals", "barseback_ringhals"].filter(hasS).map((k) => k + "/")];
 for (const m of html.matchAll(/data-show-s="([^"]*)"/g)) if (!scenarios.includes(m[1])) errors.push(`scenario phrase for unknown scenario "${m[1]}"`);
+for (const S of scenarios.slice(1)) if (!cfg.labels.sc || !cfg.labels.sc[S]) errors.push(`page-cfg labels lack the chart phrase for ${S}`);
 if (hasBB && !cfg.labels.bb) errors.push("page-cfg labels lack the Barsebäck chart phrase");
 // step 15E: the slider moves on the model's grid (sim.pct_grid, steps of 5)
 if (!html.includes(`step="${sim.pct_step}"`)) errors.push(`slider step is not ${sim.pct_step}`);
@@ -48,9 +54,9 @@ for (const P of sim.pct_grid) {
       if ((svg.match(/<rect class="bar"/g) || []).length !== D) throw new Error(`not ${D} bars at width ${w}`);
       if (!new RegExp(`width="${Math.max(280, w)}"`).test(svg)) throw new Error(`svg is not ${w} px wide`);
       // the bar heights come from the scenario's block; the axis does not jump on the toggle
-      const want = (S ? sim.barseback : sim).daily_max.p50[P];
-      if (S && !svg.includes(cfg.labels.bb)) throw new Error("chart description does not name the Barsebäck scenario");
-      if (!S && cfg.labels.bb && svg.includes(cfg.labels.bb)) throw new Error("wind-only chart names Barsebäck");
+      const want = blk(S).daily_max.p50[P];
+      if (S && !svg.includes(cfg.labels.sc[S])) throw new Error(`chart description does not name the scenario ${S}`);
+      if (!S && Object.values(cfg.labels.sc || {}).some((x) => x && svg.includes(x))) throw new Error("wind-only chart names a plant");
       if (want.length !== D) throw new Error("scenario block is not one value per day");
       if (S) {
         const ticks = (s) => [...s.matchAll(/<text class="tick"[^>]*>([^<]*)</g)].map((m) => m[1]).join("|");
@@ -61,10 +67,12 @@ for (const P of sim.pct_grid) {
     }
     if (S) {
       const bill = (pre) => resolve(data, fillKey(`household#${pre}electricity_cost_kr/{P}`, state));
-      if (!(bill("{S}") <= bill(""))) throw new Error(`bill with Barsebäck ${bill("{S}")} kr is above the wind-only ${bill("")} kr`);
-      if (resolve(data, fillKey("household#{S}saving_kr/{P}", state)) !== household.electricity_cost_kr[0] - bill("{S}")) throw new Error("Barsebäck saving is not against the actual bill");
+      // a scenario with fewer draws than the page's run (step 17) may sit above wind-only at pct > 0
+      const sameK = (blk(S).k_draws ?? sim.k_draws) === sim.k_draws;
+      if ((sameK || P === 0) && !(bill("{S}") <= bill(""))) throw new Error(`bill with ${S} ${bill("{S}")} kr is above the wind-only ${bill("")} kr`);
+      if (resolve(data, fillKey("household#{S}saving_kr/{P}", state)) !== household.electricity_cost_kr[0] - bill("{S}")) throw new Error(`${S} saving is not against the actual bill`);
     }
-    const m = (S ? sim.barseback : sim).daily_max.mean_p50[P];
+    const m = blk(S).daily_max.mean_p50[P];
     if (!S && m > prevMean) throw new Error("mean daily max rises with pct");
     prevMean = m;
   } catch (e) { errors.push(`S="${S}" P=${P}: ${e.message}`); }

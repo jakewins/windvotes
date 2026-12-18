@@ -474,6 +474,14 @@
  "barseback": {
   "run": "central_combined_barseback",
   "anchor": "central_combined",
+  "k_draws": 100,
+  "plants": [
+   {
+    "plant": "barseback",
+    "zone": "SE4",
+    "net_mw_total": 1200
+   }
+  ],
   "zone": "SE4",
   "net_mw_total": 1200,
   "source": "data/market/barseback.json",

@@ -23,6 +23,7 @@ WORK = OUT / "work"
 SE3_PRODUCTION = ROOT / "data" / "vetoed-production-se3.pqt"
 SE3_PARKS_CSV = ROOT / "data" / "vetoed-production-se3-parks.csv"
 BARSEBACK = ROOT / "data" / "market" / "barseback.json"
+RINGHALS = ROOT / "data" / "market" / "ringhals12.json"
 # Energiforsk/Profu comparison (research/review-energiforsk.md): generic SE4 offshore wind on the
 # observed DK2 offshore profile, as Profu's report 2026:1213 (Tabell 1, fn 13)
 DK_PQT = ROOT / "data" / "market" / "dk.pqt"
@@ -62,6 +63,30 @@ def barseback_param() -> str:
     return f"extra_supply=SE4:{mw:g}:{FLOOR_EUR_MWH:g}"
 
 
+def ringhals_grid_param() -> str:
+    """Where Ringhals 1-2 sit in the grid: on the CNECs in data/market/ringhals12.json
+    `grid.extra_supply_ptdf` their output loads the line like an injection in the named zone (SE4's
+    side of Snitt 3), not like the SE3 average (sourced there)."""
+    g = json.loads(RINGHALS.read_text())["grid"]["extra_supply_ptdf"]
+    return "extra_supply_ptdf=" + ";".join(f"{x['cnec']}@{x['like_zone']}" for x in g)
+
+
+def plants_params(*plants: str) -> tuple[str, ...]:
+    """Closed reactors back at full net output in every QH, bid at the 15B price-taking floor:
+    "barseback" (SE4, data/market/barseback.json) and/or "ringhals" (Ringhals 1-2, SE3, with their place in
+    the grid, data/market/ringhals12.json)."""
+    blocks, extra = [], []
+    for pl_ in plants:
+        if pl_ == "barseback":
+            blocks.append(f"SE4:{json.loads(BARSEBACK.read_text())['net_mw_total']:g}:{FLOOR_EUR_MWH:g}")
+        elif pl_ == "ringhals":
+            blocks.append(f"SE3:{json.loads(RINGHALS.read_text())['net_mw_total']:g}:{FLOOR_EUR_MWH:g}")
+            extra.append(ringhals_grid_param())
+        else:
+            raise ValueError(pl_)
+    return ("extra_supply=" + ";".join(blocks), *extra)
+
+
 PCTS_MAIN = tuple(range(0, 101, 5))
 PCTS_BAND = (0, 10, 25, 50, 75, 100)
 RUNS = {r.name: r for r in [
@@ -69,6 +94,15 @@ RUNS = {r.name: r for r in [
         note="central: SE3+SE4 counted parks, one nested build order over both"),
     Run("central_combined_barseback", "combined", 50, PCTS_MAIN, (barseback_param(),),
         note="central_combined's build orders plus Barsebäck 1+2 at full net output (page toggle)",
+        anchor="central_combined"),
+    # step 17: Ringhals 1-2 back (with their place in the grid), alone and with Barsebäck;
+    # K = 20 (a first look; the page's runs use 100): the first 20 of central_combined's orders
+    Run("central_combined_ringhals", "combined", 20, PCTS_MAIN, plants_params("ringhals"),
+        note="central_combined's first 20 build orders plus Ringhals 1+2 at full net output, on "
+             "SE4's side of Snitt 3 (page toggle)", anchor="central_combined"),
+    Run("central_combined_barseback_ringhals", "combined", 20, PCTS_MAIN,
+        plants_params("barseback", "ringhals"),
+        note="as central_combined_ringhals plus Barsebäck 1+2 (page toggle, both on)",
         anchor="central_combined"),
     Run("central_se4_only", "se4_only", 50, PCTS_MAIN,
         note="SE4 parks only, the first K of data/sim's own build orders (beta-model draws)"),

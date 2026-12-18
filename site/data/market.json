@@ -61,5 +61,76 @@
     "url": "https://lagen.nu/dom/ra/2005/not/16"
    }
   ]
+ },
+ "ringhals": {
+  "zone": "SE3",
+  "net_mw_total": 1733,
+  "units": [
+   {
+    "name": "Ringhals 1",
+    "net_mw": 881,
+    "shutdown": "2020-12-31",
+    "shutdown_year": 2020,
+    "commercial_operation_year": 1976
+   },
+   {
+    "name": "Ringhals 2",
+    "net_mw": 852,
+    "shutdown": "2019-12-31",
+    "shutdown_year": 2019,
+    "commercial_operation_year": 1975
+   }
+  ],
+  "source": "data/market/ringhals12.json",
+  "sources": [
+   {
+    "source": "IAEA PRIS (PRIS Analytics), reactors RINGHALS-1 (id 536) and RINGHALS-2 (id 537): netElectricalCapacity 881 / 852, grossElectricalCapacity 910 / 963, commercialDate, shutdownDate",
+    "url": "https://pris-stats.iaea.org/reactor/reactors-by-code/SE"
+   }
+  ],
+  "grid": {
+   "extra_supply_ptdf": [
+    {
+     "cnec": "SVK_SNITT_3 (ÖST>VÄST)",
+     "like_zone": "SE4"
+    },
+    {
+     "cnec": "SVK_SNITT_3 (SE3)",
+     "like_zone": "SE4"
+    }
+   ],
+   "n_cnecs": 2,
+   "like_zone": "SE4",
+   "sources": [
+    {
+     "source": "Svenska kraftnät, Nätutvecklingsplan 2026-2035, fn 20: \"Snitt 3 går genom SE3 och används internt inom Svenska kraftnät för att övervaka det öst–västliga flödet.\"",
+     "url": "https://www.svk.se/4977e3/siteassets/om-oss/rapporter/natutvecklingsplanen-2026-2035/svk_natutveckling_nup_2026-2035.pdf"
+    },
+    {
+     "source": "Svenska kraftnät, Systemutvecklingsplan 2022-2031, p. 101: \"Orsaken till dessa flödesförändringar är flera, stängningen av kärnkraftreaktorerna Ringhals 1 och 2, nya likströmsförbindelser…\"",
+     "url": "https://www.svk.se/4ab626/siteassets/om-oss/rapporter/systemutvecklingsplanen/svk_systemutvecklingsplan_2022-2031.pdf"
+    },
+    {
+     "source": "Svenska kraftnät, Frågor och svar om elområden (2026): \"snitt 3 representerar ledningar som vi ser är återkommande gränssättande för handeln vid öst-västligt flöde.\"",
+     "url": "https://www.svk.se/aktorsportalen/fragor--svar/fragor-och-svar-om-elomraden/fragor-och-svar/motsvarar-snitt-3-i-alternativ-3-den-cnec-i-den-flodebaserade-domanen-som-ofta-ar-begransande-i-se3/"
+    },
+    {
+     "source": "Riksrevisionen, RiR 2023:15, pp. 28 and 129",
+     "url": "https://www.riksrevisionen.se/download/18.2008b69c18bd0f6ed3f27b3e/1694973587495/RiR_2023_15_webb.pdf"
+    },
+    {
+     "source": "Energiforsk rapport 2022:845 (Ea Energy Analyses): \"As rough estimate it has been assumed that the closure of R1&2 has decreased the capacity on Snitt 2 … by around 500 MW and the capacity on Snitt 4 by 900 MW\"",
+     "url": "https://energiforsk.se/media/30978/energiforsk-rapport-2022-845-impact-on-electricity-prices-of-added-generation-in-southern-sweden.pdf"
+    },
+    {
+     "source": "Svenska kraftnät, Systemutvecklingsplan 2022-2031, section 11.4.9",
+     "url": "https://www.svk.se/4ab626/siteassets/om-oss/rapporter/systemutvecklingsplanen/svk_systemutvecklingsplan_2022-2031.pdf"
+    },
+    {
+     "source": "Ei, beslut 2021-102881 (2022-04-21), p. 3",
+     "url": "https://ei.se/download/18.178e4b3818afe5c18ee1248/1696501382987/Ei-Beslut-2021-102881.pdf"
+    }
+   ]
+  }
  }
 }

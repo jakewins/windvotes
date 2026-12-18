@@ -18,6 +18,12 @@
       {%- if d.sim.barseback %}
       <p class="toggle"><input id="bb" type="checkbox" role="switch" autocomplete="off" disabled aria-controls="reactive daily-box daily-table"> <label for="bb">{{ str.barseback_toggle }}</label></p>
       {%- endif %}
+      {#- Step 17: "what if Ringhals 1-2 were still running" (placed in the grid, data/market/ringhals12.json),
+          only when the data have its runs (sim.ringhals, and with Barsebäck also
+          sim.barseback_ringhals for both switches on); the prerender is OFF. #}
+      {%- if d.sim.ringhals and (d.sim.barseback_ringhals or not d.sim.barseback) %}
+      <p class="toggle"><input id="rh" type="checkbox" role="switch" autocomplete="off" disabled aria-controls="reactive daily-box daily-table"> <label for="rh">{{ str.ringhals_toggle }}</label></p>
+      {%- endif %}
     </div>
     <p class="no-js-only">{{ "bill_nojs" | t | safe }}</p>
     <p class="bill-detail">{{ "bill_detail" | t | safe }}</p>

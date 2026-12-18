@@ -80,6 +80,13 @@ Inputs (read only): `data/sim-mm/summary.pqt` and `daily_max.pqt` (rows `run ==
   The script stops unless the run has the same pct grid, `k_draws` and build orders (parks, GW,
   added MW per pct) as `central_combined` and its mean SE4 is at or below `central_combined`'s at
   every pct. The refuser table stays wind-only.
+- `ringhals`, `barseback_ringhals` (optional; step 17, the page's Ringhals toggle alone and with
+  Barsebäck; runs `central_combined_ringhals` / `central_combined_barseback_ringhals`): the same
+  shape as `barseback`, plus `k_draws` and `plants` (per plant `plant`, `zone`, `net_mw_total`,
+  `source`, and for Ringhals `extra_supply_ptdf`); every scenario block now has these two. A run
+  with fewer draws than `central_combined` uses its first `k_draws` build orders: the build-order
+  means and the "at or below `central_combined`" check then apply at pct 0 only (other pcts are
+  medians over other draws).
 - `daily_max`: `tz`, `statistic`, `days` (ISO local dates, 64), `n_qh` (QH used per day),
   `actual_se4`, `actual_se3`, and dicts keyed by pct string of per-day lists: `p50_se4`,
   `p50_se3`, `p5_se4`, `p95_se4`.

@@ -1,8 +1,8 @@
 // Client: slider, chart re-render at real width, parks table.
 // The page is fully prerendered; this only makes it interactive. One model (step 15E:
 // micro-Euphemia), so the slider (P, % of all refused parks in SE3 and SE4, on sim.pct_grid) and
-// the Barsebäck toggle (S, step 16: "" or "barseback/", only when sim.json has `barseback`) are
-// the reader state.
+// the plant toggles (S, steps 16/17: "", "barseback/", "ringhals/" or "barseback_ringhals/", each
+// only when sim.json has that block) are the reader state.
 import { resolve, fillKey, format, priceFactorOf } from "./core.js";
 import { dailyChart } from "./charts/daily.js";
 
@@ -75,19 +75,30 @@ async function initSlider() {
     return g.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a), g[0]);
   };
   slider.addEventListener("input", () => { state.P = snap(Number(slider.value)); update(); });
-  // step 16: the Barsebäck toggle; the prerender is the OFF state
-  const bb = document.getElementById("bb");
-  if (bb) {
-    if (!data.sim.barseback || !data.household.barseback) {
-      bb.closest(".toggle").hidden = true;
-    } else {
-      // prerendered disabled (OFF) until the data are here; a restored checked state is honoured
-      const onToggle = () => { state.S = bb.checked ? "barseback/" : ""; update(); };
-      bb.addEventListener("change", onToggle);
-      bb.disabled = false;
-      if (bb.checked) onToggle();
+  // step 16/17: the plant toggles (Barsebäck, Ringhals 1-2); the prerender is the OFF state.
+  // S is the scenario key of the switches that are on ("barseback_ringhals/" for both); a
+  // switch is usable only when every scenario it can lead to is in the data
+  const sw = [["bb", "barseback"], ["rh", "ringhals"]]
+    .map(([id, plant]) => [document.getElementById(id), plant]).filter(([el]) => el);
+  const keyOf = (plants) => (plants.length ? plants.join("_") + "/" : "");
+  const has = (S) => !S || Boolean(data.sim[S.slice(0, -1)] && data.household[S.slice(0, -1)]);
+  const reachable = (plant) => sw.every(([, other]) => other === plant
+    || (has(keyOf([plant])) && has(keyOf(sw.map(([, p]) => p).filter((p) => p === plant || p === other)))));
+  const onToggle = () => {
+    state.S = keyOf(sw.filter(([el]) => el.checked && !el.disabled).map(([, plant]) => plant));
+    update();
+  };
+  for (const [el, plant] of sw) {
+    if (!reachable(plant)) {
+      el.closest(".toggle").hidden = true;
+      el.checked = false;
+      continue;
     }
+    // prerendered disabled (OFF) until the data are here; a restored checked state is honoured
+    el.addEventListener("change", onToggle);
+    el.disabled = false;
   }
+  if (sw.some(([el]) => el.checked && !el.disabled)) onToggle();
   // re-render at the container width (plan H6)
   let t = 0;
   new ResizeObserver(() => { clearTimeout(t); t = setTimeout(renderChart, 150); })

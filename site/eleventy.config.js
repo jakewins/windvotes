@@ -34,13 +34,15 @@ export function initialState(sim) {
 }
 
 export function dailyLabels(str) {
-  return { title: str.daily_title, y: str.daily_y, desc: str.daily_desc, bar: str.daily_bar, th: str.daily_th, bb: str.daily_bb };
+  return { title: str.daily_title, y: str.daily_y, desc: str.daily_desc, bar: str.daily_bar, th: str.daily_th, bb: str.daily_bb,
+    sc: { "barseback/": str.daily_bb, "ringhals/": str.daily_rh, "barseback_ringhals/": str.daily_bbrh } };
 }
 
 // scenario phrases (<span data-show-s="barseback/" hidden>…</span> in copy) are dropped when the
-// data have no Barsebäck block, so the page carries no toggle text at all
+// data have no block for their scenario, so the page carries no text for a missing toggle
 export function dropScenarioPhrases(html, data) {
-  return data.sim.barseback ? html : html.replace(/<span data-show-s="[^"]*" hidden[^>]*>[^<]*<\/span>/g, "");
+  return html.replace(/<span data-show-s="([^"]*)" hidden[^>]*>[^<]*<\/span>/g,
+    (m, S) => (data.sim[S.replace(/\/$/, "")] ? m : ""));
 }
 
 export default function (eleventyConfig) {

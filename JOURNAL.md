@@ -2459,3 +2459,53 @@ NEEDS SIGN-OFF (16):
 - `sim-mm-site` was run without `--rerun`. site.json gains only `energiforsk`; provenance changed,
   and no other number changed.
 - `npm run build` and `npm test` pass.
+
+## 2026-12-18 — Step 17: Ringhals 1 and 2 toggle (contributed)
+
+- **Request.** A second page toggle, "Om Ringhals 1 och 2 hade varit igång", including what the
+  two reactors did for the grid limits. Few draws are enough for now.
+- **Plant.** `data/market/ringhals12.json`: 881 + 852 MW net (IAEA PRIS), SE3, a constant
+  1 733 MW block at −2 EUR/MWh in every QH, like Barsebäck.
+- **Grid, researched.**
+  - What does not apply:
+    - No primary source puts a MW figure on a limit that Ringhals 1–2 raised and that still binds.
+    - Energiforsk 2022:845's "about 900 MW on Snitt 4" is a stated rough assumption.
+    - `SVK_SNITT_4 (SE3>SE4)` binds in 3 of 6 116 QH this autumn. Svk: SE3–SE4 limits only bind at specific outages.
+    - The voltage support the reactors gave on the west coast has since been replaced: Stenkullen STATCOM (2021), shunt capacitors, SydVästlänken. Adding it to 2026's limits would double count.
+  - What does apply:
+    - Snitt 3, the east–west cut through SE3, is the CNEC that binds most. `SVK_SNITT_3 (ÖST>VÄST)`: 2 172 zero-margin QH.
+    - Svk, Ei, ACER and Riksrevisionen name the closure of Ringhals 1–2 as one cause of that flow.
+    - The cause is the location of production, not a lower limit.
+    - Svk's SE3 GSK gives nuclear no weight, so the zonal PTDF the model uses for added SE3 supply does not know where Ringhals is.
+  - Sources and quotes are in the data file.
+- **Model.**
+  - New `ModelParams.extra_supply_ptdf` ("NAME@ZONE"): on the named CNECs, an extra block's output loads the line with ZONE's PTDF.
+  - Ringhals lies south-west of Snitt 3, so ZONE is SE4 on both Snitt 3 CNECs. SE4's PTDF there is about −0.006; SE3's is about 0.39.
+  - It is exact in the LP and follows the block's dispatch. Off by default, so existing runs are unchanged apart from the code hash.
+  - Tests: `test_extra_supply_ptdf_*`. 96 pass.
+- **Runs.** `central_combined_ringhals` and `central_combined_barseback_ringhals`:
+  - Both anchored on `central_combined`, with `Run.k = 20`, the first 20 build orders.
+  - Because `model.py` changed, the code-hash guard needs `central_combined`, `central_combined_barseback`, the neighbour-band runs and `profu_se4_offshore` re-cleared too.
+  - The numbers in this repo are still the committed K = 100 ones. The two new runs are not in `site/data` yet, so the toggle stays hidden until they have been run.
+- **Preview (contributor's machine, K = 10 for all four runs, not committed).**
+
+  | | SE4 mean at 0 / 50 / 100 % (EUR/MWh) | Bill at 0 / 50 % (kr) |
+  |---|---|---|
+  | Wind only | 211 / 98 / 59 | 5 680 / 3 430 |
+  | + Barsebäck | 188 / 74 / 43 | 5 310 / 2 810 |
+  | + Ringhals 1–2 | 192 / 83 / 53 | 5 340 / 3 100 |
+  | + both | 158 / 61 / 37 | 4 700 / 2 460 |
+
+  - Ringhals alone gives −340 kr, close to Barsebäck's −370 kr. Together they give −980 kr, more than the sum.
+  - Placing Ringhals with SE4's PTDF on Snitt 3 lowers SE4 more than plain zonal SE3 supply. On a November sample, SE4 is 7.5 EUR/MWh lower on average.
+- **Flow-based side effect.**
+  - With Ringhals, a few single days have a higher SE4 maximum than wind-only: 12 Nov at 0 % is +4 EUR/MWh.
+  - This also happens with Ringhals as plain SE3 supply (19 QH that day), so it is the market coupling, not the placement.
+  - Export and check-numbers keep the strict daily check for SE4 plants only. For Ringhals it warns.
+- **Page.**
+  - Two switches. `S` is "", "barseback/", "ringhals/" or "barseback_ringhals/".
+  - A switch is shown only when every state it can lead to has data.
+  - Method paragraph "Ringhals 1 och 2." has the grid explanation in plain Swedish.
+  - `npm test` passes on the committed data and on the fixture with synthetic Ringhals blocks.
+  - On the preview data, check-numbers trips only on a wind-only daily rise at 90 % on 30 Oct, a K = 10 artefact. The committed K = 100 data pass.
+

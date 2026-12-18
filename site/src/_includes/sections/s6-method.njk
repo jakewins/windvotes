@@ -8,6 +8,9 @@
     {%- if d.sim.barseback %}
     <p>{{ "method_barseback" | t | safe }}</p>
     {%- endif %}
+    {%- if d.sim.ringhals %}
+    <p>{{ "method_ringhals" | t | safe }}</p>
+    {%- endif %}
     <h3>{{ str.caveats_h }}</h3>
     {%- for u in str.uncertainties %}
     <p>{{ u | tx | safe }}</p>

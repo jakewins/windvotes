@@ -35,7 +35,7 @@ function fill(tpl, vals) {
   return tpl.replace(/\{(\w+)\}/g, (_, k) => vals[k]);
 }
 
-// step 16: the scenario prefix S ("" or "barseback/") picks the block the bars and the SE3 line
+// step 16/17: the scenario prefix S ("" or "<block>/", e.g. "barseback/") picks the block the bars and the SE3 line
 // come from; days, the actual line and the axis (which covers both) stay sim.daily_max.
 export function scenarioDailyMax(sim, S = "") {
   if (!S) return sim.daily_max;
@@ -65,7 +65,7 @@ export function dailyChart(sim, opts) {
   const sx = (i) => M.left + i * bw;
   const sy = (v) => M.top + (1 - Math.max(0, v) / max) * h;
   const sc = scenarioDailyMax(sim, S);
-  const bb = S ? labels.bb : "";
+  const bb = S ? ((labels.sc && labels.sc[S]) || labels.bb) : "";
   const bars = sc.p50[pct];
   const se3 = sc.se3_p50[pct];
   if (!bars || !se3) throw new Error(`dailyChart: no data at pct ${pct} (grid ${Object.keys(sc.p50)})`);

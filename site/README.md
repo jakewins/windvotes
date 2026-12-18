@@ -68,6 +68,13 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
   client toggles `hidden`). The toggle, these phrases and the method paragraph "Barsebäck." are
   rendered only when `sim.json` has `barseback` (sim-mm run `central_combined_barseback`); the
   prerender is the OFF state. The y axis covers both states.
+- **Ringhals toggle (step 17).** A second switch, "Om Ringhals 1 och 2 hade varit igång". The
+  two switches make one `S`: `""`, `"barseback/"`, `"ringhals/"` or `"barseback_ringhals/"`
+  (both on), each a block in `sim.json` / `household.json`. A switch is rendered and enabled only
+  when every scenario it can lead to is in the data (Ringhals with Barsebäck on the page needs
+  `barseback_ringhals`). Copy phrases have one `<span data-show-s="…/" hidden>` per scenario,
+  dropped at build time when that block is missing. Method paragraph "Ringhals 1 och 2." The
+  chart phrase per scenario is `labels.sc` in page-cfg (`labels.bb` stays for Barsebäck).
 - **Vems nej?** (`s0b-refusers.njk`): for municipalities, courts and county boards, and the
   government, the number of parks (SE3 + SE4), GW and the change of the mean SE4 price vs the
   actual if all of that group's parks had been built (one micro-Euphemia run per group,
@@ -114,8 +121,9 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
     tests/client-smoke.mjs    every slider state 0..100 resolves and renders at 280–720 px, at
                               both toggle states when sim.json has `barseback` (bill with
                               Barsebäck <= wind-only, same y axis); else no toggle on the page
-    tests/barseback-fixture.mjs  until the real run exists: copies site/data to a temp dir, adds
-                              a synthetic barseback block (wind-only minus a constant), builds
+    tests/barseback-fixture.mjs  until the real runs exist: copies site/data to a temp dir, adds
+                              a synthetic block for each missing scenario (barseback, ringhals,
+                              barseback_ringhals; wind-only minus a constant), builds
                               into a temp dir (SITE_DATA_DIR / SITE_OUT_DIR, read by
                               eleventy.config.js and tests/paths.mjs) and runs the three tests
                               on it; site/data and _site are not touched (KEEP=1 keeps the

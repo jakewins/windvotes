@@ -141,6 +141,15 @@ and its anchor were cleared with the same code and with the params in `RUNS` (so
 `barseback.json` forces a re-run), and adds the anchor to a named run list. The β columns of the
 anchored run are NaN (β has no Barsebäck).
 
+**Ringhals runs (step 17, the page's Ringhals toggle).** `central_combined_ringhals` =
+`central_combined` plus Ringhals 1+2 as a constant SE3 supply block of 1 733 MW net in every QH,
+bid at −2 EUR/MWh, placed in the grid on SE4's side of Snitt 3
+(`--param extra_supply=SE3:1733:-2 --param "extra_supply_ptdf=SVK_SNITT_3 (ÖST>VÄST)@SE4;SVK_SNITT_3 (SE3)@SE4"`;
+`data/market/ringhals12.json`). `central_combined_barseback_ringhals` has both plants. Both are
+anchored on `central_combined` like the Barsebäck run. Their `Run.k` is 20 (the user's "a handful
+of runs"): `points` makes draw d's build order from the same seed for any K, so they use the first
+20 of `central_combined`'s orders; give them `--k 100` to match the page's run exactly.
+
 ## Files
 
 | file | content |

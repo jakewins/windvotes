@@ -22,6 +22,12 @@ OUT = ROOT / "data" / "sim-mm-site"
 WORK = OUT / "work"
 RUN = "central_combined"
 BARSEBACK_RUN = "central_combined_barseback"   # page toggle; optional (absent -> no toggle)
+# step 17: the page's scenario blocks (key -> run, plants); each optional (absent -> no block)
+SCENARIOS = {
+    "barseback": (BARSEBACK_RUN, ("barseback",)),
+    "ringhals": ("central_combined_ringhals", ("ringhals",)),
+    "barseback_ringhals": ("central_combined_barseback_ringhals", ("barseback", "ringhals")),
+}
 SE4_TOML = ROOT / "data" / "wind-parks"
 SE3_TOML = ROOT / "data" / "wind-parks-se3"
 PROFU_JSON = sm.OUT / "profu_se4_offshore.json"   # sim-mm compare; optional (Energiforsk comparison)
@@ -156,57 +162,84 @@ def run_refusers(pts: pl.DataFrame, rerun: bool) -> pl.DataFrame:
     return out
 
 
-def barseback_block(summ_all, dm_all, srow, days, keys, checks) -> dict | None:
-    """The Barsebäck toggle: BARSEBACK_RUN on the same build orders as RUN, anchored on RUN's pct 0
-    (the actual system), so pct 0 is Barsebäck alone. None if the run is not in summary.pqt."""
-    rb = sm.RUNS[BARSEBACK_RUN]
-    S = summ_all.filter(pl.col("run") == BARSEBACK_RUN).sort("pct")
+def plant_facts(plant: str) -> dict:
+    f = {"barseback": sm.BARSEBACK, "ringhals": sm.RINGHALS}[plant]
+    x = json.loads(f.read_text())
+    out = {"plant": plant, "zone": x["zone"], "net_mw_total": x["net_mw_total"],
+           "source": str(f.relative_to(ROOT))}
+    if "grid" in x:
+        out["extra_supply_ptdf"] = x["grid"]["extra_supply_ptdf"]
+    return out
+
+
+def scenario_block(key, summ_all, dm_all, srow, days, keys, checks) -> dict | None:
+    """A page toggle scenario (step 16 Barsebäck, step 17 Ringhals 1-2 and both): its run on RUN's
+    build orders (the same K, or the first K of them), anchored on RUN's pct 0 (the actual
+    system), so pct 0 is the plant(s) alone. None if the run is not in summary.pqt."""
+    run, plants = SCENARIOS[key]
+    rb = sm.RUNS[run]
+    S = summ_all.filter(pl.col("run") == run).sort("pct")
     if S.height == 0:
-        checks.append(f"{BARSEBACK_RUN}: not in summary.pqt; site.json has no barseback block")
+        checks.append(f"{run}: not in summary.pqt; site.json has no {key} block")
         return None
     if S["pct"].to_list() != list(rb.pcts) or list(rb.pcts) != list(sm.RUNS[RUN].pcts):
-        die(f"{BARSEBACK_RUN}: pct grid {S['pct'].to_list()} != {RUN}'s")
+        die(f"{run}: pct grid {S['pct'].to_list()} != {RUN}'s")
     if "anchor" not in S.columns or set(S["anchor"]) != {RUN}:
-        die(f"{BARSEBACK_RUN}: not anchored on {RUN} (re-run sim-mm aggregate)")
+        die(f"{run}: not anchored on {RUN} (re-run sim-mm aggregate)")
     if set(S["params"]) != {" ".join(rb.params)}:
-        die(f"{BARSEBACK_RUN}: summary params {set(S['params'])} != current {rb.params} "
-            f"(data/market/barseback.json changed after the run?)")
+        die(f"{run}: summary params {set(S['params'])} != current {rb.params} "
+            f"(data/market/{{barseback,ringhals12}}.json changed after the run?)")
     b = {int(x["pct"]): x for x in S.iter_rows(named=True)}
-    for pct, x in b.items():
-        if x["k_draws"] != srow[pct]["k_draws"]:
-            die(f"{BARSEBACK_RUN}: k_draws {x['k_draws']} != {RUN} {srow[pct]['k_draws']}: run both with the same --k")
-        for col, tol in (("n_parks_se3_mean", 1e-9), ("n_parks_se4_mean", 1e-9), ("built_gw_se3_mean", 1e-9),
-                         ("built_gw_se4_mean", 1e-9), ("added_mw_se3_mean", 1e-6), ("added_mw_se4_mean", 1e-6)):
-            if abs(x[col] - srow[pct][col]) > tol:
-                die(f"{BARSEBACK_RUN} pct {pct} {col} != {RUN}: not the same build orders")
-    checks.append(f"{BARSEBACK_RUN}: same pct grid, k_draws and build orders (parks, GW, added MW per "
-                  f"pct) as {RUN}; anchored on {RUN} pct 0")
-    # 1e-3: finite-difference price noise (micro-euphemia PRICE_TOL)
-    up = [p_ for p_ in b if b[p_]["mean_price_se4_eur_mwh"] > srow[p_]["mean_price_se4_eur_mwh"] + 1e-3]
+    ks = {int(x["k_draws"]) for p_, x in b.items() if p_ > 0}
+    if len(ks) != 1:
+        die(f"{run}: k_draws {ks} differ across pcts")
+    k = ks.pop()
+    same_k = all(x["k_draws"] == srow[p_]["k_draws"] for p_, x in b.items())
+    if same_k:
+        for pct, x in b.items():
+            for col, tol in (("n_parks_se3_mean", 1e-9), ("n_parks_se4_mean", 1e-9), ("built_gw_se3_mean", 1e-9),
+                             ("built_gw_se4_mean", 1e-9), ("added_mw_se3_mean", 1e-6), ("added_mw_se4_mean", 1e-6)):
+                if abs(x[col] - srow[pct][col]) > tol:
+                    die(f"{run} pct {pct} {col} != {RUN}: not the same build orders")
+        checks.append(f"{run}: same pct grid, k_draws and build orders (parks, GW, added MW per "
+                      f"pct) as {RUN}; anchored on {RUN} pct 0")
+    else:
+        # fewer draws: sim-mm points makes draw d's order from the same seed for any K, so these
+        # are RUN's first k orders; their means differ from RUN's (all K) by sampling only
+        if not all(x["k_draws"] <= srow[p_]["k_draws"] for p_, x in b.items()):
+            die(f"{run}: more draws than {RUN}: run it with --k at most {RUN}'s")
+        checks.append(f"{run}: same pct grid as {RUN}, its first {k} build orders (of "
+                      f"{int(srow[50]['k_draws'])}); anchored on {RUN} pct 0")
+    # 1e-3: finite-difference price noise (micro-euphemia PRICE_TOL); with fewer draws the medians
+    # come from other draws, so only pct 0 (no draws) is compared
+    up = [p_ for p_ in b if (same_k or p_ == 0)
+          and b[p_]["mean_price_se4_eur_mwh"] > srow[p_]["mean_price_se4_eur_mwh"] + 1e-3]
     if up:
-        die(f"{BARSEBACK_RUN}: mean SE4 above {RUN} at pct {up}")
-    D = dm_all.filter(pl.col("run") == BARSEBACK_RUN).sort("pct", "day_local")
+        die(f"{run}: mean SE4 above {RUN} at pct {up}")
+    D = dm_all.filter(pl.col("run") == run).sort("pct", "day_local")
     dmx = {k_: {} for k_ in ("p50_se4", "p50_se3", "p5_se4", "p95_se4")}
     for pct in rb.pcts:
         dp = D.filter(pl.col("pct") == pct)
         if dp["day_local"].to_list() != days:
-            die(f"{BARSEBACK_RUN}: daily_max days differ at pct {pct}")
+            die(f"{run}: daily_max days differ at pct {pct}")
         for k_, col in (("p50_se4", "price_se4_max_p50_eur_mwh"), ("p50_se3", "price_se3_max_p50_eur_mwh"),
                         ("p5_se4", "price_se4_max_p5_eur_mwh"), ("p95_se4", "price_se4_max_p95_eur_mwh")):
             dmx[k_][str(pct)] = [r4(v) for v in dp[col]]
-    bb = json.loads(sm.BARSEBACK.read_text())
-    checks.append(f"{BARSEBACK_RUN}: mean SE4 at pct 0 / 50 / 100 {b[0]['mean_price_se4_eur_mwh']:.2f} / "
+    facts = [plant_facts(x) for x in plants]
+    checks.append(f"{run}: mean SE4 at pct 0 / 50 / 100 {b[0]['mean_price_se4_eur_mwh']:.2f} / "
                   f"{b[50]['mean_price_se4_eur_mwh']:.2f} / {b[100]['mean_price_se4_eur_mwh']:.2f} EUR/MWh "
                   f"(without: {srow[0]['mean_price_se4_eur_mwh']:.2f} / {srow[50]['mean_price_se4_eur_mwh']:.2f} / "
                   f"{srow[100]['mean_price_se4_eur_mwh']:.2f}); bill median pct 0 / 50 "
                   f"{b[0]['nov_bill_sek_median']:.0f} / {b[50]['nov_bill_sek_median']:.0f} SEK")
-    return {
-        "run": BARSEBACK_RUN, "anchor": RUN, "params": list(rb.params),
-        "zone": bb["zone"], "net_mw_total": bb["net_mw_total"],
-        "source": "data/market/barseback.json",
+    out = {
+        "run": run, "anchor": RUN, "params": list(rb.params), "k_draws": k,
+        "plants": facts,
         "by_pct": {str(p_): {k_: r4(b[p_][k_]) for k_ in keys} for p_ in rb.pcts},
         "daily_max": dmx,
     }
+    if plants == ("barseback",):     # step 16 fields, read by tools/export-site-data
+        out.update(zone=facts[0]["zone"], net_mw_total=facts[0]["net_mw_total"], source=facts[0]["source"])
+    return out
 
 
 def profu_block(a4m: float, n_ok: int, checks: list) -> dict | None:
@@ -417,7 +450,7 @@ def main() -> None:
     checks.append(f"2026-11-06: actual daily max over all 96 QH (SE4 {full4:.2f}, SE3 {full3:.2f}) equals "
                   f"the max over the {int(d0['n_qh'][di])} QH used")
 
-    barseback = barseback_block(summ_all, dm_all, srow, days, keys, checks)
+    scen = {k_: scenario_block(k_, summ_all, dm_all, srow, days, keys, checks) for k_ in SCENARIOS}
     energiforsk = profu_block(a4m, n_ok, checks)
 
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -445,7 +478,7 @@ def main() -> None:
             "actual_se4": [r4(v) for v in act4], "actual_se3": [r4(v) for v in act3],
             "p50_se4": p50_4, "p50_se3": p50_3, "p5_se4": p5_4, "p95_se4": p95_4,
         },
-        **({"barseback": barseback} if barseback else {}),
+        **{k_: v for k_, v in scen.items() if v},
         **({"energiforsk": energiforsk} if energiforsk else {}),
         "bill": {"month": "2026-11", "kwh": r4(kwh), "actual_sek": r4(actual_bill),
                  "eur_sek": bill_p["eur_sek"], "markup_ore_kwh": bill_p["markup_ore_kwh"],
