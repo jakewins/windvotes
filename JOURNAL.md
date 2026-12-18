@@ -2438,3 +2438,7 @@ NEEDS SIGN-OFF (16):
   identical; site/data identical apart from the removed keys; downloads CSVs byte-identical.
 - Left as the research record: data/sim-mm (summary/tables "expensive removed"), tools/sim-mm,
   data/sim and the β tools, research/*.md.
+
+## 2026-12-18 — User decisions
+
+- Banner removed (model signed off). Barsebäck toggle label stays "Om Barsebäck hade varit igång". Expensive-QH concept removed from the page. Chart legend fixed across toggle states.
