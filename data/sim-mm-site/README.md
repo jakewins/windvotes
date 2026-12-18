@@ -16,7 +16,7 @@ missing, or `--rerun` is given. The script stops on any failed check.
 
 Inputs (read only): `data/sim-mm/summary.pqt` and `daily_max.pqt` (rows `run ==
 "central_combined"`; sha256 in `provenance.sources`), `data/sim-mm/work/out_central_combined.pqt`
-(the cleared cube, for the threshold table and checks), `data/wind-parks/*.toml` and
+(the cleared cube, for checks), `data/wind-parks/*.toml` and
 `data/wind-parks-se3/*.toml` (`[rejection] decided_by`), and `sim_mm.load_inputs()` /
 `sim_mm.bill_weights()` (QH grid, actual prices, production, household load and bill parameters).
 
@@ -39,9 +39,6 @@ Inputs (read only): `data/sim-mm/summary.pqt` and `daily_max.pqt` (rows `run ==
 - **Daily max**: per draw, the max of the anchored price over the local day's used QH
   (Europe/Stockholm); then p5 / p50 / p95 over the draws. 2026-11-06 uses its 64 used QH; the
   actual max over all 96 QH of that day is the same (checked).
-- **Expensive QH**: SE4 − SE3 > threshold (strict). Before = actual prices; after = both prices
-  from the model (SE3 moves too). Share removed = mean over draws of 1 − n_after / n_before (QH
-  that become expensive count against it).
 
 ## Keys of `site.json`
 
@@ -53,7 +50,7 @@ Inputs (read only): `data/sim-mm/summary.pqt` and `daily_max.pqt` (rows `run ==
   `mean_price_se4_median_eur_mwh`, `mean_price_se3_median_eur_mwh` (median over draws),
   `mean_daily_max_se4_p50_eur_mwh`, `mean_daily_max_se3_p50_eur_mwh` (mean over days of the p50
   daily max), `nov_bill_sek_median`, `nov_bill_sek_p5`, `nov_bill_sek_p95`,
-  `share_expensive_qh_removed` (threshold 10), `share_qhdraw_near_floor_se4/_se3` (share of
+  `share_qhdraw_near_floor_se4/_se3` (share of
   QH × draws with the zone price within 0.5 of the −2 EUR/MWh floor),
   `share_points_outside_validated` (added SE3 > 5.5 GW or SE4 > 3.8 GW, outside the 15C validated
   range). Shares are fractions 0–1.
@@ -82,9 +79,7 @@ Inputs (read only): `data/sim-mm/summary.pqt` and `daily_max.pqt` (rows `run ==
   Barsebäck alone), and `daily_max` with `p50_se4`, `p50_se3`, `p5_se4`, `p95_se4` (same days).
   The script stops unless the run has the same pct grid, `k_draws` and build orders (parks, GW,
   added MW per pct) as `central_combined` and its mean SE4 is at or below `central_combined`'s at
-  every pct. The refuser and threshold tables stay wind-only.
-- `thresholds`: list over thresholds 5, 10, 20 EUR/MWh: `n_expensive_before`,
-  `share_expensive_qh` (n / 6116), `removed_pct50`, `removed_pct100`.
+  every pct. The refuser table stays wind-only.
 - `daily_max`: `tz`, `statistic`, `days` (ISO local dates, 64), `n_qh` (QH used per day),
   `actual_se4`, `actual_se3`, and dicts keyed by pct string of per-day lists: `p50_se4`,
   `p50_se3`, `p5_se4`, `p95_se4`.
@@ -106,7 +101,6 @@ Inputs (read only): `data/sim-mm/summary.pqt` and `daily_max.pqt` (rows `run ==
 - The refuser runs use the same 6116 QH as `central_combined` (all excluded QH on 2026-11-06).
 - Refuser baseline model prices = `central_combined` pct 0 (SE3 and SE4, 1e-6); refuser `all` =
   `central_combined` pct 100 draw 0 (1e-6); anchored `all` mean SE4 = `summary.pqt` pct 100 (1e-6).
-- Threshold 10 `removed_pct50/100` = `summary.pqt` `share_expensive_qh_removed` (1e-9).
 - pct 0: bill median = actual bill; mean SE4/SE3 = actual means; daily max p50 = actual.
 - Daily-max days consecutive; 2026-11-06 full-day (96 QH) actual max = 64-QH max.
 - No refuser group raising mean SE4 is recorded as a WARNING line, not a stop.

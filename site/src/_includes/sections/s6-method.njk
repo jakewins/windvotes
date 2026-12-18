@@ -8,19 +8,6 @@
     {%- if d.sim.barseback %}
     <p>{{ "method_barseback" | t | safe }}</p>
     {%- endif %}
-    <h3>{{ str.thr_h }}</h3>
-    <p>{{ str.thr_note | tx | safe }}</p>
-    <div class="table-wrap">
-    <table class="thr">
-      <thead><tr>{% for c in str.thr_cols %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
-      <tbody>
-      {%- for row in d.sim.threshold_table.rows %}
-        {%- set k = "sim#threshold_table/rows/" + loop.index0 + "/" %}
-        <tr><th scope="row">{% num k + "threshold_eur_mwh", "ore" %}</th><td>{% num k + "share_expensive_qh", "pct0" %}</td><td>{% num k + "removed_pct50", "pct0" %}</td><td>{% num k + "removed_pct100", "pct0" %}</td></tr>
-      {%- endfor %}
-      </tbody>
-    </table>
-    </div>
     <h3>{{ str.caveats_h }}</h3>
     {%- for u in str.uncertainties %}
     <p>{{ u | tx | safe }}</p>

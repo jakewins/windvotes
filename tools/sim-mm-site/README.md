@@ -7,8 +7,8 @@ One script, `sim_mm_site.py`, that writes `data/sim-mm-site/site.json` (see
    K = 100) of sim-mm's `central_combined` run by `[rejection] decided_by`
    in their TOML into three "vems nej" groups and clears one point per QH per group (plus a
    baseline and an all-parks point) with `micro-euphemia-batch -j 8`;
-2. loads the `central_combined` cube (`sim_mm.load_cube`) for the expensive-threshold table and
-   for cross-checks;
+2. loads the `central_combined` cube (`sim_mm.load_cube`) for cross-checks (bill, neighbour
+   band, refuser end points);
 3. passes through `data/sim-mm/summary.pqt` and `daily_max.pqt` (run `central_combined`).
 
 It imports `tools/sim-mm/sim_mm.py` read-only and never writes into `data/sim-mm/`.

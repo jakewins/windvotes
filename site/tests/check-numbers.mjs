@@ -83,7 +83,9 @@ for (const page of PAGES) {
     if (!unit.test(m[3]) && !second.test(m[3])) fail(`${page}: ${m[1]} (${m[2]}) is not followed by its unit: "${m[3]}"`);
   }
   const nPrice = (html.match(/data-fmt="(?:krkwh|ore)"/g) || []).length;
-  if (nPrice < 3 * data.sim.daily_max.n_days + 5) fail(`${page}: only ${nPrice} kr/kWh or öre/kWh spans`);
+  // 3 per day in the daily table plus the 4 in running copy (the method's threshold table, which
+  // added 4 öre spans, was removed 2026-12-18)
+  if (nPrice < 3 * data.sim.daily_max.n_days + 4) fail(`${page}: only ${nPrice} kr/kWh or öre/kWh spans`);
   const nKr = (html.match(krRe) || []).length;
   if (nKr < 3) fail(`${page}: expected the household bill in kr (found ${nKr} "<span> kr")`);
   // bare digits: drop non-copy parts, the checked spans, the park table (all its numbers are
@@ -121,9 +123,6 @@ for (const page of PAGES) {
   // lowered the bill "med färre kronor": no figure, so it is the one allowed "kronor"
   { const t = text.replace(/hade parkerna sänkt elräkningen med färre kronor\./g, " ");
     for (const f of FORBIDDEN) if (f.test(t)) fail(`${page}: forbidden wording ${f}`); }
-  if (/varje dag/i.test(text) && data.market.n_days_without_expensive !== 0) {
-    fail(`${page}: says "varje dag" but ${data.market.n_days_without_expensive} day(s) had no expensive QH`);
-  }
   for (const w of WHITELIST) text = text.replace(w, " ");
   for (const m of text.matchAll(/[^\s]*\d[^\s]*/g)) {
     const ctx = text.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, " ");
@@ -205,21 +204,12 @@ for (const [g, gd] of [...br.order.map((g) => [g, br.groups[g]]), ["all", br.all
   if (typeof gd.delta_mean_price_se4_eur_mwh !== "number" || Math.abs(gd.delta_mean_price_se4_eur_mwh - want) > 0.051) fail(`by_refuser ${g} delta ${gd.delta_mean_price_se4_eur_mwh} is not ${want.toFixed(2)}`);
   if (!(gd.delta_mean_price_se4_eur_mwh <= 0)) fail(`by_refuser ${g}: the mean price rises`);
 }
-// threshold table: the 10 EUR/MWh row is the page's expensive definition; shares in 0..1
-const tr = sim.threshold_table.rows;
-if (tr.length !== 3 || !tr.some((r) => r.threshold_eur_mwh === sim.expensive_threshold_eur_mwh)) fail("threshold table lacks the page's threshold");
-for (const r of tr) for (const k of ["share_expensive_qh", "removed_pct50", "removed_pct100"]) if (!(r[k] >= 0 && r[k] <= 1)) fail(`threshold ${r.threshold_eur_mwh}: ${k} ${r[k]} is not a share`);
 for (const [k, v] of Object.entries(sim.caveat)) if (k.startsWith("share") && !(v >= 0 && v <= 1)) fail(`caveat ${k} ${v} is not a share`);
 if (sim.caveat.pct_half !== 50 || sim.caveat.pct_all !== 100) fail("the caveat copy says hälften / alla: pct_half must be 50 and pct_all 100");
 if (sim.period.n_qh_used + sim.period.n_qh_excluded !== sim.period.n_qh) fail("period QH used + excluded is not the period");
 // review 15E L8: tie the page data back to the model extract (data/sim-mm-site/site.json)
 { const mm = JSON.parse(fs.readFileSync(new URL("../data/sim-mm-site/site.json", ROOT), "utf8"));
-  const r1 = (x) => Math.round(x * 10) / 10, r3 = (x) => Math.round(x * 1000) / 1000;
-  mm.thresholds.forEach((m, i) => {
-    const row = tr[i];
-    if (row.threshold_eur_mwh !== m.threshold_eur_mwh || row.n_expensive_qh !== m.n_expensive_before
-        || Math.abs(row.removed_pct50 - r3(m.removed_pct50)) > 1e-9 || Math.abs(row.removed_pct100 - r3(m.removed_pct100)) > 1e-9) fail(`threshold row ${i} differs from data/sim-mm-site`);
-  });
+  const r1 = (x) => Math.round(x * 10) / 10;
   for (const g of [...br.order, "all"]) {
     const gd = g === "all" ? br.all : br.groups[g];
     if (gd.n_parks !== mm.refusers[g].n_parks || Math.abs(gd.mean_price_se4_eur_mwh - r1(mm.refusers[g].mean_price_se4_eur_mwh)) > 1e-9) fail(`by_refuser ${g} differs from data/sim-mm-site`);

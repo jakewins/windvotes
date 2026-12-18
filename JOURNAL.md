@@ -2422,3 +2422,19 @@ NEEDS SIGN-OFF (16):
   "Current model" (sim-mm now post-fix) and §E (hvdc_gate_tol 0.1, hourly_blocks "free");
   data/supply-curves/README.md (folds are 7-day blocks from the first day, not calendar weeks).
   data/sim/README.md is generated and was already rewritten by the run.
+
+## 2026-12-18 — "Dyr kvart" removed from the page and its data pipeline
+
+- User: the expensive-quarter-hour concept (SE4 − SE3 > 10 EUR/MWh) is an earlier idea and should
+  not be on the page. Removed the method's "Om gränsen för en dyr kvart vore en annan" section
+  (strings `thr_h`, `thr_cols`, `thr_note`), `sim.json` `threshold_table` /
+  `expensive_threshold_eur_mwh` / `baseline.n_expensive_qh` / `baseline.share_expensive_qh`,
+  `market.json` `n_expensive_qh` / `share_expensive_qh` / `n_days_without_expensive` (`n_days`
+  kept), `site.json` `thresholds` and `by_pct.share_expensive_qh_removed`, and their checks in
+  check-numbers / client-smoke (the "varje dag" guard went too: no copy says it). The price-span
+  count minimum in check-numbers is 3 × days + 4 (the table had 4 öre spans). The `ore` format
+  stays in core.js, unused.
+- sim-mm-site re-run without `--rerun` (cached refuser runs): every remaining site.json field
+  identical; site/data identical apart from the removed keys; downloads CSVs byte-identical.
+- Left as the research record: data/sim-mm (summary/tables "expensive removed"), tools/sim-mm,
+  data/sim and the β tools, research/*.md.

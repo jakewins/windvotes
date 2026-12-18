@@ -32,8 +32,6 @@
     "slider_label",
     "table_caption",
     "table_cols",
-    "thr_cols",
-    "thr_note",
     "vems_cols",
     "vems_intro"
   ],
@@ -125,14 +123,6 @@
     "<strong>Slumpen.</strong> Det spelar stor roll vilka parker som byggs, särskilt om en stor havspark kommer med. Vi räknar därför om hela hösten [[sim#k_draws|int]] gånger, varje gång med parkerna i en ny, slumpad ordning. Med hälften av parkerna byggda är det den första hälften i ordningen som byggs, och så vidare, så en park som är med vid en låg andel är också med vid en högre. Staplarna, linjen för SE3 och elräkningen visar medianen av de [[sim#k_draws|int]] beräkningarna: hälften gav ett högre värde, hälften ett lägre.",
     "<strong>Elräkningen.</strong> Exemplet är en villa i SE4 med luft/vattenvärmepump och vattenburen värme, vanlig isolering och ingen elbil. Energimyndigheten saknar siffror för sådana hus, så vi utgår från deras snitt för småhus med enbart bergvärme i hela landet ([[household#reference_year|year]]): [[household#calibration_total_kwh_year|int]] kWh el om året, varav [[household#household_kwh_year|int]] kWh hushållsel. De husen är större än snittet ([[household#calibration_floor_area_m2|int]] m² mot [[household#floor_area_m2|int]] m²), så vi räknar om värmebehovet till ett hus av vanlig storlek. En luft/vattenvärmepump ger mindre värme per kWh el än en bergvärmepump, särskilt i kyla, så vårt hus använder [[household#total_kwh_year|int]] kWh el om året, troligen något mindre i södra Sverige. Värmepumpens el räknar vi kvart för kvart ur temperaturen i SE4. I november använder huset [[household#kwh|int]] kWh. Elkostnaden är spotpriset kvart för kvart plus elhandlarens påslag på [[household#markup_ore_kwh|dec1]] öre/kWh, med moms. Med fast pris ändras räkningen inte på kort sikt; med rörligt månadspris blir skillnaden ungefär densamma. Energiskatt, elnätsavgift (E.ON i Skåne) och elhandlarens fasta avgift påverkas inte av parkerna. Med dem blir hela novemberräkningen [[household#whole_bill_kr/0|int]] kr i verkligheten och [[household#whole_bill_kr/50|int]] kr med hälften av parkerna byggda."
   ],
-  "thr_h": "Om gränsen för en dyr kvart vore en annan",
-  "thr_cols": [
-    "Gräns (öre/kWh, ungefär)",
-    "Andel dyra kvartar",
-    "Inte dyra vid hälften byggda",
-    "Inte dyra vid alla byggda"
-  ],
-  "thr_note": "En kvart räknas som dyr när SE4 är mer än cirka [[sim#expensive_threshold_eur_mwh|ore]] öre/kWh dyrare än SE3. Tabellen visar hur stor del av de dyra kvartarna som inte hade varit dyra om hälften eller alla parker byggts, med tre olika gränser. Priset sjunker i båda elområdena, så skillnaden räknas mellan de två beräknade priserna.",
   "caveats_h": "Osäkerheter",
   "footer_data": "Datafiler från commit [[manifest#git_head|sha7]].",
   "footer_repo": "Källkod och data",

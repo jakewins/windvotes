@@ -77,7 +77,7 @@ if (!tpls.some(([t]) => t === "household#{S}electricity_cost_kr/{P}")) errors.pu
 if (!tpls.some(([t]) => t === "household#{S}saving_kr/{P}")) errors.push("the bill saving does not follow the slider and the toggle");
 if (!tpls.some(([t]) => t === "sim#pct/{P}")) errors.push("the slider label does not show the pct");
 if (!tpls.some(([t]) => t.startsWith("sim#{S}daily_max/se3_p50/{P}/"))) errors.push("the daily table's SE3 column does not follow the slider and the toggle");
-// the slider label and the refuser/threshold tables stay wind-only
-if (tpls.some(([t]) => t.includes("{S}") && /^sim#(pct|build|by_refuser|threshold_table)\//.test(t))) errors.push("a wind-only value follows the toggle");
+// the slider label and the refuser table stay wind-only
+if (tpls.some(([t]) => t.includes("{S}") && /^sim#(pct|build|by_refuser)\//.test(t))) errors.push("a wind-only value follows the toggle");
 if (errors.length) { console.error("client-smoke:\n  " + errors.slice(0, 20).join("\n  ")); process.exit(1); }
 console.log(`client-smoke: ok (${tpls.length} reactive keys, ${scenarios.length} toggle state(s), ${n} resolutions/renders)`);

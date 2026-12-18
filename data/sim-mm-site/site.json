@@ -42,7 +42,6 @@
    "share_qhdraw_near_floor_se4": 0.0,
    "share_qhdraw_near_floor_se3": 0.0002,
    "share_points_outside_validated": 0.0,
-   "share_expensive_qh_removed": 0.0,
    "added_mw_se3_mean": 0.0,
    "added_mw_se4_mean": 0.0
   },
@@ -64,7 +63,6 @@
    "share_qhdraw_near_floor_se4": 0.0055,
    "share_qhdraw_near_floor_se3": 0.0192,
    "share_points_outside_validated": 0.0015,
-   "share_expensive_qh_removed": 0.0316,
    "added_mw_se3_mean": 372.887,
    "added_mw_se4_mean": 233.0181
   },
@@ -86,7 +84,6 @@
    "share_qhdraw_near_floor_se4": 0.0234,
    "share_qhdraw_near_floor_se3": 0.0415,
    "share_points_outside_validated": 0.0164,
-   "share_expensive_qh_removed": 0.1022,
    "added_mw_se3_mean": 864.9249,
    "added_mw_se4_mean": 623.7726
   },
@@ -108,7 +105,6 @@
    "share_qhdraw_near_floor_se4": 0.0433,
    "share_qhdraw_near_floor_se3": 0.0618,
    "share_points_outside_validated": 0.0298,
-   "share_expensive_qh_removed": 0.1698,
    "added_mw_se3_mean": 1273.0553,
    "added_mw_se4_mean": 932.777
   },
@@ -130,7 +126,6 @@
    "share_qhdraw_near_floor_se4": 0.0679,
    "share_qhdraw_near_floor_se3": 0.082,
    "share_points_outside_validated": 0.0552,
-   "share_expensive_qh_removed": 0.2216,
    "added_mw_se3_mean": 1706.7038,
    "added_mw_se4_mean": 1121.7095
   },
@@ -152,7 +147,6 @@
    "share_qhdraw_near_floor_se4": 0.0996,
    "share_qhdraw_near_floor_se3": 0.1028,
    "share_points_outside_validated": 0.0993,
-   "share_expensive_qh_removed": 0.2894,
    "added_mw_se3_mean": 2086.2987,
    "added_mw_se4_mean": 1422.8442
   },
@@ -174,7 +168,6 @@
    "share_qhdraw_near_floor_se4": 0.1396,
    "share_qhdraw_near_floor_se3": 0.1309,
    "share_points_outside_validated": 0.1767,
-   "share_expensive_qh_removed": 0.3597,
    "added_mw_se3_mean": 2597.9572,
    "added_mw_se4_mean": 1743.9205
   },
@@ -196,7 +189,6 @@
    "share_qhdraw_near_floor_se4": 0.1755,
    "share_qhdraw_near_floor_se3": 0.1609,
    "share_points_outside_validated": 0.2439,
-   "share_expensive_qh_removed": 0.4138,
    "added_mw_se3_mean": 3162.1709,
    "added_mw_se4_mean": 1957.1787
   },
@@ -218,7 +210,6 @@
    "share_qhdraw_near_floor_se4": 0.2024,
    "share_qhdraw_near_floor_se3": 0.1874,
    "share_points_outside_validated": 0.3124,
-   "share_expensive_qh_removed": 0.4481,
    "added_mw_se3_mean": 3630.794,
    "added_mw_se4_mean": 2112.1913
   },
@@ -240,7 +231,6 @@
    "share_qhdraw_near_floor_se4": 0.2474,
    "share_qhdraw_near_floor_se3": 0.2138,
    "share_points_outside_validated": 0.4022,
-   "share_expensive_qh_removed": 0.5152,
    "added_mw_se3_mean": 4053.0413,
    "added_mw_se4_mean": 2520.9673
   },
@@ -262,7 +252,6 @@
    "share_qhdraw_near_floor_se4": 0.2812,
    "share_qhdraw_near_floor_se3": 0.2433,
    "share_points_outside_validated": 0.4805,
-   "share_expensive_qh_removed": 0.5526,
    "added_mw_se3_mean": 4555.6625,
    "added_mw_se4_mean": 2761.4392
   },
@@ -284,7 +273,6 @@
    "share_qhdraw_near_floor_se4": 0.3152,
    "share_qhdraw_near_floor_se3": 0.2678,
    "share_points_outside_validated": 0.5461,
-   "share_expensive_qh_removed": 0.5876,
    "added_mw_se3_mean": 4988.6854,
    "added_mw_se4_mean": 3038.27
   },
@@ -306,7 +294,6 @@
    "share_qhdraw_near_floor_se4": 0.3436,
    "share_qhdraw_near_floor_se3": 0.295,
    "share_points_outside_validated": 0.6044,
-   "share_expensive_qh_removed": 0.6166,
    "added_mw_se3_mean": 5471.2199,
    "added_mw_se4_mean": 3261.6382
   },
@@ -328,7 +315,6 @@
    "share_qhdraw_near_floor_se4": 0.3624,
    "share_qhdraw_near_floor_se3": 0.317,
    "share_points_outside_validated": 0.6423,
-   "share_expensive_qh_removed": 0.6346,
    "added_mw_se3_mean": 5906.6222,
    "added_mw_se4_mean": 3393.7928
   },
@@ -350,7 +336,6 @@
    "share_qhdraw_near_floor_se4": 0.3991,
    "share_qhdraw_near_floor_se3": 0.3437,
    "share_points_outside_validated": 0.6936,
-   "share_expensive_qh_removed": 0.6677,
    "added_mw_se3_mean": 6417.6742,
    "added_mw_se4_mean": 3716.5762
   },
@@ -372,7 +357,6 @@
    "share_qhdraw_near_floor_se4": 0.4303,
    "share_qhdraw_near_floor_se3": 0.3652,
    "share_points_outside_validated": 0.7325,
-   "share_expensive_qh_removed": 0.694,
    "added_mw_se3_mean": 6817.1188,
    "added_mw_se4_mean": 4022.5329
   },
@@ -394,7 +378,6 @@
    "share_qhdraw_near_floor_se4": 0.4544,
    "share_qhdraw_near_floor_se3": 0.383,
    "share_points_outside_validated": 0.7676,
-   "share_expensive_qh_removed": 0.7157,
    "added_mw_se3_mean": 7157.404,
    "added_mw_se4_mean": 4256.8438
   },
@@ -416,7 +399,6 @@
    "share_qhdraw_near_floor_se4": 0.4755,
    "share_qhdraw_near_floor_se3": 0.4042,
    "share_points_outside_validated": 0.7956,
-   "share_expensive_qh_removed": 0.7328,
    "added_mw_se3_mean": 7586.9098,
    "added_mw_se4_mean": 4450.8439
   },
@@ -438,7 +420,6 @@
    "share_qhdraw_near_floor_se4": 0.4989,
    "share_qhdraw_near_floor_se3": 0.4285,
    "share_points_outside_validated": 0.8265,
-   "share_expensive_qh_removed": 0.7521,
    "added_mw_se3_mean": 8096.4909,
    "added_mw_se4_mean": 4676.5192
   },
@@ -460,7 +441,6 @@
    "share_qhdraw_near_floor_se4": 0.5236,
    "share_qhdraw_near_floor_se3": 0.4509,
    "share_points_outside_validated": 0.854,
-   "share_expensive_qh_removed": 0.7691,
    "added_mw_se3_mean": 8562.6143,
    "added_mw_se4_mean": 4921.0067
   },
@@ -482,7 +462,6 @@
    "share_qhdraw_near_floor_se4": 0.5476,
    "share_qhdraw_near_floor_se3": 0.4712,
    "share_points_outside_validated": 0.8766,
-   "share_expensive_qh_removed": 0.7831,
    "added_mw_se3_mean": 9026.8528,
    "added_mw_se4_mean": 5176.1317
   }
@@ -574,29 +553,6 @@
    "nov_bill_delta_sek": -3232.0082
   }
  },
- "thresholds": [
-  {
-   "threshold_eur_mwh": 5.0,
-   "n_expensive_before": 5659,
-   "share_expensive_qh": 0.9253,
-   "removed_pct50": 0.542,
-   "removed_pct100": 0.7818
-  },
-  {
-   "threshold_eur_mwh": 10.0,
-   "n_expensive_before": 5550,
-   "share_expensive_qh": 0.9075,
-   "removed_pct50": 0.5526,
-   "removed_pct100": 0.7831
-  },
-  {
-   "threshold_eur_mwh": 20.0,
-   "n_expensive_before": 5288,
-   "share_expensive_qh": 0.8646,
-   "removed_pct50": 0.5677,
-   "removed_pct100": 0.7863
-  }
- ],
  "neighbour_band": {
   "source": "data/sim-mm/summary.pqt runs resp_x0.25_combined, resp_x4_combined",
   "definition": "band run's nov_bill_sek_median minus the central run's median over the same first k_draws draws (same build orders); SEK incl. VAT",
@@ -6476,7 +6432,6 @@
     "share_qhdraw_near_floor_se4": 0.0077,
     "share_qhdraw_near_floor_se3": 0.0132,
     "share_points_outside_validated": 0.0,
-    "share_expensive_qh_removed": 0.1027,
     "added_mw_se3_mean": 0.0,
     "added_mw_se4_mean": 0.0
    },
@@ -6497,7 +6452,6 @@
     "share_qhdraw_near_floor_se4": 0.0206,
     "share_qhdraw_near_floor_se3": 0.0281,
     "share_points_outside_validated": 0.0015,
-    "share_expensive_qh_removed": 0.1645,
     "added_mw_se3_mean": 372.887,
     "added_mw_se4_mean": 233.0181
    },
@@ -6518,7 +6472,6 @@
     "share_qhdraw_near_floor_se4": 0.0568,
     "share_qhdraw_near_floor_se3": 0.0496,
     "share_points_outside_validated": 0.0164,
-    "share_expensive_qh_removed": 0.2654,
     "added_mw_se3_mean": 864.9249,
     "added_mw_se4_mean": 623.7726
    },
@@ -6539,7 +6492,6 @@
     "share_qhdraw_near_floor_se4": 0.0911,
     "share_qhdraw_near_floor_se3": 0.0695,
     "share_points_outside_validated": 0.0298,
-    "share_expensive_qh_removed": 0.3452,
     "added_mw_se3_mean": 1273.0553,
     "added_mw_se4_mean": 932.777
    },
@@ -6560,7 +6512,6 @@
     "share_qhdraw_near_floor_se4": 0.1243,
     "share_qhdraw_near_floor_se3": 0.089,
     "share_points_outside_validated": 0.0552,
-    "share_expensive_qh_removed": 0.3994,
     "added_mw_se3_mean": 1706.7038,
     "added_mw_se4_mean": 1121.7095
    },
@@ -6581,7 +6532,6 @@
     "share_qhdraw_near_floor_se4": 0.1659,
     "share_qhdraw_near_floor_se3": 0.1106,
     "share_points_outside_validated": 0.0993,
-    "share_expensive_qh_removed": 0.4621,
     "added_mw_se3_mean": 2086.2987,
     "added_mw_se4_mean": 1422.8442
    },
@@ -6602,7 +6552,6 @@
     "share_qhdraw_near_floor_se4": 0.2138,
     "share_qhdraw_near_floor_se3": 0.1394,
     "share_points_outside_validated": 0.1767,
-    "share_expensive_qh_removed": 0.5239,
     "added_mw_se3_mean": 2597.9572,
     "added_mw_se4_mean": 1743.9205
    },
@@ -6623,7 +6572,6 @@
     "share_qhdraw_near_floor_se4": 0.254,
     "share_qhdraw_near_floor_se3": 0.1689,
     "share_points_outside_validated": 0.2439,
-    "share_expensive_qh_removed": 0.5733,
     "added_mw_se3_mean": 3162.1709,
     "added_mw_se4_mean": 1957.1787
    },
@@ -6644,7 +6592,6 @@
     "share_qhdraw_near_floor_se4": 0.2832,
     "share_qhdraw_near_floor_se3": 0.1946,
     "share_points_outside_validated": 0.3124,
-    "share_expensive_qh_removed": 0.604,
     "added_mw_se3_mean": 3630.794,
     "added_mw_se4_mean": 2112.1913
    },
@@ -6665,7 +6612,6 @@
     "share_qhdraw_near_floor_se4": 0.3349,
     "share_qhdraw_near_floor_se3": 0.2217,
     "share_points_outside_validated": 0.4022,
-    "share_expensive_qh_removed": 0.6594,
     "added_mw_se3_mean": 4053.0413,
     "added_mw_se4_mean": 2520.9673
    },
@@ -6686,7 +6632,6 @@
     "share_qhdraw_near_floor_se4": 0.3709,
     "share_qhdraw_near_floor_se3": 0.2496,
     "share_points_outside_validated": 0.4805,
-    "share_expensive_qh_removed": 0.6903,
     "added_mw_se3_mean": 4555.6625,
     "added_mw_se4_mean": 2761.4392
    },
@@ -6707,7 +6652,6 @@
     "share_qhdraw_near_floor_se4": 0.4076,
     "share_qhdraw_near_floor_se3": 0.2742,
     "share_points_outside_validated": 0.5461,
-    "share_expensive_qh_removed": 0.7198,
     "added_mw_se3_mean": 4988.6854,
     "added_mw_se4_mean": 3038.27
    },
@@ -6728,7 +6672,6 @@
     "share_qhdraw_near_floor_se4": 0.4374,
     "share_qhdraw_near_floor_se3": 0.3012,
     "share_points_outside_validated": 0.6044,
-    "share_expensive_qh_removed": 0.7443,
     "added_mw_se3_mean": 5471.2199,
     "added_mw_se4_mean": 3261.6382
    },
@@ -6749,7 +6692,6 @@
     "share_qhdraw_near_floor_se4": 0.4566,
     "share_qhdraw_near_floor_se3": 0.3239,
     "share_points_outside_validated": 0.6423,
-    "share_expensive_qh_removed": 0.7582,
     "added_mw_se3_mean": 5906.6222,
     "added_mw_se4_mean": 3393.7928
    },
@@ -6770,7 +6712,6 @@
     "share_qhdraw_near_floor_se4": 0.4929,
     "share_qhdraw_near_floor_se3": 0.3513,
     "share_points_outside_validated": 0.6936,
-    "share_expensive_qh_removed": 0.7849,
     "added_mw_se3_mean": 6417.6742,
     "added_mw_se4_mean": 3716.5762
    },
@@ -6791,7 +6732,6 @@
     "share_qhdraw_near_floor_se4": 0.5236,
     "share_qhdraw_near_floor_se3": 0.373,
     "share_points_outside_validated": 0.7325,
-    "share_expensive_qh_removed": 0.8052,
     "added_mw_se3_mean": 6817.1188,
     "added_mw_se4_mean": 4022.5329
    },
@@ -6812,7 +6752,6 @@
     "share_qhdraw_near_floor_se4": 0.5494,
     "share_qhdraw_near_floor_se3": 0.391,
     "share_points_outside_validated": 0.7676,
-    "share_expensive_qh_removed": 0.8215,
     "added_mw_se3_mean": 7157.404,
     "added_mw_se4_mean": 4256.8438
    },
@@ -6833,7 +6772,6 @@
     "share_qhdraw_near_floor_se4": 0.5694,
     "share_qhdraw_near_floor_se3": 0.4126,
     "share_points_outside_validated": 0.7956,
-    "share_expensive_qh_removed": 0.8338,
     "added_mw_se3_mean": 7586.9098,
     "added_mw_se4_mean": 4450.8439
    },
@@ -6854,7 +6792,6 @@
     "share_qhdraw_near_floor_se4": 0.5928,
     "share_qhdraw_near_floor_se3": 0.437,
     "share_points_outside_validated": 0.8265,
-    "share_expensive_qh_removed": 0.8467,
     "added_mw_se3_mean": 8096.4909,
     "added_mw_se4_mean": 4676.5192
    },
@@ -6875,7 +6812,6 @@
     "share_qhdraw_near_floor_se4": 0.6149,
     "share_qhdraw_near_floor_se3": 0.4583,
     "share_points_outside_validated": 0.854,
-    "share_expensive_qh_removed": 0.8581,
     "added_mw_se3_mean": 8562.6143,
     "added_mw_se4_mean": 4921.0067
    },
@@ -6896,7 +6832,6 @@
     "share_qhdraw_near_floor_se4": 0.6352,
     "share_qhdraw_near_floor_se3": 0.4755,
     "share_points_outside_validated": 0.8766,
-    "share_expensive_qh_removed": 0.8683,
     "added_mw_se3_mean": 9026.8528,
     "added_mw_se4_mean": 5176.1317
    }
@@ -13235,7 +13170,7 @@
  "provenance": {
   "run": "central_combined",
   "k_draws": 100,
-  "repo_commit": "6f0e5bb3296a65da64e44bef90a3c5aecb5b4e29",
+  "repo_commit": "81a40c78918da48d696e84c061bd8c7b3c8d23a8",
   "micro_euphemia_commit": "9fd43b99d9e14c9123fb4ecde9bb373ea677b483",
   "sources": [
    {
@@ -13248,19 +13183,18 @@
    },
    {
     "file": "data/sim-mm/work/out_central_combined.pqt",
-    "use": "cube for thresholds and checks"
+    "use": "cube for checks"
    },
    {
     "file": "data/sim-mm-site/work/refusers_prices.pqt",
     "sha256": "1a0d6a1025058a8c957cac5ce086bcab6d23429842145b01bd15eaaa81d5c068"
    }
   ],
-  "generated": "2026-12-17T21:04:33+00:00",
+  "generated": "2026-12-18T07:26:27+00:00",
   "checks": [
    "QH: 6148 on the grid, 6116 used (status ok for every point), 32 excluded (no_fb_data, all on 2026-11-06 local); same QH set as central_combined",
    "SE3 model prices: refuser baseline = central_combined pct 0 (max |diff| 2.0e-09), refuser all = central_combined pct 100 draw 0 (max |diff| 3.6e-07) on the 6116 QH",
    "SE4 model prices: refuser baseline = central_combined pct 0 (max |diff| 7.1e-10), refuser all = central_combined pct 100 draw 0 (max |diff| 4.2e-07) on the 6116 QH",
-   "threshold 10 EUR/MWh: removed at pct 50 / 100 equal summary.pqt share_expensive_qh_removed (1e-9): 0.552575 / 0.783063",
    "neighbour band at pct 50: bill delta x0.25 -207.5 SEK, x4 +131.8 SEK (same draws)",
    "refuser all: anchored mean SE4 59.158187 = summary pct 100 mean_price_se4_eur_mwh (|diff| 2.3e-10)",
    "refuser groups partition the 126 parks by [rejection] decided_by; n 71 + 40 + 15 = 126, GW sum = 29.2935",

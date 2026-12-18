@@ -14,10 +14,7 @@
   "between": 0.719
  },
  "share_same_as_continent": 0.275,
- "n_expensive_qh": 5582,
- "share_expensive_qh": 0.908,
  "n_days": 64,
- "n_days_without_expensive": 1,
  "mean_price_se4_eur_mwh": 211.5,
  "mean_price_se3_eur_mwh": 139.4,
  "nuclear_se3": {

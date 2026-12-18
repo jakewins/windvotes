@@ -61,7 +61,6 @@ MM_SITE_JSON = ROOT / "data" / "sim-mm-site" / "site.json"
 MM_RUN = "central_combined"
 MODEL_PROVISIONAL = False          # signed off by the user 2026-12-18; True shows the "Preliminära siffror" banner
 PCT_STEP = 5                       # the model's pct grid (the slider's step)
-EXPENSIVE_EUR_MWH = 10.0           # TASK.md: SE4 - SE3 > 10 EUR/MWh
 PRICES = ROOT / "data" / "market" / "prices.pqt"
 HEADROOM = ROOT / "data" / "market" / "headroom.pqt"
 # the method's "Hösten" paragraph: SE3 nuclear (eSett production; installed MW from SvK, sourced)
@@ -200,7 +199,6 @@ def build_sim(src: dict) -> dict:
                   "readme": "data/sim-mm/README.md, data/sim-mm-site/README.md"},
         "period": {**period_block(t0, t1, req(base, "full_grid_n_qh", src=w)),
                    "n_qh_used": n_used, "n_qh_excluded": n_excl},
-        "expensive_threshold_eur_mwh": r(EXPENSIVE_EUR_MWH, 1),
         "k_draws": req(src, "provenance", "k_draws", src=w),
         "pct_grid": grid, "pct_step": PCT_STEP, "pct": {k: int(k) for k in K},
         "build": {
@@ -232,22 +230,6 @@ def build_sim(src: dict) -> dict:
         die("mean SE4 price at pct 0 is not the actual")
     if any(mp[b] > mp[a] for a, b in zip(K, K[1:])):
         die("the median mean SE4 price rises with pct")
-
-    # threshold table (method section): both prices from the model (SE3 moves too)
-    rows = []
-    for row in req(src, "thresholds", src=w):
-        rows.append({"threshold_eur_mwh": r(row["threshold_eur_mwh"], 0),
-                     "n_expensive_qh": row["n_expensive_before"],
-                     "share_expensive_qh": r(row["share_expensive_qh"], 3),
-                     "removed_pct50": r(row["removed_pct50"], 3),
-                     "removed_pct100": r(row["removed_pct100"], 3)})
-    if [x["threshold_eur_mwh"] for x in rows] != [5, 10, 20]:
-        die(f"{w} threshold_table is not for 5/10/20 EUR/MWh")
-    t10 = rows[1]
-    out["baseline"]["n_expensive_qh"] = t10["n_expensive_qh"]
-    out["baseline"]["share_expensive_qh"] = t10["share_expensive_qh"]
-    out["threshold_table"] = {"definition": "SE4 - SE3 > threshold, both from the model; share "
-                              "removed = 1 - after/before, mean over draws", "rows": rows}
 
     # who refused: one micro-Euphemia run per group (all of the group's parks in SE3 and SE4)
     rf = req(src, "refusers", src=w)
@@ -556,8 +538,7 @@ def build_vat() -> dict:
 
 # ---- market.json --------------------------------------------------------------------------
 def build_market() -> dict:
-    h = pl.read_parquet(HEADROOM, columns=["ts_utc", "coupled_to_se3", "coupled_to_continent",
-                                           "expensive", "price_se4_minus_se3_eur_mwh"])
+    h = pl.read_parquet(HEADROOM, columns=["ts_utc", "coupled_to_se3", "coupled_to_continent"])
     p = pl.read_parquet(PRICES, columns=["ts_utc", "price_se3_eur_mwh", "price_se4_eur_mwh"])
     d = h.join(p, on="ts_utc", how="inner").sort("ts_utc")
     if d.height != h.height:
@@ -572,24 +553,14 @@ def build_market() -> dict:
     }
     if abs(sum(classes.values()) - 1) > 1e-9:
         die("market classes do not sum to 1")
-    # recheck the expensive flag against TASK.md's definition
-    exp = d["price_se4_minus_se3_eur_mwh"] > 10
-    if (exp != d["expensive"]).sum():
-        die("headroom.pqt `expensive` disagrees with spread > 10")
-    days = (d.with_columns(pl.col("ts_utc").dt.convert_time_zone("Europe/Stockholm")
-                           .dt.date().alias("day"))
-            .group_by("day").agg(pl.col("expensive").sum().alias("n_exp"), pl.len().alias("n"))
-            .sort("day"))
+    n_days = d["ts_utc"].dt.convert_time_zone("Europe/Stockholm").dt.date().n_unique()
     t0, t1 = d["ts_utc"][0], d["ts_utc"][-1] + dt.timedelta(minutes=15)
     return {
         "schema_version": 1,
         "period": period_block(t0.isoformat(), t1.isoformat(), n),
         "classes": {k: r(v, 3) for k, v in classes.items()},
         "share_same_as_continent": r(cont.sum() / n, 3),
-        "n_expensive_qh": int(exp.sum()),
-        "share_expensive_qh": r(exp.sum() / n, 3),
-        "n_days": days.height,
-        "n_days_without_expensive": int((days["n_exp"] == 0).sum()),
+        "n_days": n_days,
         "mean_price_se4_eur_mwh": r(d["price_se4_eur_mwh"].mean(), 1),
         "mean_price_se3_eur_mwh": r(d["price_se3_eur_mwh"].mean(), 1),
     }

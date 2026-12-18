@@ -16,7 +16,6 @@
   "n_qh_used": 6116,
   "n_qh_excluded": 32
  },
- "expensive_threshold_eur_mwh": 10.0,
  "k_draws": 100,
  "pct_grid": [0,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100],
  "pct_step": 5,
@@ -146,9 +145,7 @@
  "baseline": {
   "n_qh": 6116,
   "mean_price_se4_eur_mwh": 211.2,
-  "mean_price_se3_eur_mwh": 139.3,
-  "n_expensive_qh": 5550,
-  "share_expensive_qh": 0.907
+  "mean_price_se3_eur_mwh": 139.3
  },
  "mean_price_se4_median": {
   "0": 211.2,
@@ -195,32 +192,6 @@
   "90": 40.7,
   "95": 37.9,
   "100": 37.3
- },
- "threshold_table": {
-  "definition": "SE4 - SE3 > threshold, both from the model; share removed = 1 - after/before, mean over draws",
-  "rows": [
-   {
-    "threshold_eur_mwh": 5,
-    "n_expensive_qh": 5659,
-    "share_expensive_qh": 0.925,
-    "removed_pct50": 0.542,
-    "removed_pct100": 0.782
-   },
-   {
-    "threshold_eur_mwh": 10,
-    "n_expensive_qh": 5550,
-    "share_expensive_qh": 0.907,
-    "removed_pct50": 0.553,
-    "removed_pct100": 0.783
-   },
-   {
-    "threshold_eur_mwh": 20,
-    "n_expensive_qh": 5288,
-    "share_expensive_qh": 0.865,
-    "removed_pct50": 0.568,
-    "removed_pct100": 0.786
-   }
-  ]
  },
  "by_refuser": {
   "order": [

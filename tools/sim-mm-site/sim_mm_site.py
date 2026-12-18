@@ -24,7 +24,6 @@ RUN = "central_combined"
 BARSEBACK_RUN = "central_combined_barseback"   # page toggle; optional (absent -> no toggle)
 SE4_TOML = ROOT / "data" / "wind-parks"
 SE3_TOML = ROOT / "data" / "wind-parks-se3"
-THRESHOLDS = (5.0, 10.0, 20.0)
 BAND_RUNS = {"x0.25": "resp_x0.25_combined", "x4": "resp_x4_combined"}
 BAND_PCTS = (25, 50, 100)
 
@@ -260,28 +259,8 @@ def main() -> None:
                       f"refuser all = {RUN} pct 100 draw 0 (max |diff| {d1:.1e}) on the {n_ok} QH")
 
     # anchored as sim_mm.cmd_aggregate
-    p3 = se3 + np.where(ok, c.M3 - c.M3[0:1], 0.0)
     p4 = se4 + np.where(ok, c.M4 - c.M4[0:1], 0.0)
-    spread0 = (se4 - se3)[ok]
-    thr_rows = []
-    i50, i100 = r.pcts.index(50), r.pcts.index(100)
-    for thr in THRESHOLDS:
-        nb = int((spread0 > thr).sum())
-        row = {"threshold_eur_mwh": thr, "n_expensive_before": nb, "share_expensive_qh": r4(nb / n_ok)}
-        for name, i in (("removed_pct50", i50), ("removed_pct100", i100)):
-            after = ((p4[i][:, ok] - p3[i][:, ok]) > thr).sum(1)
-            v = float((1 - after / nb).mean())
-            row[name] = v
-            if thr == sm.EXPENSIVE:
-                ref = srow[r.pcts[i]]["share_expensive_qh_removed"]
-                if abs(v - ref) > 1e-9:
-                    die(f"threshold 10 {name} {v} != summary {ref}")
-        thr_rows.append(row)
-    checks.append(f"threshold 10 EUR/MWh: removed at pct 50 / 100 equal summary.pqt "
-                  f"share_expensive_qh_removed (1e-9): {thr_rows[1]['removed_pct50']:.6f} / "
-                  f"{thr_rows[1]['removed_pct100']:.6f}")
-    for row in thr_rows:
-        row["removed_pct50"], row["removed_pct100"] = r4(row["removed_pct50"]), r4(row["removed_pct100"])
+    i50 = r.pcts.index(50)
 
     bill_c = cost(p4 @ w)
     if abs(float(np.median(bill_c[i50])) - srow[50]["nov_bill_sek_median"]) > 1e-6:
@@ -312,7 +291,7 @@ def main() -> None:
             d[f"bill_delta_sek_{lab}"] = r4(brow[pct]["nov_bill_sek_median"] - central_same)
     checks.append("neighbour band at pct 50: bill delta x0.25 {:+.1f} SEK, x4 {:+.1f} SEK (same draws)".format(
         band["by_pct"]["50"]["bill_delta_sek_x0.25"], band["by_pct"]["50"]["bill_delta_sek_x4"]))
-    del c, p3, p4, bill_c
+    del c, p4, bill_c
 
     a4m, a3m = float(se4[ok].mean()), float(se3[ok].mean())
     refusers = {}
@@ -373,7 +352,7 @@ def main() -> None:
             "mean_price_se3_median_eur_mwh", "mean_daily_max_se4_p50_eur_mwh",
             "mean_daily_max_se3_p50_eur_mwh", "nov_bill_sek_median", "nov_bill_sek_p5",
             "nov_bill_sek_p95", "share_qhdraw_near_floor_se4", "share_qhdraw_near_floor_se3",
-            "share_points_outside_validated", "share_expensive_qh_removed", "added_mw_se3_mean",
+            "share_points_outside_validated", "added_mw_se3_mean",
             "added_mw_se4_mean"]
     by_pct = {}
     for pct in r.pcts:
@@ -433,7 +412,6 @@ def main() -> None:
             "period_utc": [str(inp.ts[0]), str(inp.ts[-1] + dt.timedelta(minutes=15))],
         },
         "refusers": refusers,
-        "thresholds": thr_rows,
         "neighbour_band": band,
         "daily_max": {
             "tz": str(sm.TZ),
@@ -459,7 +437,7 @@ def main() -> None:
             "sources": [
                 {"file": src_sum, "sha256": sha_sum},
                 {"file": src_dm, "sha256": sha_dm},
-                {"file": "data/sim-mm/work/out_central_combined.pqt", "use": "cube for thresholds and checks"},
+                {"file": "data/sim-mm/work/out_central_combined.pqt", "use": "cube for checks"},
                 {"file": "data/sim-mm-site/work/refusers_prices.pqt",
                  "sha256": hashlib.sha256((WORK / "refusers_prices.pqt").read_bytes()).hexdigest()},
             ],

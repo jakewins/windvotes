@@ -96,8 +96,7 @@ export const FORMATS = {
   krkwh: (v, l, pf) => nf(l, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     .format(noNegZero(eurMwhToKrKwh(v, needPf(pf)), 2)),
   // a small price step in EUR/MWh shown as öre/kWh incl. VAT: one decimal below 10 öre, whole
-  // öre from 10 (1.1 EUR/MWh -> "1,6"; 30 EUR/MWh -> "43"). Copy puts "cirka"/"ungefär" before
-  // it when it states a threshold, since the threshold itself is defined in EUR/MWh.
+  // öre from 10 (1.1 EUR/MWh -> "1,6"; 30 EUR/MWh -> "43"). Not used by the current copy.
   ore: (v, l, pf) => {
     const o = (v * needPf(pf)) / 10;
     const nd = Math.abs(o) < 9.95 ? 1 : 0;
