@@ -38,3 +38,5 @@ Again, for details, see the model itself, it's right here in the repo.
 
 Well, as they say, the best way to get the right answer on the internet is to publish the wrong answer. 
 I think the *idea* of this model is correct, but there may very well be bugs or data errors; I encourage you to look for them and report them as issues to the repo. 
+
+The model is, so far, *only* machine audited - eg. several "adversarial" teams of agents have been tasked with trying to find modelling errors, bad input data, bugs and incorrect outputs. 
