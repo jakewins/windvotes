@@ -35,9 +35,12 @@ def _points(seed, n=60):
                                   {"prm": ModelParams(neighbour_response="linear", nr_k=20.0)},
                                   {"prm": ModelParams(neighbour_response="responsive")},
                                   {"prm": ModelParams(add_bid_eur_mwh=None)},
-                                  {"prm": ModelParams(extra_supply="SE4:1200:-2")}],
+                                  {"prm": ModelParams(extra_supply="SE4:1200:-2")},
+                                  {"prm": ModelParams(extra_supply="SE4:1200:-2;SE3:1733:-2",
+                                                      extra_supply_ptdf="SE3:SVK_SNITT_3 (ÖST>VÄST)@SE4;"
+                                                                        "SE3:SVK_SNITT_3 (SE3)@SE4")}],
                          ids=["default", "cap250", "standin", "linear", "responsive", "mustrun",
-                              "barseback"])
+                              "barseback", "both_plants_placed"])
 def test_batch_matches_clear_qh(ts, spec):
     a3, a4 = _points(hash((ts, str(spec))) % 1000)
     r = clear_points(ts, a3, a4, **spec)

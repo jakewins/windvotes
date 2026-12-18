@@ -60,11 +60,11 @@
   ],
   "daily_table_caption": "Dygnets högsta elpris per dag, kr/kWh med moms, om [[sim#pct/{P}|pctpt]] av de stoppade parkerna hade byggts<span data-show-s=\"barseback/\" hidden> och Barsebäck hade varit igång</span><span data-show-s=\"ringhals/\" hidden> och Ringhals 1 och 2 hade varit igång</span><span data-show-s=\"barseback_ringhals/\" hidden> och Barsebäck och Ringhals 1 och 2 hade varit igång</span> (medianen av de slumpade urvalen) och i verkligheten.",
   "daily_table_summary": "Visa siffrorna per dag",
-  "legend_bars": "Högsta dygnspris SE4 (median av [[sim#k_draws|int]] simuleringar)",
+  "legend_bars": "Högsta dygnspris SE4 (median av [[sim#{S}k_draws|int]] simuleringar)",
   "legend_actual": "Högsta dygnspris SE4 i verkligheten",
-  "legend_se3": "Högsta dygnspris SE3 (median av [[sim#k_draws|int]] simuleringar)",
+  "legend_se3": "Högsta dygnspris SE3 (median av [[sim#{S}k_draws|int]] simuleringar)",
   "daily_se3_note": "Priserna är spotpriser i kr/kWh, med moms.",
-  "source_sim": "Källa: egen beräkning, [[sim#k_draws|int]] slumpade urval av parker per läge, på Nord Pool day-ahead-priser och nordiska nätdata [[sim#period/first_day_local|date_dm]]–[[sim#period/last_day_local|date]].",
+  "source_sim": "Källa: egen beräkning, [[sim#{S}k_draws|int]] slumpade urval av parker per läge, på Nord Pool day-ahead-priser och nordiska nätdata [[sim#period/first_day_local|date_dm]]–[[sim#period/last_day_local|date]].",
   "download": "Ladda ner",
   "how_link": "Så räknade vi ↓",
   "s3_h": "De stoppade parkerna",
@@ -148,5 +148,5 @@
   "daily_rh": " och Ringhals 1 och 2 hade varit igång",
   "daily_bbrh": " och Barsebäck och Ringhals 1 och 2 hade varit igång",
   "ringhals_toggle": "Om Ringhals 1 och 2 hade varit igång",
-  "method_ringhals": "<strong>Ringhals 1 och 2.</strong> När du slår på ”Om Ringhals 1 och 2 hade varit igång” lägger vi till de två äldsta reaktorerna i Ringhals i SE3, sammanlagt [[market#ringhals/net_mw_total|int]] MW med full effekt varje kvart. De togs i drift [[market#ringhals/units/1/commercial_operation_year|year]] och [[market#ringhals/units/0/commercial_operation_year|year]] och stängdes [[market#ringhals/units/1/shutdown_year|year]] och [[market#ringhals/units/0/shutdown_year|year]]. Ringhals ligger på västkusten, sydväst om det ledningssnitt genom SE3 som oftast var fullt i höstas (Svenska kraftnäts snitt 3). Svenska kraftnät pekar ut stängningen av Ringhals 1 och 2 som en orsak till det flöde från öst till väst som belastar snittet. På snittet räknar vi därför reaktorernas el som om den matades in i SE4. Högre gränser för ledningarna räknar vi inte med, eftersom Svenska kraftnät sedan dess har ersatt det stöd för spänningen i nätet som reaktorerna gav. Med båda reglagen på är både Barsebäck och Ringhals med. Här bygger beräkningen på [[sim#ringhals/k_draws|int]] slumpade urval av parker, inte [[sim#k_draws|int]]. Som för Barsebäck är siffrorna ett tak."
+  "method_ringhals": "<strong>Ringhals 1 och 2.</strong> När du slår på ”Om Ringhals 1 och 2 hade varit igång” lägger vi till de två äldsta reaktorerna i Ringhals i SE3, sammanlagt [[market#ringhals/net_mw_total|int]] MW med full effekt varje kvart. De togs i drift [[market#ringhals/units/1/commercial_operation_year|year]] och [[market#ringhals/units/0/commercial_operation_year|year]] och stängdes [[market#ringhals/units/1/shutdown_year|year]] och [[market#ringhals/units/0/shutdown_year|year]]. Ringhals ligger på västkusten, sydväst om det ledningssnitt genom SE3 som oftast var fullt i höstas (Svenska kraftnäts snitt 3). Svenska kraftnät pekar ut stängningen av Ringhals 1 och 2 som en orsak till det flöde från öst till väst som belastar snittet. På snittet räknar vi därför reaktorernas el som om den matades in i SE4. Högre gränser för ledningarna räknar vi inte med, eftersom Svenska kraftnät sedan dess har ersatt det stöd för spänningen i nätet som reaktorerna gav. Med båda reglagen på är både Barsebäck och Ringhals med. Antalet slumpade urval av parker står i diagrammets förklaring; det kan vara färre än utan reglaget. Som för Barsebäck är siffrorna ett tak."
 }

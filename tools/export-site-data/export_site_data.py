@@ -75,9 +75,9 @@ BARSEBACK = ROOT / "data" / "market" / "barseback.json"
 RINGHALS = ROOT / "data" / "market" / "ringhals12.json"
 SCENARIOS = {"barseback": ("barseback",), "ringhals": ("ringhals",),
              "barseback_ringhals": ("barseback", "ringhals")}
-# plant -> (file, plausible unit MW range, shut down before)
-PLANTS = {"barseback": (BARSEBACK, (400, 800), dt.date(2010, 1, 1)),
-          "ringhals": (RINGHALS, (700, 1000), dt.date(2021, 1, 1))}
+# plant -> (file, zone (the page copy names it), plausible unit MW range, shut down before)
+PLANTS = {"barseback": (BARSEBACK, "SE4", (400, 800), dt.date(2010, 1, 1)),
+          "ringhals": (RINGHALS, "SE3", (700, 1000), dt.date(2021, 1, 1))}
 # the method's Energiforsk/Profu paragraph: their figures (hand-entered, sourced) and our model's
 # number for the same build (data/sim-mm-site/site.json `energiforsk`, sim-mm run profu_se4_offshore)
 ENERGIFORSK = ROOT / "data" / "market" / "energiforsk_2026_1213.json"
@@ -687,12 +687,11 @@ def build_plant_facts(plant: str) -> dict:
     """Steps 16/17: a closed plant the page can switch back on (Barsebäck 1-2, Ringhals 1-2), for
     the method paragraph (IAEA PRIS, SSM; hand-entered, sourced, in data/market/<plant>.json),
     with its place in the grid when the file has a `grid` (Ringhals)."""
-    path, mw_range, shut_before = PLANTS[plant]
+    path, zone, mw_range, shut_before = PLANTS[plant]
     w = str(path.relative_to(ROOT))
     bb = json.loads(path.read_text())
-    zone = req(bb, "zone", src=w)
-    if zone not in ("SE3", "SE4"):
-        die(f"{w}: zone {zone!r} is not SE3 or SE4")
+    if req(bb, "zone", src=w) != zone:
+        die(f"{w}: zone {bb['zone']!r} is not {zone}")
     total, units = req(bb, "net_mw_total", src=w), req(bb, "units", src=w)
     if not isinstance(units, list) or len(units) != 2:
         die(f"{w}: expected two units")
@@ -957,14 +956,14 @@ def write_downloads(sim: dict, mm: dict, household: dict, parks: dict) -> None:
     bp = mm["by_pct"]
     with (d / "sim-summary.csv").open("w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["model", "run", "pct", "n_parks", "n_parks_se3_mean", "n_parks_se4_mean",
+        w.writerow(["model", "run", "k_draws", "pct", "n_parks", "n_parks_se3_mean", "n_parks_se4_mean",
                     "built_gw_se3_mean", "built_gw_se4_mean", "mean_price_se4_eur_mwh",
                     "mean_price_se4_median_eur_mwh", "mean_price_se3_eur_mwh",
                     "mean_price_se3_median_eur_mwh", "mean_daily_max_se4_p50_eur_mwh",
                     "mean_daily_max_se3_p50_eur_mwh", "nov_electricity_cost_sek_median"])
         for k in K:
             b = bp[k]
-            w.writerow(["micro-Euphemia", MM_RUN, int(k), b["n_parks"],
+            w.writerow(["micro-Euphemia", MM_RUN, sim["k_draws"], int(k), b["n_parks"],
                         *(round(b[c], 4) for c in (
                             "n_parks_se3_mean", "n_parks_se4_mean", "built_gw_se3_mean",
                             "built_gw_se4_mean", "mean_price_se4_eur_mwh",
@@ -975,7 +974,7 @@ def write_downloads(sim: dict, mm: dict, household: dict, parks: dict) -> None:
         for key in (k_ for k_ in SCENARIOS if k_ in mm):   # step 16/17: the toggles' runs
             for k in K:
                 b = mm[key]["by_pct"][k]
-                w.writerow(["micro-Euphemia", mm[key]["run"], int(k), bp[k]["n_parks"],
+                w.writerow(["micro-Euphemia", mm[key]["run"], sim[key]["k_draws"], int(k), bp[k]["n_parks"],
                             *(round(b[c], 4) for c in (
                                 "n_parks_se3_mean", "n_parks_se4_mean", "built_gw_se3_mean",
                                 "built_gw_se4_mean", "mean_price_se4_eur_mwh",

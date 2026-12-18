@@ -120,9 +120,10 @@ In a sandbox where `~/.npm` is read-only, add `--cache $TMPDIR/npm-cache` to `np
     tests/no-js.mjs           prerendered daily chart (byte-equal to dailyChart at 50 %, one
                               labelled bar per day, actual line), the day table, hero numbers and
                               single model, assumption line, Vems nej?, all park rows, static a11y
-    tests/client-smoke.mjs    every slider state 0..100 resolves and renders at 280–720 px, at
-                              both toggle states when sim.json has `barseback` (bill with
-                              Barsebäck <= wind-only, same y axis); else no toggle on the page
+    tests/client-smoke.mjs    every slider state 0..100 resolves and renders at 280–720 px, in
+                              every scenario the shown switches can reach (bill with the plants
+                              <= wind-only where the draws match, same y axis); a switch is on
+                              the page exactly when core.js usablePlants says so
     tests/scenario-fixture.mjs   until the real runs exist: copies site/data to a temp dir, adds
                               a synthetic block for each missing scenario (barseback, ringhals,
                               barseback_ringhals; wind-only minus a constant), builds

@@ -4,8 +4,9 @@
 // A data key is "file#path/to/value": `file` is a JSON file in site/data without ".json",
 // the path is "/"-separated (keys such as "0.020" contain dots). A key template may hold {P},
 // the slider's pct (a key of the per-pct objects in sim.json/household.json), and {S}, the
-// scenario path prefix (step 16): "" (wind only) or "barseback/" (the Barsebäck toggle, the
-// `barseback` blocks of sim.json/household.json); the client substitutes both on input.
+// scenario path prefix (steps 16/17, SCENARIOS below): "" (wind only), "barseback/", "ringhals/" or
+// "barseback_ringhals/" (the plant toggles, the blocks of that name in sim.json/household.json);
+// the client substitutes both on input.
 
 const LOCALE = { sv: "sv-SE", en: "en-GB" };
 

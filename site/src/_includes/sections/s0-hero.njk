@@ -13,8 +13,6 @@
       <input id="pct" type="range" min="0" max="100" step="{{ d.sim.pct_step }}" value="{{ state0.P }}"
              aria-valuetext="">
       <div class="ticks" aria-hidden="true">{% for p in [0, 25, 50, 75, 100] %}<span>{% num "sim#pct/" + p, "pctpt" %}</span>{% endfor %}</div>
-      {#- Step 16 (lead 2026-12-17): "what if Barsebäck were still running", only when the data
-          have the run (sim.barseback); the prerender is OFF. #}
       {#- Steps 16/17: the plant switches (`toggles`: eleventy.config.js, from core.js usablePlants),
           each only when the data have every scenario it can lead to; the prerender is OFF. #}
       {%- if "barseback" in toggles %}

@@ -2473,14 +2473,14 @@ NEEDS SIGN-OFF (16):
     - `SVK_SNITT_4 (SE3>SE4)` binds in 3 of 6 116 QH this autumn. Svk: SE3–SE4 limits only bind at specific outages.
     - The voltage support the reactors gave on the west coast has since been replaced: Stenkullen STATCOM (2021), shunt capacitors, SydVästlänken. Adding it to 2026's limits would double count.
   - What does apply:
-    - Snitt 3, the east–west cut through SE3, is the CNEC that binds most. `SVK_SNITT_3 (ÖST>VÄST)`: 2 172 zero-margin QH.
+    - Snitt 3, the east–west cut through SE3, is the Svk cut that binds most (`SVK_SNITT_3 (ÖST>VÄST)`: 2 172 zero-margin QH; some non-Svk CNECs such as `FI_PTC_FI_EL_EXPORT` bind more often).
     - Svk, Ei, ACER and Riksrevisionen name the closure of Ringhals 1–2 as one cause of that flow.
     - The cause is the location of production, not a lower limit.
     - Svk's SE3 GSK gives nuclear no weight, so the zonal PTDF the model uses for added SE3 supply does not know where Ringhals is.
   - Sources and quotes are in the data file.
 - **Model.**
   - New `ModelParams.extra_supply_ptdf` ("ZONE:NAME@LIKE"): on the named CNECs, the output of ZONE's extra blocks loads the line with LIKE's PTDF. Other zones' blocks (Barsebäck in SE4) are untouched.
-  - Ringhals lies south-west of Snitt 3, so ZONE is SE4 on both Snitt 3 CNECs. SE4's PTDF there is about −0.006; SE3's is about 0.39.
+  - Ringhals lies south-west of Snitt 3, so ZONE is SE4 on both Snitt 3 CNECs. In this autumn's data the median PTDF there is about −0.005 for SE4 and 0.41 for SE3.
   - It is exact in the LP and follows the block's dispatch. Off by default, so existing runs are unchanged apart from the code hash.
   - Tests: `test_extra_supply_ptdf_*`. 96 pass.
 - **Runs.** `central_combined_ringhals` and `central_combined_barseback_ringhals`:

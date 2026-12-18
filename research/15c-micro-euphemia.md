@@ -66,7 +66,7 @@ observed point (added wind = 0) is reproduced exactly: net positions, hub flows,
   CNEC name is listed, each of ZONE's `extra_supply` block columns gets the entry
   PTDF[LIKE] − PTDF[ZONE], so its output loads that CNEC like an injection in LIKE while the market
   still clears it in ZONE; other zones' blocks are untouched. Exact in the LP (it follows the block's dispatch, also when it backs down at the floor);
-  added wind keeps the zonal PTDF. Off by default and an identity when the block's zone is ZONE.
+  added wind keeps the zonal PTDF. Off by default and an identity when LIKE is ZONE.
   Tests: `test_extra_supply_ptdf_*`. Under flow-based coupling single QHs can move either way
   (on a 102-QH November sample with Ringhals 1–2 at SE4's PTDF on the two Snitt 3 CNECs: SE4 −7.5
   EUR/MWh on average, 49 QHs lower and 14 higher by more than 0.5).
