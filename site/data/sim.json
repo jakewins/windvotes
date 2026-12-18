@@ -610,7 +610,7 @@
   },
   "ours": {
    "run": "profu_se4_offshore",
-   "added_mw": 1300.0,
+   "added_mw": 1300,
    "pct_drop": 5.5,
    "drop_eur_mwh": 11.6
   },
