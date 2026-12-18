@@ -126,7 +126,6 @@
   "caveats_h": "Osäkerheter",
   "footer_data": "Datafiler från commit [[manifest#git_head|sha7]].",
   "footer_repo": "Källkod och data",
-  "footer_licence": "Licens: TODO (bestäms före publicering).",
   "bill_nojs": "Om [[sim#pct/{P}|pctpt]] av de stoppade vindparkerna i SE3 och SE4 hade funnits i höst ([[sim#build/n_parks_at_pct/{P}|int]] av [[sim#build/n_parks|int]]).",
   "bill_detail": "Modellerad novemberräkning [[household#year|year]] för en villa med luft/vattenvärmepump blir [[household#{S}saving_kr/{P}|int]] kr lägre<span data-show-s=\"barseback/\" hidden> om också Barsebäck hade varit igång</span>. Det är elpriset och elhandlarens påslag med moms, utan elnät och energiskatt, för den som har kvartspris. <a href=\"#method\">Så räknade vi ↓</a>",
   "barseback_toggle": "Om Barsebäck hade varit igång",
