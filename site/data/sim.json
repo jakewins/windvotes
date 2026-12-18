@@ -594,5 +594,27 @@
     "100": 79.0
    }
   }
+ },
+ "energiforsk": {
+  "theirs": {
+   "report": "Energiforsk rapport 2026:1213",
+   "url_pdf": "https://energiforsk.se/media/zcsnovul/elprispa-verkan-av-o-kat-utbud-av-vindkraft-i-ska-ne-se4.pdf",
+   "source": "data/market/energiforsk_2026_1213.json",
+   "source_table": "Tabell 2 (2024) and Tabell 3 (2025), p. 16-17 (printed page numbers), column 'Lastviktat (EUR/MWh)', rows 'Referens (oförändrat utbud)' and '+1300 MW havsvind (dubbel Kriegers Flak)'",
+   "added_mw": 1300,
+   "zone": "SE4",
+   "years": [2024,2025],
+   "pct_drop": [9.4,9.5],
+   "drop_eur_mwh": [5.1,6.2],
+   "reference_eur_mwh": [54.5,65.2]
+  },
+  "ours": {
+   "run": "profu_se4_offshore",
+   "added_mw": 1300.0,
+   "pct_drop": 5.5,
+   "drop_eur_mwh": 11.6
+  },
+  "ratio_drop": 2.06,
+  "ratio_price_level": 3.53
  }
 }

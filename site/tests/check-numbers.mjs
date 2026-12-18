@@ -154,6 +154,27 @@ for (const page of PAGES) {
   if (mv.rate !== v.rate || mv.source_id !== v.source_id) fail("manifest.vat differs from display.json"); }
 if (data.household.year !== Number(data.household.month.slice(0, 4))) fail("household.year is not the bill month's year");
 
+// the method's "Andra beräkningar" paragraph (Energiforsk/Profu 2026:1213 vs our model on the same
+// build, sim-mm run profu_se4_offshore). Its words are claims about the numbers: "en mindre andel",
+// "ungefär dubbelt så mycket per kWh", "tre till fyra gånger så dyr"; the link is the report's PDF.
+{ const ef = data.sim.energiforsk;
+  const html = fs.readFileSync(path.join(OUT_DIR, "index.html"), "utf8");
+  if (ef) {
+    const t = ef.theirs, o = ef.ours;
+    if (t.added_mw !== o.added_mw || t.zone !== "SE4" || o.run !== "profu_se4_offshore") fail("energiforsk: not the same build");
+    if (t.years.length !== 2 || t.pct_drop.length !== 2 || t.drop_eur_mwh.length !== 2) fail("energiforsk: expected two years");
+    t.years.forEach((y, i) => { const want = 100 * t.drop_eur_mwh[i] / t.reference_eur_mwh[i];
+      if (Math.abs(want - t.pct_drop[i]) > 0.1) fail(`energiforsk ${y}: ${t.pct_drop[i]} % is not drop / reference (${want.toFixed(2)})`); });
+    if (!(o.pct_drop > 0 && o.pct_drop < Math.min(...t.pct_drop))) fail("energiforsk: our share is not smaller than theirs (\"en mindre andel\")");
+    const rd = o.drop_eur_mwh / (t.drop_eur_mwh.reduce((a, b) => a + b, 0) / 2);
+    if (!(rd >= 1.5 && rd <= 2.5) || Math.abs(rd - ef.ratio_drop) > 0.02) fail(`energiforsk: drop ratio ${rd.toFixed(2)} is not "ungefär dubbelt"`);
+    const rl = data.sim.baseline.mean_price_se4_eur_mwh / (t.reference_eur_mwh.reduce((a, b) => a + b, 0) / 2);
+    if (!(rl >= 3 && rl <= 4)) fail(`energiforsk: price level ratio ${rl.toFixed(2)} is not "tre till fyra gånger"`);
+    if (!/^https:\/\/energiforsk\.se\//.test(t.url_pdf) || !html.includes(`href="${t.url_pdf}">Energiforsk/Profu</a>`)) fail("energiforsk: the page does not link Energiforsk/Profu to the report's PDF");
+    if (!html.includes('data-k="sim#energiforsk/ours/pct_drop"')) fail("energiforsk: the method lacks our model's number");
+  } else if (/Energiforsk/.test(html)) fail("the page mentions Energiforsk but sim.json has no energiforsk block");
+}
+
 // data sanity
 // SE3 nuclear (the method's "Hösten" paragraph): mean eSett production over the model's period,
 // installed capacity hand-entered from SvK Kraftbalansen with its source

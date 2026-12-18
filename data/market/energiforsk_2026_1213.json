@@ -1,0 +1,23 @@
+{
+ "report": "Energiforsk rapport 2026:1213",
+ "title": "Elprispåverkan av ökat utbud av vindkraft i Skåne/SE4. En marknadsanalys av hur ökat utbud av väderberoende kraftproduktion hade påverkat elpriserna i SE4",
+ "authors": "Mikael Odenberger, Viktor Walter (Profu)",
+ "published": "2026-09-16",
+ "isbn": "978-91-89917-56-9",
+ "url_pdf": "https://energiforsk.se/media/zcsnovul/elprispa-verkan-av-o-kat-utbud-av-vindkraft-i-ska-ne-se4.pdf",
+ "url_report_page": "https://energiforsk.se/rapporter/elprispa-verkan-av-o-kat-utbud-av-vindkraft-i-ska-nese4/",
+ "url_news": "https://energiforsk.se/nyheter/havsbaserad-vindkraft-hade-sankt-skanes-elpris-med-9-procent/",
+ "accessed": "2026-12-18",
+ "scenario": "+1300 MW havsvind (dubbel Kriegers Flak)",
+ "zone": "SE4",
+ "added_mw": 1300,
+ "offshore_profile": "observed DK2 offshore production (ENTSO-E), normalised and scaled (fn 13, p. 15)",
+ "price_measure": "load-weighted annual mean SE4 day-ahead price (lastviktat elpris), EUR/MWh",
+ "source_table": "Tabell 2 (2024) and Tabell 3 (2025), p. 16-17 (printed page numbers), column 'Lastviktat (EUR/MWh)', rows 'Referens (oförändrat utbud)' and '+1300 MW havsvind (dubbel Kriegers Flak)'",
+ "by_year": [
+  {"year": 2024, "reference_eur_mwh": 54.5, "scenario_eur_mwh": 49.4},
+  {"year": 2025, "reference_eur_mwh": 65.2, "scenario_eur_mwh": 59.0}
+ ],
+ "stated_summary": "Två sådana havsvindparker (ca 1 300 MW och 4 TWh/år): priset sjunker 5,6 öre/kWh 2024 och 6,8 öre/kWh 2025, dvs drygt 9 procent. (Sammanfattning, p. 4; öre at 11 kr per euro, excl. VAT)",
+ "note": "Hand-entered from the PDF. Review and like-for-like comparison: research/review-energiforsk.md; our model's number for the same build: data/sim-mm/profu_se4_offshore.json (sim-mm run profu_se4_offshore)."
+}

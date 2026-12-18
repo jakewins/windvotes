@@ -23,6 +23,11 @@ WORK = OUT / "work"
 SE3_PRODUCTION = ROOT / "data" / "vetoed-production-se3.pqt"
 SE3_PARKS_CSV = ROOT / "data" / "vetoed-production-se3-parks.csv"
 BARSEBACK = ROOT / "data" / "market" / "barseback.json"
+# Energiforsk/Profu comparison (research/review-energiforsk.md): generic SE4 offshore wind on the
+# observed DK2 offshore profile, as Profu's report 2026:1213 (Tabell 1, fn 13)
+DK_PQT = ROOT / "data" / "market" / "dk.pqt"
+SE4_LOAD = (ROOT / "data" / "market" / "se4_prodcons_esett.pqt", ROOT / "data" / "market" / "se4_prodcons.pqt")
+CUBE_BUILDS = ("combined", "se3_only", "se4_only")   # runs with build orders, pct and draws
 TZ = ZoneInfo("Europe/Stockholm")
 
 SEED_MM = 20261217            # combined SE3+SE4 build orders: default_rng([SEED_MM, 0])
@@ -47,6 +52,7 @@ class Run:
     note: str = ""
     se3_fit: bool = False
     anchor: str | None = None     # run whose pct-0 model prices anchor this run (default: its own)
+    capacities_mw: tuple[int, ...] = ()   # generic_se4_offshore runs only: nameplate MW per case
 
 
 def barseback_param() -> str:
@@ -67,6 +73,10 @@ RUNS = {r.name: r for r in [
     Run("central_se4_only", "se4_only", 50, PCTS_MAIN,
         note="SE4 parks only, the first K of data/sim's own build orders (beta-model draws)"),
     Run("smoke_combined", "combined", 2, (0, 50, 100), note="smoke test of the pipeline only"),
+    Run("profu_se4_offshore", "generic_se4_offshore", 1, (), capacities_mw=(650, 1300),
+        note=("Energiforsk/Profu 2026:1213 like-for-like: generic offshore wind of 650 / 1 300 MW "
+              "nameplate in SE4 only (nothing in SE3), on the observed DK2 offshore profile "
+              "(data/market/dk.pqt) normalised by its maximum in the period; `sim-mm compare`")),
     Run("se3_only", "se3_only", 20, PCTS_BAND,
         note="SE3 parks only (cross effect of SE3 wind on SE4; decomposition)"),
     Run("se3fit_combined", "combined", 20, PCTS_BAND, se3_fit=True,
@@ -226,6 +236,9 @@ def cmd_points(args) -> None:
         runs = [replace(r, k=args.k) for r in runs]
     T = len(inp.ts)
     for r in runs:
+        if r.build == "generic_se4_offshore":
+            generic_points(r, inp, args.limit_qh)
+            continue
         orders, is3 = orders_for(r.build, inp, r.k)
         parts = []
         for pct in r.pcts:
@@ -247,6 +260,50 @@ def cmd_points(args) -> None:
         k_file(r.name).write_text(json.dumps({"run": r.name, "k": r.k}) + "\n")
         log(f"{r.name}: {pts.height} points ({r.k} draws, pcts {r.pcts[0]}..{r.pcts[-1]} "
             f"[{len(r.pcts)}], {pts['ts_utc'].n_unique()} QH) -> {path.relative_to(ROOT)}")
+
+
+def dk2_offshore_profile(inp: Inputs) -> tuple[np.ndarray, dict]:
+    """Capacity factor per QH of the grid: observed DK2 offshore wind (Energinet, data/market/dk.pqt)
+    divided by its maximum over the period, Profu's "normerad och skalad" DK2 profile. Interior gaps
+    are interpolated linearly; the file ends before the grid does (2026-12-14 07:00 UTC), so the
+    last QHs carry the last value (counted in the meta)."""
+    dk = pl.read_parquet(DK_PQT, columns=["ts_utc", "dk2_wind_offshore_mw"])
+    d = pl.DataFrame({"ts_utc": inp.ts}).join(dk, on="ts_utc", how="left")
+    raw = d["dk2_wind_offshore_mw"]
+    n_null = int(raw.null_count())
+    last_ok = int(np.flatnonzero(raw.is_not_null().to_numpy())[-1])
+    n_tail = len(raw) - 1 - last_ok
+    x = raw.interpolate().fill_null(strategy="forward").fill_null(strategy="backward").to_numpy().astype(float)
+    if not np.isfinite(x).all() or (x < -1).any() or n_null > 200:
+        die(f"DK2 offshore profile: {n_null} missing QH or bad values")
+    x = np.maximum(x, 0.0)
+    cap = float(x.max())
+    if not 800 < cap < 1300:
+        die(f"DK2 offshore maximum {cap:.0f} MW is implausible (installed about 1 GW)")
+    cf = x / cap
+    return cf, {"source": "data/market/dk.pqt dk2_wind_offshore_mw (Energinet ElectricityProdex5MinRealtime)",
+                "normalised_by_mw": cap, "cf_mean": float(cf.mean()), "n_qh_missing": n_null,
+                "n_qh_filled_after_end_of_file": n_tail,
+                "fill": "interior gaps interpolated linearly; QHs after the file's end carry its last value"}
+
+
+def generic_points(r: Run, inp: Inputs, limit_qh: int | None) -> None:
+    cf, meta = dk2_offshore_profile(inp)
+    T = len(inp.ts)
+    caps = (0, *r.capacities_mw)
+    pts = pl.DataFrame({
+        "ts_utc": np.tile(inp.ts.to_numpy(), len(caps)),
+        "capacity_mw": np.repeat(np.array(caps, np.int32), T),
+        "added_mw_se3": np.zeros(len(caps) * T),
+        "added_mw_se4": np.concatenate([c_ * cf for c_ in caps]),
+    }).with_columns(pl.col("ts_utc").dt.replace_time_zone("UTC"))
+    if limit_qh:
+        pts = pts.filter(pl.col("ts_utc").is_in(inp.ts.head(limit_qh).implode()))
+    path = WORK / f"points_{r.name}.pqt"
+    pts.sort("ts_utc", "capacity_mw").write_parquet(path, compression="zstd")
+    k_file(r.name).write_text(json.dumps({"run": r.name, "k": 1, "profile": meta}) + "\n")
+    log(f"{r.name}: {pts.height} points (capacities {caps} MW, DK2 offshore CF {meta['cf_mean']:.3f}) "
+        f"-> {path.relative_to(ROOT)}")
 
 
 def model_code_hash() -> str:
@@ -293,6 +350,8 @@ def main() -> None:
     c.set_defaults(fn=cmd_aggregate)
     e = sub.add_parser("analyse")
     e.set_defaults(fn=cmd_analyse)
+    f = sub.add_parser("compare", help="Energiforsk/Profu like-for-like (run profu_se4_offshore)")
+    f.set_defaults(fn=cmd_compare)
     args = ap.parse_args()
     args.fn(args)
 
@@ -462,8 +521,12 @@ def cmd_aggregate(args) -> None:
     spread = se4 - se3
     days, starts = day_index(inp.ts)
     w, kwh, bill_p, cost = bill_weights(inp)
-    runs = [r for r in RUNS.values() if finished(r.name) and not r.name.startswith("smoke")]
+    runs = [r for r in RUNS.values() if finished(r.name) and not r.name.startswith("smoke")
+            and r.build in CUBE_BUILDS]
     if args.runs:
+        bad = [n_ for n_ in args.runs if RUNS[n_].build not in CUBE_BUILDS]
+        if bad:
+            die(f"{bad}: not a build-order run; use `sim-mm compare`")
         names = list(args.runs)
         for n_ in args.runs:      # summary.pqt is rewritten: keep an anchored run's anchor in it
             a_ = RUNS[n_].anchor
@@ -717,6 +780,93 @@ def cmd_analyse(args) -> None:
     out.append(md(["run", "%", "day", "actual", "mm p50", "beta p50 (same draws)"], peak_rows))
     (OUT / "analysis.md").write_text("\n".join(out))
     log((OUT / "analysis.md").read_text())
+
+
+PROFU_RUN = "profu_se4_offshore"
+
+
+def cmd_compare(args) -> None:
+    """Writes data/sim-mm/profu_se4_offshore.json from work/out_profu_se4_offshore.pqt: per
+    capacity, the anchored change of the period-mean SE4 (and SE3) price over the QHs with FB data,
+    as data/sim-mm's other runs (model(capacity) - model(0); excluded QHs as everywhere)."""
+    r = RUNS[PROFU_RUN]
+    if not finished(r.name):
+        die(f"run `sim-mm points {r.name}` and `sim-mm run {r.name}` first")
+    inp = load_inputs()
+    T = len(inp.ts)
+    cf, meta = dk2_offshore_profile(inp)
+    d = pl.read_parquet(WORK / f"out_{r.name}.pqt")
+    caps = (0, *r.capacities_mw)
+    if sorted(d["capacity_mw"].unique().to_list()) != sorted(caps) or d.height != len(caps) * T:
+        die(f"{r.name}: output is not one point per (capacity, QH)")
+    st = set(d["status"].unique().to_list())
+    if st - {"ok", "no_fb_data"}:
+        die(f"{r.name}: unexpected statuses {st}")
+    grid = pl.DataFrame({"ts_utc": inp.ts, "t": np.arange(T)})
+    by = {}
+    for c_ in caps:
+        x = d.filter(pl.col("capacity_mw") == c_).join(grid, on="ts_utc", how="inner").sort("t")
+        if x.height != T:
+            die(f"{r.name}: capacity {c_} does not cover the grid")
+        if not np.allclose(x["added_mw_se4"].to_numpy(), c_ * cf, rtol=0, atol=1e-6) or x["added_mw_se3"].abs().max() > 0:
+            die(f"{r.name}: added MW at {c_} differ from the DK2 profile (dk.pqt changed? re-run points/run)")
+        by[c_] = x
+    ok = (by[0]["status"] == "ok").to_numpy()
+    for c_ in caps:
+        if not np.array_equal((by[c_]["status"] == "ok").to_numpy(), ok):
+            die(f"{r.name}: ok QHs differ between capacities")
+    load = None
+    for f in SE4_LOAD:
+        L = pl.read_parquet(f, columns=["ts_utc", "consumption_mw"]).with_columns(pl.col("consumption_mw").cast(pl.Float64))
+        j = grid.join(L, on="ts_utc", how="left").sort("t")["consumption_mw"]
+        load = j if load is None else load.fill_null(j)
+    n_load_fill = int(load.null_count())
+    load = load.fill_null(strategy="forward").fill_null(strategy="backward").to_numpy()
+    se3, se4 = inp.se3[ok], inp.se4[ok]
+    w = load[ok]
+    a4, a3, lw4 = float(se4.mean()), float(se3.mean()), float((se4 * w).sum() / w.sum())
+    m40, m30 = by[0]["price_se4_eur_mwh"].to_numpy()[ok], by[0]["price_se3_eur_mwh"].to_numpy()[ok]
+    cases = {}
+    for c_ in r.capacities_mw:
+        x = by[c_]
+        A = x["added_mw_se4"].to_numpy()[ok]
+        d4 = x["price_se4_eur_mwh"].to_numpy()[ok] - m40
+        d3 = x["price_se3_eur_mwh"].to_numpy()[ok] - m30
+        p4 = se4 + d4
+        dnp = x["net_position_se4_mw"].to_numpy()[ok] - by[0]["net_position_se4_mw"].to_numpy()[ok]
+        cases[str(c_)] = {
+            "nameplate_mw": c_, "added_mw_se4_mean": float(A.mean()),
+            "mean_price_se4_eur_mwh": float(p4.mean()), "delta_mean_price_se4_eur_mwh": float(d4.mean()),
+            "share_drop_mean_price_se4": float(-d4.mean() / a4),
+            "delta_loadweighted_price_se4_eur_mwh": float((d4 * w).sum() / w.sum()),
+            "share_drop_loadweighted_price_se4": float(-(d4 * w).sum() / w.sum() / lw4),
+            "delta_mean_price_se3_eur_mwh": float(d3.mean()),
+            "value_factor_added": float(((p4 * A).sum() / A.sum()) / p4.mean()),
+            "share_added_exported": float(dnp.sum() / A.sum()),
+            "share_added_curtailed": float(x["curtailed_mw_se4"].to_numpy()[ok].sum() / A.sum()),
+            "share_qh_near_floor_se4": float(x["near_floor_se4"].to_numpy()[ok].mean()),
+        }
+        if not d4.mean() < 0:
+            die(f"{r.name}: {c_} MW does not lower the mean SE4 price")
+    out = {
+        "run": r.name, "note": r.note,
+        "comparison": ("Energiforsk rapport 2026:1213 (Profu), +650 / +1 300 MW offshore wind in SE4, "
+                       "years 2024 and 2025; their figures: data/market/energiforsk_2026_1213.json"),
+        "profile": meta, "n_qh_used": int(ok.sum()), "n_qh_excluded": int(T - ok.sum()),
+        "actual_mean_price_se4_eur_mwh": a4, "actual_mean_price_se3_eur_mwh": a3,
+        "actual_loadweighted_price_se4_eur_mwh": lw4,
+        "load": {"source": "data/market/se4_prodcons_esett.pqt consumption_mw, gaps from se4_prodcons.pqt",
+                 "n_qh_filled": n_load_fill},
+        "by_capacity": cases,
+        "model_code_sha256": json.loads((WORK / f"out_{r.name}.runtime.json").read_text())["model_code_sha256"],
+    }
+    (OUT / f"{r.name}.json").write_text(json.dumps(out, indent=1) + "\n")
+    for c_, v in cases.items():
+        log(f"{r.name} {c_} MW: mean added {v['added_mw_se4_mean']:.0f} MW, SE4 "
+            f"{v['delta_mean_price_se4_eur_mwh']:+.2f} EUR/MWh ({-100 * v['share_drop_mean_price_se4']:+.2f} %), "
+            f"load-weighted {-100 * v['share_drop_loadweighted_price_se4']:+.2f} %, SE3 "
+            f"{v['delta_mean_price_se3_eur_mwh']:+.2f}")
+    log(f"wrote {(OUT / f'{r.name}.json').relative_to(ROOT)}")
 
 
 def published_beta() -> dict[int, dict]:

@@ -24,6 +24,7 @@ RUN = "central_combined"
 BARSEBACK_RUN = "central_combined_barseback"   # page toggle; optional (absent -> no toggle)
 SE4_TOML = ROOT / "data" / "wind-parks"
 SE3_TOML = ROOT / "data" / "wind-parks-se3"
+PROFU_JSON = sm.OUT / "profu_se4_offshore.json"   # sim-mm compare; optional (Energiforsk comparison)
 BAND_RUNS = {"x0.25": "resp_x0.25_combined", "x4": "resp_x4_combined"}
 BAND_PCTS = (25, 50, 100)
 
@@ -206,6 +207,27 @@ def barseback_block(summ_all, dm_all, srow, days, keys, checks) -> dict | None:
         "by_pct": {str(p_): {k_: r4(b[p_][k_]) for k_ in keys} for p_ in rb.pcts},
         "daily_max": dmx,
     }
+
+
+def profu_block(a4m: float, n_ok: int, checks: list) -> dict | None:
+    """The method's Energiforsk/Profu comparison: sim-mm run profu_se4_offshore (generic SE4
+    offshore wind on the DK2 profile, nothing in SE3), from data/sim-mm/profu_se4_offshore.json."""
+    if not PROFU_JSON.exists():
+        checks.append("profu_se4_offshore: no data/sim-mm/profu_se4_offshore.json; site.json has no energiforsk block")
+        return None
+    p = json.loads(PROFU_JSON.read_text())
+    if p.get("n_qh_used") != n_ok or abs(p["actual_mean_price_se4_eur_mwh"] - a4m) > 1e-6:
+        die("profu_se4_offshore.json is on another QH set than the page's run (re-run sim-mm compare)")
+    if p.get("model_code_sha256") != sm.model_code_hash():
+        die("profu_se4_offshore was cleared with other micro-Euphemia code: re-run it")
+    keys = ("nameplate_mw", "added_mw_se4_mean", "delta_mean_price_se4_eur_mwh", "share_drop_mean_price_se4",
+            "share_drop_loadweighted_price_se4", "delta_mean_price_se3_eur_mwh")
+    by = {k_: {kk: r4(v[kk]) for kk in keys} for k_, v in p["by_capacity"].items()}
+    checks.append("profu_se4_offshore: " + "; ".join(
+        f"{k_} MW SE4 {v['delta_mean_price_se4_eur_mwh']:+.2f} EUR/MWh ({-100 * v['share_drop_mean_price_se4']:.2f} %)"
+        for k_, v in by.items()) + "; same QH set and baseline as the page's run")
+    return {"run": p["run"], "source": "data/sim-mm/profu_se4_offshore.json", "zone": "SE4",
+            "profile": p["profile"]["source"], "by_capacity": by}
 
 
 def main() -> None:
@@ -396,6 +418,7 @@ def main() -> None:
                   f"the max over the {int(d0['n_qh'][di])} QH used")
 
     barseback = barseback_block(summ_all, dm_all, srow, days, keys, checks)
+    energiforsk = profu_block(a4m, n_ok, checks)
 
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     me_commit = subprocess.run(["git", "log", "-1", "--format=%H", "--", "tools/micro-euphemia"], cwd=ROOT,
@@ -423,6 +446,7 @@ def main() -> None:
             "p50_se4": p50_4, "p50_se3": p50_3, "p5_se4": p5_4, "p95_se4": p95_4,
         },
         **({"barseback": barseback} if barseback else {}),
+        **({"energiforsk": energiforsk} if energiforsk else {}),
         "bill": {"month": "2026-11", "kwh": r4(kwh), "actual_sek": r4(actual_bill),
                  "eur_sek": bill_p["eur_sek"], "markup_ore_kwh": bill_p["markup_ore_kwh"],
                  "vat": bill_p["vat"]},
@@ -438,6 +462,8 @@ def main() -> None:
                 {"file": src_sum, "sha256": sha_sum},
                 {"file": src_dm, "sha256": sha_dm},
                 {"file": "data/sim-mm/work/out_central_combined.pqt", "use": "cube for checks"},
+                *([{"file": "data/sim-mm/profu_se4_offshore.json",
+                    "sha256": hashlib.sha256(PROFU_JSON.read_bytes()).hexdigest()}] if energiforsk else []),
                 {"file": "data/sim-mm-site/work/refusers_prices.pqt",
                  "sha256": hashlib.sha256((WORK / "refusers_prices.pqt").read_bytes()).hexdigest()},
             ],

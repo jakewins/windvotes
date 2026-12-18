@@ -70,6 +70,9 @@ NUCLEAR_CAPACITY = ROOT / "data" / "market" / "nuclear_capacity_se3.json"
 # data/sim-mm-site/site.json `barseback` only after sim-mm run central_combined_barseback)
 BARSEBACK = ROOT / "data" / "market" / "barseback.json"
 BB_RUN = "central_combined_barseback"
+# the method's Energiforsk/Profu paragraph: their figures (hand-entered, sourced) and our model's
+# number for the same build (data/sim-mm-site/site.json `energiforsk`, sim-mm run profu_se4_offshore)
+ENERGIFORSK = ROOT / "data" / "market" / "energiforsk_2026_1213.json"
 PARKS_DIR = ROOT / "data" / "wind-parks"
 INDEX_MD = PARKS_DIR / "INDEX.md"
 # step 15E: the parks table lists both zones (TOMLs are the source of truth for SE3)
@@ -278,6 +281,51 @@ def build_sim(src: dict) -> dict:
         dm["axis_max_eur_mwh"] = max(dm["axis_max_eur_mwh"],
                                      *(v for k in K for v in bd["p50"][k] + bd["se3_p50"][k]))
     return out
+
+
+def build_energiforsk(src: dict, sim: dict) -> dict | None:
+    """Energiforsk rapport 2026:1213 (Profu) next to our model on the same build (+1 300 MW of
+    offshore wind in SE4 only, DK2 offshore profile). The copy's words are guarded here:
+    "drygt" (theirs > 9 % both years), "en mindre andel" (ours below theirs), "ungefär dubbelt så
+    mycket" (our EUR/MWh drop 1.5-2.5x theirs), "tre till fyra gånger så dyr" (price level ratio,
+    arithmetic and load-weighted, within 3-4)."""
+    if "energiforsk" not in src:
+        return None
+    w, wf = "data/sim-mm-site/site.json energiforsk", "data/market/energiforsk_2026_1213.json"
+    ef = json.loads(ENERGIFORSK.read_text())
+    for k in ("report", "url_pdf", "added_mw", "by_year", "source_table", "zone"):
+        req(ef, k, src=wf)
+    if not ef["url_pdf"].startswith("https://energiforsk.se/") or ef["zone"] != "SE4":
+        die(f"{wf}: url or zone")
+    yrs = ef["by_year"]
+    shares = [(y["reference_eur_mwh"] - y["scenario_eur_mwh"]) / y["reference_eur_mwh"] for y in yrs]
+    drops = [y["reference_eur_mwh"] - y["scenario_eur_mwh"] for y in yrs]
+    ours = req(src, "energiforsk", "by_capacity", str(ef["added_mw"]), src=w)
+    if ours["nameplate_mw"] != ef["added_mw"]:
+        die("Energiforsk comparison: our run's MW differ from theirs")
+    o_share, o_drop = ours["share_drop_mean_price_se4"], -ours["delta_mean_price_se4_eur_mwh"]
+    their_ref = sum(y["reference_eur_mwh"] for y in yrs) / len(yrs)
+    ratio_drop = o_drop / (sum(drops) / len(drops))
+    ratio_level = sim["baseline"]["mean_price_se4_eur_mwh"] / their_ref
+    if not all(0.09 < x < 0.10 for x in shares):
+        die(f"Energiforsk: their shares {shares} are not 'drygt 9 %'")
+    if not 0 < o_share < min(shares):
+        die(f"Energiforsk: our share {o_share} is not smaller than theirs")
+    if not 1.5 <= ratio_drop <= 2.5:
+        die(f"Energiforsk: our EUR/MWh drop is {ratio_drop:.2f}x theirs, not 'ungefär dubbelt'")
+    if not 3 <= ratio_level <= 4:
+        die(f"Energiforsk: price level ratio {ratio_level:.2f} is not 'tre till fyra gånger'")
+    return {
+        "theirs": {"report": ef["report"], "url_pdf": ef["url_pdf"], "source": wf,
+                   "source_table": ef["source_table"], "added_mw": ef["added_mw"], "zone": ef["zone"],
+                   "years": [y["year"] for y in yrs],
+                   "pct_drop": [r(100 * x, 1) for x in shares],
+                   "drop_eur_mwh": [r(x, 1) for x in drops],
+                   "reference_eur_mwh": [y["reference_eur_mwh"] for y in yrs]},
+        "ours": {"run": req(src, "energiforsk", "run", src=w), "added_mw": int(ours["nameplate_mw"]),
+                 "pct_drop": r(100 * o_share, 1), "drop_eur_mwh": r(o_drop, 1)},
+        "ratio_drop": r(ratio_drop, 2), "ratio_price_level": r(ratio_level, 2),
+    }
 
 
 # daily max per day may rise slightly with Barsebäck under flow-based coupling (cf. 15E); same
@@ -936,6 +984,9 @@ def main() -> None:
              "cover different periods")
     market["nuclear_se3"] = build_nuclear_se3(sim["period"])
     market["barseback"] = build_barseback_facts()
+    ef = build_energiforsk(mm, sim)
+    if ef:
+        sim["energiforsk"] = ef
     if "barseback" in sim and (sim["barseback"]["net_mw_total"], sim["barseback"]["zone"]) \
             != (market["barseback"]["net_mw_total"], market["barseback"]["zone"]):
         die("data/sim-mm-site/site.json barseback and data/market/barseback.json differ in MW or zone")
@@ -966,7 +1017,7 @@ def main() -> None:
     (OUT / "wind-spread.json").unlink(missing_ok=True)
     write_downloads(sim, mm, household, parks)
 
-    inputs = [MM_SITE_JSON, PRICES, HEADROOM, SE3_PRODCONS, NUCLEAR_CAPACITY, BARSEBACK, *PRODUCTIONS, HOUSEHOLD_JSON, HOUSEHOLD_PARAMS,
+    inputs = [MM_SITE_JSON, PRICES, HEADROOM, SE3_PRODCONS, NUCLEAR_CAPACITY, BARSEBACK, ENERGIFORSK, *PRODUCTIONS, HOUSEHOLD_JSON, HOUSEHOLD_PARAMS,
               *park_inputs]
     tracked = set(git("ls-files", "--", *[str(p.relative_to(ROOT)) for p in inputs]).splitlines())
     dirty = set(git("status", "--porcelain", "--", *[str(p.relative_to(ROOT)) for p in inputs])

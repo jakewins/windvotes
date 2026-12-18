@@ -113,3 +113,15 @@ Inputs (read only): `data/sim-mm/summary.pqt` and `daily_max.pqt` (rows `run ==
   `site.json` uses; committed).
 - `refusers_out.pqt`: full `micro-euphemia-batch` output (about 67 MB, gitignored, rebuilt by the
   script).
+
+## `energiforsk` (2026-12-18)
+
+Optional. It is present when `data/sim-mm/profu_se4_offshore.json` exists (sim-mm run
+`profu_se4_offshore`; see data/sim-mm/README.md).
+- `run`, `source`, `zone`, `profile`.
+- `by_capacity` (`"650"`, `"1300"`): `nameplate_mw`, `added_mw_se4_mean`,
+  `delta_mean_price_se4_eur_mwh`, `share_drop_mean_price_se4`,
+  `share_drop_loadweighted_price_se4`, `delta_mean_price_se3_eur_mwh`.
+
+The script stops if the run's QH set or baseline differs from the page's run, or if its
+micro-Euphemia code hash differs from the current one. No other key changes.

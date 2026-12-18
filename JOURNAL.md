@@ -2442,3 +2442,20 @@ NEEDS SIGN-OFF (16):
 ## 2026-12-18 — User decisions
 
 - Banner removed (model signed off). Barsebäck toggle label stays "Om Barsebäck hade varit igång". Expensive-QH concept removed from the page. Chart legend fixed across toggle states.
+
+## 2026-12-18 — Energiforsk/Profu comparison on the page
+
+- Review: `research/review-energiforsk.md`.
+- The user asked for the comparison on the page. The method's "Osäkerheter" now has
+  "Andra beräkningar", after "Grannländerna". It says:
+  - Profu (rapport 2026:1213): +1 300 MW of offshore wind in SE4 gives −9.4 / −9.5 % (2024 / 2025);
+  - our model on the same build in the autumn gives −5.5 %;
+  - that is about twice as much per kWh but a smaller share, because the price was 3–4× higher.
+- New sim-mm run `profu_se4_offshore`: generic SE4 offshore on the DK2 profile, nothing in SE3.
+  `sim-mm compare` writes `data/sim-mm/profu_se4_offshore.json`.
+- Their figures are in `data/market/energiforsk_2026_1213.json`.
+- Data path: `site.json` `energiforsk`, then `sim.json` `energiforsk`. Export and check-numbers
+  guard the paragraph's wording.
+- `sim-mm-site` was run without `--rerun`. site.json gains only `energiforsk`; provenance changed,
+  and no other number changed.
+- `npm run build` and `npm test` pass.

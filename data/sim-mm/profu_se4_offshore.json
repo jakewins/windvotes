@@ -1,0 +1,53 @@
+{
+ "run": "profu_se4_offshore",
+ "note": "Energiforsk/Profu 2026:1213 like-for-like: generic offshore wind of 650 / 1 300 MW nameplate in SE4 only (nothing in SE3), on the observed DK2 offshore profile (data/market/dk.pqt) normalised by its maximum in the period; `sim-mm compare`",
+ "comparison": "Energiforsk rapport 2026:1213 (Profu), +650 / +1 300 MW offshore wind in SE4, years 2024 and 2025; their figures: data/market/energiforsk_2026_1213.json",
+ "profile": {
+  "source": "data/market/dk.pqt dk2_wind_offshore_mw (Energinet ElectricityProdex5MinRealtime)",
+  "normalised_by_mw": 986.093343,
+  "cf_mean": 0.4345054068629415,
+  "n_qh_missing": 71,
+  "n_qh_filled_after_end_of_file": 63,
+  "fill": "interior gaps interpolated linearly; QHs after the file's end carry its last value"
+ },
+ "n_qh_used": 6116,
+ "n_qh_excluded": 32,
+ "actual_mean_price_se4_eur_mwh": 211.24069980379335,
+ "actual_mean_price_se3_eur_mwh": 139.34114617396992,
+ "actual_loadweighted_price_se4_eur_mwh": 217.31186328370407,
+ "load": {
+  "source": "data/market/se4_prodcons_esett.pqt consumption_mw, gaps from se4_prodcons.pqt",
+  "n_qh_filled": 0
+ },
+ "by_capacity": {
+  "650": {
+   "nameplate_mw": 650,
+   "added_mw_se4_mean": 283.5726760492787,
+   "mean_price_se4_eur_mwh": 205.49711858985987,
+   "delta_mean_price_se4_eur_mwh": -5.74358121393343,
+   "share_drop_mean_price_se4": 0.027189747142800792,
+   "delta_loadweighted_price_se4_eur_mwh": -5.387787752403754,
+   "share_drop_loadweighted_price_se4": 0.02479288369714962,
+   "delta_mean_price_se3_eur_mwh": -2.109188070687144,
+   "value_factor_added": 0.785938387294847,
+   "share_added_exported": 0.959302754710847,
+   "share_added_curtailed": 0.0,
+   "share_qh_near_floor_se4": 0.0003270111183780249
+  },
+  "1300": {
+   "nameplate_mw": 1300,
+   "added_mw_se4_mean": 567.1453520985574,
+   "mean_price_se4_eur_mwh": 199.62069039959198,
+   "delta_mean_price_se4_eur_mwh": -11.620009404201333,
+   "share_drop_mean_price_se4": 0.05500838339862699,
+   "delta_loadweighted_price_se4_eur_mwh": -10.977399741984723,
+   "share_drop_loadweighted_price_se4": 0.050514498270412204,
+   "delta_mean_price_se3_eur_mwh": -4.559952843727377,
+   "value_factor_added": 0.7611900746047284,
+   "share_added_exported": 0.9607674692599014,
+   "share_added_curtailed": 0.0,
+   "share_qh_near_floor_se4": 0.005559189012426423
+  }
+ },
+ "model_code_sha256": "0a6923075addba19"
+}

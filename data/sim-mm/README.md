@@ -152,3 +152,33 @@ anchored run are NaN (β has no Barsebäck).
 | `analysis.md` | generated diagnostics: where the SE4 drop comes from (floor, validated range), drop per added GW, matched SE3 add-on, SE4 rises, peak days |
 | `checks.txt` | park sets, park-list hash, per-run status counts and checks |
 | `work/` | gitignored: `points_<run>.pqt` (inputs), `out_<run>.pqt` (every cleared point, all 15C output columns), logs |
+
+## Energiforsk/Profu comparison (`profu_se4_offshore`, 2026-12-18)
+
+A like-for-like check against Energiforsk rapport 2026:1213 (Profu; review:
+`research/review-energiforsk.md`; their figures: `data/market/energiforsk_2026_1213.json`).
+**It is not a build-order run.** Generic offshore wind of 650 and 1 300 MW nameplate is added in
+SE4 only, with nothing in SE3. The profile is Profu's: observed DK2 offshore wind
+(`data/market/dk.pqt` `dk2_wind_offshore_mw`, Energinet), divided by its maximum in the period
+(986 MW), so CF 0.435.
+- Interior gaps are interpolated.
+- The file ends 2026-12-14 07:00 UTC, so the last 63 QH carry its last value.
+- The model is `ModelParams()` defaults, the same as `central_combined`. The change is anchored
+  as everywhere: model(capacity) − model(0), over the 6 116 QH with FB data.
+
+    PYTHONPATH=tools/sim-mm .venv/bin/python tools/sim-mm/sim_mm.py points profu_se4_offshore
+    PYTHONPATH=tools/sim-mm .venv/bin/python tools/sim-mm/sim_mm.py run profu_se4_offshore -j 6
+    PYTHONPATH=tools/sim-mm .venv/bin/python tools/sim-mm/sim_mm.py compare
+
+`compare` writes `profu_se4_offshore.json`: per capacity, the mean added MW, the SE4 and SE3
+change, the share of the mean and of the load-weighted SE4 price (eSett SE4 consumption), the
+value factor, the share exported (ΔNP) and the share curtailed. `aggregate` skips the run
+(`CUBE_BUILDS`). The 18 444 points took 288 s at `-j 6`.
+
+Results (SE4 mean 211.2 €/MWh):
+- 650 MW: −5.7 €/MWh, −2.7 %.
+- 1 300 MW: −11.6 €/MWh, −5.5 %. Load-weighted −5.1 %.
+
+Profu's numbers for the same build are −5.1 / −6.2 €/MWh, −9.4 / −9.5 %, for 2024 / 2025.
+`tools/sim-mm-site` passes the block to `site.json` `energiforsk`, and the method's "Andra
+beräkningar" paragraph uses it.

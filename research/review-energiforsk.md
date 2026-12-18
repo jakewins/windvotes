@@ -211,3 +211,19 @@ A sentence for "Osäkerheter" or the method section (Swedish, user's call):
 If it is used, it needs a `[[...]]` token or a data file for 11.6 €/MWh and −5.5 %; they are not in
 the page data today. The source run is the scratch batch above. It would have to be added to
 `tools/sim-mm` to be reproducible.
+
+## Update 2026-12-18: on the page
+
+At the user's request, the comparison is now in the method's "Osäkerheter" list as "Andra
+beräkningar", after "Grannländerna". It is reproducible:
+- sim-mm run `profu_se4_offshore` (`sim-mm points / run / compare`) writes
+  `data/sim-mm/profu_se4_offshore.json`. The numbers match section 2: −11.6 €/MWh and −5.5 % at
+  1 300 MW.
+- Profu's figures are in `data/market/energiforsk_2026_1213.json`.
+- The data path is `tools/sim-mm-site` (`site.json` `energiforsk`), then
+  `tools/export-site-data` (`sim.json` `energiforsk`). The export and `check-numbers` guard the
+  paragraph's words ("en mindre andel", "ungefär dubbelt", "tre till fyra gånger") against the
+  data.
+
+The copy uses no € figures, because the page's guardrails allow no EUR in reader copy. It gives
+both sides as percentages.
