@@ -7,7 +7,7 @@
 // kr/kWh incl. VAT at opts.priceFactor (eur_sek x (1 + vat) from site/data/display.json, see
 // priceFactorOf in core.js). The bars are drawn from the EUR values; only the axis ticks are
 // chosen as round kr/kWh values.
-import { format, escapeHtml, numberSpan } from "../core.js";
+import { format, escapeHtml, numberSpan, scenarioKey } from "../core.js";
 
 const H = 260;
 const M = { top: 22, right: 8, bottom: 30, left: 42 };
@@ -35,11 +35,11 @@ function fill(tpl, vals) {
   return tpl.replace(/\{(\w+)\}/g, (_, k) => vals[k]);
 }
 
-// step 16: the scenario prefix S ("" or "barseback/") picks the block the bars and the SE3 line
+// step 16/17: the scenario prefix S ("" or "<block>/", e.g. "barseback/") picks the block the bars and the SE3 line
 // come from; days, the actual line and the axis (which covers both) stay sim.daily_max.
 export function scenarioDailyMax(sim, S = "") {
   if (!S) return sim.daily_max;
-  const b = sim[S.replace(/\/$/, "")];
+  const b = sim[scenarioKey(S)];
   if (!b || !b.daily_max) throw new Error(`dailyChart: no scenario ${S} in sim.json`);
   return b.daily_max;
 }
@@ -65,7 +65,7 @@ export function dailyChart(sim, opts) {
   const sx = (i) => M.left + i * bw;
   const sy = (v) => M.top + (1 - Math.max(0, v) / max) * h;
   const sc = scenarioDailyMax(sim, S);
-  const bb = S ? labels.bb : "";
+  const bb = S ? labels.sc[S] : "";
   const bars = sc.p50[pct];
   const se3 = sc.se3_p50[pct];
   if (!bars || !se3) throw new Error(`dailyChart: no data at pct ${pct} (grid ${Object.keys(sc.p50)})`);

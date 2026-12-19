@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
  "generated_by": "tools/export-site-data",
- "git_head": "d1af789ef6a790a23ca336b836eafe00ceeb2324",
+ "git_head": "2e3c507a4327b8e293eabb2b3937684cf02c09b8",
  "model": {
   "name": "micro-Euphemia",
   "run": "central_combined",
@@ -56,6 +56,11 @@
    "path": "data/market/barseback.json",
    "sha256": "3aace782c1262dd758fd1e788d2109795dc8cd4ca38ca5e686cafbb72abeb661",
    "committed": true
+  },
+  {
+   "path": "data/market/ringhals12.json",
+   "sha256": "41f25a473aeb3a1fb6134149e48a218b8949cef08a2357021a257d656cf11be9",
+   "committed": false
   },
   {
    "path": "data/market/energiforsk_2026_1213.json",

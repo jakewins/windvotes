@@ -610,3 +610,23 @@ Barsebäck 1 and 2 (Kävlinge, Skåne, SE4; ASEA-Atom BWRs), closed 1999-11-30 a
 SSM2019-3585; sources and quotes in the file. `tools/sim-mm` run `central_combined_barseback`
 adds `net_mw_total` as a constant SE4 supply block in every QH (the page's Barsebäck toggle);
 `tools/export-site-data` reads it for the method paragraph.
+
+## `ringhals12.json` (hand-entered, 2026-12-18)
+
+Ringhals 1 and 2 (Varberg, Halland, SE3; an ASEA-Atom BWR and a Westinghouse PWR), closed
+2020-12-31 and 2019-12-31: **881 + 852 MW net** (910 / 963 gross), from IAEA PRIS
+(RINGHALS-1/-2, ids 536/537). `tools/sim-mm` runs `central_combined_ringhals` and
+`central_combined_barseback_ringhals` add `net_mw_total` as a constant SE3 supply block in every QH
+(the page's Ringhals toggle).
+
+`grid` says where the plant sits in the grid: on the CNECs in `grid.extra_supply_ptdf` (the two
+Snitt 3 CNECs, `SVK_SNITT_3 (ÖST>VÄST)` and `SVK_SNITT_3 (SE3)`) the block's output loads the line
+with SE4's PTDF instead of SE3's (micro-Euphemia `ModelParams.extra_supply_ptdf`). Why, with
+sources and quotes in the file: Svk's SE3 GSK gives nuclear no weight, so the zonal PTDF does not
+know where Ringhals is; Svk names Snitt 3 as the cut through SE3 for the east–west flow and the
+closure of Ringhals 1–2 as one cause of that flow; Ringhals lies south-west of it, on SE4's side.
+Higher limits (Fmax) from the reactors' voltage support are not added: Svk has compensated them
+since (Stenkullen STATCOM 2021, shunt capacitors, SydVästlänken). Energiforsk 2022:845's "about
+900 MW on Snitt 4" is a stated rough assumption, and `SVK_SNITT_4 (SE3>SE4)` binds in 3 of the
+autumn's 6 116 QH, so it is left unchanged. `tools/export-site-data` reads the file for the method
+paragraph.

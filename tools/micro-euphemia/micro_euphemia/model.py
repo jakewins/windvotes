@@ -104,6 +104,13 @@ class ModelParams:
     # constant supply blocks ((zone, MW, EUR/MWh), ...), e.g. Barsebäck (data/market/barseback.json);
     # CLI form "SE4:1200:-2[;...]"
     extra_supply: tuple = ()
+    # where the extra_supply blocks of one zone sit in the grid, per named CNEC
+    # ((blockZone, cnecName, likeZone), ...): on every row with that name the output of blockZone's
+    # extra blocks loads the CNEC with likeZone's PTDF instead of blockZone's (a plant at the edge
+    # of its bidding zone, e.g. Ringhals 1-2 in SE3 on SE4's side of Snitt 3,
+    # data/market/ringhals12.json). Exact in the LP (it follows the block's dispatch); other zones'
+    # blocks and added wind keep the zonal PTDF. CLI form "ZONE:NAME@ZONE[;...]"
+    extra_supply_ptdf: tuple = ()
 
     def __post_init__(self):
         es = self.extra_supply
@@ -117,6 +124,16 @@ class ModelParams:
             if z not in FREE_ZONES or not (mw >= 0 and math.isfinite(mw)) or not -2.0 <= eur <= P_CAP:
                 raise ValueError(f"extra_supply entry {(z, mw, eur)}")
         self.extra_supply = es
+        xp = self.extra_supply_ptdf
+        if isinstance(xp, str):
+            xp = [(x.split(":", 1)[0], *x.split(":", 1)[-1].rsplit("@", 1)) for x in xp.split(";") if x]
+        if any(len(x) != 3 for x in xp):
+            raise ValueError(f"extra_supply_ptdf {self.extra_supply_ptdf!r}: want ZONE:NAME@ZONE[;...]")
+        xp = tuple((str(z), str(n), str(lz)) for z, n, lz in xp)
+        if (any(z not in FREE_ZONES or not n.strip() or lz not in HUB_IDX for z, n, lz in xp)
+                or len({(z, n) for z, n, _ in xp}) != len(xp)):
+            raise ValueError(f"extra_supply_ptdf {xp!r}: unknown zone, empty name or a (zone, name) twice")
+        self.extra_supply_ptdf = xp
 
 
 @dataclass
@@ -228,6 +245,9 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
     param_bounds: list = []
     curt_cols: dict = {}
     floor_cols: dict = {}
+    reloc = {}   # zone -> [(FB row, like-zone hub)] for its extra blocks (extra_supply_ptdf)
+    for z, n, lz in prm.extra_supply_ptdf:
+        reloc.setdefault(z, []).extend((k, HUB_IDX[lz]) for k, nk in enumerate(qh.names) if nk == n)
     for z in FREE_ZONES:
         cv = curves[z]
         ent = [(delta[HUB_IDX[z]], -1.0)]
@@ -236,11 +256,21 @@ def build_lp(qh: QH, curves: dict[str, ZoneCurve], prices: dict, fit: DualFit,
         xs = [(eur, mw) for zz, mw, eur in prm.extra_supply if zz == z]
         sp = np.concatenate([cv.supply_price, [e for e, _ in xs]])
         sq = np.concatenate([cv.supply_qty, [m for _, m in xs]])
+        n_curve, zreloc = len(cv.supply_price), reloc.get(z, ())
         for s_, (p, q) in enumerate(zip(sp, sq)):
             cq = col(f"q[{z},{s_}]", float(p), 0.0, float(q))
             ent.append((cq, 1.0))
             if p <= fb_:
                 floor_cols[z].append(cq)
+            if s_ >= n_curve:
+                # an extra_supply block: on the relocated CNECs its flow is PTDF[like] * q, so
+                # the zonal PTDF[z] * q (via dNP[z]) is corrected by (PTDF[like] - PTDF[z]) * q
+                for k, il in zreloc:
+                    v = float(qh.ptdf[k, il] - qh.ptdf[k, HUB_IDX[z]])
+                    if v != 0.0:
+                        rows_i.append(fb_rows[k])
+                        rows_j.append(cq)
+                        rows_v.append(v)
         for j, (p, q) in enumerate(zip(cv.demand_price, cv.demand_qty)):
             ent.append((col(f"dr[{z},{j}]", -float(p), 0.0, float(q)), -1.0))
         if prm.add_bid_eur_mwh is not None:

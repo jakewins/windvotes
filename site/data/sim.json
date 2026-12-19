@@ -474,9 +474,14 @@
  "barseback": {
   "run": "central_combined_barseback",
   "anchor": "central_combined",
-  "zone": "SE4",
-  "net_mw_total": 1200,
-  "source": "data/market/barseback.json",
+  "k_draws": 100,
+  "plants": [
+   {
+    "plant": "barseback",
+    "zone": "SE4",
+    "net_mw_total": 1200
+   }
+  ],
   "mean_price_se4_median": {
    "0": 188.1,
    "5": 184.6,

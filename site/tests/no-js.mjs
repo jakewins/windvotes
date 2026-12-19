@@ -3,8 +3,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { dailyChart } from "../src/js/charts/daily.js";
-import { dailyLabels } from "../eleventy.config.js";
-import { priceFactorOf } from "../src/js/core.js";
+import { dailyLabels, toggles } from "../eleventy.config.js";
+import { priceFactorOf, PLANT_TOGGLES, scenarioKey } from "../src/js/core.js";
 import { DATA_DIR, OUT_DIR } from "./paths.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -13,6 +13,7 @@ const css = fs.readFileSync(path.join(OUT_DIR, "css/site.css"), "utf8");
 const readData = (f) => JSON.parse(fs.readFileSync(path.join(DATA_DIR, `${f}.json`), "utf8"));
 const parks = readData("parks");
 const sim = readData("sim");
+const hh = readData("household");
 const str = JSON.parse(fs.readFileSync(new URL("src/strings/sv.json", ROOT), "utf8"));
 const display = readData("display");
 const errors = [];
@@ -37,7 +38,7 @@ if (!/<path class="actual" d="M[\d.]+/.test(svg)) fail("daily chart has no actua
 const P0 = 50;
 if (!new RegExp(`id="pct"[^>]*value="${P0}"`).test(html.replace(/\s+/g, " "))) fail(`slider is not prerendered at ${P0} %`);
 // the prerendered chart is the P0 state of the shared chart code, byte for byte
-const want = dailyChart(sim, { pct: P0, width: 360, lang: "sv", labels: dailyLabels(str), priceFactor: priceFactorOf({ display }) });
+const want = dailyChart(sim, { pct: P0, width: 360, lang: "sv", labels: dailyLabels(str, sim), priceFactor: priceFactorOf({ display }) });
 if (svg !== want) fail(`prerendered daily chart differs from dailyChart(sim, pct ${P0})`);
 // editorial pass 4: the chart, its labels and the table are in kr/kWh
 if (/€|EUR/.test(svg) || !/<text class="axis-title"[^>]*>kr\/kWh<\/text>/.test(svg)) fail("daily chart axis is not kr/kWh");
@@ -118,22 +119,28 @@ if (!/<svg class="chart daily-chart" role="img" aria-labelledby="daily-d"/.test(
 if (!method.includes('data-k="household#eur_sek"') || !/snitt för november/.test(method)) fail("method lacks the November bill's own rate");
 if (/data-k="sim#(variants|hero_central|method_compare|beta_sensitivity|observed_se4_wind_max_mw)|data-k="wind-spread#|data-k="household#sensitivity/.test(html)) fail("the page still shows a beta-model number");
 
-// step 16: the Barsebäck toggle. Rendered only when sim.json has the run; JS-only like the slider;
-// the prerender is its OFF state (wind-only numbers, scenario phrases hidden). Without the run
-// the page carries no trace of it.
+// steps 16/17: the plant toggles. Each is rendered only when the data have every scenario it can
+// lead to (eleventy.config.js toggles); JS-only like the slider; the prerender is the OFF state
+// (wind-only numbers, scenario phrases hidden). A plant that is not shown leaves no trace.
 { const block = hero.slice(hero.indexOf('<div class="js-only">'), hero.indexOf('<p class="no-js-only">'));
   const phrases = [...html.matchAll(/<span data-show-s="([^"]*)"( hidden)?[^>]*>/g)];
-  if (sim.barseback) {
-    const inp = (block.match(/<input id="bb"[^>]*>/) || [""])[0];
-    if (!inp) fail("the Barsebäck toggle is not inside the slider's js-only block");
-    if (!/type="checkbox"/.test(inp) || !/role="switch"/.test(inp) || /\schecked\b/.test(inp) || !/\sdisabled\b/.test(inp)) fail(`the Barsebäck toggle is not an unchecked switch, disabled until the data load: ${inp}`);
-    if (!/<label for="bb">Om Barsebäck hade varit igång<\/label>/.test(block)) fail("the Barsebäck toggle lacks its visible label");
-    if (!billHero.includes('data-kt="household#{S}electricity_cost_kr/{P}"') || !detail.includes('data-kt="household#{S}saving_kr/{P}"')) fail("the bill does not follow the toggle");
-    if (!phrases.length || phrases.some((m) => m[1] !== "barseback/" || !m[2])) fail("scenario phrases are missing or not hidden in the prerender");
-    if (!/<strong>Barsebäck\.<\/strong>[^<]*<span data-k="sim#pct\/0"[\s\S]*?<span data-k="market#barseback\/net_mw_total"/.test(method)) fail("method lacks the Barsebäck paragraph with its MW");
-    for (const i of [0, 1]) for (const k of ["commercial_operation_year", "shutdown_year"]) if (!method.includes(`data-k="market#barseback/units/${i}/${k}"`)) fail(`method lacks Barsebäck ${i + 1}'s ${k}`);
-  } else {
-    if (/id="bb"|Barsebäck/.test(html) || phrases.length) fail("the page mentions Barsebäck or carries scenario phrases, but sim.json has no barseback block");
+  const shown = toggles({ sim, household: hh });
+  if (phrases.some((m) => !sim[scenarioKey(m[1])] || !m[2])) fail("scenario phrases for a scenario without data, or not hidden in the prerender");
+  if (shown.length && (!billHero.includes('data-kt="household#{S}electricity_cost_kr/{P}"') || !detail.includes('data-kt="household#{S}saving_kr/{P}"'))) fail("the bill does not follow the toggles");
+  const NAMES = { barseback: ["Barsebäck", "Om Barsebäck hade varit igång"], ringhals: ["Ringhals 1 och 2", "Om Ringhals 1 och 2 hade varit igång"] };
+  for (const [id, plant] of PLANT_TOGGLES) {
+    const [name, label] = NAMES[plant];
+    if (shown.includes(plant)) {
+      const inp = (block.match(new RegExp(`<input id="${id}"[^>]*>`)) || [""])[0];
+      if (!inp) fail(`the ${name} toggle is not inside the slider's js-only block`);
+      if (!/type="checkbox"/.test(inp) || !/role="switch"/.test(inp) || /\schecked\b/.test(inp) || !/\sdisabled\b/.test(inp)) fail(`the ${name} toggle is not an unchecked switch, disabled until the data load: ${inp}`);
+      if (!block.includes(`<label for="${id}">${label}</label>`)) fail(`the ${name} toggle lacks its visible label`);
+      if (!phrases.some((m) => m[1] === `${plant}/`)) fail(`${name} scenario phrases are missing`);
+      if (!new RegExp(`<strong>${name}\\.</strong>[\\s\\S]*?<span data-k="market#${plant}/net_mw_total"`).test(method)) fail(`method lacks the ${name} paragraph with its MW`);
+      for (const i of [0, 1]) for (const k of ["commercial_operation_year", "shutdown_year"]) if (!method.includes(`data-k="market#${plant}/units/${i}/${k}"`)) fail(`method lacks ${name} ${i + 1}'s ${k}`);
+    } else if (new RegExp(`id="${id}"|${name}`).test(html) || phrases.some((m) => m[1].includes(plant))) {
+      fail(`the page mentions ${name} or carries its scenario phrases, but its switch is not shown`);
+    }
   } }
 
 // parks table: all rows present in the HTML (hidden only by JS-dependent CSS)

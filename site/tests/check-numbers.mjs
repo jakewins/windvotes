@@ -4,7 +4,7 @@
 // 3. Data sanity: classes sum to 1, headline > 0 at 100 %, guardrail words absent.
 import fs from "node:fs";
 import path from "node:path";
-import { resolve, format, priceFactorOf } from "../src/js/core.js";
+import { resolve, format, priceFactorOf, SCENARIOS, scenarioKey, usablePlants, PLANT_TOGGLES } from "../src/js/core.js";
 import { DATA_DIR, OUT_DIR, SYNTHETIC } from "./paths.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -26,7 +26,8 @@ const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&
 
 // copy that may contain digits without a data key: zone names, the "N av 10" frame, the
 // "per 100 MW" unit, the TASK.md scope start year, and the percentile definitions.
-const WHITELIST = [/\bSE[1-4]\b/g, /\bDK2\b/g, /av 10 kvartar/g, /Sedan 2014/g,
+// step 17: "Ringhals 1 och 2" and Svk's "snitt 3" are names, not figures
+const WHITELIST = [/\bSE[1-4]\b/g, /\bDK2\b/g, /Ringhals 1 och 2/g, /\bsnitt 3\b/g, /av 10 kvartar/g, /Sedan 2014/g,
   /de 5 % lägsta och 5 % högsta/g];
 // Guardrails (plan §0, review 6, lead 2026-12-14): no floor claims or SEK figures; no
 // "Kontroll" (binary is not a check); the cap is the p99, not "the largest we could measure";
@@ -268,9 +269,9 @@ const dm = sim.daily_max;
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   if (Math.abs(mean(dm.actual_se4) - dm.mean_actual_se4) > 0.06) fail("mean_actual_se4 does not match actual_se4");
   if (Math.max(...dm.actual_se4) !== dm.max_actual_se4) fail("max_actual_se4 does not match actual_se4");
-  const bdm = sim.barseback ? sim.barseback.daily_max : { p50: {}, se3_p50: {} };
-  const top = Math.max(...K.flatMap((k) => [...dm.p50[k], ...dm.se3_p50[k], ...(bdm.p50[k] || []), ...(bdm.se3_p50[k] || [])]), ...dm.actual_se4, ...dm.actual_se3);
-  if (dm.axis_max_eur_mwh !== top) fail(`axis_max_eur_mwh ${dm.axis_max_eur_mwh} is not the highest drawn value ${top} (both scenarios)`);
+  const sdm = SCENARIOS.map(([S]) => sim[scenarioKey(S)]).filter(Boolean).map((b) => b.daily_max);
+  const top = Math.max(...K.flatMap((k) => [...dm.p50[k], ...dm.se3_p50[k], ...sdm.flatMap((b) => [...b.p50[k], ...b.se3_p50[k]])]), ...dm.actual_se4, ...dm.actual_se3);
+  if (dm.axis_max_eur_mwh !== top) fail(`axis_max_eur_mwh ${dm.axis_max_eur_mwh} is not the highest drawn value ${top} (all scenarios)`);
   for (const k of K) {
     const r = dm.p50[k];
     if (Math.abs(mean(r) - dm.mean_p50[k]) > 0.06) fail(`mean_p50 at pct ${k} does not match p50`);
@@ -300,45 +301,63 @@ if (!(cost[100] < cost[0])) fail("household bill: no effect at pct 100");
 if (!(hh.kwh > 500 && hh.kwh < 3000)) fail(`household November kWh ${hh.kwh} is implausible for a heat-pump villa`);
 if (hh.vat !== 0.25) fail("household VAT is not 25 %");
 
-// step 16: the Barsebäck toggle (sim/household `barseback`, only after sim-mm run
-// central_combined_barseback). Same grid and days as the wind-only blocks, never above them
-// (per-day bars within the same RISE), mean SE4 non-increasing in pct; the facts in market.json.
-{ const sb = sim.barseback, hb = hh.barseback, mb = data.market.barseback;
-  if (!sb !== !hb) fail("sim.json and household.json disagree on the barseback block");
-  if (mb) {
-    if (mb.zone !== "SE4" || mb.units.length !== 2 || mb.units.reduce((a, u) => a + u.net_mw, 0) !== mb.net_mw_total) fail("market.barseback: zone or units do not add up");
-    for (const u of mb.units) if (!(u.shutdown_year >= 1990 && u.shutdown_year <= 2010) || String(u.shutdown_year) !== u.shutdown.slice(0, 4)) fail(`market.barseback ${u.name}: shutdown year ${u.shutdown_year}`);
+// steps 16/17: the plant toggles (sim/household `barseback`, `ringhals`, `barseback_ringhals`, each
+// only after its sim-mm run). Same grid and days as the wind-only blocks; with the page's K never
+// above them (per-day bars within the same RISE); mean SE4 non-increasing in pct; facts in market.json.
+// A run with fewer draws (step 17, the first k build orders) is only held to that at pct 0.
+// (the plausibility of the plant facts themselves is export-site-data's build_plant_facts)
+{ for (const [, plant] of PLANT_TOGGLES) {
+    const mb = data.market[plant];
+    if (!mb) { fail(`market.json lacks the ${plant} facts`); continue; }
+    if (!["SE3", "SE4"].includes(mb.zone) || mb.units.reduce((a, u) => a + u.net_mw, 0) !== mb.net_mw_total) fail(`market.${plant}: zone or units do not add up`);
+    for (const u of mb.units) if (String(u.shutdown_year) !== u.shutdown.slice(0, 4)) fail(`market.${plant} ${u.name}: shutdown year ${u.shutdown_year}`);
   }
-  if (sb) {
-    if (!mb) fail("sim.json has barseback but market.json lacks the Barsebäck facts");
-    else if (sb.net_mw_total !== mb.net_mw_total || sb.zone !== mb.zone) fail("sim.barseback and market.barseback differ in MW or zone");
-    if (sb.run !== "central_combined_barseback" || sb.anchor !== sim.model.run) fail(`sim.barseback is run ${sb.run} on ${sb.anchor}`);
+  const mm = JSON.parse(fs.readFileSync(new URL("../data/sim-mm-site/site.json", ROOT), "utf8"));
+  const shown = usablePlants((k) => Boolean(sim[k] && hh[k]));
+  for (const key of SCENARIOS.map(([S]) => scenarioKey(S))) {
+    const sb = sim[key], hb = hh[key];
+    if (!sb !== !hb) fail(`sim.json and household.json disagree on the ${key} block`);
+    if (!sb) continue;
+    const plants = sb.plants;
+    if (plants.map((x) => x.plant).join("_") !== key) fail(`sim.${key} plants ${plants.map((x) => x.plant)}`);
+    if (!key.split("_").every((p) => shown.includes(p))) fail(`sim.${key} can never be shown (a switch it needs lacks a scenario block)`);
+    for (const x of plants) {
+      const mb = data.market[x.plant];
+      if (!mb) fail(`sim.json has ${key} but market.json lacks the ${x.plant} facts`);
+      else if (x.net_mw_total !== mb.net_mw_total || x.zone !== mb.zone) fail(`sim.${key} and market.${x.plant} differ in MW or zone`);
+    }
+    if (sb.run !== `${sim.model.run}_${key}` || sb.anchor !== sim.model.run) fail(`sim.${key} is run ${sb.run} on ${sb.anchor}`);
+    const kd = sb.k_draws;
+    if (!(kd >= 1 && kd <= sim.k_draws)) fail(`sim.${key} k_draws ${kd}`);
+    const strict = kd === sim.k_draws;
     const bd = sb.daily_max;
-    for (const [name, obj] of [["barseback.mean_price_se4_median", sb.mean_price_se4_median], ["barseback.daily_max.p50", bd.p50],
-      ["barseback.daily_max.se3_p50", bd.se3_p50], ["barseback.daily_max.mean_p50", bd.mean_p50],
-      ["household.barseback.electricity_cost_kr", hb.electricity_cost_kr], ["household.barseback.saving_kr", hb.saving_kr], ["household.barseback.whole_bill_kr", hb.whole_bill_kr]]) {
+    for (const [name, obj] of [[`${key}.mean_price_se4_median`, sb.mean_price_se4_median], [`${key}.daily_max.p50`, bd.p50],
+      [`${key}.daily_max.se3_p50`, bd.se3_p50], [`${key}.daily_max.mean_p50`, bd.mean_p50],
+      [`household.${key}.electricity_cost_kr`, hb.electricity_cost_kr], [`household.${key}.saving_kr`, hb.saving_kr], [`household.${key}.whole_bill_kr`, hb.whole_bill_kr]]) {
       if (JSON.stringify(Object.keys(obj)) !== JSON.stringify(K)) fail(`${name} is not keyed by the pct grid`);
     }
     const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
     for (let j = 0; j < G.length; j++) {
       const k = K[j];
-      if (sb.mean_price_se4_median[k] > mp[k]) fail(`barseback mean SE4 above wind-only at ${k} %`);
-      if (j && sb.mean_price_se4_median[k] > sb.mean_price_se4_median[K[j - 1]]) fail(`barseback median mean SE4 rises at ${k} %`);
-      if (bd.p50[k].length !== dm.n_days || bd.se3_p50[k].length !== dm.n_days) fail(`barseback daily_max at ${k} % is not one value per day`);
-      bd.p50[k].forEach((v, i) => { if (v > dm.p50[k][i] + 2.0) fail(`barseback SE4 daily max at ${k} %, ${dm.days[i]} is more than 2 above wind-only`); });
-      if (Math.abs(mean(bd.p50[k]) - bd.mean_p50[k]) > 0.06) fail(`barseback mean_p50 at ${k} % does not match p50`);
+      const cmp = strict || j === 0;
+      if (cmp && sb.mean_price_se4_median[k] > mp[k]) fail(`${key} mean SE4 above wind-only at ${k} %`);
+      if (j && sb.mean_price_se4_median[k] > sb.mean_price_se4_median[K[j - 1]]) fail(`${key} median mean SE4 rises at ${k} %`);
+      if (bd.p50[k].length !== dm.n_days || bd.se3_p50[k].length !== dm.n_days) fail(`${key} daily_max at ${k} % is not one value per day`);
+      // a plant outside SE4 (Ringhals, SE3) can raise single SE4 days under flow-based coupling (export only warns)
+      if (cmp && plants.every((x) => x.zone === "SE4")) bd.p50[k].forEach((v, i) => { if (v > dm.p50[k][i] + 2.0) fail(`${key} SE4 daily max at ${k} %, ${dm.days[i]} is more than 2 above wind-only`); });
+      if (Math.abs(mean(bd.p50[k]) - bd.mean_p50[k]) > 0.06) fail(`${key} mean_p50 at ${k} % does not match p50`);
       const c0 = hb.electricity_cost_kr[k];
-      if (c0 > hh.electricity_cost_kr[k]) fail(`barseback bill above wind-only at ${k} %`);
-      if (c0 % hh.kr_step !== 0 || hb.whole_bill_kr[k] % hh.kr_step !== 0) fail(`barseback kr not rounded to ${hh.kr_step} at ${k} %`);
-      if (hb.saving_kr[k] !== hh.electricity_cost_kr[0] - c0) fail(`barseback saving at ${k} % is not the actual bill minus the Barsebäck bill`);
-      if (Math.abs(hb.whole_bill_kr[k] - (c0 + hh.other_costs_kr)) > hh.kr_step) fail(`barseback whole bill at ${k} % is not cost + other costs`);
+      if (cmp && c0 > hh.electricity_cost_kr[k]) fail(`${key} bill above wind-only at ${k} %`);
+      if (c0 % hh.kr_step !== 0 || hb.whole_bill_kr[k] % hh.kr_step !== 0) fail(`${key} kr not rounded to ${hh.kr_step} at ${k} %`);
+      if (hb.saving_kr[k] !== hh.electricity_cost_kr[0] - c0) fail(`${key} saving at ${k} % is not the actual bill minus the scenario bill`);
+      if (Math.abs(hb.whole_bill_kr[k] - (c0 + hh.other_costs_kr)) > hh.kr_step) fail(`${key} whole bill at ${k} % is not cost + other costs`);
     }
-    // tie to the model extract (not for tests/barseback-fixture.mjs's synthetic block)
-    const mm = JSON.parse(fs.readFileSync(new URL("../data/sim-mm-site/site.json", ROOT), "utf8"));
-    if (mm.barseback && !SYNTHETIC) {
-      for (const k of K) if (hb.electricity_cost_kr[k] !== hh.kr_step * Math.round(mm.barseback.by_pct[k].nov_bill_sek_median / hh.kr_step)) fail(`barseback bill at ${k} % is not data/sim-mm-site's`);
-    } else if (!SYNTHETIC) fail("sim.json has barseback but data/sim-mm-site/site.json has not");
-  } }
+    // tie to the model extract (not for tests/scenario-fixture.mjs's synthetic blocks)
+    if (mm[key] && !SYNTHETIC) {
+      for (const k of K) if (hb.electricity_cost_kr[k] !== hh.kr_step * Math.round(mm[key].by_pct[k].nov_bill_sek_median / hh.kr_step)) fail(`${key} bill at ${k} % is not data/sim-mm-site's`);
+    } else if (!SYNTHETIC) fail(`sim.json has ${key} but data/sim-mm-site/site.json has not`);
+  }
+}
 
 if (errors.length) {
   console.error(`check-numbers: ${errors.length} problem(s)\n  ` + errors.join("\n  "));
