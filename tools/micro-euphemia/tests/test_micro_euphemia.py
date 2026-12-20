@@ -430,3 +430,67 @@ def test_extra_supply_equals_added_wind_above_floor():
     assert r_b["price_se4"] > 0
     for z in ("se3", "se4"):
         assert abs(r_b[f"price_{z}"] - r_w[f"price_{z}"]) < 0.01
+
+
+
+SNITT3 = ("SVK_SNITT_3 (ÖST>VÄST)", "SVK_SNITT_3 (SE3)")
+RH = (("SE3", 1733.0, -2.0),)   # Ringhals 1+2 (data/market/ringhals12.json)
+
+
+def test_extra_supply_ptdf_parse_default_and_errors():
+    assert ModelParams().extra_supply_ptdf == ()
+    prm = ModelParams(extra_supply_ptdf=f"SE3:{SNITT3[0]}@SE4;SE3:{SNITT3[1]}@SE4")
+    assert prm.extra_supply_ptdf == (("SE3", SNITT3[0], "SE4"), ("SE3", SNITT3[1], "SE4"))
+    for bad in ("SVK_SNITT_3", "SE3:A", "SE3:A@SE9", "SE9:A@SE4", "SE3:@SE4", "SE3:A@SE4;SE3:A@SE3"):
+        with pytest.raises(ValueError):
+            ModelParams(extra_supply_ptdf=bad)
+
+
+def test_extra_supply_ptdf_lp_entries_and_identities():
+    """The block column gets PTDF[like] - PTDF[zone] on the named rows only, and only for its own
+    zone's blocks; without extra supply, or relocated to its own zone, nothing changes."""
+    ts = QHS[0]
+    q = load_qh(ts)
+    names = [n for n in SNITT3 if n in q.names]
+    assert names
+    xp = tuple(("SE3", n, "SE4") for n in SNITT3)
+    p1 = prepare(ts, curves="15b", prm=ModelParams(extra_supply=RH + (("SE4", 1200.0, -2.0),), extra_supply_ptdf=xp))
+    lp = p1.lp
+    j = lp.col_names.index(f"q[SE3,{len(p1.curves['SE3'].supply_price)}]")
+    A = lp.A.tocsc()
+    col = A[:, j].toarray().ravel()
+    i3, i4 = HUB_IDX["SE3"], HUB_IDX["SE4"]
+    for k, n in enumerate(q.names):
+        want = q.ptdf[k, i4] - q.ptdf[k, i3] if n in SNITT3 else 0.0
+        assert abs(col[lp.fb_rows[k]] - want) < 1e-12, n
+    j4 = lp.col_names.index(f"q[SE4,{len(p1.curves['SE4'].supply_price)}]")   # an SE4 block: untouched
+    assert not any(A[lp.fb_rows[k], j4] for k in range(len(q.names)))
+    a = {"SE3": 1000.0, "SE4": 800.0}
+    r0 = clear_qh(ts, a, curves="15b")
+    r1 = clear_qh(ts, a, curves="15b", prm=ModelParams(extra_supply_ptdf=xp))
+    rb = clear_qh(ts, a, curves="15b", prm=ModelParams(extra_supply=RH))
+    rs = clear_qh(ts, a, curves="15b", prm=ModelParams(extra_supply=RH, extra_supply_ptdf=tuple(("SE3", n, "SE3") for n in SNITT3)))
+    for z in ("se3", "se4"):
+        assert abs(r0[f"price_{z}"] - r1[f"price_{z}"]) < 1e-6
+        assert abs(rb[f"price_{z}"] - rs[f"price_{z}"]) < 1e-6
+
+
+def test_extra_supply_ptdf_relieves_snitt3_for_se4():
+    """Ringhals on SE4's side of Snitt 3 loads it less than an average SE3 plant, so more SE3
+    power can go south and west. Under flow-based coupling a single QH may move either way
+    (other CNECs bind instead), but on average over a spread of November QHs SE4 falls, and it
+    falls clearly in some."""
+    from datetime import timedelta
+    base = ModelParams(extra_supply=RH)
+    loc = ModelParams(extra_supply=RH, extra_supply_ptdf=tuple(("SE3", n, "SE4") for n in SNITT3))
+    t0 = datetime(2026, 11, 1, 0, 0, tzinfo=UTC)
+    d = []
+    for i in range(0, 96 * 30, 97):
+        ts = t0 + timedelta(minutes=15 * i)
+        r0 = clear_qh(ts, {}, curves="15b", prm=base)
+        r1 = clear_qh(ts, {}, curves="15b", prm=loc)
+        if r0["status"] == "ok":
+            d.append(r1["price_se4"] - r0["price_se4"])
+    assert len(d) >= 25
+    assert sum(d) / len(d) < 0
+    assert min(d) < -5

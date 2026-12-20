@@ -5,8 +5,11 @@
     {%- for m in str.method %}
     <p>{{ m | tx | safe }}</p>
     {%- endfor %}
-    {%- if d.sim.barseback %}
+    {%- if "barseback" in toggles %}
     <p>{{ "method_barseback" | t | safe }}</p>
+    {%- endif %}
+    {%- if "ringhals" in toggles %}
+    <p>{{ "method_ringhals" | t | safe }}</p>
     {%- endif %}
     <h3>{{ str.caveats_h }}</h3>
     {%- for u in str.uncertainties %}

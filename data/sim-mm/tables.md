@@ -48,6 +48,12 @@ Prices EUR/MWh. mm = micro-Euphemia (anchored: actual + model change). beta = th
 | central_combined_barseback | 25 | 100 | 124.2 | 88.3 | 212.2 | 46.2 % | 3 997 | nan |
 | central_combined_barseback | 50 | 100 | 81.5 | 59.5 | 165.3 | 69.0 % | 2 955 | nan |
 | central_combined_barseback | 100 | 100 | 42.5 | 33.5 | 102.4 | 86.8 % | 1 909 | nan |
+| central_combined_ringhals | 25 | 100 | 131.9 | 77.3 | 223.2 | 37.5 % | 4 158 | nan |
+| central_combined_ringhals | 50 | 100 | 91.8 | 52.2 | 172.8 | 61.5 % | 3 206 | nan |
+| central_combined_ringhals | 100 | 100 | 53.0 | 30.4 | 120.7 | 81.6 % | 2 295 | nan |
+| central_combined_barseback_ringhals | 25 | 100 | 100.4 | 66.6 | 184.9 | 57.1 % | 3 506 | nan |
+| central_combined_barseback_ringhals | 50 | 100 | 67.6 | 45.5 | 139.8 | 75.7 % | 2 597 | nan |
+| central_combined_barseback_ringhals | 100 | 100 | 37.2 | 27.6 | 92.7 | 88.5 % | 1 751 | nan |
 | resp_x0.25_combined | 25 | 20 | 137.2 | 87.1 | 228.7 | 35.3 % | 4 146 | 196.8 |
 | resp_x0.25_combined | 50 | 20 | 90.1 | 52.0 | 165.3 | 59.8 % | 3 266 | 186.3 |
 | resp_x0.25_combined | 100 | 20 | 50.2 | 25.6 | 111.4 | 78.7 % | 2 195 | 172.1 |

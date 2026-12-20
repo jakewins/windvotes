@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
  "generated_by": "tools/export-site-data",
- "git_head": "d1af789ef6a790a23ca336b836eafe00ceeb2324",
+ "git_head": "14801b1ea4f3f90a929df4c2a7aa3b854970ef56",
  "model": {
   "name": "micro-Euphemia",
   "run": "central_combined",
@@ -14,7 +14,47 @@
   "vetoed_production": false
  },
  "any_provisional": false,
- "warnings": [],
+ "warnings": [
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 0 %, 2026-11-12 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 5 %, 2026-11-12 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 10 %, 2026-11-03 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 10 %, 2026-11-12 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 15 %, 2026-11-03 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 20 %, 2026-11-03 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 25 %, 2026-11-03 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 25 %, 2026-11-07 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 30 %, 2026-10-16 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 30 %, 2026-11-03 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 30 %, 2026-11-07 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 35 %, 2026-11-03 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 40 %, 2026-10-27 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 40 %, 2026-11-03 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 45 %, 2026-10-17 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 45 %, 2026-10-29 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 45 %, 2026-11-07 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 50 %, 2026-10-17 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 50 %, 2026-11-07 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 55 %, 2026-10-30 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 55 %, 2026-11-07 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 60 %, 2026-10-12 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 60 %, 2026-10-30 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 65 %, 2026-10-12 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 65 %, 2026-10-30 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 70 %, 2026-10-29 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 70 %, 2026-10-30 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 70 %, 2026-11-08 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 75 %, 2026-10-29 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 75 %, 2026-10-30 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 75 %, 2026-11-08 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 80 %, 2026-10-30 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 85 %, 2026-10-30 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 90 %, 2026-10-30 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 90 %, 2026-11-06 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 95 %, 2026-10-30 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 95 %, 2026-11-06 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 100 %, 2026-10-30 is more than 2.0 EUR/MWh above the wind-only one",
+  "data/sim-mm-site/site.json ringhals: SE4 daily max at 100 %, 2026-11-06 is more than 2.0 EUR/MWh above the wind-only one"
+ ],
  "fx": {
   "eur_sek": 11.3685,
   "date": "2026-12-16",
@@ -29,7 +69,7 @@
  "inputs": [
   {
    "path": "data/sim-mm-site/site.json",
-   "sha256": "31d89e94ef1d832d1eda2584ebdee8d79a2524605ba25e2e43a2384270a8820b",
+   "sha256": "2a8ac9277402da01e7689c3633b68ad3ee70d2c9b4ef2e0f64f1036d347e91c6",
    "committed": true
   },
   {
@@ -55,6 +95,11 @@
   {
    "path": "data/market/barseback.json",
    "sha256": "3aace782c1262dd758fd1e788d2109795dc8cd4ca38ca5e686cafbb72abeb661",
+   "committed": true
+  },
+  {
+   "path": "data/market/ringhals12.json",
+   "sha256": "41f25a473aeb3a1fb6134149e48a218b8949cef08a2357021a257d656cf11be9",
    "committed": true
   },
   {
