@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
  "generated_by": "tools/export-site-data",
- "git_head": "0715ae5e0bd2587f7e3bba49430f695785d74ba6",
+ "git_head": "14801b1ea4f3f90a929df4c2a7aa3b854970ef56",
  "model": {
   "name": "micro-Euphemia",
   "run": "central_combined",
@@ -70,7 +70,7 @@
   {
    "path": "data/sim-mm-site/site.json",
    "sha256": "2a8ac9277402da01e7689c3633b68ad3ee70d2c9b4ef2e0f64f1036d347e91c6",
-   "committed": false
+   "committed": true
   },
   {
    "path": "data/market/prices.pqt",
